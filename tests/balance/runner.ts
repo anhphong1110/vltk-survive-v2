@@ -5,10 +5,10 @@ import {
   type SectId,
 } from "../../src/contracts/index.ts";
 import { P50_START_LEVELS_01_30 } from "../../src/data/index.ts";
+import type { Loadout } from "../../src/rules/simulatedGear.ts";
 import {
   probeSingleTargetDps,
   referenceBuild,
-  type LoadoutProvider,
   type SimContent,
 } from "../../src/sim/index.ts";
 import { runCampaign } from "./campaign.ts";
@@ -18,13 +18,14 @@ import type {
   CampaignRun,
   DpsSample,
   RawDpsSample,
+  WaveLoadout,
 } from "./types.ts";
 
 interface SectBench {
   readonly options: BalanceOptions;
   readonly content: SimContent;
   readonly hero: HeroState;
-  readonly gear: Readonly<Record<PowerProfile, LoadoutProvider>>;
+  readonly gear: Readonly<Record<PowerProfile, WaveLoadout>>;
 }
 
 function createSectBench(
@@ -34,7 +35,7 @@ function createSectBench(
 ): SectBench {
   const { baseStats, createGear } = options.pack;
   const hero = options.pack.heroes[sectId]!;
-  const gearFor = (profile: PowerProfile): LoadoutProvider =>
+  const gearFor = (profile: PowerProfile): WaveLoadout =>
     createGear({ content, profile, baseStats, hero });
   return {
     options,
@@ -44,19 +45,41 @@ function createSectBench(
   };
 }
 
-function sampleDps(bench: SectBench): DpsSample[] {
+function sampleDps(
+  bench: SectBench,
+  runs: readonly CampaignRun[],
+): DpsSample[] {
   const { options, content, hero, gear } = bench;
   const measured = new Map<string, number>();
+  const measure = (loadout: Loadout): number => {
+    const key = JSON.stringify(loadout);
+    const dps =
+      measured.get(key) ??
+      probeSingleTargetDps(content, hero, loadout, options.seeds[0]!);
+    measured.set(key, dps);
+    return dps;
+  };
+  const loadoutsAt = (wave: number, profile: PowerProfile) => {
+    if (wave > options.pack.realGearLastWave) {
+      return [{ seed: options.seeds[0]!, loadout: gear[profile](wave) }];
+    }
+    return runs
+      .filter((run) => run.profile === profile)
+      .flatMap(({ seed, realLoadouts }) => {
+        const loadout = realLoadouts[wave - 1];
+        return loadout ? [{ seed, loadout }] : [];
+      });
+  };
   return options.waves.flatMap((wave) =>
-    POWER_PROFILES.map((profile) => {
-      const loadout = gear[profile](wave);
-      const key = JSON.stringify(loadout);
-      const dps =
-        measured.get(key) ??
-        probeSingleTargetDps(content, hero, loadout, options.seeds[0]!);
-      measured.set(key, dps);
-      return { sectId: hero.sectId, wave, profile, dps };
-    }),
+    POWER_PROFILES.flatMap((profile) =>
+      loadoutsAt(wave, profile).map(({ seed, loadout }) => ({
+        sectId: hero.sectId,
+        wave,
+        profile,
+        seed,
+        dps: measure(loadout),
+      })),
+    ),
   );
 }
 
@@ -108,16 +131,18 @@ export function runBalance(requested: BalanceOptions): BalanceResult {
   const benches = sects.map((sectId) =>
     createSectBench(options, content, sectId),
   );
+  const campaigns = benches.map((bench) => ({ bench, runs: runSect(bench) }));
   return {
     mode: options.mode,
     packId: pack.id,
+    realGearLastWave: pack.realGearLastWave,
     seeds: options.seeds,
     waves,
     sects,
     skippedWaves: requested.waves.filter((wave) => !supported.has(wave)),
     skippedSects: requested.sects.filter((sect) => !pack.heroes[sect]),
-    runs: benches.flatMap(runSect),
-    dps: benches.flatMap(sampleDps),
+    runs: campaigns.flatMap(({ runs }) => runs),
+    dps: campaigns.flatMap(({ bench, runs }) => sampleDps(bench, runs)),
     rawDps: benches.flatMap(sampleRawDps),
   };
 }

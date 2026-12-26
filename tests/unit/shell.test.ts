@@ -4,14 +4,12 @@ import {
   type SimInput,
 } from "../../src/contracts/index.ts";
 import { RenderEngine } from "../../src/render/index.ts";
+import { createSimulatedGear, createGameContent } from "../../src/sim/index.ts";
 import {
   FixedStepClock,
   MAX_FRAME_SECONDS,
 } from "../../src/render/loop/fixedStep.ts";
-import {
-  INTERMISSION_TICKS,
-  WaveSession,
-} from "../../src/render/loop/waveSession.ts";
+import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { GameShell } from "../../src/render/shell.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import type { AppVm } from "../../src/view-models/appModel.ts";
@@ -42,23 +40,29 @@ describe("FixedStepClock", () => {
 
 describe("WaveSession", () => {
   test("chains the thirty Huyen Loi stages to victory and restarts", () => {
-    const session = new WaveSession();
+    const session = new WaveSession(
+      1,
+      createSimulatedGear(createGameContent()),
+    );
     const total = session.enemiesRemaining;
     expect(total).toBeGreaterThan(0);
     expect(session.waveCount).toBe(30);
     const autopilot = createAutopilot("p50", 1);
     const waves = new Set<number>();
-    let intermissionTicks = 0;
+    let intermissions = 0;
     for (let tick = 0; tick < 500_000; tick += 1) {
       if (session.phase === "victory" || session.phase === "defeat") break;
       if (session.phase === "levelUp") session.autoResolveLevelUps();
-      if (session.phase === "intermission") intermissionTicks += 1;
+      if (session.phase === "intermission") {
+        intermissions += 1;
+        session.startNextWave();
+      }
       waves.add(session.wave);
       session.step(autopilot(session.sim.snapshot), () => {});
     }
     expect(session.phase).toBe("victory");
     expect([...waves]).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
-    expect(intermissionTicks).toBe(29 * INTERMISSION_TICKS);
+    expect(intermissions).toBe(29);
     expect(session.enemiesRemaining).toBe(0);
     session.restart();
     expect(session.wave).toBe(1);

@@ -34,6 +34,7 @@ export const fixturePack: ContentPack = {
   waveTables: fixtureTables,
   morphologyFor: () => "standard",
   createGear: powerCurveGear,
+  realGearLastWave: 0,
 };
 
 const ALL_STAGES = WAVE_TABLES_01_30.map((table) => table.wave);
@@ -61,6 +62,7 @@ export const campaignPack: ContentPack = {
   waveTables: WAVE_TABLES_01_30,
   morphologyFor: plannedRoute,
   createGear: powerCurveGear,
+  realGearLastWave: 10,
 };
 
 export const swarmPack: ContentPack = {

@@ -1,0 +1,94 @@
+import type { GearSlot } from "../contracts/gear.ts";
+import type { RunState } from "../contracts/run.ts";
+import type { SectId } from "../contracts/skills.ts";
+import type { SettingsSave } from "../contracts/storage.ts";
+import type { SaveStore } from "../save/store.ts";
+import type { Run } from "../sim/run.ts";
+import type { HudVm } from "./hudVm.ts";
+import type { IntermissionAction } from "./intermissionCommands.ts";
+import type { InventoryVm } from "./inventoryVm.ts";
+import type { LevelUpVm } from "./levelUpVm.ts";
+import type { PauseVm, ResultVm } from "./resultVm.ts";
+import type {
+  ConfirmKind,
+  Overlay,
+  Screen,
+  SessionPhase,
+} from "./screenFlow.ts";
+import type { SectCardVm } from "./sectSelectVm.ts";
+import type { ForgeSelection, ForgeVm, ShopVm } from "./shopForgeVm.ts";
+import type { GearToastVm } from "./toastVm.ts";
+
+export interface RunSessionPort {
+  readonly run: Run;
+  readonly phase: SessionPhase;
+  readonly sandboxMode: boolean;
+  start(seed: number, sectId?: SectId): void;
+  resume(state: RunState): void;
+  load(run: Run): void;
+  chooseLevelUp(index: number): void;
+  startNextWave(): void;
+}
+
+export type AppAction =
+  | IntermissionAction
+  | { readonly type: "newRun" }
+  | { readonly type: "continue" }
+  | { readonly type: "openSettings" }
+  | { readonly type: "openInventory" }
+  | { readonly type: "toggleInventory" }
+  | { readonly type: "equipGear"; readonly instanceId: number }
+  | { readonly type: "unequipGear"; readonly slot: GearSlot }
+  | { readonly type: "sendToForge"; readonly instanceId: number }
+  | {
+      readonly type: "selectForge";
+      readonly patch: Partial<ForgeSelection>;
+    }
+  | { readonly type: "nextWave" }
+  | { readonly type: "retrySave" }
+  | { readonly type: "dismissToast"; readonly id: number }
+  | { readonly type: "chooseSect"; readonly sectId: SectId }
+  | { readonly type: "pause" }
+  | { readonly type: "togglePause" }
+  | { readonly type: "back" }
+  | { readonly type: "restart" }
+  | { readonly type: "toTitle" }
+  | { readonly type: "confirm" }
+  | { readonly type: "chooseLevelUp"; readonly index: number }
+  | {
+      readonly type: "changeSettings";
+      readonly patch: Partial<SettingsSave>;
+    };
+
+export interface AppVm {
+  readonly screen: Screen;
+  readonly overlay: Overlay | null;
+  readonly confirm: ConfirmKind | null;
+  readonly touch: boolean;
+  readonly savedStage: number | null;
+  readonly sects: readonly SectCardVm[] | null;
+  readonly hud: Readonly<HudVm> | null;
+  readonly levelUp: LevelUpVm | null;
+  readonly shop: ShopVm | null;
+  readonly forge: ForgeVm | null;
+  readonly pause: PauseVm | null;
+  readonly inventory: InventoryVm | null;
+  readonly toast: GearToastVm | null;
+  readonly result: ResultVm | null;
+  readonly settings: SettingsSave;
+  readonly error: string | null;
+}
+
+export interface FrameStats {
+  readonly autoAim: boolean;
+  readonly fps: number;
+  readonly drawCalls: number;
+}
+
+export interface AppModelOptions {
+  readonly session: RunSessionPort;
+  readonly store: SaveStore;
+  readonly touch: boolean;
+  readonly nextSeed: () => number;
+  readonly applyAutoAim: (autoAim: boolean) => void;
+}

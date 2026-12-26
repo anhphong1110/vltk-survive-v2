@@ -58,6 +58,11 @@ T02 merged into develop: bed25ea
 | 2026-12-26 23:17:48 | T19 | tests | claude-sonnet-5.6 (high) | 73.18 | Add inventoryVm.test.ts, itemVm.test.ts, inventory.fixtures.ts, update appFlow.test.ts for HUD/intermission inventory access, fix forge-phase swap guard (857 pass) |
 | 2026-12-26 23:17:48 | T19 | review | claude-opus-5.6 (high) | 266.74 | Read-only Opus review of T19 against review-ui-m2 part 1 items 1-5 & 12-13 (0 Critical, 8 Major M1-M8, 13 Minor) |
 | 2026-12-26 23:17:48 | T19 | fix | claude-sonnet-5.6 (high) | 204.78 | Fix M1-M6, M8 & m2-m11 (results rarity sort, Huyet Tam Y + Robe +8 stats, HUD seal unclipped, sticky tooltip + sheet breakpoints, focus/Escape, sticky swipe header, shared rule helpers, headless Chrome check; M7 deferred to T20; 898 pass after T23 rebase) |
+| 2026-12-27 00:15:00 | T20 | code | claude-sonnet-5.6 (high) | 561.51 | Intermission wiring, real gear loadout in combat, Shop (2 tabs) & Forge (3 tabs) VM/UI, 40% resale, reroll, pill caps, reforge Keep-Old/Take-New persistence, 60g gem removal, Legendary M10 lock (921 pass) |
+| 2026-12-27 00:15:00 | T20 | tests | claude-sonnet-5.6 (high) | 105.32 | Real-gear balance bot for M1-M10 + unit tests (927 pass) |
+| 2026-12-27 00:15:00 | T20 | review-ui | gpt-6.3-astra (high) | 114.73 | Read-only Astra UI/layout review of T20 against review-ui-m2 part 1 items 6-10 & 360px layout |
+| 2026-12-27 00:15:00 | T20 | review | claude-opus-5.6 (high) | 242.35 | Read-only Opus review of T20 (0 Critical, 2 Major balance gate/tests, 6 Minor) |
+| 2026-12-27 00:15:00 | T20 | fix | claude-sonnet-5.6 (high) | 164.09 | Fix Opus & Astra findings (T25 lower-bound exemption, per-seed DPS ratio, LAUNCH_PHASES, combat-only fighting, modal mobile sheet, Forge save error, 360px tab stack, arrow nav; 934 pass) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |

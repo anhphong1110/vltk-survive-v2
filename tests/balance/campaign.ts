@@ -11,7 +11,11 @@ import {
   type SimContent,
 } from "../../src/sim/index.ts";
 import { createAutopilot } from "./autopilot.ts";
-import { createShopper } from "./shopper.ts";
+import {
+  createRealGearTrack,
+  createSimulatedGearTrack,
+  type GearTrack,
+} from "./gearTracks.ts";
 import type {
   BalanceOptions,
   CampaignRun,
@@ -40,21 +44,25 @@ function unreached(wave: number): WaveOutcome {
   };
 }
 
-export function runCampaign(plan: CampaignPlan): CampaignRun {
+function playStages(
+  plan: CampaignPlan,
+  stages: readonly number[],
+  track: GearTrack,
+): WaveOutcome[] {
+  if (stages.length === 0) return [];
   const { options, content, hero, seed, profile } = plan;
   const { pickupRate } = BOT_PROFILE_SPECS[profile];
   const autopilot = createAutopilot(profile, seed);
-  const shopper = createShopper(profile);
   const run = new Run({
     seed,
     content,
     hero,
     waveTables: options.pack.waveTables,
     morphologyFor: (wave) => options.pack.morphologyFor(wave),
-    loadout: plan.loadout,
+    loadout: track.provider,
   });
   const waves: WaveOutcome[] = [];
-  const lastWave = Math.max(...options.waves);
+  const lastWave = Math.max(...stages);
   let wallet = 0;
   let spent = 0;
   let usable = 0;
@@ -65,11 +73,12 @@ export function runCampaign(plan: CampaignPlan): CampaignRun {
     if (wave < TOTAL_WAVES) {
       usable += Math.round(goldBudget(wave) * pickupRate);
       wallet += collected;
-      const cost = shopper.visit(wave, wallet);
+      const cost =
+        play.status === "cleared" ? track.visit(run, wallet) : 0;
       wallet -= cost;
       spent += cost;
     }
-    if (options.waves.includes(wave)) {
+    if (stages.includes(wave)) {
       waves.push({
         wave,
         status: play.status,
@@ -84,11 +93,29 @@ export function runCampaign(plan: CampaignPlan): CampaignRun {
     run.startNextWave();
   }
   const reached = new Set(waves.map((outcome) => outcome.wave));
-  const missing = options.waves.filter((wave) => !reached.has(wave));
+  const missing = stages.filter((wave) => !reached.has(wave));
+  return [...waves, ...missing.map(unreached)];
+}
+
+export function runCampaign(plan: CampaignPlan): CampaignRun {
+  const { options, hero, seed, profile } = plan;
+  const { realGearLastWave } = options.pack;
+  const realGear = createRealGearTrack(plan);
+  const realStages = playStages(
+    plan,
+    options.waves.filter((wave) => wave <= realGearLastWave),
+    realGear,
+  );
+  const simulatedStages = playStages(
+    plan,
+    options.waves.filter((wave) => wave > realGearLastWave),
+    createSimulatedGearTrack(plan),
+  );
   return {
     seed,
     sectId: hero.sectId,
     profile,
-    waves: [...waves, ...missing.map(unreached)],
+    waves: [...realStages, ...simulatedStages],
+    realLoadouts: realGear.startedWith,
   };
 }

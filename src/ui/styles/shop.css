@@ -1,0 +1,110 @@
+.app-ui .screen-shop button {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.shelf-grid,
+.pill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  align-content: start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf-card,
+.pill-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  font-size: 14px;
+  line-height: 20px;
+  text-align: center;
+}
+
+.shelf-still {
+  padding-top: 9px;
+}
+
+.panel .pill-card h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.shelf-card > .price-action,
+.shelf-card > .sell-action,
+.pill-card > .price-action {
+  width: 100%;
+  margin-top: auto;
+}
+
+.shelf-card.locked {
+  justify-content: center;
+  border-style: dashed;
+}
+
+.lock-mark {
+  font-size: 28px;
+}
+
+.gem-mark {
+  position: relative;
+  width: 40px;
+  height: 40px;
+}
+
+.gem-mark .element-disc {
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+}
+
+.sell-action .actions {
+  margin-top: 0;
+}
+
+.sell-action .actions button {
+  flex-basis: 100%;
+}
+
+.pill-layout,
+.shop-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pill-step {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 760px) {
+  .pill-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .pill-layout .stats-panel {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 760px) and (min-height: 561px) and (pointer: fine) {
+  .shop-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 20px;
+  }
+}

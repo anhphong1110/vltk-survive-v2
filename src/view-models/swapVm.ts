@@ -5,7 +5,6 @@ import {
   type GearSlot,
   type RingBonusId,
 } from "../contracts/gear.ts";
-import type { CommandRejection } from "../contracts/commands.ts";
 import type { RunInventory } from "../contracts/run.ts";
 import { STATS } from "../contracts/stats.ts";
 import { gearTemplate, setBonusIdsFor } from "../data/gear/aggregate.ts";
@@ -46,13 +45,6 @@ export interface SwapVm {
 const BONUS_RANK: Readonly<Record<RingBonusId, number>> = {
   tamTai: 1,
   vienMan: 2,
-};
-
-export const REJECTION_TEXT: Partial<Record<CommandRejection, string>> = {
-  wrongPhase: "Chỉ đổi trang bị khi nghỉ giữa đợt",
-  legendaryAlreadyEquipped:
-    "Đang mặc một bản cùng hiệu ứng Truyền Thuyết ở ô khác",
-  invalidTarget: "Không thể đổi món này",
 };
 
 function wearing(
@@ -127,7 +119,7 @@ function weaponElement(inventory: RunInventory): string {
   return weapon ? elementVm(weapon.element).name : "Không";
 }
 
-function statChanges(
+export function statChanges(
   before: RunInventory,
   after: RunInventory,
 ): StatChangeVm[] {

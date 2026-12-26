@@ -37,6 +37,7 @@ export function refuse(reason: CommandRejection, cost?: number): Refused {
 
 export const SHOP_PHASES: readonly RunPhase[] = ["shop"];
 export const FORGE_PHASES: readonly RunPhase[] = ["forge"];
+export const LAUNCH_PHASES: readonly RunPhase[] = ["shop", "forge"];
 export const INTERMISSION_PHASES: readonly RunPhase[] = [
   ...SHOP_PHASES,
   ...FORGE_PHASES,

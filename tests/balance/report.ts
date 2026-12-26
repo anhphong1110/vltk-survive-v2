@@ -9,6 +9,7 @@ import {
 import {
   dpsRatio,
   goldRatio,
+  isDeferredFastClear,
   isOutOfBounds,
   median,
   medianRunSeconds,
@@ -57,7 +58,7 @@ function waveRow(
   return [
     String(wave),
     ...outcomes.map(clearCell),
-    dpsRatio(result, sectId, wave).toFixed(2),
+    dpsRatio(result, sectId, wave)?.toFixed(2) ?? "-",
     outcomes.map((list) => percent(goldRatio(list))).join(" / "),
   ];
 }
@@ -72,13 +73,22 @@ function table(rows: readonly (readonly string[])[]): string[] {
   return [format(rows[0]!), rule, ...rows.slice(1).map(format)];
 }
 
+function gearSourceLine(realGearLastWave: number): string {
+  const simulated = "simulated gear (purchases do not change hero stats)";
+  if (realGearLastWave === 0) return `Gear: ${simulated}.`;
+  return (
+    `Gear: waves 1-${realGearLastWave} real shop/forge purchases; ` +
+    `later waves ${simulated}.`
+  );
+}
+
 function header(result: BalanceResult): string[] {
   const lines = [
     `Balance bot | mode: ${result.mode} | content: ${result.packId} | ` +
       `seeds: ${result.seeds.join(",")}`,
     `Bounds: clear ${MIN_WAVE_SECONDS}-${MAX_WAVE_SECONDS}s, ` +
       `DPS p90/p25 <= ${MAX_DPS_P90_TO_P25_RATIO.toFixed(2)}`,
-    "Gold is a simulated shopper; purchases do not change hero stats.",
+    gearSourceLine(result.realGearLastWave),
   ];
   if (result.skippedSects.length > 0) {
     lines.push(`Skipped sects (no content): ${result.skippedSects.join(", ")}`);
@@ -128,11 +138,32 @@ function rawDpsLines(result: BalanceResult): string[] {
   return lines;
 }
 
+function deferredNote(result: BalanceResult): string[] {
+  const deferred = result.runs.flatMap((run) =>
+    run.waves
+      .filter((outcome) => isDeferredFastClear(result, outcome))
+      .map(
+        (outcome) =>
+          `  - ${run.sectId} wave ${outcome.wave} ${run.profile} ` +
+          `seed ${run.seed}: ${outcome.clearSeconds.toFixed(1)}s`,
+      ),
+  );
+  if (deferred.length === 0) return [];
+  return [
+    `NOTE (deferred to T25): ${deferred.length} real-gear clear(s) under ` +
+      `${MIN_WAVE_SECONDS}s`,
+    ...deferred,
+  ];
+}
 function footer(
   result: BalanceResult,
   violations: readonly string[],
 ): string[] {
-  const lines = [...rawDpsLines(result), ...sectGapLines(result)];
+  const lines = [
+    ...rawDpsLines(result),
+    ...sectGapLines(result),
+    ...deferredNote(result),
+  ];
   if (violations.length === 0) return [...lines, "PASS"];
   return [
     ...lines,

@@ -1,10 +1,12 @@
 import type { HeroState } from "../../contracts/hero.ts";
-import { seedRngStreamStates, type RngState } from "../../contracts/rng.ts";
+import type { RngState, RngStreamStates } from "../../contracts/rng.ts";
 import type {
   LevelUpOffer,
+  PendingReforge,
   RunInventory,
   RunPhase,
   RunState,
+  ShopState,
   WaveResult,
 } from "../../contracts/run.ts";
 import type { WaveMorphology } from "../../contracts/waves.ts";
@@ -15,14 +17,22 @@ export interface RunProgress {
   readonly hero: HeroState;
   readonly gold: number;
   readonly goldEarned: number;
+  readonly goldSpent: number;
+  readonly shop: ShopState | null;
+  readonly pendingReforge: PendingReforge | null;
   readonly pendingLevelUps: number;
   readonly levelUpOffer: LevelUpOffer | null;
   readonly waveResults: readonly WaveResult[];
-  readonly lootRng: RngState;
+  readonly rng: RngStreamStates;
   readonly inventory: RunInventory;
 }
 
-const RESUMABLE_PHASES: readonly RunPhase[] = ["combat", "levelUp", "shop"];
+const RESUMABLE_PHASES: readonly RunPhase[] = [
+  "combat",
+  "levelUp",
+  "shop",
+  "forge",
+];
 
 export function assertResumable(state: RunState, waveCount: number): void {
   if (!RESUMABLE_PHASES.includes(state.phase)) {
@@ -42,22 +52,19 @@ export function toRunState(
   combatRng: RngState,
   progress: RunProgress,
 ): RunState {
-  const { lootRng, inventory, ...rest } = progress;
+  const { rng, inventory, ...rest } = progress;
   return {
     ...rest,
     ...inventory,
     seed,
     morphology,
-    goldSpent: 0,
     relicId: null,
     manualIds: [],
-    pendingReforge: null,
     manualOffer: null,
     routeOffer: null,
     routeChoices: [],
     eventOffer: null,
-    shop: null,
     defeatedBy: null,
-    rng: { ...seedRngStreamStates(seed), combat: combatRng, loot: lootRng },
+    rng: { ...rng, combat: combatRng },
   };
 }

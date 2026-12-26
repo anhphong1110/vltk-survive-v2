@@ -6,13 +6,21 @@ import {
 } from "../contracts/powerCurve.ts";
 import { RING_BONUSES, type RingBonusId } from "../contracts/gear.ts";
 import type { HeroComputedStats } from "../contracts/hero.ts";
-import type { SimCombatModifiers } from "../contracts/sim.ts";
+import type { SimCombatModifiers, SimSetup } from "../contracts/sim.ts";
 import { armorMitigation } from "./damage.ts";
 import { ringDamageMultiplier } from "./gearRing.ts";
 
 export interface Loadout {
   readonly stats: HeroComputedStats;
   readonly modifiers: SimCombatModifiers;
+  readonly gear?: Pick<
+    SimSetup,
+    | "runModifiers"
+    | "shieldPct"
+    | "radiusPct"
+    | "legendaryEffectIds"
+    | "setBonusIds"
+  >;
 }
 
 function ringBonusFor(profile: PowerProfile): RingBonusId | null {
