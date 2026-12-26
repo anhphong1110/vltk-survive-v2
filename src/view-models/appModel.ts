@@ -4,7 +4,12 @@ import type { SettingsSave } from "../contracts/storage.ts";
 import type { SaveStore } from "../save/store.ts";
 import type { Run } from "../sim/run.ts";
 import { GameSaves } from "./gameSaves.ts";
-import { createHudVm, updateHudVm, type HudVm } from "./hudVm.ts";
+import {
+  createHudVm,
+  HudChangeDetector,
+  updateHudVm,
+  type HudVm,
+} from "./hudVm.ts";
 import { levelUpVm, type LevelUpVm } from "./levelUpVm.ts";
 import { pauseVm, resultVm, type PauseVm, type ResultVm } from "./resultVm.ts";
 import {
@@ -38,6 +43,7 @@ export type AppAction =
   | { readonly type: "newRun" }
   | { readonly type: "continue" }
   | { readonly type: "openSettings" }
+  | { readonly type: "openInventory" }
   | { readonly type: "chooseSect"; readonly sectId: SectId }
   | { readonly type: "pause" }
   | { readonly type: "togglePause" }
@@ -88,6 +94,7 @@ export class AppModel {
   private sects: readonly SectCardVm[] | null = null;
   private readonly saves: GameSaves;
   private readonly hud = createHudVm();
+  private readonly hudChanges = new HudChangeDetector();
   private readonly synced = { serial: 0, wave: 0, phase: "", pending: 0 };
 
   constructor(private readonly options: AppModelOptions) {
@@ -115,8 +122,7 @@ export class AppModel {
         this.chooseSect(action.sectId);
         break;
       case "openSettings":
-        this.move({ type: "openSettings" });
-        break;
+      case "openInventory":
       case "pause":
       case "togglePause":
       case "back":
@@ -174,16 +180,28 @@ export class AppModel {
   }
 
   view(stats: FrameStats): AppVm {
+    if (this.flow.screen === "run") this.refreshHud(stats);
+    return this.compose();
+  }
+
+  changedView(stats: FrameStats): AppVm | null {
+    if (!this.simulating || !this.refreshHud(stats)) return null;
+    return this.compose();
+  }
+
+  private refreshHud(stats: FrameStats): boolean {
+    updateHudVm(this.hud, {
+      run: this.options.session.run,
+      ...stats,
+      showPerf: this.settings.showPerf ?? false,
+    });
+    return this.hudChanges.changed(this.hud);
+  }
+
+  private compose(): AppVm {
     const { screen, overlay, confirm } = this.flow;
     const { run, phase } = this.options.session;
     const inRun = screen === "run";
-    if (inRun) {
-      updateHudVm(this.hud, {
-        run,
-        ...stats,
-        showPerf: this.settings.showPerf ?? false,
-      });
-    }
     const offer = inRun && overlay === null ? run.levelUpOffer : null;
     return {
       screen,
@@ -261,8 +279,9 @@ export class AppModel {
   }
 
   private restart(): void {
-    const { screen, confirm } = this.flow;
+    const { screen, overlay, confirm } = this.flow;
     if (confirm !== null || (screen !== "run" && screen !== "results")) return;
+    if (overlay !== null && overlay !== "pause") return;
     const { sandboxMode } = this.options.session;
     if (sandboxMode && this.saves.savedStage !== null) {
       this.move({ type: "ask", confirm: "replaceRun" });

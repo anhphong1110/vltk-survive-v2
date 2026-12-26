@@ -1,12 +1,11 @@
 import type { BossVm, HudVm } from "../../view-models/hudVm.ts";
+import { CoinIcon, ScrollIcon, ShieldIcon } from "../components/icons.tsx";
+import { AutoAimButton } from "./AutoAimButton.tsx";
+import { keepFocus } from "./keepFocus.ts";
 
 function percentOf(value: number, max: number): string {
   const ratio = max > 0 ? value / max : 0;
   return `${100 * Math.min(1, Math.max(0, ratio))}%`;
-}
-
-export function keepFocus(event: Event): void {
-  event.preventDefault();
 }
 
 function Meter({
@@ -14,12 +13,15 @@ function Meter({
   label,
   value,
   max,
+  trail = false,
 }: {
   kind: string;
   label: string;
   value: number;
   max: number;
+  trail?: boolean;
 }) {
+  const width = percentOf(value, max);
   return (
     <div
       class={`meter meter-${kind}`}
@@ -29,7 +31,8 @@ function Meter({
       aria-valuemax={Math.round(max)}
       aria-valuenow={Math.round(value)}
     >
-      <span style={{ width: percentOf(value, max) }} />
+      {trail && <span class="meter-trail" style={{ width }} />}
+      <span style={{ width }} />
     </div>
   );
 }
@@ -40,12 +43,19 @@ function Vitals({ hud }: { hud: Readonly<HudVm> }) {
       <div>
         ♥ {hud.hp}/{hud.maxHp}
       </div>
-      <Meter kind="hp" label="Máu" value={hud.hp} max={hud.maxHp} />
+      <Meter kind="hp" label="Máu" value={hud.hp} max={hud.maxHp} trail />
       <Meter kind="shield" label="Khiên" value={hud.shield} max={hud.maxHp} />
       <div class="hud-vitals-foot">
         <span>Cấp {hud.level}</span>
-        <span class="hud-gold">{hud.gold} vàng</span>
-        {hud.shield > 0 && <span class="hud-shield">+{hud.shield}</span>}
+        <span class="hud-gold" aria-label={`${hud.gold} vàng`}>
+          <CoinIcon />
+          {hud.gold}
+        </span>
+        {hud.shield > 0 && (
+          <span class="hud-shield">
+            <ShieldIcon />+{hud.shield}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -84,10 +94,12 @@ function BossBar({ boss }: { boss: Readonly<BossVm> }) {
 
 export function TopBar({
   hud,
+  touch,
   onPause,
   onToggleAutoAim,
 }: {
   hud: Readonly<HudVm>;
+  touch: boolean;
   onPause: () => void;
   onToggleAutoAim: () => void;
 }) {
@@ -96,39 +108,43 @@ export function TopBar({
       <div class="hud-top">
         <Vitals hud={hud} />
         <Progress hud={hud} />
-        <button
-          type="button"
-          class="hud-pause"
-          aria-label="Tạm dừng"
-          onMouseDown={keepFocus}
-          onClick={onPause}
-        >
-          ❚❚
-        </button>
+        <div class="hud-corner">
+          {!touch && (
+            <AutoAimButton autoAim={hud.autoAim} onToggle={onToggleAutoAim} />
+          )}
+          <button
+            type="button"
+            class="hud-pause"
+            aria-label="Tạm dừng"
+            onMouseDown={keepFocus}
+            onClick={onPause}
+          >
+            ❚❚
+          </button>
+        </div>
       </div>
-      <Meter
-        kind="xp"
-        label="Kinh nghiệm"
-        value={hud.xp}
-        max={hud.xpNeeded}
-      />
-      {hud.boss.visible && <BossBar boss={hud.boss} />}
-      <div class="hud-chips">
-        {hud.showPerf && (
-          <span class="hud-perf">
-            {hud.fps} FPS · {hud.drawCalls} draw
-          </span>
-        )}
-        <button
-          type="button"
-          class="hud-auto"
-          aria-pressed={hud.autoAim}
-          onMouseDown={keepFocus}
-          onClick={onToggleAutoAim}
-        >
-          Tự ngắm: {hud.autoAim ? "Bật" : "Tắt"}
-        </button>
+      <div class="hud-xp">
+        <ScrollIcon />
+        <Meter
+          kind="xp"
+          label="Kinh nghiệm"
+          value={hud.xp}
+          max={hud.xpNeeded}
+        />
       </div>
+      <div class="hud-subrow">
+        <ul class="hud-legendaries" aria-label="Đồ truyền thuyết" />
+        <div class="hud-bosses">
+          {hud.bosses.map((boss, index) => (
+            <BossBar key={index} boss={boss} />
+          ))}
+        </div>
+      </div>
+      {hud.showPerf && (
+        <span class="hud-perf">
+          {hud.fps} FPS · {hud.drawCalls} draw
+        </span>
+      )}
     </div>
   );
 }

@@ -1,12 +1,18 @@
+import type { ElementId } from "../contracts/elements.ts";
 import type { SkillVariantId } from "../contracts/skills.ts";
 import type { SkillDelivery } from "../data/schema/skillDelivery.ts";
 import type {
+  BuffModifierSpec,
   BuffSkillSpec,
   SkillEffect,
   SkillSpec,
 } from "../data/schema/skills.ts";
 
+export const COST_PREFIX = "↓";
+
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
+
+const tenth = (value: number): number => Math.round(value * 10) / 10;
 
 const degrees = (radians: number): number =>
   Math.round((radians * 180) / Math.PI);
@@ -17,7 +23,7 @@ export function skillDamage(
   multiplier = 1,
 ): number {
   const damage = spec.baseDamage + spec.damagePerLevel * (level - 1);
-  return Math.round(damage * multiplier * 10) / 10;
+  return tenth(damage * multiplier);
 }
 
 export function activeForm(spec: SkillSpec, variantId?: SkillVariantId) {
@@ -30,30 +36,62 @@ export function activeForm(spec: SkillSpec, variantId?: SkillVariantId) {
   };
 }
 
-function deliveryText(delivery: SkillDelivery): string {
+function deliveryText(
+  delivery: SkillDelivery,
+  element: ElementId,
+  hitDamage: number,
+): string[] {
   switch (delivery.kind) {
     case "chain":
-      return `Nảy ${delivery.targets} lượt, tối đa ${delivery.maxHitsPerTarget} đòn/mục tiêu`;
+      return [
+        `Nảy ${delivery.targets} lượt, tối đa ${delivery.maxHitsPerTarget} đòn/mục tiêu`,
+      ];
     case "nova":
-      return `${delivery.pulses} nhịp nổ, bán kính ${delivery.radius}`;
+      return [`${delivery.pulses} nhịp nổ, bán kính ${delivery.radius}`];
     case "zone":
-      return `Vùng ${delivery.radius}, kéo dài ${delivery.durationSeconds}s, gây sát thương mỗi ${delivery.tickSeconds}s`;
-    case "strike":
-      return `${delivery.strikes} tia sét, bán kính ${delivery.radius}`;
+      return [
+        `Vùng ${delivery.radius}, kéo dài ${delivery.durationSeconds}s, gây sát thương mỗi ${delivery.tickSeconds}s`,
+      ];
+    case "strike": {
+      const sameTarget =
+        delivery.strikes > 1 && delivery.distinctTargets === 1
+          ? " cùng 1 mục tiêu"
+          : "";
+      return [
+        `${delivery.strikes} đòn giáng${sameTarget}, bán kính ${delivery.radius}`,
+      ];
+    }
     case "orbit":
-      return `${delivery.blades} kiếm bay quanh ${delivery.durationSeconds}s, chém mỗi ${delivery.tickSeconds}s`;
+      return [
+        `${delivery.blades} kiếm bay quanh ${delivery.durationSeconds}s, chém mỗi ${delivery.tickSeconds}s`,
+      ];
     case "cone":
-      return `${delivery.hits} nhát quét, tầm ${delivery.radius}, góc ${degrees(2 * delivery.halfAngleRadians)}°`;
+      return [
+        `${delivery.hits} nhát quét, tầm ${delivery.radius}, góc ${degrees(2 * delivery.halfAngleRadians)}°`,
+      ];
     case "projectile":
-      return `${delivery.projectiles} đạn, xuyên ${delivery.pierce}`;
-    case "boomerang":
-      return `${delivery.projectiles} phi đao hồi toàn`;
-    case "dash":
-      return `${delivery.passes} lượt lướt xuyên`;
+      return [`${delivery.projectiles} đạn, xuyên ${delivery.pierce}`];
+    case "boomerang": {
+      const thrown = `${delivery.projectiles} phi đao hồi toàn`;
+      if (delivery.hoverHits === 0) return [thrown];
+      return [
+        thrown,
+        `Treo ở đỉnh ${delivery.hoverHits} đòn, mỗi ${delivery.hoverTickSeconds}s`,
+      ];
+    }
+    case "dash": {
+      const fire = element === "hoa" ? " lửa" : "";
+      const clone = `Phân thân${fire} xung ${delivery.distance} su, ${delivery.passes} lượt (hero giữ vị trí)`;
+      if (delivery.trailSeconds === 0) return [clone];
+      return [
+        clone,
+        `Vệt${fire} ${delivery.trailSeconds}s: ${tenth(hitDamage * delivery.trailDamagePct)} sát thương mỗi ${delivery.trailTickSeconds}s`,
+      ];
+    }
   }
 }
 
-function effectText(effect: SkillEffect): string {
+function effectText(effect: SkillEffect, hitDamage: number): string {
   switch (effect.kind) {
     case "stun":
       return `Choáng ${effect.seconds}s`;
@@ -64,42 +102,76 @@ function effectText(effect: SkillEffect): string {
     case "execute":
       return `Sát thương ×${effect.damageMultiplier} khi máu địch từ ${percent(effect.hpRatio)} trở xuống`;
     case "groundFire":
-      return "Để lại vùng lửa";
-    case "explosion":
-      return `Nổ khi kết thúc: ${percent(effect.damagePct)} sát thương đòn, bán kính ${effect.radius}`;
-    default:
-      return "Hiệu ứng đặc biệt";
+      return `Vùng lửa bán kính ${effect.radius}, ${effect.seconds}s: ${tenth(hitDamage * effect.damagePct)} sát thương mỗi ${effect.tickSeconds}s`;
+    case "explosion": {
+      const when = effect.trigger === "kill" ? "hạ mục tiêu" : "kết thúc";
+      return `Nổ khi ${when}: ${percent(effect.damagePct)} sát thương đòn, bán kính ${effect.radius}`;
+    }
+    case "healOnKill":
+      return `Kết liễu hồi ${percent(effect.maxHpPct)} Max HP (tối đa ${effect.maxKillsPerCast}/lần)`;
   }
 }
 
-function auraText(spec: BuffSkillSpec, level: number): string | null {
-  if (spec.auraTickSeconds === null || spec.aoeRadius === null) return null;
-  return `Hào quang bán kính ${spec.aoeRadius}: ${skillDamage(spec, level)} sát thương mỗi ${spec.auraTickSeconds}s`;
+const BUFF_STATS: readonly [string, keyof BuffModifierSpec][] = [
+  ["Sát thương", "damagePct"],
+  ["Tốc đánh", "attackSpeedPct"],
+  ["Tốc chạy", "moveSpeedPct"],
+  ["Giảm sát thương nhận", "damageReductionPct"],
+];
+
+function change(from: string | number, to: string | number): string {
+  return from === to ? `${to}` : `${from} → ${to}`;
 }
 
-export function buffDetails(spec: SkillSpec, level: number): string[] {
+function buffStat(
+  spec: BuffSkillSpec,
+  stat: keyof BuffModifierSpec,
+  level: number,
+): number {
+  return spec.modifiers[stat] + spec.modifiersPerLevel[stat] * (level - 1);
+}
+
+function auraText(
+  spec: BuffSkillSpec,
+  from: number,
+  to: number,
+): string | null {
+  if (spec.auraTickSeconds === null || spec.aoeRadius === null) return null;
+  const damage = change(skillDamage(spec, from), skillDamage(spec, to));
+  return `Hào quang bán kính ${spec.aoeRadius}: ${damage} sát thương mỗi ${spec.auraTickSeconds}s`;
+}
+
+export function buffUpgradeDetails(
+  spec: SkillSpec,
+  from: number,
+  to: number,
+): string[] {
   if (spec.kind !== "buff") return [];
-  const steps = level - 1;
-  const { modifiers, modifiersPerLevel: per } = spec;
-  const lines: [string, number][] = [
-    ["Sát thương", modifiers.damagePct + per.damagePct * steps],
-    ["Tốc đánh", modifiers.attackSpeedPct + per.attackSpeedPct * steps],
-    ["Tốc chạy", modifiers.moveSpeedPct + per.moveSpeedPct * steps],
-    [
-      "Giảm sát thương nhận",
-      modifiers.damageReductionPct + per.damageReductionPct * steps,
-    ],
-  ];
-  const details = lines
-    .filter(([, value]) => value > 0)
-    .map(([label, value]) => `${label} +${percent(value)}`);
+  const details = BUFF_STATS.filter(
+    ([, stat]) => buffStat(spec, stat, to) > 0,
+  ).map(([label, stat]) => {
+    const values = change(
+      `+${percent(buffStat(spec, stat, from))}`,
+      `+${percent(buffStat(spec, stat, to))}`,
+    );
+    return `${label} ${values}`;
+  });
   if (spec.shieldMaxHpPct > 0) {
     details.push(`Khiên ${percent(spec.shieldMaxHpPct)} máu tối đa`);
   }
-  const aura = auraText(spec, level);
+  const aura = auraText(spec, from, to);
   if (aura !== null) details.push(aura);
+  if (spec.hpCostPct > 0) {
+    details.push(
+      `${COST_PREFIX} −${percent(spec.hpCostPct)} HP hiện tại khi kích hoạt (không hạ dưới 1 HP)`,
+    );
+  }
   details.push(`Kéo dài ${spec.durationSeconds}s`);
   return details;
+}
+
+export function buffDetails(spec: SkillSpec, level: number): string[] {
+  return buffUpgradeDetails(spec, level, level);
 }
 
 export function formDetails(
@@ -109,10 +181,11 @@ export function formDetails(
 ): string[] {
   const form = activeForm(spec, variantId);
   if (form === null) return buffDetails(spec, level);
+  const damage = skillDamage(spec, level, form.damageMultiplier);
   return [
-    deliveryText(form.delivery),
-    ...form.effects.map(effectText),
-    `Sát thương ${skillDamage(spec, level, form.damageMultiplier)}`,
+    ...deliveryText(form.delivery, spec.element, damage),
+    ...form.effects.map((effect) => effectText(effect, damage)),
+    `Sát thương ${damage}`,
   ];
 }
 

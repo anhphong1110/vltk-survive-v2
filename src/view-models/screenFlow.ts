@@ -6,7 +6,7 @@ export type SessionPhase =
   | "defeat";
 
 export type Screen = "title" | "sectSelect" | "settings" | "run" | "results";
-export type Overlay = "pause" | "settings";
+export type Overlay = "pause" | "settings" | "inventory";
 export type ConfirmKind = "replaceRun" | "restart" | "abandon";
 
 export interface FlowState {
@@ -18,6 +18,7 @@ export interface FlowState {
 export type FlowEvent =
   | { readonly type: "goTo"; readonly screen: Screen }
   | { readonly type: "openSettings" }
+  | { readonly type: "openInventory" }
   | { readonly type: "pause" }
   | { readonly type: "togglePause" }
   | { readonly type: "back" }
@@ -29,8 +30,8 @@ export function flowAt(screen: Screen): FlowState {
 
 function back(state: FlowState): FlowState {
   if (state.confirm !== null) return { ...state, confirm: null };
-  if (state.overlay === "settings") return { ...state, overlay: "pause" };
   if (state.overlay === "pause") return { ...state, overlay: null };
+  if (state.overlay !== null) return { ...state, overlay: "pause" };
   if (state.screen === "run") return { ...state, overlay: "pause" };
   if (state.screen === "settings" || state.screen === "sectSelect") {
     return flowAt("title");
@@ -40,7 +41,7 @@ function back(state: FlowState): FlowState {
 
 function togglePause(state: FlowState): FlowState {
   if (state.screen !== "run" || state.confirm !== null) return state;
-  if (state.overlay === "settings") return state;
+  if (state.overlay !== null && state.overlay !== "pause") return state;
   return { ...state, overlay: state.overlay === null ? "pause" : null };
 }
 
@@ -52,6 +53,10 @@ export function nextFlow(state: FlowState, event: FlowEvent): FlowState {
       if (state.screen === "title") return flowAt("settings");
       return state.overlay === "pause"
         ? { ...state, overlay: "settings" }
+        : state;
+    case "openInventory":
+      return state.overlay === "pause"
+        ? { ...state, overlay: "inventory" }
         : state;
     case "pause":
       return state.screen === "run" && state.overlay === null

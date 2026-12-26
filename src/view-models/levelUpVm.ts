@@ -1,6 +1,8 @@
+import type { ElementId } from "../contracts/elements.ts";
 import type { HeroState } from "../contracts/hero.ts";
 import type { LevelUpOption } from "../contracts/run.ts";
 import {
+  SECT_SPECS,
   SKILL_VARIANT_LEVEL,
   type SkillId,
   type SkillTag,
@@ -8,16 +10,16 @@ import {
 } from "../contracts/skills.ts";
 import type { SkillSpec } from "../data/schema/skills.ts";
 import {
+  SKILL_CATALOG,
   TAG_NAMES,
+  skillElement,
   skillGlyph,
-  skillName,
-  skillSpec,
   variantLetter,
-  variantSpec,
+  type SkillCatalog,
 } from "./labels.ts";
 import {
   activeForm,
-  buffDetails,
+  buffUpgradeDetails,
   formDetails,
   skillDamage,
   skillDetails,
@@ -26,6 +28,7 @@ import {
 export interface LevelUpCardVm {
   readonly key: string;
   readonly kind: LevelUpOption["kind"];
+  readonly elementId: ElementId;
   readonly name: string;
   readonly glyph: string;
   readonly levels: string;
@@ -49,22 +52,30 @@ function upgradeDetails(
   fromLevel: number,
   variantId?: SkillVariantId,
 ): string[] {
-  if (spec.kind === "buff") return buffDetails(spec, fromLevel + 1);
+  if (spec.kind === "buff") {
+    return buffUpgradeDetails(spec, fromLevel, fromLevel + 1);
+  }
   const multiplier = activeForm(spec, variantId)?.damageMultiplier;
   return [
     `Sát thương ${skillDamage(spec, fromLevel, multiplier)} → ${skillDamage(spec, fromLevel + 1, multiplier)}`,
   ];
 }
 
-function currentVariant(hero: HeroState, skillId: SkillId) {
+function currentVariant(
+  hero: HeroState,
+  skillId: SkillId,
+  catalog: SkillCatalog,
+) {
   const learned = hero.activeSkills.find((skill) => skill.skillId === skillId);
-  return learned?.variantId ? variantSpec(learned.variantId) : null;
+  return learned?.variantId ? catalog.variant(learned.variantId) : null;
 }
 
 function variantCard(
+  hero: HeroState,
   option: Extract<LevelUpOption, { kind: "variant" }>,
+  catalog: SkillCatalog,
 ): LevelUpCardVm {
-  const found = variantSpec(option.variantId);
+  const found = catalog.variant(option.variantId);
   const letter = variantLetter(option.variantId);
   const name = found?.variant.name ?? option.variantId;
   const details = found
@@ -73,6 +84,7 @@ function variantCard(
   return {
     key: option.variantId,
     kind: "variant",
+    elementId: found?.spec.element ?? SECT_SPECS[hero.sectId].element,
     name,
     glyph: skillGlyph(name),
     levels: `${found?.spec.name ?? ""} · Cấp 3 → ${SKILL_VARIANT_LEVEL}`,
@@ -85,14 +97,21 @@ function variantCard(
 export function levelUpCard(
   hero: HeroState,
   option: LevelUpOption,
+  catalog: SkillCatalog = SKILL_CATALOG,
 ): LevelUpCardVm {
-  if (option.kind === "variant") return variantCard(option);
+  if (option.kind === "variant") return variantCard(hero, option, catalog);
   const { skillId } = option;
-  const spec = skillSpec(skillId);
-  const name = skillName(skillId);
-  const variant = currentVariant(hero, skillId);
+  const spec = catalog.spec(skillId);
+  const name = catalog.name(skillId);
+  const variant = currentVariant(hero, skillId, catalog);
   const tags = tagNames(variant?.variant.tags ?? spec?.tags ?? []);
-  const base = { kind: option.kind, glyph: skillGlyph(name), name, tags };
+  const base = {
+    kind: option.kind,
+    elementId: spec?.element ?? skillElement(skillId),
+    glyph: skillGlyph(name),
+    name,
+    tags,
+  };
   if (option.kind === "learn") {
     return {
       ...base,

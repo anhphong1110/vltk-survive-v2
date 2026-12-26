@@ -4,7 +4,8 @@ import type {
   HudVm,
   SkillSlotVm,
 } from "../../view-models/hudVm.ts";
-import { keepFocus } from "./TopBar.tsx";
+import { AutoAimButton } from "./AutoAimButton.tsx";
+import { pointerAction } from "./keepFocus.ts";
 
 export interface ActionHandlers {
   readonly onDash: () => void;
@@ -25,26 +26,17 @@ function SkillIndicator({ slot }: { slot: Readonly<SkillSlotVm> }) {
     return <li class="hud-skill empty">—</li>;
   }
   return (
-    <li class="hud-skill" title={slot.name} aria-label={slot.name}>
+    <li
+      class={`hud-skill element-${slot.elementId}`}
+      title={slot.name}
+      aria-label={slot.name}
+    >
       <span>{slot.glyph}</span>
       <small class="skill-level">{slot.level}</small>
       {slot.variant && <small class="skill-variant">{slot.variant}</small>}
       <Cooldown cooldown={slot} />
     </li>
   );
-}
-
-function pointerAction(action: () => void) {
-  return {
-    onPointerDown: (event: PointerEvent) => {
-      event.preventDefault();
-      action();
-    },
-    onClick: (event: MouseEvent) => {
-      if (event.detail === 0) action();
-    },
-    onMouseDown: keepFocus,
-  };
 }
 
 function BuffButton({
@@ -59,11 +51,14 @@ function BuffButton({
   return (
     <button
       type="button"
-      class={`hud-buff${slot.activeSeconds > 0 ? " running" : ""}`}
+      class={`hud-buff element-${slot.elementId}`}
       disabled={slot.skillId === null}
       aria-label={slot.name || "Buff trống"}
       {...pointerAction(onPress)}
     >
+      {slot.activeSeconds > 0 && (
+        <span class="buff-arc" style={{ "--active": slot.activeRatio }} />
+      )}
       <span>{slot.glyph || "—"}</span>
       {keyName && <kbd>{keyName}</kbd>}
       <Cooldown cooldown={slot} />
@@ -76,7 +71,12 @@ export function ActionBar({
   touch,
   onDash,
   onBuff,
-}: ActionHandlers & { hud: Readonly<HudVm>; touch: boolean }) {
+  onToggleAutoAim,
+}: ActionHandlers & {
+  hud: Readonly<HudVm>;
+  touch: boolean;
+  onToggleAutoAim: () => void;
+}) {
   const [first, second] = hud.buffs;
   return (
     <div class={`hud-actions ${touch ? "touch" : "desktop"}`}>
@@ -105,6 +105,9 @@ export function ActionBar({
           {!touch && <kbd>Space</kbd>}
           <Cooldown cooldown={hud.dash} />
         </button>
+        {touch && (
+          <AutoAimButton autoAim={hud.autoAim} onToggle={onToggleAutoAim} />
+        )}
       </div>
     </div>
   );

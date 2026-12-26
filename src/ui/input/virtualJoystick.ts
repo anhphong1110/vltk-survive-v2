@@ -1,25 +1,51 @@
-import { joystickVector, type ScreenVector } from "./inputMath.ts";
+import {
+  joystickVector,
+  type ScreenVector,
+  type SurfaceRect,
+} from "./inputMath.ts";
 
-export const JOYSTICK_RADIUS_PX = 56;
-export const JOYSTICK_DEAD_ZONE = 0.15;
+export const JOYSTICK_CENTER_PX = 56;
+export const JOYSTICK_BASE_PX = 112;
+export const JOYSTICK_COMPACT_BASE_PX = 88;
+export const JOYSTICK_KNOB_PX = 44;
+export const JOYSTICK_DEAD_ZONE_PX = 6;
+
+export interface JoystickAnchor {
+  readonly x: number;
+  readonly y: number;
+  readonly travel: number;
+}
 
 export interface JoystickState {
+  shown: boolean;
   active: boolean;
-  originX: number;
-  originY: number;
-  knobX: number;
-  knobY: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+export function joystickTravel(baseSize: number): number {
+  return (baseSize - JOYSTICK_KNOB_PX) / 2;
+}
+
+export function defaultJoystickAnchor(rect: SurfaceRect): JoystickAnchor {
+  const compact = rect.height < 360 && rect.width < 400;
+  const size = compact ? JOYSTICK_COMPACT_BASE_PX : JOYSTICK_BASE_PX;
+  return {
+    x: rect.left + JOYSTICK_CENTER_PX,
+    y: rect.top + rect.height - JOYSTICK_CENTER_PX,
+    travel: joystickTravel(size),
+  };
 }
 
 export class VirtualJoystick {
   readonly vector: ScreenVector = { right: 0, up: 0 };
   private readonly state: JoystickState = {
+    shown: false,
     active: false,
-    originX: 0,
-    originY: 0,
-    knobX: 0,
-    knobY: 0,
+    offsetX: 0,
+    offsetY: 0,
   };
+  private anchor: JoystickAnchor = { x: 0, y: 0, travel: 1 };
   private pointerId: number | null = null;
 
   constructor(
@@ -34,31 +60,42 @@ export class VirtualJoystick {
     return this.pointerId === pointerId;
   }
 
-  press(pointerId: number, x: number, y: number): void {
+  setShown(shown: boolean): void {
+    if (this.state.shown === shown) return;
+    this.state.shown = shown;
+    this.publish();
+  }
+
+  press(
+    pointerId: number,
+    anchor: JoystickAnchor,
+    x: number,
+    y: number,
+  ): void {
     this.pointerId = pointerId;
-    this.state.originX = x;
-    this.state.originY = y;
+    this.anchor = anchor;
     this.drag(x, y);
   }
 
   drag(x: number, y: number): void {
-    const { state } = this;
-    const dx = x - state.originX;
-    const dy = y - state.originY;
+    const { anchor, state } = this;
+    const dx = x - anchor.x;
+    const dy = y - anchor.y;
     const reach = Math.hypot(dx, dy);
-    const scale = reach > JOYSTICK_RADIUS_PX ? JOYSTICK_RADIUS_PX / reach : 1;
-    state.knobX = state.originX + dx * scale;
-    state.knobY = state.originY + dy * scale;
+    const scale = reach > anchor.travel ? anchor.travel / reach : 1;
+    state.offsetX = dx * scale;
+    state.offsetY = dy * scale;
     joystickVector(
-      state.originX,
-      state.originY,
+      anchor.x,
+      anchor.y,
       x,
       y,
-      JOYSTICK_RADIUS_PX,
-      JOYSTICK_DEAD_ZONE,
+      anchor.travel,
+      JOYSTICK_DEAD_ZONE_PX / anchor.travel,
       this.vector,
     );
-    this.publish(true);
+    state.active = true;
+    this.publish();
   }
 
   release(): void {
@@ -66,11 +103,13 @@ export class VirtualJoystick {
     this.pointerId = null;
     this.vector.right = 0;
     this.vector.up = 0;
-    this.publish(false);
+    this.state.active = false;
+    this.state.offsetX = 0;
+    this.state.offsetY = 0;
+    this.publish();
   }
 
-  private publish(active: boolean): void {
-    this.state.active = active;
+  private publish(): void {
     this.onChange?.(this.state);
   }
 }

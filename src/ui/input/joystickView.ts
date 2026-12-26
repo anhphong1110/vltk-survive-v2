@@ -1,7 +1,12 @@
-import type { JoystickState } from "./virtualJoystick.ts";
+import {
+  joystickTravel,
+  type JoystickAnchor,
+  type JoystickState,
+} from "./virtualJoystick.ts";
 
 export interface JoystickView {
   render(state: Readonly<JoystickState>): void;
+  anchor(): JoystickAnchor | null;
   dispose(): void;
 }
 
@@ -12,20 +17,25 @@ function createPart(className: string): HTMLDivElement {
   return part;
 }
 
-function moveTo(part: HTMLDivElement, x: number, y: number): void {
-  part.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-}
-
 export function createJoystickView(parent: HTMLElement): JoystickView {
   const base = createPart("joystick-base");
   const knob = createPart("joystick-knob");
   parent.append(base, knob);
   return {
     render(state) {
-      base.hidden = !state.active;
-      knob.hidden = !state.active;
-      moveTo(base, state.originX, state.originY);
-      moveTo(knob, state.knobX, state.knobY);
+      const visible = state.shown || state.active;
+      base.hidden = !visible;
+      knob.hidden = !visible;
+      knob.style.transform = `translate(${state.offsetX}px, ${state.offsetY}px)`;
+    },
+    anchor() {
+      if (base.hidden) return null;
+      const rect = base.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2,
+        y: rect.top + rect.height / 2,
+        travel: joystickTravel(rect.width),
+      };
     },
     dispose() {
       base.remove();

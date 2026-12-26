@@ -24,7 +24,7 @@ function Volume({
   return (
     <label class="setting slider">
       <span>
-        {label} <output>{percent}</output>
+        {label} <output>{percent}%</output>
       </span>
       <input
         type="range"
@@ -84,7 +84,7 @@ export function SettingsScreen({ vm, dispatch }: ScreenViewProps) {
         onChange={(sfxVolume) => change(dispatch, { sfxVolume })}
       />
       <label class="setting">
-        <span>Cường độ VFX</span>
+        <span>Chất lượng đồ họa</span>
         <select
           value={settings.graphicsQuality}
           onChange={(event) =>

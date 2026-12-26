@@ -30,6 +30,12 @@ export function PauseScreen({ vm, dispatch }: ScreenViewProps) {
         >
           Tiếp tục
         </button>
+        <button
+          type="button"
+          onClick={() => dispatch({ type: "openInventory" })}
+        >
+          Túi đồ
+        </button>
         <button type="button" onClick={() => dispatch({ type: "openSettings" })}>
           Cài đặt
         </button>

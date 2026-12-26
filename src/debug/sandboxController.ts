@@ -100,6 +100,7 @@ export class SandboxController implements FrameProbe {
     this.godMode = enabled;
     if (enabled) this.shieldHero();
     else this.unshieldHero();
+    this.shell.refresh();
     this.onChange();
   }
 
@@ -109,6 +110,7 @@ export class SandboxController implements FrameProbe {
     session.markSandbox();
     const { hero } = session.sim.snapshot;
     hero.hp = hero.maxHp;
+    this.shell.refresh();
     this.onChange();
   }
 

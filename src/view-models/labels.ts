@@ -1,5 +1,12 @@
-import type { SectId, SkillId, SkillTag } from "../contracts/skills.ts";
-import type { SkillVariantId } from "../contracts/skills.ts";
+import {
+  SECTS,
+  SECT_SPECS,
+  type SectId,
+  type SkillId,
+  type SkillTag,
+  type SkillVariantId,
+} from "../contracts/skills.ts";
+import type { ElementId } from "../contracts/elements.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import { zoneOfWave, type ZoneId } from "../contracts/waves.ts";
 import { B12_BOSSES } from "../data/bosses/b12.ts";
@@ -36,8 +43,35 @@ export const TAG_NAMES: Readonly<Record<SkillTag, string>> = {
   element: "Nguyên tố",
 };
 
-const SKILL_SPECS: ReadonlyMap<SkillId, SkillSpec> = new Map(
-  HUYEN_LOI_SKILL_SPECS.map((spec) => [spec.id, spec]),
+export function createSkillCatalog(specs: readonly SkillSpec[]) {
+  const byId = new Map(specs.map((spec) => [spec.id, spec]));
+  const variants = new Map(
+    specs.flatMap((spec) =>
+      spec.kind === "active"
+        ? spec.variants.map(
+            (variant) => [variant.id, { spec, variant }] as const,
+          )
+        : [],
+    ),
+  );
+  return {
+    spec: (skillId: SkillId) => byId.get(skillId),
+    name: (skillId: SkillId): string => byId.get(skillId)?.name ?? skillId,
+    variant: (variantId: SkillVariantId) => variants.get(variantId) ?? null,
+  };
+}
+
+export type SkillCatalog = ReturnType<typeof createSkillCatalog>;
+
+export const SKILL_CATALOG = createSkillCatalog(HUYEN_LOI_SKILL_SPECS);
+
+const SKILL_ELEMENTS: ReadonlyMap<SkillId, ElementId> = new Map(
+  SECTS.flatMap((sectId) => {
+    const sect = SECT_SPECS[sectId];
+    return [...sect.activeSkills, ...sect.buffSkills].map(
+      (skillId) => [skillId, sect.element] as const,
+    );
+  }),
 );
 
 const HOSTILE_NAMES: ReadonlyMap<string, string> = new Map(
@@ -49,20 +83,19 @@ export function zoneName(wave: number): string {
 }
 
 export function skillSpec(skillId: SkillId): SkillSpec | undefined {
-  return SKILL_SPECS.get(skillId);
+  return SKILL_CATALOG.spec(skillId);
 }
 
 export function skillName(skillId: SkillId): string {
-  return SKILL_SPECS.get(skillId)?.name ?? skillId;
+  return SKILL_CATALOG.name(skillId);
 }
 
 export function variantSpec(variantId: SkillVariantId) {
-  for (const spec of SKILL_SPECS.values()) {
-    if (spec.kind !== "active") continue;
-    const variant = spec.variants.find((entry) => entry.id === variantId);
-    if (variant !== undefined) return { spec, variant };
-  }
-  return null;
+  return SKILL_CATALOG.variant(variantId);
+}
+
+export function skillElement(skillId: SkillId): ElementId {
+  return SKILL_ELEMENTS.get(skillId)!;
 }
 
 export function variantLetter(variantId: SkillVariantId): "A" | "B" {

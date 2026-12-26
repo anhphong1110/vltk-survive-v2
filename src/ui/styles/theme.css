@@ -9,14 +9,55 @@
   --shield: #80dcff;
   --xp: #4de3c1;
   --danger: #ff1f5a;
-  --tho: #d4b0ff;
+  --kim: #fce39a;
+  --moc: #82e6a3;
+  --thuy: #80dcff;
   --hoa: #ff946f;
+  --tho: #d4b0ff;
   --gold: #f2c45a;
   --title-font: Georgia, "Times New Roman", serif;
-  --safe-top: calc(env(safe-area-inset-top, 0px) + 8px);
-  --safe-right: calc(env(safe-area-inset-right, 0px) + 8px);
-  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
-  --safe-left: calc(env(safe-area-inset-left, 0px) + 8px);
+  --edge: 12px;
+  --safe-top: calc(env(safe-area-inset-top, 0px) + var(--edge));
+  --safe-right: calc(env(safe-area-inset-right, 0px) + var(--edge));
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--edge));
+  --safe-left: calc(env(safe-area-inset-left, 0px) + var(--edge));
+}
+
+@media (orientation: landscape) {
+  :root {
+    --edge: 8px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  :root {
+    --edge: 24px;
+  }
+}
+
+.element-kim {
+  --element: var(--kim);
+  --element-core: #fff9dd;
+}
+
+.element-moc {
+  --element: var(--moc);
+  --element-core: #daffcf;
+}
+
+.element-thuy {
+  --element: var(--thuy);
+  --element-core: #e0faff;
+}
+
+.element-hoa {
+  --element: var(--hoa);
+  --element-core: #ffe4a3;
+}
+
+.element-tho {
+  --element: var(--tho);
+  --element-core: #f6eaff;
 }
 
 html,
@@ -34,7 +75,7 @@ body {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  font: 14px/1.35 system-ui, sans-serif;
+  font: 16px/1.5 system-ui, "Segoe UI", sans-serif;
   color: var(--text);
 }
 
@@ -90,15 +131,23 @@ body {
   outline-offset: 2px;
 }
 
+.app-ui .icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
 .app-ui.reduced-motion *,
-.app-ui.reduced-motion *::before {
+.app-ui.reduced-motion *::before,
+.app-ui.reduced-motion *::after {
   animation: none !important;
   transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .app-ui *,
-  .app-ui *::before {
+  .app-ui *::before,
+  .app-ui *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -106,15 +155,16 @@ body {
 
 .joystick-base,
 .joystick-knob {
-  position: absolute;
-  top: 0;
-  left: 0;
+  position: fixed;
+  box-sizing: border-box;
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
 }
 
 .joystick-base {
+  left: env(safe-area-inset-left, 0px);
+  bottom: env(safe-area-inset-bottom, 0px);
   width: 112px;
   height: 112px;
   border: 2px solid #f0e7d366;
@@ -122,7 +172,18 @@ body {
 }
 
 .joystick-knob {
-  width: 48px;
-  height: 48px;
+  left: calc(env(safe-area-inset-left, 0px) + 34px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 34px);
+  width: 44px;
+  height: 44px;
   background: #f0e7d3aa;
+}
+
+@media (max-height: 359px) and (max-width: 399px) {
+  .joystick-base {
+    left: calc(env(safe-area-inset-left, 0px) + 12px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+    width: 88px;
+    height: 88px;
+  }
 }

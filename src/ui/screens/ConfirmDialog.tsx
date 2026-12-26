@@ -9,6 +9,12 @@ const MESSAGES: Readonly<Record<ConfirmKind, string>> = {
     "Về Title? Tiến độ trong ải hiện tại sẽ mất, Tiếp tục sẽ chơi lại từ đầu ải.",
 };
 
+const ACTIONS: Readonly<Record<ConfirmKind, string>> = {
+  replaceRun: "Thay ván",
+  restart: "Chơi lại",
+  abandon: "Về Title",
+};
+
 export function ConfirmDialog({ vm, dispatch }: ScreenViewProps) {
   if (!vm.confirm) return null;
   return (
@@ -22,8 +28,12 @@ export function ConfirmDialog({ vm, dispatch }: ScreenViewProps) {
         >
           Hủy
         </button>
-        <button type="button" onClick={() => dispatch({ type: "confirm" })}>
-          Đồng ý
+        <button
+          type="button"
+          class="confirm-action"
+          onClick={() => dispatch({ type: "confirm" })}
+        >
+          {ACTIONS[vm.confirm]}
         </button>
       </div>
     </Screen>
