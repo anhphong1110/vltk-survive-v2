@@ -6,10 +6,12 @@ import {
   type HistorySave,
   type MetaSave,
   type RunHistoryEntry,
+  type RunState,
   type SaveDataBySlot,
   type SaveSlot,
   type SettingsSave,
 } from "../contracts/index.ts";
+import { emptyJourney } from "../rules/journey.ts";
 import {
   isEquippedGear,
   isGearDefId,
@@ -173,6 +175,21 @@ const historyCodec: SlotCodec<HistorySave, HistorySave> = {
   fallback: defaultHistory,
 };
 
+function withJourneyDefaults(value: unknown): RunState | null {
+  if (!isRecord(value)) return null;
+  const { pendingRest, seenEvents, eventLevels, boons, freeUpgrades } =
+    emptyJourney();
+  const repaired = {
+    pendingRest,
+    seenEvents,
+    eventLevels,
+    boons,
+    freeUpgrades,
+    ...value,
+  };
+  return isRunState(repaired) ? repaired : null;
+}
+
 export interface FallbackBySlot {
   readonly meta: MetaSave;
   readonly settings: SettingsSave;
@@ -195,7 +212,7 @@ export const SLOT_CODECS: SlotCodecs = {
   history: historyCodec,
   runInProgress: {
     isValid: isRunState,
-    repair: () => null,
+    repair: withJourneyDefaults,
     fallback: () => null,
   },
 };

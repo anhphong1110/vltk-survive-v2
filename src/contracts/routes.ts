@@ -27,6 +27,11 @@ export const ROUTE_FORKS: readonly RouteForkSpec[] = [
 
 export type RouteBranchIndex = 0 | 1;
 
+export const REST_CHOICES = ["recover", "meditate"] as const;
+export type RestChoice = (typeof REST_CHOICES)[number];
+
+export const MEDITATE_MAX_HP_PCT = 0.05;
+
 export interface RouteBranch {
   readonly morphology: DensityMorphology;
   readonly nodeTypes: readonly RouteNodeType[];

@@ -122,6 +122,21 @@ function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
   );
 }
 
+export function ItemFacts({ item }: { item: ItemDetailVm }) {
+  return (
+    <>
+      {item.legendary && <LegendaryBlock block={item.legendary} />}
+      {item.duplicate && <p class="tip-warning">⚠ {item.duplicate}</p>}
+      <Stats item={item} />
+      <Sockets item={item} />
+      {item.set && <SetStatus set={item.set} />}
+      <p class="tip-muted">
+        Bán lại: {item.resale} vàng ({percentText(GEAR_SELL_RATE)})
+      </p>
+    </>
+  );
+}
+
 export function ItemTooltip({
   item,
   pinned,
@@ -170,14 +185,7 @@ export function ItemTooltip({
           ✕
         </button>
       </header>
-      {item.legendary && <LegendaryBlock block={item.legendary} />}
-      {item.duplicate && <p class="tip-warning">⚠ {item.duplicate}</p>}
-      <Stats item={item} />
-      <Sockets item={item} />
-      {item.set && <SetStatus set={item.set} />}
-      <p class="tip-muted">
-        Bán lại: {item.resale} vàng ({percentText(GEAR_SELL_RATE)})
-      </p>
+      <ItemFacts item={item} />
       {children}
     </div>
   );

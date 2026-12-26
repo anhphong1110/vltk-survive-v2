@@ -2,6 +2,7 @@ import {
   BOSSES,
   DENSITY_MORPHOLOGIES,
   EVENTS,
+  GEAR_SLOTS,
   POTIONS,
   ROUTE_NODE_TYPES,
   RUN_PHASES,
@@ -9,6 +10,7 @@ import {
   type BossId,
   type EventOffer,
   type ForgeCounters,
+  type FreeUpgrades,
   type HeroState,
   type LevelUpOffer,
   type LevelUpOption,
@@ -16,6 +18,7 @@ import {
   type RouteBranch,
   type RouteChoice,
   type RouteOffer,
+  type RunBoons,
   type RunState,
   type ShopOffer,
   type ShopState,
@@ -92,6 +95,7 @@ const isLevelUpOffer = shape<LevelUpOffer>({
     "manual",
     "pathMap",
     "event",
+    "rest",
     "shop",
     "forge",
   ]),
@@ -128,6 +132,16 @@ const isRouteChoice = shape<RouteChoice>({
 const isEventOffer = shape<EventOffer>({
   eventId: isEventId,
   optionCount: isCount,
+});
+
+const isRunBoons = shape<RunBoons>({
+  maxHp: isFiniteNumber,
+  maxHpPct: isFiniteNumber,
+});
+
+const isFreeUpgrades = shape<FreeUpgrades>({
+  potions: recordOf(POTIONS, isCount),
+  enhance: recordOf(GEAR_SLOTS, isCount),
 });
 
 const isForgeCounters = shape<ForgeCounters>({
@@ -168,6 +182,11 @@ export const isRunState = shape<RunState>({
   routeOffer: nullable(isRouteOffer),
   routeChoices: arrayOf(isRouteChoice),
   eventOffer: nullable(isEventOffer),
+  pendingRest: isBoolean,
+  seenEvents: arrayOf(isEventId),
+  eventLevels: isCount,
+  boons: isRunBoons,
+  freeUpgrades: isFreeUpgrades,
   shop: nullable(isShopState),
   waveResults: arrayOf(isWaveResult),
   defeatedBy: nullable(isHostileKindId),

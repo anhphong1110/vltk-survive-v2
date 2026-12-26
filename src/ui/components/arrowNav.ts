@@ -22,3 +22,11 @@ export function moveArrowFocus(event: KeyboardEvent, selector: string): void {
   const next = current < 0 ? 0 : (current + step + items.length) % items.length;
   items[next]!.focus();
 }
+
+export function moveChoiceFocus(event: KeyboardEvent, selector: string): void {
+  if (event.repeat && (event.code === "Space" || event.code === "Enter")) {
+    event.preventDefault();
+    return;
+  }
+  moveArrowFocus(event, selector);
+}

@@ -1,13 +1,16 @@
 import { render } from "preact";
 import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import { EventModal } from "../components/EventModal.tsx";
 import { GearToast } from "../components/GearToast.tsx";
 import { createLeaveAnimator } from "../components/leaveAnimator.ts";
+import { RestModal } from "../components/RestModal.tsx";
 import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { ForgeScreen } from "./Forge.tsx";
 import { InventoryScreen } from "./InventoryScreen.tsx";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
+import { PathMapScreen } from "./PathMap.tsx";
 import { PauseScreen } from "./PauseScreen.tsx";
 import { ResultScreen } from "./ResultScreen.tsx";
 import { SectSelectScreen } from "./SectSelectScreen.tsx";
@@ -46,7 +49,10 @@ export function AppRoot({
             vm.confirm !== null ||
             vm.levelUp !== null ||
             vm.shop !== null ||
-            vm.forge !== null
+            vm.forge !== null ||
+            vm.pathMap !== null ||
+            vm.event !== null ||
+            vm.rest !== null
           }
           onPause={() => dispatch({ type: "pause" })}
           onToggleAutoAim={actions.toggleAutoAim}
@@ -69,6 +75,9 @@ export function AppRoot({
           {vm.screen === "sectSelect" && <SectSelectScreen {...props} />}
           {vm.levelUp && <LevelUpScreen {...props} />}
           <div inert={vm.overlay !== null}>
+            {vm.pathMap && <PathMapScreen {...props} />}
+            {vm.event && <EventModal {...props} />}
+            {vm.rest && <RestModal {...props} />}
             {vm.shop && <ShopScreen {...props} />}
             {vm.forge && <ForgeScreen {...props} />}
           </div>

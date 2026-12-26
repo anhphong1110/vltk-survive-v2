@@ -4,12 +4,14 @@ import type {
   LevelUpOffer,
   PendingReforge,
   RunInventory,
+  RunJourney,
   RunPhase,
   RunState,
   ShopState,
   WaveResult,
 } from "../../contracts/run.ts";
 import type { WaveMorphology } from "../../contracts/waves.ts";
+import { LAUNCH_PHASES } from "../../rules/actions.ts";
 
 export interface RunProgress {
   readonly phase: RunPhase;
@@ -25,11 +27,15 @@ export interface RunProgress {
   readonly waveResults: readonly WaveResult[];
   readonly rng: RngStreamStates;
   readonly inventory: RunInventory;
+  readonly journey: RunJourney;
 }
 
 const RESUMABLE_PHASES: readonly RunPhase[] = [
   "combat",
   "levelUp",
+  "pathMap",
+  "event",
+  "rest",
   "shop",
   "forge",
 ];
@@ -44,6 +50,17 @@ export function assertResumable(state: RunState, waveCount: number): void {
   if (state.phase === "levelUp" && state.levelUpOffer === null) {
     throw new RangeError("Cannot resume a level-up without its offer");
   }
+  const destination =
+    state.phase === "levelUp" ? state.levelUpOffer!.resumePhase : state.phase;
+  if (state.pendingRest && LAUNCH_PHASES.includes(destination)) {
+    throw new RangeError("Cannot resume the camp while a rest is pending");
+  }
+  if (state.phase === "pathMap" && state.routeOffer === null) {
+    throw new RangeError("Cannot resume a fork without its offer");
+  }
+  if (state.phase === "event" && state.eventOffer === null) {
+    throw new RangeError("Cannot resume an event without its offer");
+  }
 }
 
 export function toRunState(
@@ -52,18 +69,15 @@ export function toRunState(
   combatRng: RngState,
   progress: RunProgress,
 ): RunState {
-  const { rng, inventory, ...rest } = progress;
+  const { rng, inventory, journey, ...rest } = progress;
   return {
     ...rest,
     ...inventory,
+    ...journey,
     seed,
     morphology,
     relicId: null,
-    manualIds: [],
     manualOffer: null,
-    routeOffer: null,
-    routeChoices: [],
-    eventOffer: null,
     defeatedBy: null,
     rng: { ...rng, combat: combatRng },
   };

@@ -31,6 +31,7 @@ import {
 import {
   elementChangeCost,
   enhanceBonusPct,
+  enhanceStepCost,
   quoteElementChange,
   quoteEnhance,
   quoteReforge,
@@ -54,8 +55,11 @@ export function canEnhanceSlot(
   if (blocked) return blocked;
   const level = state.slotEnhance[slot];
   const next = ENHANCE_STEPS.find((step) => step.level === level + 1);
-  const quote = quoteEnhance(level, zoneOfWave(state.wave), state.gold);
-  if (!quote.ok) return refuse(quote.reason, next?.cost);
+  const free = state.freeUpgrades.enhance[slot];
+  const quote = quoteEnhance(level, zoneOfWave(state.wave), state.gold, free);
+  if (!quote.ok) {
+    return refuse(quote.reason, enhanceStepCost(level, free) ?? undefined);
+  }
   return { ...quote, nextLevel: next!.level };
 }
 
@@ -96,16 +100,20 @@ export function previewEnhanceSlot(
   const currentLevel = state.slotEnhance[slot];
   const next = ENHANCE_STEPS.find((step) => step.level === currentLevel + 1);
   const check = canEnhanceSlot(state, slot);
+  const cost =
+    next === undefined
+      ? null
+      : enhanceStepCost(currentLevel, state.freeUpgrades.enhance[slot]);
   return {
     slot,
     currentLevel,
     nextLevel: next?.level ?? null,
     currentBonusPct: enhanceBonusPct(currentLevel),
     nextBonusPct: next ? enhanceBonusPct(next.level) : null,
-    cost: next?.cost ?? null,
+    cost,
     activatesResonance: next?.level === MAX_ENHANCE_LEVEL,
     resonance: MAX_ENHANCE_RESONANCE[slot],
-    canAfford: next !== undefined && state.gold >= next.cost,
+    canAfford: cost !== null && state.gold >= cost,
     reason: check.ok ? null : check.reason,
   };
 }

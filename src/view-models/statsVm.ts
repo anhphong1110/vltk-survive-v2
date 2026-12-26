@@ -3,7 +3,8 @@ import {
   type GearInstance,
   type RingBonusId,
 } from "../contracts/gear.ts";
-import type { RunInventory } from "../contracts/run.ts";
+import type { ManualId } from "../contracts/index.ts";
+import type { RunBoons, RunInventory, RunJourney } from "../contracts/run.ts";
 import { STATS, type StatId, type StatLine } from "../contracts/stats.ts";
 import {
   aggregateGearBonuses,
@@ -15,6 +16,7 @@ import {
   setBonusIdsFor,
 } from "../data/gear/aggregate.ts";
 import { LEGENDARY_SPECS_BY_ID } from "../data/gear/legendaries.ts";
+import { MANUAL_SPECS } from "../data/gear/manuals.ts";
 import { POTION_CATALOG } from "../data/gear/potions.ts";
 import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
 import {
@@ -23,6 +25,7 @@ import {
   slotResonanceInfo,
 } from "../rules/gearInventory.ts";
 import { ringDamageMultiplier } from "../rules/gearRing.ts";
+import { boostedMaxHp } from "../rules/journey.ts";
 import { RUN_BASE_STATS } from "../sim/run/heroStart.ts";
 import { effectText, resonanceText } from "./effectText.ts";
 import {
@@ -41,9 +44,14 @@ export type StatSourceId =
   | "enhance"
   | "gems"
   | "set"
+  | "manual"
   | "ring"
   | "potions"
-  | "legendary";
+  | "legendary"
+  | "boons";
+
+export type StatsJourney = Pick<RunJourney, "manualIds" | "boons">;
+export type StatsInventory = RunInventory & Partial<StatsJourney>;
 
 export interface StatSource {
   readonly id: StatSourceId;
@@ -232,7 +240,43 @@ function legendarySource(inventory: RunInventory): StatSource {
   };
 }
 
-export function statSources(inventory: RunInventory): StatSource[] {
+function manualSources(manualIds: readonly ManualId[]): StatSource[] {
+  const manuals = MANUAL_SPECS.filter(({ id }) => manualIds.includes(id));
+  if (manuals.length === 0) return [];
+  return [
+    {
+      id: "manual",
+      label: "Bí Kíp",
+      lines: manuals.flatMap((manual) =>
+        manual.effects.filter((effect) => effect.kind === "stat"),
+      ),
+      notes: manuals.map((manual) => manual.name),
+    },
+  ];
+}
+
+function boonSources(
+  boons: RunBoons | undefined,
+  maxHp: number,
+): StatSource[] {
+  if (!boons || (boons.maxHp === 0 && boons.maxHpPct === 0)) return [];
+  const value = boostedMaxHp(maxHp, boons) - maxHp;
+  return [
+    {
+      id: "boons",
+      label: "Cơ duyên",
+      lines: [{ stat: "maxHp", value }],
+      notes: [
+        ...(boons.maxHp > 0 ? [`Linh dược +${boons.maxHp} Max HP`] : []),
+        ...(boons.maxHpPct > 0
+          ? [`Tĩnh tọa +${percentText(boons.maxHpPct)} Max HP`]
+          : []),
+      ],
+    },
+  ];
+}
+
+export function statSources(inventory: StatsInventory): StatSource[] {
   const items = equippedItems(inventory);
   const beforeRing = [
     baseSource(),
@@ -240,12 +284,19 @@ export function statSources(inventory: RunInventory): StatSource[] {
     enhanceSource(items, inventory),
     gemSource(items),
     setSource(items),
+    ...manualSources(inventory.manualIds ?? []),
   ];
   const afterRing = [potionSource(inventory), legendarySource(inventory)];
   const { maxHp } = sumStats(
     [...beforeRing, ...afterRing].flatMap((source) => source.lines),
   );
-  return [...beforeRing, ringSource(items, inventory, maxHp), ...afterRing];
+  const sources = [
+    ...beforeRing,
+    ringSource(items, inventory, maxHp),
+    ...afterRing,
+  ];
+  const total = sumStats(sources.flatMap((source) => source.lines));
+  return [...sources, ...boonSources(inventory.boons, total.maxHp)];
 }
 
 export function sumStats(lines: readonly StatLine[]): Record<StatId, number> {
@@ -257,7 +308,7 @@ export function sumStats(lines: readonly StatLine[]): Record<StatId, number> {
   return totals;
 }
 
-export function statsVm(inventory: RunInventory): StatsVm {
+export function statsVm(inventory: StatsInventory): StatsVm {
   const sources = statSources(inventory);
   const totals = sumStats(sources.flatMap((source) => source.lines));
   return {

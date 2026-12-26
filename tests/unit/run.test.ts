@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
   isBossWave,
+  ROUTE_FORKS,
   totalXpAtLevel,
   type HeroState,
 } from "../../src/contracts/index.ts";
+import { routeSpecAfter } from "../../src/data/routes.ts";
 import {
   createGameContent,
   createSimulatedGear,
@@ -73,10 +75,13 @@ describe("Huyen Loi run", () => {
       expect(playWave(run, autopilot).status).toBe("cleared");
       if (wave === 30) break;
 
-      expect(run.phase).toBe("shop");
+      const forked = ROUTE_FORKS.some((fork) => fork.afterWave === wave);
+      expect(run.phase).toBe(forked ? "pathMap" : "shop");
       const { hp, maxHp } = run.sim.snapshot.hero;
       const healed = isBossWave(wave) ? 1 : 0.35;
       expect(run.hero.hp).toBeCloseTo(Math.min(maxHp, hp + maxHp * healed));
+      run.autoResolveJourney();
+      expect(run.phase).toBe("shop");
       run.startNextWave();
     }
 
@@ -86,7 +91,13 @@ describe("Huyen Loi run", () => {
     expect(run.waveResults.map((result) => result.morphology)).toEqual(
       Array.from({ length: 30 }, (_, i) => {
         if (i === 0) return "swarm";
-        return isBossWave(i + 1) ? "boss" : "standard";
+        if (isBossWave(i + 1)) return "boss";
+        const fork = ROUTE_FORKS.find(
+          ({ firstWave, lastWave }) => i + 1 >= firstWave && i + 1 <= lastWave,
+        );
+        return fork
+          ? routeSpecAfter(fork.afterWave)!.branches[0]!.morphology
+          : "standard";
       }),
     );
   }, 60_000);

@@ -271,19 +271,17 @@ function updateBosses(vm: HudVm, world: Readonly<WorldSnapshot>): void {
 }
 
 function isBetweenWaves(run: Run): boolean {
-  return (
-    run.phase === "shop" ||
-    run.phase === "victory" ||
-    run.levelUpOffer?.resumePhase === "shop"
-  );
+  const phase = run.levelUpOffer?.resumePhase ?? run.phase;
+  return phase !== "combat" && phase !== "gameOver";
 }
 
 export function updateHudVm(vm: HudVm, source: HudSource): void {
   const { run } = source;
   const world = run.sim.snapshot;
-  const live = isBetweenWaves(run) ? run.hero : world.hero;
+  const between = isBetweenWaves(run);
+  const live = between ? run.hero : world.hero;
   vm.hp = Math.ceil(live.hp);
-  vm.maxHp = Math.round(world.hero.maxHp);
+  vm.maxHp = Math.round(between ? run.maxHp : world.hero.maxHp);
   vm.shield = Math.ceil(world.hero.shield);
   vm.level = live.level;
   vm.xp = Math.floor(live.xp);
@@ -292,7 +290,7 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
   vm.stageCount = run.waveCount;
   vm.zone = zoneName(run.wave);
   vm.elementId = SECT_SPECS[run.hero.sectId].element;
-  vm.waveRatio = isBetweenWaves(run)
+  vm.waveRatio = between
     ? 1
     : Math.min(1, Math.max(0, 1 - world.remainingHpRatio));
   vm.gold = Math.floor(run.goldHeld);

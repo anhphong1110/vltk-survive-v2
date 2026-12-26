@@ -6,6 +6,9 @@ export type RejectionTexts = Partial<Record<CommandRejection, string>>;
 export const REJECTION_TEXT: Readonly<Record<CommandRejection, string>> = {
   wrongPhase: "Chỉ đổi trang bị khi nghỉ giữa đợt",
   notEnoughGold: "Không đủ vàng",
+  notEnoughHp: "Không đủ máu",
+  fullHp: "Đã đầy máu",
+  noEligibleReward: "Không còn bí kíp phù hợp",
   invalidTarget: "Không thể đổi món này",
   capReached: "Đã đạt tối đa",
   zoneLocked: "Chưa mở ở vùng này",

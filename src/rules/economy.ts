@@ -150,15 +150,24 @@ export function enhanceTotalCost(level: EnhanceLevel): number {
   return enhanceStepsUpTo(level).reduce((total, step) => total + step.cost, 0);
 }
 
+export function enhanceStepCost(
+  level: EnhanceLevel,
+  freeLevels = 0,
+): number | null {
+  const paidStep = level + 1 - freeLevels;
+  return ENHANCE_STEPS.find((step) => step.level === paidStep)?.cost ?? null;
+}
+
 export function quoteEnhance(
   level: EnhanceLevel,
   zone: ZoneId,
   gold: number,
+  freeLevels = 0,
 ): Quote {
   const next = ENHANCE_STEPS.find((step) => step.level === level + 1);
   if (next === undefined) return reject("capReached");
   if (zone < next.minZone) return reject("zoneLocked");
-  return charge(next.cost, gold);
+  return charge(enhanceStepCost(level, freeLevels)!, gold);
 }
 
 export function slotResonance<Slot extends GearSlot>(

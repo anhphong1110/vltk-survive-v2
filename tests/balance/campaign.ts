@@ -69,6 +69,7 @@ function playStages(
   for (;;) {
     const { wave } = run;
     const play = playWave(run, autopilot);
+    run.autoResolveJourney();
     const collected = Math.round(play.goldDropped * pickupRate);
     if (wave < TOTAL_WAVES) {
       usable += Math.round(goldBudget(wave) * pickupRate);

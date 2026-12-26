@@ -55,6 +55,7 @@ describe("WaveSession", () => {
       if (session.phase === "levelUp") session.autoResolveLevelUps();
       if (session.phase === "intermission") {
         intermissions += 1;
+        session.run.autoResolveJourney();
         session.startNextWave();
       }
       waves.add(session.wave);

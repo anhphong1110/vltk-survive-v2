@@ -1,4 +1,4 @@
-import { GEAR_SLOTS, type TagBonus } from "../../contracts/gear.ts";
+import { GEAR_SLOTS, type ManualId, type TagBonus } from "../../contracts/gear.ts";
 import type { HeroComputedStats, HeroState } from "../../contracts/hero.ts";
 import type { RunInventory } from "../../contracts/run.ts";
 import type { SkillTag } from "../../contracts/skills.ts";
@@ -78,11 +78,12 @@ export function realGearLoadout(
   inventory: RunInventory,
   mainTag: SkillTag | undefined,
   baseStats: HeroComputedStats = RUN_BASE_STATS,
+  manualIds: readonly ManualId[] = [],
 ): Loadout {
   const bonuses = aggregateGearBonuses({
     equipped: equippedGear(inventory),
     slotEnhance: inventory.slotEnhance,
-    manualIds: [],
+    manualIds,
     relicId: null,
   });
   return {
@@ -111,6 +112,11 @@ function mainSkillTag(
 }
 
 export function createRealGear(content: SimContent): LoadoutProvider {
-  return (_wave, { inventory, hero }) =>
-    realGearLoadout(inventory, mainSkillTag(content, hero));
+  return (_wave, { inventory, hero, manualIds }) =>
+    realGearLoadout(
+      inventory,
+      mainSkillTag(content, hero),
+      RUN_BASE_STATS,
+      manualIds,
+    );
 }

@@ -4,6 +4,7 @@ import type {
   EquippedGear,
   GearInstance,
   GearInstanceId,
+  GearSlot,
   GemId,
   ManualId,
   RelicId,
@@ -11,7 +12,12 @@ import type {
 } from "./gear.ts";
 import type { HeroState } from "./hero.ts";
 import type { RngStreamStates } from "./rng.ts";
-import type { EventOffer, RouteChoice, RouteOffer } from "./routes.ts";
+import type {
+  EventId,
+  EventOffer,
+  RouteChoice,
+  RouteOffer,
+} from "./routes.ts";
 import type { SectId, SkillId, SkillLevel, SkillVariantId } from "./skills.ts";
 import type { StatLine } from "./stats.ts";
 import type { WaveMorphology } from "./waves.ts";
@@ -40,6 +46,7 @@ export const RUN_PHASES = [
   "manual",
   "pathMap",
   "event",
+  "rest",
   "shop",
   "forge",
   "victory",
@@ -51,10 +58,11 @@ export const RUN_PHASE_TRANSITIONS: Readonly<
   Record<RunPhase, readonly RunPhase[]>
 > = {
   combat: ["levelUp", "manual", "pathMap", "shop", "victory", "gameOver"],
-  levelUp: ["combat", "manual", "pathMap", "event", "shop"],
+  levelUp: ["combat", "manual", "pathMap", "event", "rest", "shop"],
   manual: ["pathMap"],
-  pathMap: ["event", "shop"],
-  event: ["levelUp", "shop"],
+  pathMap: ["event", "rest", "shop"],
+  event: ["levelUp", "rest", "shop"],
+  rest: ["shop"],
   shop: ["forge", "combat"],
   forge: ["shop", "combat"],
   victory: [],
@@ -117,6 +125,16 @@ export interface WaveResult {
   readonly damageBySkill: Readonly<Partial<Record<SkillId, number>>>;
 }
 
+export interface RunBoons {
+  readonly maxHp: number;
+  readonly maxHpPct: number;
+}
+
+export interface FreeUpgrades {
+  readonly potions: PotionCounts;
+  readonly enhance: Readonly<Record<GearSlot, number>>;
+}
+
 export interface RunState {
   readonly seed: number;
   readonly phase: RunPhase;
@@ -142,11 +160,29 @@ export interface RunState {
   readonly routeOffer: RouteOffer | null;
   readonly routeChoices: readonly RouteChoice[];
   readonly eventOffer: EventOffer | null;
+  readonly pendingRest: boolean;
+  readonly seenEvents: readonly EventId[];
+  readonly eventLevels: number;
+  readonly boons: RunBoons;
+  readonly freeUpgrades: FreeUpgrades;
   readonly shop: ShopState | null;
   readonly waveResults: readonly WaveResult[];
   readonly defeatedBy: HostileKindId | null;
   readonly rng: RngStreamStates;
 }
+
+export type RunJourney = Pick<
+  RunState,
+  | "manualIds"
+  | "routeOffer"
+  | "routeChoices"
+  | "eventOffer"
+  | "pendingRest"
+  | "seenEvents"
+  | "eventLevels"
+  | "boons"
+  | "freeUpgrades"
+>;
 
 export type RunInventory = Pick<
   RunState,
