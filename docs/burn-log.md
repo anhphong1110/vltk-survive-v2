@@ -96,3 +96,5 @@ T02 merged into develop: bed25ea
 | 2026-12-27 00:59:06 | T24 | code | claude-sonnet-5.6 (high) | 549.69 | Worker A: 6 forks (M5 B0 +50%), 9 events with locked EV/caps, rest FSM + pendingRest, checkpoint save/resume, PathMap/EventModal/RestModal UI + 9 icons |
 | 2026-12-27 00:59:06 | T24 | review | claude-opus-5.6 (high) | 181.20 | Read-only Opus review of T24 (0 Critical, 1 Major, 13 Minor) |
 | 2026-12-27 00:59:06 | T24 | fix | claude-sonnet-5.6 (high) | 126.96 | Fix eventLevels vs XP floor, camp pendingRest save guard, skill catalog, rounded full-HP check, HP bar/ItemTooltip/pathMap text & full fork/event table tests |
+| 2026-12-27 01:21:07 | T20b | code | claude-sonnet-5.6 (high) | 138.89 | Worker A: UI polish part 5 (forge 360px wrap, inventory gold/filter/2-col compare, ring n/5 + Tam Tài/Viên Mãn + 288/200px, GearTile rarity badge/frames, tab vs CTA, hud-auto <416px, slow seconds, tone:cost, legend-seal, save-error, sheet height, legendary HUD pulse; split ring.css) |
+| 2026-12-27 01:21:07 | T20b | review | claude-opus-5.6 (medium) | 89.42 | Read-only Opus review of T20b diff (verified ring layout, legendary pulse & UI specs) |
