@@ -10,8 +10,6 @@ import type { Rng } from "../contracts/rng.ts";
 import type { SkillTag } from "../contracts/skills.ts";
 import { targetingShape, type TargetingShape } from "./falloff.ts";
 
-export const MIN_DAMAGE = 1;
-
 export interface DamageModifiers {
   readonly skillScale: number;
   readonly tagBonuses: readonly TagBonus[];
@@ -74,7 +72,7 @@ export function resolveDamage(
     (critical ? packet.critMultiplier : 1) *
     target.falloffMultiplier *
     (isDispersed ? AOE_WIDE_TAN_KHI_MULTIPLIER : 1);
-  outcome.amount = Math.max(MIN_DAMAGE, amount);
+  outcome.amount = Math.max(0, amount);
   outcome.critical = critical;
   return outcome;
 }

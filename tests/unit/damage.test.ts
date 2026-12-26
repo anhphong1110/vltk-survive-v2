@@ -3,7 +3,6 @@ import type { DamagePacket } from "../../src/contracts/combat.ts";
 import { affixBit } from "../../src/contracts/enemies.ts";
 import { createRng, seedRngState } from "../../src/contracts/rng.ts";
 import {
-  MIN_DAMAGE,
   resolveDamage,
   type DamageModifiers,
   type DamageTarget,
@@ -140,7 +139,15 @@ describe("resolveDamage", () => {
     expect(rng.snapshot()).toEqual(reference.snapshot());
   });
 
-  test("never drops below the minimum damage floor", () => {
-    expect(hit({ amount: 0.5 }, { armor: 10_000 }).amount).toBe(MIN_DAMAGE);
+  test("keeps sub-1 damage unfloored", () => {
+    expect(hit({ amount: 0.5 }, { armor: 10_000 }).amount).toBeCloseTo(
+      0.5 / 101,
+      12,
+    );
+    expect(hit({ amount: 0 }).amount).toBe(0);
+  });
+
+  test("clamps negative damage to zero", () => {
+    expect(hit({ amount: -5 }).amount).toBe(0);
   });
 });
