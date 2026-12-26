@@ -45,6 +45,9 @@ T02 merged into develop: bed25ea
 | 2026-12-26 21:28:18 | T14b | code | claude-sonnet-5.6 (medium) | 220.49 | Stage tuning (M1/M8/M9/M10), T17/T18 economy/gear constants, GDD v1.3 & content-spec v2.1 (T17/T18 + T21–T23) |
 | 2026-12-26 21:28:18 | T14b | review | claude-opus-5.6 (high) | 148.68 | Read-only Opus review of T14b (1 Critical M15 GDD, 7 Major, 6 Minor) |
 | 2026-12-26 21:28:18 | T14b | fix | claude-sonnet-5.6 (medium) | 46.64 | Rebase onto develop (T22), fix GDD M15/tanKhi, doanHonDao validator, content-spec T21–T23 cleanup & tests (627 pass) |
+| 2026-12-26 21:49:16 | T15b | code | claude-sonnet-5.6 (high) | 339.22 | Fix all 15 UI review items (fixed joystick 112/44/34/6 + compact 88/22, focus rings/KeyT/arrows, HUD breakpoints + auto-aim, 12Hz diff publish, modal 160/120ms + 200ms HP trail, --edge/tabular-nums, element theme + buff arc + data-driven skillText, buff old->new, settings/pause inventory, releaseAll/R guard, minors #11-#15) + unit tests |
+| 2026-12-26 21:49:16 | T15b | review | claude-opus-5.6 (high) | 148.95 | Read-only Opus review of T15b (0 Critical, 2 Major M1/M2, 10 Minor; 14 PASS, 1 PARTIAL) |
+| 2026-12-26 21:49:16 | T15b | fix | claude-sonnet-5.6 (high) | 58.44 | Fix M1 (250ms guard on keyboard+pointer, ignore key repeat), M2 (icon specificity), zero-alloc HUD diff, leaveAnimator scroll/select, touch --edge, sect button role, result focus ring & tests (636 pass) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
