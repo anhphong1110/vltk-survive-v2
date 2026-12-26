@@ -95,7 +95,10 @@ export function hitEnemy(
     enemies.guardSeconds[slot]! > 0 ? enemies.guardReduction[slot]! : 0;
   const amount = outcome.amount * (1 - reduction);
   const partner = linkedPartnerSlot(enemies, slot);
-  const shared = partner < 0 ? 0 : amount * LINK_DAMAGE_SHARE;
+  const shared =
+    partner < 0
+      ? 0
+      : Math.min(enemies.hp[slot]!, amount) * LINK_DAMAGE_SHARE;
   loseHp(rt, slot, amount - shared, outcome.critical, source);
   if (partner >= 0) loseHp(rt, partner, shared, false, source);
 }

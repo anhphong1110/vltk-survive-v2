@@ -20,7 +20,7 @@ export const ELITE_AFFIX_CATALOG: {
     firstWave: 3,
     spawnWeight: 1,
     behavior:
-      "Đòn có aoeRadius > 90 su chỉ gây 70% sát thương lên con này.",
+      "Đòn có aoeRadius > 90 su chỉ gây 78% sát thương lên con này.",
     params: {
       minAoeRadius: AOE_WIDE_RADIUS,
       damageTakenMultiplier: AOE_WIDE_TAN_KHI_MULTIPLIER,
@@ -33,7 +33,7 @@ export const ELITE_AFFIX_CATALOG: {
     spawnWeight: 1,
     behavior:
       "Cộng thẳng giáp lúc sinh; đòn hẹp < 60 su vẫn hưởng +20% phá giáp.",
-    params: { armorBonus: 40 },
+    params: { armorBonus: 30 },
   },
   tocHanh: {
     id: "tocHanh",

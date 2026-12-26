@@ -152,14 +152,16 @@ HP một con ≈ HP trung bình × `hpWeight` ÷ trọng số trung bình của 
 ### 2.4. 8 Affix Tinh Anh (T22)
 Chỉ rơi vào hình thái `elite`. Rút không lặp theo `spawnWeight` từ `affixPool` của màn; số affix mỗi con theo `eliteAffixRange(w)`.
 
+Cặp cấm: `tanKhi` + `hoGiap`; tối đa 1 affix vùng trong {`hoaHoan`, `hanSuong`, `phanChan`}; quái `bomber` (`dangDong`, `hoaBinh`) không nhận `phanTach`.
+
 | ID | Tên | Từ màn | Trọng số | Tham số | Luật |
 | --- | --- | --- | --- | --- | --- |
-| `tanKhi` | Tản Khí | 3 | 1 | `aoeRadius > 90` → sát thương nhận ×0.7 | Đòn có aoeRadius > 90 su chỉ gây 70% sát thương lên con này. `resolveDamage` đã tính sẵn, behavior không nhân lần nữa. |
-| `hoGiap` | Hộ Giáp | 3 | 1 | giáp +40 | Cộng thẳng giáp lúc sinh; đòn hẹp < 60 su vẫn hưởng +20% phá giáp. |
+| `tanKhi` | Tản Khí | 3 | 1 | `aoeRadius > 90` → sát thương nhận ×0.78 | Đòn có aoeRadius > 90 su chỉ gây 78% sát thương lên con này. `resolveDamage` đã tính sẵn, behavior không nhân lần nữa. |
+| `hoGiap` | Hộ Giáp | 3 | 1 | giáp +30 | Cộng thẳng giáp lúc sinh; đòn hẹp < 60 su vẫn hưởng +20% phá giáp. |
 | `tocHanh` | Tốc Hành | 3 | 1 | tốc chạy ×1.35, CD đòn ×0.8 | Chạy nhanh hơn và rút ngắn hồi đòn; không rút ngắn thời gian báo đòn. |
 | `phanTach` | Phân Tách | 8 | 0.8 | 2 con, HP 20% mẹ, r ×0.75, sát thương ×0.6 | Chết thì sinh 2 quái con cùng chủng, không affix, không XP/vàng, countsTowardWave = 0. Pool đầy thì bỏ phần dư. |
 | `hoaHoan` | Hỏa Hoạn | 8 | 1 | `ring 50–130` **0.9s**, `self`, CD 6s, ×0.8 | Theo chu kỳ, bùng vòng lửa quanh thân; đứng sát trong lõi hoặc ngoài vòng đều an toàn. |
-| `lienKet` | Liên Kết | 11 | 0.8 | nối ≤ 260 su, chuyển 30% | Nối với tinh anh gần nhất trong tầm; mỗi con chuyển 30% sát thương nhận sang bạn nối. Bạn chết hoặc quá tầm thì đứt. Chưa có bạn thì không tác dụng. |
+| `lienKet` | Liên Kết | 11 | 0.8 | nối ≤ 260 su, chuyển 30% | Nối với tinh anh gần nhất trong tầm chưa có mối nối thành một cặp hai chiều; mỗi con chuyển 30% sát thương nhận (không tính phần dư) sang bạn nối. Bạn chết hoặc quá tầm thì đứt. Chưa có bạn thì không tác dụng. |
 | `hanSuong` | Hàn Sương | 16 | 1 | `circle r75` **0.9s**, `target`, CD 7s, vùng 3s tick 0.5s ×0.25 | Đánh dấu chỗ hero rồi để lại vùng sương gây sát thương theo tick. Không làm chậm hero vì contract chưa có kênh này. |
 | `phanChan` | Phản Chấn | 16 | 0.8 | mất ≥ 15% trong 1s → `circle r110` **0.8s**, `self`, CD 5s, ×0.9 | Mất từ 15% Max HP trong 1s thì tích chấn, báo rồi dội vòng quanh thân. Không phản sát thương tức thời. |
 

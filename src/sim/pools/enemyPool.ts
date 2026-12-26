@@ -48,6 +48,8 @@ export class EnemyPool {
   readonly hoaHoanCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly hanSuongCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly phanChanCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly phanChanCharged = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly affixWindupSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly linkPartnerUid = new Uint32Array(MAX_ACTIVE_ENEMIES);
   readonly cooldownsByAttack = new Float32Array(
     MAX_ACTIVE_ENEMIES * MAX_HOSTILE_ATTACKS,
@@ -107,6 +109,8 @@ export class EnemyPool {
       this.hoaHoanCooldown,
       this.hanSuongCooldown,
       this.phanChanCooldown,
+      this.phanChanCharged,
+      this.affixWindupSeconds,
       this.linkPartnerUid,
     ];
   }

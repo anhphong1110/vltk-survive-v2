@@ -22,6 +22,8 @@ function isReady(
   const cooldown =
     ctx.enemies.cooldownsByAttack[slot * MAX_HOSTILE_ATTACKS + index]!;
   if (cooldown > 0 || distance > attack.range) return false;
+  const lunges = attack.delivery.kind === "lunge";
+  if (lunges && ctx.enemies.affixWindupSeconds[slot]! > 0) return false;
   return (
     attack.delivery.kind !== "summon" ||
     livingSummons(ctx, slot) < MAX_LIVING_SUMMONS

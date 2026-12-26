@@ -72,6 +72,7 @@ export function advanceBossPhases(rt: SimRuntime): void {
 
 function separate(rt: SimRuntime, slot: number): void {
   if (isAnchored(rt.enemies, slot)) return;
+  if (rt.enemies.affixWindupSeconds[slot]! > 0) return;
   const { x, z, radius, uid } = rt.enemies.buffer;
   const found = rt.queryCircle(x[slot]!, z[slot]!, radius[slot]!, rt.neighbors);
   for (let index = 0; index < found; index += 1) {

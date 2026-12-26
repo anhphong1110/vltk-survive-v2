@@ -87,7 +87,7 @@ describe("resolveDamage", () => {
     const dispersed = { affixMask: TAN_KHI };
 
     expect(hit({ aoeRadius: 90 }, dispersed).amount).toBe(100);
-    expect(hit({ aoeRadius: 91 }, dispersed).amount).toBeCloseTo(70, 8);
+    expect(hit({ aoeRadius: 91 }, dispersed).amount).toBeCloseTo(78, 8);
     expect(
       hit({ aoeRadius: 91 }, { affixMask: affixBit("hoGiap") }).amount,
     ).toBe(100);

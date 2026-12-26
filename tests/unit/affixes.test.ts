@@ -18,67 +18,23 @@ import {
 } from "../../src/rules/damage.ts";
 import { grantAffixes, rollAffixMask } from "../../src/sim/affixes.ts";
 import { placeEnemy } from "../../src/sim/combat/spawns.ts";
-import { hitEnemy } from "../../src/sim/combat/strikes.ts";
-import type { HitSource } from "../../src/sim/definitions.ts";
 import { runWaveSpec } from "../../src/sim/run/waveSetup.ts";
+import {
+  ALL_AFFIXES,
+  arenaFor,
+  elite,
+  freeze,
+  hpOf,
+  idsIn,
+  KIND,
+  linkOf,
+  maskOf,
+  phanChanTarget,
+  strike,
+} from "./affixes.harness.ts";
 import { createArena, ofType, type Arena } from "./zone12.harness.ts";
 
-const KIND = "enemy:cuocPhi";
 const kindSpec = ZONE12_ENEMIES.find((enemy) => enemy.id === KIND)!;
-const ALL_AFFIXES = ELITE_AFFIX_SPECS.map((spec) => spec.id);
-
-const arenaFor = () => createArena({ wave: 16, morphology: "elite" });
-
-function maskOf(...affixes: readonly AffixId[]): number {
-  return affixes.reduce((mask, id) => mask | affixBit(id), 0);
-}
-
-function idsIn(mask: number): AffixId[] {
-  return ALL_AFFIXES.filter((id) => (mask & affixBit(id)) !== 0);
-}
-
-function freeze(arena: Arena, uid: number): void {
-  const { enemies } = arena.rt;
-  const slot = arena.slotOf(uid);
-  enemies.speed[slot] = 0;
-  enemies.contactCooldown[slot] = Infinity;
-  const stride = enemies.cooldownsByAttack.length / enemies.buffer.capacity;
-  enemies.cooldownsByAttack.fill(Infinity, slot * stride, (slot + 1) * stride);
-}
-
-function elite(
-  arena: Arena,
-  x: number,
-  z: number,
-  ...affixes: readonly AffixId[]
-): number {
-  const uid = arena.spawn(KIND, x, z);
-  grantAffixes(arena.rt, arena.slotOf(uid), maskOf(...affixes));
-  freeze(arena, uid);
-  return uid;
-}
-
-function strike(
-  arena: Arena,
-  uid: number,
-  damage: number,
-  aoeRadius: number | null = 70,
-): number {
-  const source: HitSource = {
-    skillId: "lienLoi",
-    element: "kim",
-    tags: [],
-    damage,
-    aoeRadius,
-  };
-  const slot = arena.slotOf(uid);
-  const before = arena.rt.enemies.hp[slot]!;
-  hitEnemy(arena.rt, slot, source, 1);
-  return before - arena.rt.enemies.hp[slot]!;
-}
-
-const hpOf = (arena: Arena, uid: number) =>
-  arena.rt.enemies.hp[arena.slotOf(uid)]!;
 
 const telegraphStarts = (arena: Arena, seconds: number) =>
   ofType(arena.seconds(seconds), "telegraphStarted");
@@ -91,7 +47,10 @@ test("the eight affix specs pass validation", () => {
 describe("rolling", () => {
   const roll = (seed: number, pool: readonly AffixId[], wave: number) => {
     const rng = createRng(seedRngState(seed, "combat"));
-    return Array.from({ length: 200 }, () => rollAffixMask(rng, pool, wave));
+    const range = eliteAffixRange(wave);
+    return Array.from({ length: 200 }, () =>
+      rollAffixMask(rng, pool, wave, range),
+    );
   };
 
   test("is deterministic, without replacement and within the range", () => {
@@ -119,7 +78,8 @@ describe("rolling", () => {
     let split = 0;
     const draws = 18_000;
     for (let draw = 0; draw < draws; draw += 1) {
-      const mask = rollAffixMask(rng, ["tanKhi", "phanTach"], 11);
+      const pool = ["tanKhi", "phanTach"] as const;
+      const mask = rollAffixMask(rng, pool, 11, eliteAffixRange(11));
       if (mask === affixBit("phanTach")) split += 1;
     }
     expect(split / draws).toBeCloseTo(0.8 / 1.8, 1);
@@ -159,8 +119,8 @@ describe("passive affixes", () => {
     const plain = elite(arena, 300, 0);
     const spread = elite(arena, -300, 0, "tanKhi");
     for (const [radius, ratio] of [
-      [120, 0.7],
-      [91, 0.7],
+      [120, 0.78],
+      [91, 0.78],
       [90, 1],
       [40, 1],
     ] as const) {
@@ -175,7 +135,7 @@ describe("passive affixes", () => {
     const plain = elite(arena, 300, 0);
     const armored = elite(arena, -300, 0, "hoGiap");
     const armor = arena.rt.enemies.armor[arena.slotOf(armored)]!;
-    expect(armor).toBe(kindSpec.armor + 40);
+    expect(armor).toBe(kindSpec.armor + 30);
     const { armorPen } = arena.rt.stats;
     for (const [radius, shape] of [
       [70, "medium"],
@@ -328,9 +288,6 @@ describe("periodic casts", () => {
 });
 
 describe("lienKet", () => {
-  const linkOf = (arena: Arena, uid: number) =>
-    arena.rt.enemies.linkPartnerUid[arena.slotOf(uid)];
-
   test("moves 30% to the nearest elite without bouncing back", () => {
     const arena = arenaFor();
     const solo = elite(arena, -600, 0);
@@ -376,14 +333,7 @@ describe("phanChan", () => {
   function shaken() {
     const arena = arenaFor();
     const uid = elite(arena, 80, 0, "phanChan");
-    const slot = arena.slotOf(uid);
-    const { enemies } = arena.rt;
-    const unit = strike(arena, uid, 1000) / 1000;
-    enemies.damageWindow.fill(0);
-    enemies.maxHp[slot] = 1e6;
-    enemies.hp[slot] = 1e6;
-    const lose = (share: number) => strike(arena, uid, (share * 1e6) / unit);
-    return { arena, uid, lose };
+    return { arena, uid, lose: phanChanTarget(arena, uid) };
   }
 
   test("answers a 15% burst with a delayed ring and then cools down", () => {

@@ -236,7 +236,6 @@ export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
 export function removeTelegraphsFrom(rt: SimRuntime, sourceUid: number): void {
   const { telegraphs } = rt;
   for (let slot = telegraphs.count - 1; slot >= 0; slot -= 1) {
-    if (telegraphs.sourceUid[slot] !== sourceUid) continue;
-    if (telegraphs.affixTag[slot] === 0) telegraphs.removeAt(slot);
+    if (telegraphs.sourceUid[slot] === sourceUid) telegraphs.removeAt(slot);
   }
 }
