@@ -4,12 +4,16 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -23,5 +27,19 @@ jobs:
       - run: npm run lint
       - run: npm run depcruise
       - run: npx vitest run tests/unit tests/perf
+      - run: npm run test:balance
       - run: npx vite build
       - run: npm run check:bundle
+
+  balance-full:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:balance -- --full
