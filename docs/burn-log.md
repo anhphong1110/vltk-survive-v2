@@ -15,6 +15,15 @@ T02 merged into develop: bed25ea
 | 2026-12-26 16:53:52 | T02 | code | claude-opus-5.6 (high) | 174.24 | Contracts-First: types, GearInstance, 6 RNG, RunState, Power Curve 1..30 |
 | 2026-12-26 16:55:46 | T02 | review | claude-opus-5.6 (high) | 73.97 | Read-only Opus review of T02 |
 | 2026-12-26 16:56:38 | T02 | fix | claude-sonnet-5.6 (medium) | 16.84 | Add Sim.updateHero, SimCombatModifiers, and widen EffectKindId |
+| 2026-12-26 17:00:51 | T03 | code | claude-sonnet-5.6 (medium) | 27.69 | Five Elements + 5-slot Gear Ring |
+| 2026-12-26 17:00:52 | T04 | code | claude-sonnet-5.6 (medium) | 35.50 | Combat damage math + AOE Target Falloff |
+| 2026-12-26 17:00:52 | T05 | code | claude-sonnet-5.6 (high) | 64.94 | 30-wave Economy, 5 gold sinks & WaveHP |
+| 2026-12-26 17:00:52 | T06 | code | claude-sonnet-5.6 (medium) | 45.47 | Save System v1 with StorageAdapter & 6 RNG anti-reroll |
+| 2026-12-26 17:02:16 | T03 | review | claude-opus-5.6 (high) | 38.12 | Read-only Opus review |
+| 2026-12-26 17:02:16 | T04 | review | claude-opus-5.6 (high) | 46.18 | Read-only Opus review |
+| 2026-12-26 17:02:17 | T05 | review | claude-opus-5.6 (high) | 54.42 | Read-only Opus review |
+| 2026-12-26 17:02:17 | T06 | review | claude-opus-5.6 (high) | 69.42 | Read-only Opus review |
+| 2026-12-26 17:03:02 | T04 | fix | claude-sonnet-5.6 (medium) | 7.20 | Remove artificial MIN_DAMAGE=1 floor |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
