@@ -78,3 +78,6 @@ T02 merged into develop: bed25ea
 | 2026-12-26 21:08:21 | T22 | review | claude-opus-5.6 (high) | 122.10 | Read-only Opus review of T22 (0 Critical, 2 Major, 5 Minor) |
 | 2026-12-26 21:08:21 | T22 | fix-aborted | claude-sonnet-5.6 (high) | 15.00 | Estimate: fix pass aborted mid-read when steering arrived with decisions-m2.md |
 | 2026-12-26 21:08:21 | T22 | fix | claude-sonnet-5.6 (high) | 85.00 | Apply Opus fixes (2-way lienKet, windup hold, guard/lunge block, phanChan charge, overkill cap) + decisions-m2.md (FORBIDDEN_PAIRS, tanKhi x0.78, hoGiap +30) |
+| 2026-12-26 22:40:22 | T23 | code | claude-sonnet-5.6 (high) | 464.02 | Zone 3-4 mobs (6, incl. hoaBinh bomber + oil pool), 4 bosses (M15 Kim/Thuy, M20, M25, M30), waves M11-30 & 30-stage balance bot |
+| 2026-12-26 22:40:22 | T23 | review | claude-opus-5.6 (high) | 190.06 | Read-only Opus review of T23 (3 Critical, 4 Major, 5 Minor; caught M30 boss-cap inversion, transition contact dmg & dmgScale tuning) |
+| 2026-12-26 22:40:22 | T23 | fix | claude-sonnet-5.6 (high) | 426.73 | Fix M30 9% boss-taken transition cap, 0 transition contact dmg, revert levelUp, locked boss damageScale=1, monotonic zone dmg, upgraded balance bot (30/30 PASS) |
