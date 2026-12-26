@@ -1,0 +1,254 @@
+# VLTK-Survive v2 (Wuxia Man – Độc Hiệp) — Tài Liệu Chuẩn Duy Nhất (Source of Truth)
+
+- **Phiên bản:** v1.2 (Đã khóa 5 quyết định D1–D5 từ Phong & hoàn tất rà soát `claude-opus-5.6` — M0 Ready)
+- **Ngày cập nhật:** 26/12/2026 (UTC+7)
+- **Phạm vi:** Xây dựng lại hoàn toàn (**Full Rebuild — Option B**) trong repo mới `vltk-survive-v2` trên nền **Three.js 3D** (không fallback Phaser). Không vá trực tiếp bản v1 (`/workspace/vltk-survive` @ `46808ec`).
+- **Vai trò tài liệu:** Nguồn chân lý duy nhất cho `docs/rework-plan.md`, mọi ticket và mọi AI agent (Copilot CLI, Cursor, Grok Bot). Mọi con số gắn nhãn `[Đề xuất]` là giá trị khởi điểm sẽ được khóa và kiểm chứng bằng `tests/balance` + playtest.
+
+---
+
+## 1. Tầm Nhìn, Trụ Cột, Nền Tảng Mục Tiêu & Phạm Vi Loại Trừ
+
+### 1.1. Tầm nhìn (Vision)
+**Wuxia Man – Độc Hiệp (vltk-survive v2)** là game hành động sinh tồn roguelite 3D góc nhìn isometric chủ đề võ hiệp (sáng tác hoàn toàn nguyên bản về tên gọi, tạo hình và âm thanh). Người chơi điều khiển hiệp khách đơn độc vượt qua **30 màn** chiến đấu: né đòn có telegraph, ngắm kỹ năng, kích hoạt buff đúng nhịp và kiến tạo lối chơi qua Ngũ Hành, trang bị Truyền Thuyết đổi cơ chế, cường hóa, khảm ngọc, tái luyện và chọn đường đi.
+
+### 1.2. Bốn trụ cột thiết kế (Design Pillars)
+1. **Nhịp ải 1–3 phút bất biến theo tiến trình, tuyệt đối không dùng countdown timer:** Mỗi màn kết thúc trong khung cứng **60–180 giây** thuần túy nhờ cân bằng `WaveHP`, `DPS` kỳ vọng và nâng cấp tự nhiên.
+2. **Mỗi quyết định build thay đổi cách đánh:** Trang bị Truyền Thuyết, biến thể kỹ năng cấp 4, bí kíp, bộ trang bị (2/4 món) và vòng Ngũ Hành 5 ô tạo lối đánh khác biệt thực sự.
+3. **Kinh tế vàng căng thẳng tới ải 30:** 5 bể tiêu vàng tạo tổng nhu cầu bằng **~118–135%** lượng vàng dùng được (M1–29 ≈ `9.605g`), giúp tỉ lệ thực chi ở `p50` đạt **≥ 90%** xuyên suốt cả ván.
+4. **Công bằng mỗi ván (Clean-Run Roguelite):** Mọi ván bắt đầu tay trắng. Tiến trình meta chỉ mở khóa tùy chọn (môn phái thứ 2, bảo vật khởi đầu, bách khoa), **không cộng chỉ số vĩnh viễn**.
+
+### 1.3. Nền tảng mục tiêu & Ngưỡng hiệu năng mục tiêu (Three.js 3D)
+- **Ưu tiên 1 — Trình duyệt web (Desktop & Mobile Browser):** Desktop dùng WASD + chuột (và gamepad); Mobile dùng virtual joystick + nút lướt/buff + auto-aim, bố cục đáp ứng từ **360px** ngang.
+- **Ngưỡng hiệu năng mục tiêu (Tuning Target cho Three.js 3D):**
+  - **Desktop tham chiếu** (iGPU / MacBook M1): **≥ 60 FPS**.
+  - **Mobile tham chiếu** (Snapdragon 7-series / iPhone 12 class): **≥ 35 FPS** (đo p95 frame time trên thiết bị thật), tối đa **≤ 100 draw calls/frame**, overdraw VFX trong suốt **≤ 3 lớp**.
+  - **Mô phỏng (Sim):** `< 4 ms/step` (60Hz) tại 80 quái sống + 100 đạn trên Node/V8.
+  - **Gói tải ban đầu (tới màn Title):** **< 500 KB gzip**; ngân sách tài sản mỗi vùng (`.glb` nén Draco/Meshopt + texture KTX2/WebP + audio) **≤ 8 MB**.
+
+### 1.4. Phạm vi loại trừ (Non-Goals cho v2.0)
+- Không có fallback sang Phaser 2D — đi thẳng **Three.js 3D** và tối ưu cho tới khi đạt ngưỡng mục tiêu.
+- Không có môn phái thứ 3, chế độ **Dung Hợp**, hay cơ chế **Đồng hành / Linh Thú (Drones)** trong v2.0 (chuyển sang v2.1+).
+- **Cấm mọi gói Suno và ElevenLabs (cả Free lẫn Paid)** — toàn bộ âm thanh dùng nguồn **CC0 / Public Domain hoặc tự tạo**.
+- Không có multiplayer / backend server / flat-stat rebirth / AI sinh nội dung runtime.
+
+---
+
+## 2. Bài Học Từ Bản v1 & Insight Từ Tài Liệu Tham Khảo
+
+### 2.1. Bài học từ bản v1 & khắc phục 8 feedback playtest
+**Kế thừa:** tách sạch `contracts / data / rules / sim / view-models / save` khỏi renderer; mô phỏng 2D fixed-step; RNG tất định; `SimEvent`; `tests/balance` chạy bot tự động.
+
+**8 vấn đề v1 giải quyết triệt để:** (1) Chiêu lan quá mạnh → 3 hình thái mật độ + AOE Target Falloff; (2) Các màn giống nhau → quái khóa theo 4 vùng + 8 affix tinh anh + telegraph riêng; (3) Vàng cuối ván mất giá & đồ Hiếm ít → GoldBudget tuyến tính + 5 bể tiêu vàng theo vùng + tăng tỉ lệ Hiếm/Truyền Thuyết; (4) Không xem được đồ/độ hiếm sau mua → `GearInstance` + `rarity` xuyên suốt + Túi đồ/Tooltip P0; (5) Shop thiếu chỉ số → Tab Đan Dược; (6) Đồ hiếm chỉ cộng stat → 10 hiệu ứng Truyền Thuyết đổi cơ chế; (7) Tuyến tính → 6 ngã rẽ Path Map + 9 Biến cố; (8) Ải 10–20 lệch độ khó → scale sát thương gốc theo vùng + `dmgScale` + `speedScale` + số affix.
+
+**Nợ kỹ thuật v1 tránh lặp lại:** `GearInstance` + `slotEnhance` ngay từ M1; xóa GC hot-path (`SpatialGrid.inCircle` scratch buffer, `castChain` `Uint16Array` stamp, cooldown phẳng trên `Enemy`); `InstancedMesh` + blob shadow instanced.
+
+### 2.2. Insight từ Tony Dinh (*"I made a game with AI"*) & *Survive 10 Waves*
+*Nguồn:* **Survive 10 Waves** (`survive10waves.com`, Steam AppID `5330720`) của Tony Dinh (`news.tonydinh.com/p/i-made-a-game-with-ai`).
+1. **1–3 phút/wave bằng toán học tiến trình (không timer).**
+2. **Telegraph rõ + âm thanh chất lượng:** Đòn địch cảnh báo vùng trước; SFX/nhạc CC0 hoặc tự mix sạch sẽ (tránh tiếng bíp thô) với crossfade mượt giữa pha thường và trùm.
+3. **Kỷ luật codebase cho AI (`AGENTS.md`):** Tối đa **500 dòng/file** (ESLint), cấm comment tường thuật lịch sử, không bắt AI tự chụp screenshot test hình ảnh.
+4. **Màn Debug riêng cho mắt người (`src/debug/`):** Bật hitbox, telegraph, FPS/draw call, nhảy wave và bật nhanh cả 2 phái.
+5. **Procedural Animation cho quái 3D dị dạng:** Vertex shader / đa phần `InstancedMesh` thay vì auto-rig cho quái nhiều chi.
+6. **Refactor định kỳ bằng Cursor** + con người playtest. *(Đồng hành kiểu Drones hoãn sang v2.1.)*
+
+---
+
+## 3. Vòng Lặp Cốt Lõi & Cấu Trúc Một Ván Chơi (30 Màn · ~60 Phút)
+
+### 3.1. Vòng lặp cốt lõi & Luật 30 Màn Chiến Đấu Cố Định
+- Đúng **30 màn chiến đấu cố định** (Trùm luôn ở M5, M10, M15, M20, M25, M30). Các hoạt động **Path Map, Biến cố, Bí Kíp, Nghỉ dưỡng (+25% HP), Shop, Lò Rèn** diễn ra ở pha **Giữa ải (Intermission)**, không cắt giảm số màn chiến đấu.
+- **Hồi phục giữa ải:** Tự hồi `+35%` Max HP sau màn thường, hồi `100%` Max HP sau màn Trùm (chọn tùy chọn Nghỉ dưỡng ở ngã rẽ hồi thêm `+25%` Max HP).
+- **Bí Kíp (Passive Perks):** Sau mỗi Trùm (M5, M10, M15, M20, M25), chọn 1 trong 3 thẻ Bí Kíp cộng hưởng theo tag chiêu thức.
+- **Bảo vật khởi đầu (Starting Relics):** Chọn 1 bảo vật khi bắt đầu ván (1 bảo vật mở sẵn, các bảo vật khác mở qua cột mốc meta — cho cơ chế nhỏ có đánh đổi, không cộng thẳng chỉ số vượt trội).
+
+### 3.2. Cấu trúc 30 Màn · 4 Vùng · 6 Trùm (Đã khóa — D1)
+- **Thời lượng p50:** ~**47,5 phút chiến đấu** + ~12 phút pha giữa ải = **~60 phút trọn ván**.
+
+| Vùng (Zone) | Màn | Hành chủ đạo | Địa hình & Môi trường | Sát thương gốc quái `[Đề xuất]` | Trùm (Boss) |
+| --- | --- | --- | --- | --- | --- |
+| **1. Trúc Lâm Hắc Phong** | 1 – 7 | **Thổ / Kim** | Rừng trúc sương sớm, bẫy cọc tĩnh | 12 | M5: **Trại Chủ Hắc Lâm** (Thổ) |
+| **2. Cổ Trấn Đèn Đỏ** | 8 – 15 | **Hỏa / Mộc** | Phố cổ đêm, đèn lồng, bẫy hỏa | 20 | M10: **Hồng Đăng Nương Tử** (Hỏa); M15: **Song Đao Huynh Đệ** (Mộc, 2 Trùm) |
+| **3. Tuyết Sơn Hàn Cốc** | 16 – 23 | **Thủy / Kim** | Đỉnh tuyết, vùng băng chậm | 32 | M20: **Hàn Băng Trưởng Lão** (Thủy) |
+| **4. Ma Điện Vô Diện** | 24 – 30 | **Hỗn Hợp / Đổi Hành** | Cổ điện dung nham & thạch trụ | 48 | M25: **Huyết Ma Tướng Quân** (Hỏa); M30: **Vô Diện Tông Sư** (Đổi hành theo pha) |
+
+### 3.3. Bản đồ chọn đường (6 Ngã rẽ khớp lịch Trùm) & 9 Biến cố ngẫu nhiên
+- **6 ngã rẽ cố định** khớp trọn với chu kỳ 6 Trùm: sau **M2** (quyết định M3–4 → Trùm M5), sau **M5** (M6–9 → M10), sau **M10** (M11–14 → M15), sau **M15** (M16–19 → M20), sau **M20** (M21–24 → M25), sau **M25** (M26–29 → M30).
+- Mỗi ngã rẽ chọn 1 trong 2 nhánh khác hình thái mật độ (ví dụ Swarm + thưởng Vàng/Lò rèn vs Elite Pack + thưởng Ngọc/Biến cố `?` hoặc Nghỉ dưỡng). M1–2 mặc định `Swarm → Standard`.
+- **9 Biến cố ngẫu nhiên** (pha giữa ải ở nhánh `?`, RNG stream `event`, báo rõ Được/Mất, cho từ chối): *(1) Thương Nhân Hắc Thị, (2) Tàn Quyển Cấm Thuật, (3) Hộ Tống Tiêu Cục, (4) Tỷ Thí Cao Nhân, (5) Bát Quái Trận, (6) Suối Linh Dược, (7) Hòm Đồ Bị Nguyền, (8) Ẩn Sĩ Truyền Công, (9) Kho Báu Hoang Phế*.
+
+---
+
+## 4. Hệ Thống Chiến Đấu (Combat — 2 Môn Phái / 16 Kỹ Năng v2.0)
+
+### 4.1. Đơn vị tọa độ, Thông số Hero, 2 Môn phái & 16 Kỹ năng (Đã khóa — D3)
+- **Đơn vị mô phỏng:** `1 su = 1 logical pixel` theo tỉ lệ chuẩn v1; ánh xạ Three.js `1 world unit = 50 su` `[Đề xuất]`.
+- **Thông số Hero gốc `[Đề xuất]`:** `120 HP`, `2 Giáp`, tốc chạy `240 su/s`, lướt (`dash`): cự ly `160 su`, hồi `2.2s`, bất tử `0.18s`.
+- **Tiến trình cấp độ & kỹ năng `[Đề xuất]`:** Đường EXP `xpToNext(lv) = round(35 + 18 * lv + 2.5 * lv^2)`; tối đa **4 chiêu chủ động + 2 buff chủ động** (6 ô HUD); cấp tối đa mỗi chiêu = **Lv 6** (chọn 1 trong 2 biến thể tại **Lv 4** → tổng **24 biến thể cấp 4** trong v2.0).
+- **2 Môn phái v2.0 (tổng 16 kỹ năng: 12 chủ động + 4 buff — chế độ Chính Tông):** *(Phái thứ 3 & Dung Hợp chuyển sang v2.1.)*
+
+| Môn phái (Hành) | Nhân vật & Điều kiện mở | Bản sắc | 6 Chiêu chủ động + 2 Buff (16 kỹ năng v2.0) |
+| --- | --- | --- | --- |
+| **1. Huyền Lôi Tông** (**Thổ** — motif Lôi/Sét) | Trương Cổ (Mở sẵn từ đầu) | Kiểm soát đám đông, dây chuyền (`chain`), kéo gom & ấn nổ | *Liên Lôi* (chain), *Lôi Trống* (nova), *Trấn Phù* (zone), *Thiên Tế Tấn Lôi* (strike hẹp), *Lôi Kiếm Trận* (orbit), *Liệt Địa Chấn* (cone); Buff: *Hộ Thể Lôi Cương*, *Dẫn Lôi Quy Nguyên* |
+| **2. Liệt Hỏa Đường** (**Hỏa**) | Tô Yến (Mở khóa qua cột mốc **hạ Trùm M5**; mở tự do trong `src/debug/`) | Cơ động, thiêu đốt, bắn xuyên (`pierce`), `multi-hit` & bùng nổ đơn mục tiêu | *Hỏa Tiễn Liên Châu* (projectile/multi-hit), *Phi Đao Hồi Toàn* (boomerang), *Viêm Bộc Trảm* (slash hẹp), *Hỏa Vũ Mãn Thiên* (zone), *Xích Viêm Xung* (dash), *Phượng Hoàng Niết Bàn* (burst); Buff: *Phần Thân Quyết*, *Nhiên Huyết Công* |
+
+- **Hệ tag kỹ năng chuẩn:** `chain`, `multi-hit`, `aoe`, `single`, `strike`, `projectile`, `boomerang`, `zone`, `orbit`, `pierce`, `dash`, `cone`, `nova`, `element`. Mọi chiêu chạy 3 pha `windup → active → recovery`.
+
+### 4.2. Hệ thống Ngũ Hành (Tự chứa đủ — Phủ 2 phái Thổ & Hỏa)
+- **Tương khắc:** `Kim > Mộc > Thổ > Thủy > Hỏa > Kim`. **Tương sinh:** `Kim → Thủy → Mộc → Hỏa → Thổ → Kim`.
+- **Phủ 2 phái:** Ở Vùng 1 (Thổ/Kim), **Huyền Lôi (Thổ)** ở thế **trung tính** còn **Liệt Hỏa (Hỏa)** khắc Kim (cả hai đều không bị khắc ở Vùng 1). Vùng 2 (Hỏa/Mộc) thử thách Thổ; Vùng 3 (Thủy/Kim) thử thách Hỏa và tạo lợi thế cho Thổ.
+- **Tương khắc hai chiều:** Khắc quái → `1.25×` dmg gây ra / `0.85×` dmg nhận vào / `1.00×` debuff; Bị khắc → `0.85×` dmg gây ra / `1.20×` dmg nhận vào / `0.75×` debuff; Trung tính → `1.00×`.
+- **Vòng Ngũ Hành trang bị 5 ô (`weapon → robe → hat → boots → charm → weapon`):**
+  - `open` (`generates(prev, slot)`): mở 100% dòng ẩn `slot`, `+1 openCount`.
+  - `closed`: dòng ẩn `0%`, không phạt.
+  - `locked` (`overcomes(prev, slot)` — **Phản Xung**): dòng ẩn `slot` `0%`, giảm 50% dòng ẩn `prev` (nếu `prev` đang `open`), tạm tắt thưởng vòng. Không trừ chỉ số gốc, không tắt set bonus.
+  - **Thưởng vòng (`lockedCount === 0`):** **Tam Tài (`≥ 3 open`)**: `+5%` dmg; **Viên Mãn (`5/5 open`)**: `+12%` dmg + giảm 50% phạt bị khắc (`0.85 → 0.925`, `1.20 → 1.10`).
+
+### 4.3. Luật Mật Độ Quái, Giới Hạn Đồng Nhất & AOE Target Falloff
+- **Giới hạn quái sống đồng nhất mọi nền tảng:** **`MAX_ACTIVE_ENEMIES = 80`** trong `sim`.
+- **3 Hình thái mật độ màn:**
+
+| Hình thái (`morph`) | Tổng quái `[Đề xuất]` | Mục tiêu sống (`targetAlive`) | Trọng số HP (`hpWeight`) | Hệ số sát thương |
+| --- | --- | --- | --- | --- |
+| **Swarm** | 160 – 220 con | 60 con | `0.55` | `0.75×` |
+| **Standard** | 80 – 110 con | 36 con | `1.00` | `1.00×` |
+| **Elite Pack** | 18 – 28 con (1–2 affix/con) | 12 con | `4.50` | `1.35×` |
+
+- **Ngưỡng bán kính (`AOE_WIDE_RADIUS = 90 su`):** `< 60 su` (Đơn/Hẹp: không falloff, `+20%` phá giáp); `60–90 su` (AOE Vừa: có falloff); `> 90 su` (AOE Rộng: có falloff + bị giảm `30%` sát thương **chỉ trên quái mang affix `Tản Khí`**).
+- **Công thức AOE Target Falloff tất định:** Sắp xếp mục tiêu theo `(distanceSq asc, enemyId asc)`; riêng `chain` và `pierce` (không dùng bán kính) tính theo **thứ tự nảy/xuyên** của lần thi triển. `k ≤ 3` nhận `100%`; `k ≥ 4` nhận `max(0.35, 1 / (1 + 0.25 * (k - 3)))` `[Đề xuất]`. `zone/field/orbit` tính theo từng tick.
+
+### 4.4. Chủng loại Quái & 8 Affix Tinh Anh `[Đề xuất]`
+- ≥ 3 chủng quái riêng/vùng (tổng **12+ chủng** + **6 Trùm** có 2–3 pha đánh & telegraph rõ).
+- **8 Affix Tinh Anh** (cooldown phẳng trên `Enemy`): `Tản Khí`, `Hộ Giáp`, `Tốc Hành`, `Phân Tách` (tách 2 quái con không tính vào `WaveHP` gốc), `Hỏa Hoạn`, `Hàn Sương`, `Liên Kết`, `Phản Chấn`.
+
+---
+
+## 5. Tiến Trình, Kinh Tế & Trang Bị (30 Màn — 5 Bể Tiêu Vàng, Không Companion)
+
+### 5.1. Ngân sách Vàng Tuyến Tính (`GoldBudget`) & Cân đối 5 Bể Tiêu Vàng `[Đề xuất]`
+- **Công thức:** `GoldBudget(w) = round((120 + 20 * (w - 1)) * (isBoss ? 0.85 : 1))` `[Đề xuất]`.
+  - Tổng trần 30 màn: **11.895g** · Vàng dùng được ở `p50` (@85%, trừ M30 không còn pha shop): **~9.605g** (cộng hoàn bán đồ 40% & Biến cố ≈ ~10.200g).
+- **Chỉ số đo lường kinh tế tách bạch:** *Tỉ lệ Nhu cầu / Vàng dùng được* mục tiêu **~118–135%** (~11.400–13.000g); *Tỉ lệ thực chi ở `p50`* mục tiêu **≥ 90%**.
+- **5 bể tiêu vàng cân đối:**
+  1. **Mua & đổi trang bị (bán lại 40%; Reroll `40g`, `+20g`/lần trong cùng pha giữa ải):** Thường `100g`, Quý `240g`, Hiếm `480g`, Truyền Thuyết `850g`. Dự kiến chi: ~2.900g.
+  2. **Cường hóa theo ô (`slotEnhance`, giữ cấp khi thay đồ):**
+     - Bậc cơ bản `+1..+5` (Vùng 1+): `80 / 150 / 260 / 400 / 600g` → `+10 / +8 / +6 / +5 / +4%` (+33% max).
+     - Bậc Tinh Luyện `+6..+8` (Vùng 3–4): `750 / 950 / 1.200g` → `+4 / +4 / +5%` (**+46% max**) **kèm mốc cộng hưởng `+8`: `+10%` hiệu lực tag chiêu chính** (giúp +6..+8 cạnh tranh xứng đáng với Đan Dược). Dự kiến chi: ~4.000–5.500g.
+  3. **Khảm Ngọc Ngũ Hành (mục Ngọc trong Shop / rớt Tinh Anh):** B1 (`150g`, V1), B2 (`320g`, V2), B3 (`550g`, V3); Gỡ `60g`. Dự kiến chi: ~1.700g.
+  4. **Lò Rèn (giá tính riêng trên từng món):** Đổi hành `120 / 200 / 280g`; Tái luyện dòng phụ `100g` (`+40g`/lần, **Giữ cũ / Lấy mới**). Dự kiến chi: ~1.000g.
+  5. **Shop Chỉ Số (Đan Dược — khóa trần theo Vùng: V1 tối đa 2 lần/loại, V2 tối đa 3 lần, V3–4 mở hết trần cứng; giá `+30%`/lần):** *Lực Đan* (`+5%` dmg, `100g`, max 6), *Tốc Đan* (`+5%` tốc đánh, `100g`, max 5), *Tâm Đan* (`+3%` chí mạng, `110g`, max 4), *Huyết Đan* (`+30` HP, `90g`, max 4), *Thiết Đan* (`+2` Giáp, `90g`, max 4). Dự kiến chi: ~1.800g.
+
+### 5.2. Hệ thống Độ Hiếm 4 Bậc, Bộ Trang Bị (2/4 món) & 10 Hiệu ứng Truyền Thuyết
+| Bậc độ hiếm | Màu + Khung/Icon (không chỉ màu) | Tỉ lệ (V1 → V4) `[Đề xuất]` | Đặc tính |
+| --- | --- | --- | --- |
+| **Thường** (`common`) | Xám đá · Khung đơn · `[THƯỜNG]` | 70% → 10% | Chỉ số gốc + 1 dòng ẩn Ngũ Hành |
+| **Quý** (`uncommon`) | Xanh lam · Viền kép + 2 chấm góc · `[QUÝ]` | 25% → 35% | Chỉ số ×1.25 + 1 lỗ ngọc + 1 dòng phụ tái luyện |
+| **Hiếm** (`rare`) | Vàng kim · Khung vát góc + sao · `[HIẾM]` | 5% → 38% | Chỉ số ×1.50 + 1–2 lỗ ngọc + 1 nội tại tăng cường theo tag |
+| **Truyền Thuyết** (`legendary`) | Tím son · Khung long văn + ấn triện · `[TRUYỀN THUYẾT]` | 0% (<M10) → 17% | Chỉ số ×1.75 + 2 lỗ ngọc + **1 hiệu ứng đổi cơ chế** (duy nhất 1 bản trên người) |
+
+- **Bộ trang bị (Gear Sets):** 2 bộ 2/4 món cộng hưởng theo tag (*Thiên Lôi* hỗ trợ `chain/zone`, *Huyền Vũ* hỗ trợ phòng thủ/khiên — giữ nguyên khi đổi hành).
+- **10 hiệu ứng Truyền Thuyết (hoạt động xuyên cả 2 phái Huyền Lôi & Liệt Hỏa):** (1) *Cán Long Văn* (`chain`/`multi-hit` đơn mục tiêu đánh/nảy thêm 3 lần @45%), (2) *Đoạn Hồn Đao* (chí mạng biến `projectile/boomerang/strike` kế tiếp xuyên 50% kháng + chảy máu 3s), (3) *Giáp Vảy Đồng* (khiên vỡ / mất >25% HP/1s phát `nova` `110 su` + hồi 40% CD buff thủ), (4) *Huyết Tằm Y* (hút máu dư → Khiên Huyết 30% Max HP / 6s), (5) *Mũ Lông Hạc* (sau `dash`, chiêu kế `+35%` tầm & tự nhắm Tinh Anh/Trùm), (6) *Vô Ảnh Quan* (đứng yên >1,2s kích nổ phụ cho `strike/zone`, CD 4s), (7) *Ủng Cưỡi Gió* (lướt xuyên đạn/telegraph 0,15s cuối hồi CD lướt + `+30%` tốc đánh 2,5s), (8) *Hàn Băng Lý* (bước chạy để lại dải chậm 35%; quái chết vỡ nổ `60 su`), (9) *Ngọc Bội Song Ngư* (kích buff chủ động tự xuất 1 chiêu gốc miễn phí `+50%` bán kính), (10) *Âm Dương Bội* (đổi mục tiêu sang hành mới hoặc luân phiên 2 tag chiêu khác nhau gây `+30%` dmg cộng hưởng + hiệu ứng hành vũ khí, CD 3s).
+
+---
+
+## 6. Mục Tiêu Cân Bằng & Hợp Đồng Đường Cong Sức Mạnh (2 Phái · 30 Màn)
+
+### 6.1. Công thức thời gian ải 1–3 phút (Cổng cứng 60–180s, không timer)
+- **Thời gian mục tiêu `T_target(w)` (p50):** `[Đề xuất]` Màn thường `76 + 32 * (w - 1) / 28` giây (`76s` M1 → `108s` M29); Màn trùm `88 + 37 * (w - 5) / 25` giây (`88s` M5 → `125s` M30).
+- **Ngân sách HP:** `WaveHP(w, morph) = round(DPS_single_p50(w) * TargetMult[morph] * (T_target(w) - T_overhead))` (`T_overhead`: `16s` thường / `10s` trùm; `TargetMult`: `Swarm 5.2`, `Standard 3.7`, `Elite 1.9`, `Boss 1.15`).
+- **Tiêu chí cân bằng giữa 2 phái:** Mọi màn đơn lẻ của cả 2 phái phải nằm cứng trong **60–180s**; **chênh lệch trung vị thời gian clear cả ván 30 màn** giữa Huyền Lôi và Liệt Hỏa **≤ 15%** *(không áp 15% cứng lên từng màn Trùm có khắc hành như M20 Thủy)*.
+- **Thả quái thích ứng:** Lịch chuẩn `0.83 * T_target`; sống `< 35%` `targetAlive` tăng tối đa `1.6×`. Sàn tiến trình thưởng EXP/Vàng tối thiểu cho người chơi `< p10`.
+
+### 6.2. Hợp đồng Đường Cong Sức Mạnh (`Power Curve Contract`) `[Đề xuất — Khóa cứng ở T02]`
+- **Nội suy `w = 1..30`:** Nội suy log-tuyến tính mượt giữa 7 mốc chuẩn dưới đây; phân rã nguồn `DPS_single_p50(w)` kỳ vọng: Cấp độ & Kỹ năng **~40%**, Trang bị & Cường hóa **~35%**, Ngọc + Đan Dược + Vòng Ngũ Hành **~25%**.
+- **Công thức giáp & độ chết người (Lethality):** `mitigation = 100 / (100 + armor * (1 - armorPen))`; Chí mạng `1.50×`. Nhờ sát thương gốc quái tăng theo Vùng (12→20→32→48) kết hợp `dmgScale`, số đòn chịu được của Hero siết dần từ **~9–10 đòn (M1)** xuống **~5–6 đòn (M30)**, đảm bảo độ căng cuối ván.
+
+| Màn (`w`) | `DPS_single_p50(w)` | `EHP_p50(w)` | `dmgScale(w)` | `speedScale(w)` | Số affix Tinh Anh |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 18 | 122 | `1.00×` | `1.00×` | 1 |
+| 5 (Boss) | 42 | 175 | `1.18×` | `1.04×` | 1 |
+| 10 (Boss) | 115 | 260 | `1.41×` | `1.09×` | 1 |
+| 15 (Boss) | 260 | 380 | `1.63×` | `1.14×` | 1–2 |
+| 20 (Boss) | 490 | 520 | `1.86×` | `1.19×` | 1–2 |
+| 25 (Boss) | 820 | 690 | `2.08×` | `1.24×` | 2 |
+| 30 (Boss) | 1.250 | 880 | `2.31×` | `1.29×` | 2 |
+
+- **3 hồ sơ bot (`tests/balance`):** `p25` (nhặt 70%, né 40%, mua dàn trải), `p50` (nhặt 85%, né 65%, ≥3/5 Ngũ Hành), `p90` (nhặt 95%, né 85%, 5/5 Ngũ Hành). Đầu ra mục tiêu: `DPS_p90 / DPS_p25 ≤ 1.70×` và 0/30 màn ngoài 60–180s.
+
+---
+
+## 7. Danh Sách Màn Hình UI/UX & Luồng Trạng Thái
+
+- **Công nghệ UI:** **Preact + CSS** bind vào **View Model thuần TypeScript** (`src/view-models/`), HUD cập nhật **10–15 Hz**, responsive từ **360px** mobile, hỗ trợ gamepad focus ring.
+- **State Machine đầy đủ:** `TITLE (⇄ CODEX / SETTINGS) → SECT_SELECT → WAVE_COMBAT (⇄ LEVEL_UP_MODAL / PAUSE / SETTINGS) → INTERMISSION (PATH_MAP → EVENT_MODAL → SHOP / FORGE / INVENTORY) → WAVE_COMBAT | VICTORY (RESULTS) | GAME_OVER (RESULTS)` (+ `DEBUG_OVERLAY`).
+
+| # | Màn hình / Thành phần | Milestone | Ưu tiên | Chức năng cốt lõi |
+| --- | --- | --- | --- | --- |
+| 1 | **Title, Chọn Phái (2 phái), Pause, Settings, Game Over** | M2 | **P0** | Luồng vào/thoát ván đầy đủ, chỉnh âm thanh/đồ họa/điều khiển |
+| 2 | **HUD trong trận & Bảng Chọn Kỹ Năng Lên Cấp** | M2 | **P0** | HP/Khiên/EXP, tiến độ quái (không timer), 4 chiêu + 2 buff + CD, icon Truyền Thuyết, modal chọn chiêu & biến thể cấp 4 |
+| 3 | **Màn Debug / Sandbox (`src/debug/`)** | M2 | **P0** | Hitbox, telegraph, FPS/draw calls, nhảy wave, bật nhanh 2 phái & test build |
+| 4 | **Shared Item Tooltip + Hệ Độ Hiếm 4 bậc** | M3 | **P0** | Màu + khung + góc + tag + icon; khung Truyền Thuyết, set bonus, so sánh xanh/đỏ; mobile nhấn giữ mở / vuốt xuống đóng |
+| 5 | **Túi đồ & Trang bị (Inventory)** | M3 | **P0** | Mở từ Shop & Pause; vòng 5 ô Ngũ Hành (`open/closed/locked`), lọc, Mặc/So sánh/Đưa vào Forge |
+| 6 | **Cửa hàng (Shop 2 tab)** | M3 | **P1** | Tab **Trang bị & Ngọc** + Tab **Chỉ số (Đan Dược)** hiện `trước → sau` & trần theo vùng; đồ đang mặc có viền độ hiếm |
+| 7 | **Lò Rèn (Forge 3 tab)** | M3 | **P1** | **Cường hóa** (theo ô, +8 cộng hưởng), **Khảm ngọc**, **Tái luyện & Đổi hành** (Giữ cũ / Lấy mới) |
+| 8 | **Bản đồ đường đi (Path Map) & Popup Biến cố** | M4 | **P1** | 6 ngã rẽ khớp Trùm; Popup Biến cố khóa bấm ra ngoài, ghi rõ Được/Mất |
+| 9 | **Màn Kết quả (Results) & Bách Khoa (Codex)** | M6 | **P2** | Thời gian từng màn, DPS từng chiêu, đồ theo độ hiếm, cột mốc meta & bách khoa quái/đồ |
+
+---
+
+## 8. Kiến Trúc Kỹ Thuật (Three.js 3D — Không Fallback Phaser)
+
+- **Stack:** **TypeScript (`strict: true`) + Vite + Vitest + Preact + Three.js (WebGL 2)** + **ESLint (`max-lines: 500`)** + **`dependency-cruiser`** (cấm `contracts/data/rules/sim/view-models/save` import `three` hoặc DOM; `src/save/` nhận `StorageAdapter` qua dependency injection).
+- **Render Three.js 3D:** Mô phỏng 2D fixed-step 60Hz trên `XZ` (`1 world unit = 50 su`). Quái dùng `InstancedMesh` + **vertex-shader procedural animation** (kèm bước gắn vertex-mask cho model Tripo) hoặc đa phần `InstancedMesh`; giới hạn **`≤ 3 SkinnedMesh`** cùng lúc (Hero + Song Đao M15). Bóng đổ dùng **1 `InstancedMesh` blob shadow** (cấm shadow map động). Overdraw VFX trong suốt `≤ 3` lớp.
+- **Ngưỡng tối ưu M1 (không chuyển engine):** 80 quái + 100 đạn + VFX đạt **≤ 100 draw calls**, **≥ 60 FPS desktop / ≥ 35 FPS mobile** (p95 trên thiết bị thật).
+- **Trạng thái, `GearInstance`, RNG & Save:** `applyCommand(state, cmd) → { state, events }`; `GearInstance = { instanceId, defId, slot, rarity, element, sockets, reforgedStat? }` + `slotEnhance`; **6 RNG streams** (`combat, loot, shop, route, event, forge`); **5 khóa save** (`vltk2.meta / settings / codex / history / runInProgress`, `schemaVersion: 1`, `migrateSave`, lưu đủ 6 RNG stream chống F5 reroll, bắt lỗi JSON hỏng & `QuotaExceededError`).
+
+---
+
+## 9. Pipeline Mỹ Thuật, VFX, Âm Thanh (CC0/Tự Tạo) & Bản Quyền
+
+### 9.1. Mỹ thuật & 3D (Mua Tripo Pro ngay trước M5 / T27)
+1. **Định hướng thị giác & Prompting:** `gpt-6.3-astra` lập style guide, bộ prompt đồng nhất và review bố cục UI/VFX.
+2. **Icon / Texture 2D:** Ưu tiên SVG / procedural canvas trong M1–M4; nếu dùng công cụ sinh ảnh ngoài, bắt buộc miễn phí và có quyền thương mại hợp pháp.
+3. **Model 3D (Tripo Pro):** Dùng 200 credits hiện có cho prototype nội bộ; **chỉ nâng gói Tripo Pro (~520k VND / 1 tháng) ngay trước T27 (M5)** khi đã khóa đủ danh sách 20–25+ asset (2 hero, 12 quái, 6 trùm + vật thể môi trường 4 vùng) để không bị hết hạn gói trước lúc cần. Nén `.glb` (Draco/Meshopt), texture KTX2/WebP.
+
+### 9.2. Âm thanh (KHÔNG Suno/ElevenLabs — Chỉ CC0 hoặc Tự Tạo)
+- **CẤM TUYỆT ĐỐI mọi gói Suno và ElevenLabs (cả Free lẫn Paid)** cho dự án này.
+- **Nguồn hợp lệ mặc định:** **CC0 / Public Domain** (Freesound lọc CC0, OpenGameArt CC0, Kenney Audio CC0) hoặc **tự thu / tự tạo** bằng công cụ mã nguồn mở (LMMS, Audacity, SFXR/Bfxr qua EQ/reverb, WebAudio synth nhiều lớp). *(CC-BY chỉ dùng nếu Phong duyệt thêm màn Credits.)*
+- Mọi file âm thanh và biên lai Tripo Pro phải lưu trong `assets-provenance/` và `assets-provenance/ASSETS-LICENSES.md`.
+
+---
+
+## 10. Quy Trình AI & Review Gates
+- **Copilot CLI (`v1.0.129`):** `claude-sonnet-5.6` (code, `medium`/`high`), `claude-opus-5.6` (plan/contracts/review, `high`), `gpt-6.3-astra` (visual spec/prompts/review, `medium`/`high`).
+- **Cú pháp an toàn:** `-C <dir> --allow-all-tools --deny-tool='shell(git push)' --deny-tool='shell(rm:*)' --deny-tool='write(.env)'` (thêm `--deny-tool='write'` khi review). Dùng `git worktree` riêng cho từng nhánh song song.
+- **Review Gate 3 lớp:** (1) CI + `claude-opus-5.6` (`high`, read-only) → (2) Grok Bot kiểm diff + chạy lại test → (3) Phong playtest (xem chi tiết tại `docs/rework-plan.md`).
+
+---
+
+## 11. Ước Tính Ngân Sách
+- **Tổng dự toán M0–M6 (33 tickets + reviews + dự phòng 1.3×):** Copilot CLI **~33.000 – 47.000 credits ($330–$470)** + Cursor **~$85–$140** + Tripo Pro **~520k VND ($20)** + Âm thanh **$0**.
+- **Phán quyết:** Quỹ **$200 Cursor + $800 Copilot** là **DƯ SỨC**. Đặt AI credits budget = **$0** + **Stop usage when limit reached** trong GitHub Billing.
+
+---
+
+## 12. Các Cột Mốc (Chi tiết đầy đủ ở `docs/rework-plan.md`)
+M0 (Chốt SoT & Plan) → M1 (Bootstrap, Contracts, Core Sim/Rules/Save, Balance Bot, Three.js 3D Target + Playable Shell) → M2 (Vertical Slice 10 màn Huyền Lôi) → M3 (Kinh tế 5 sink, Túi đồ/Tooltip, Shop, Forge, 10 Truyền Thuyết) → M4 (Full 30 màn, 4 vùng, 6 Trùm, Liệt Hỏa, 6 ngã rẽ Path Map, 9 Biến cố, 8 affix) → M5 (Tripo Pro 3D + Môi trường, VFX, Âm thanh CC0, Khóa Balance & Mobile FPS) → M6 (Results/Codex, Mobile/Gamepad, QA & Deploy).
+
+---
+
+## 13. Nhật Ký Quyết Định (Decisions Log — Khóa ngày 26/12/2026)
+
+| # | Chủ đề | Quyết định đã khóa của Phong (26/12/2026) | Ghi chú áp dụng |
+| --- | --- | --- | --- |
+| **D1** | Độ dài ván | **30 màn / 4 vùng / 6 Trùm (~60 phút/ván)** | 30 màn chiến đấu cố định; 6 ngã rẽ khớp lịch Trùm |
+| **D2** | Renderer | **Three.js 3D thẳng tiến, KHÔNG fallback Phaser** | Ngưỡng `≤ 100` draw calls & `≥ 60/35 FPS` là mục tiêu tối ưu ở M1 |
+| **D3** | Phái & Kỹ năng v2.0 | **2 phái / 16 kỹ năng / 24 biến thể** (Huyền Lôi & Liệt Hỏa); phái 3 + Dung Hợp sang **v2.1** | Phủ Ngũ Hành Thổ + Hỏa; cân bằng ≤ 15% theo trung vị cả ván |
+| **D4** | Đồng hành / Drone | **Hoãn sang v2.1** | 5 bể tiêu vàng (gồm +6..+8 có cộng hưởng +8 & trần Đan theo vùng) hấp thụ ≥ 90% vàng `p50` |
+| **D5** | Chi phí tài sản ngoài | **Chỉ duyệt Tripo Pro (~520k VND, mua ngay trước M5); Cấm mọi gói Suno/ElevenLabs** | Âm thanh mặc định CC0/Public Domain hoặc tự tạo |
+
+---
+
+## Nhật Ký Rà Soát (Review Log)
+- **26/12/2026 (v1.0 → v1.1):** Opus (`claude-opus-5.5`, `high`) tốn **87.04 credits (~$0.87)** — xử lý 10 Critical + Major/Minor.
+- **26/12/2026 (v1.1 → v1.2):** Khóa D1–D5 từ Phong; chạy Opus (`claude-opus-5.6`, `high`) trên cả GDD v1.2 & `rework-plan.md` tốn **92.19 credits (~$0.92)** — đã áp dụng toàn bộ 7 Critical + 12 Major + 8 Minor (nội suy Power Curve, thông số hero/EXP, 6 ngã rẽ khớp Trùm, sát thương gốc theo vùng, cộng hưởng +8 & trần Đan theo vùng, cấm mọi gói Suno/ElevenLabs, `≤ 3 SkinnedMesh`, `StorageAdapter` cho `save`, và bổ sung `T09b` Playable Shell).
