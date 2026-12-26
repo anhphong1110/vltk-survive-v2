@@ -1,4 +1,9 @@
-import type { RunInventory, SkillTag } from "../../src/contracts/index.ts";
+import {
+  BOT_PROFILE_SPECS,
+  type PowerProfile,
+  type RunInventory,
+  type SkillTag,
+} from "../../src/contracts/index.ts";
 import { armorMitigation } from "../../src/rules/damage.ts";
 import { ringDamageMultiplier } from "../../src/rules/gearRing.ts";
 import type { Loadout } from "../../src/rules/simulatedGear.ts";
@@ -7,10 +12,12 @@ import {
   type Run,
   type SimContent,
 } from "../../src/sim/index.ts";
+import { SHOPPER_PROFILES } from "./shopperProfiles.ts";
+import { synergyWorth } from "./synergyScore.ts";
 
 const ARMOR_PEN_WEIGHT = 0.5;
 const LIFE_STEAL_WEIGHT = 10;
-const SURVIVAL_WEIGHT = 0.25;
+const SURVIVAL_WEIGHT = 2;
 const MOBILITY_WEIGHT = 0.25;
 
 export type ScoreInventory = (inventory: RunInventory) => number;
@@ -48,18 +55,26 @@ function survival({ stats }: Loadout): number {
 export function createInventoryScore(
   content: SimContent,
   run: Run,
+  profile: PowerProfile,
 ): ScoreInventory {
   const loadoutOf = createRealGear(content);
   const { hero, wave } = run;
+  const context = {
+    awareness: SHOPPER_PROFILES[profile].synergy,
+    wantedRingSlots: BOT_PROFILE_SPECS[profile].minOpenRingSlots,
+  };
   const skillTags = hero.activeSkills.map(
     ({ skillId }) => content.skills.get(skillId).tags,
   );
   return (inventory) => {
     const loadout = loadoutOf(wave, { inventory, hero });
+    const synergy = synergyWorth(inventory, loadout, context);
+    const effectiveSurvival = survival(loadout) * (1 + synergy.survival);
     return (
       offense(loadout) *
+      (1 + synergy.offense) *
       tagMultiplier(loadout, skillTags) *
-      survival(loadout) ** SURVIVAL_WEIGHT *
+      effectiveSurvival ** SURVIVAL_WEIGHT *
       loadout.stats.moveSpeed ** MOBILITY_WEIGHT
     );
   };

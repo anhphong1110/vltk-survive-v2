@@ -25,7 +25,10 @@ describe("waves 1-10 data", () => {
       runWaveSpec(table(wave), morphology).damageScale;
     expect(hpRatio(9, "swarm")).toBeCloseTo(0.6 * 0.78, 3);
     expect(hpRatio(9, "standard")).toBeCloseTo(0.78, 3);
-    expect(hpRatio(1, "swarm")).toBeCloseTo(0.85, 3);
+    expect(hpRatio(1, "swarm")).toBeCloseTo(0.95, 3);
+    expect(hpRatio(2, "standard")).toBeCloseTo(1.75, 3);
+    expect(hpRatio(4, "standard")).toBeCloseTo(1.2, 3);
+    expect(hpRatio(5, "boss")).toBeCloseTo(1.16, 3);
     expect(damageScale(8, "swarm")).toBeCloseTo(0.65 * 1.15, 10);
     expect(damageScale(8, "standard")).toBeCloseTo(1.15, 10);
     expect(damageScale(7, "swarm")).toBeCloseTo(0.65, 10);
@@ -35,9 +38,9 @@ describe("waves 1-10 data", () => {
     expect(damageScale(9, "elite")).toBeCloseTo(1, 10);
   });
 
-  test("keeps the M10 boss below 0.88 HP so the p25 bot survives", () => {
+  test("applies the tuned M10 boss scale so the p25 bot survives", () => {
     const boss = runWaveSpec(WAVE_TABLES_01_10[9]!, "boss");
-    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(0.85, 3);
+    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(1.05, 3);
     expect(boss.damageScale).toBeCloseTo(0.85, 10);
   });
 

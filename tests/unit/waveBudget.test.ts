@@ -22,13 +22,13 @@ const TARGET_MULT: Record<WaveMorphology, number> = {
   boss: 1.15,
 };
 const ANCHOR_DPS = [
-  [1, 18],
-  [5, 42],
-  [10, 115],
-  [15, 260],
-  [20, 490],
-  [25, 820],
-  [30, 1250],
+  [1, 24],
+  [5, 90],
+  [10, 185],
+  [15, 300],
+  [20, 420],
+  [25, 560],
+  [30, 720],
 ] as const;
 
 function expectedDps(wave: number): number {

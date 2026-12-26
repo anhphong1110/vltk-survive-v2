@@ -1,44 +1,41 @@
-import { GEAR_PRICES, type PowerProfile } from "../../src/contracts/index.ts";
+import {
+  createRng,
+  seedRngState,
+  type PowerProfile,
+  type Rng,
+} from "../../src/contracts/index.ts";
 import { nextRerollPrice } from "../../src/rules/shop.ts";
 import type { Run, SimContent } from "../../src/sim/index.ts";
 import { createInventoryScore } from "./gearScore.ts";
 import {
   sellSpareGear,
+  valuePerGold,
   worthwhilePurchases,
   type Purchase,
-  type PurchaseKind,
   type ShoppingTrip,
 } from "./realOffers.ts";
-
-const KIND_ROTATION: readonly PurchaseKind[] = [
-  "gear",
-  "enhance",
-  "potion",
-  "gem",
-];
-const EXCESS_GOLD_AFTER_REROLL = GEAR_PRICES.uncommon;
+import { SHOPPER_PROFILES, type ShopperProfile } from "./shopperProfiles.ts";
 
 export interface RealShopper {
-  visit(run: Run, gold: number): number;
+  visit(run: Run, wallet: number): number;
 }
 
 type Picker = (ranked: readonly Purchase[]) => Purchase | undefined;
 
-const pickBestValue: Picker = (ranked) => ranked[0];
-
-function createSpreadingPicker(): Picker {
-  let cursor = 0;
+function createPicker(
+  { perceptionNoise }: ShopperProfile,
+  rng: Rng,
+): Picker {
+  const perceived = (purchase: Purchase): number =>
+    valuePerGold(purchase) *
+    (1 + perceptionNoise * (2 * rng.nextFloat() - 1));
   return (ranked) => {
-    for (let step = 0; step < KIND_ROTATION.length; step += 1) {
-      const index = (cursor + step) % KIND_ROTATION.length;
-      const found = ranked.find(
-        (purchase) => purchase.kind === KIND_ROTATION[index],
-      );
-      if (!found) continue;
-      cursor = index + 1;
-      return found;
-    }
-    return undefined;
+    if (ranked.length === 0) return undefined;
+    if (perceptionNoise === 0) return ranked[0];
+    return ranked
+      .map((purchase) => ({ purchase, value: perceived(purchase) }))
+      .reduce((best, next) => (next.value > best.value ? next : best))
+      .purchase;
   };
 }
 
@@ -50,35 +47,42 @@ function buyWhileWorthwhile(trip: ShoppingTrip, pick: Picker): void {
   }
 }
 
-function rerollWithExcessGold(trip: ShoppingTrip): boolean {
-  const { run } = trip;
+function reroll(trip: ShoppingTrip): boolean {
+  const { run, profile } = trip;
   if (run.phase === "forge") run.enterShop();
   if (run.shop === null) return false;
-  const cost = nextRerollPrice(run.shop, null);
-  if (trip.budget() - cost < EXCESS_GOLD_AFTER_REROLL) return false;
+  const price = nextRerollPrice(run.shop, null);
+  if (!profile.wantsReroll(trip.budget(), price)) return false;
   return run.rerollShop().ok;
 }
 
 export function createRealShopper(
   content: SimContent,
-  profile: PowerProfile,
+  power: PowerProfile,
+  seed = 1,
 ): RealShopper {
-  const spreadsPurchases = profile === "p25";
-  const pick = spreadsPurchases ? createSpreadingPicker() : pickBestValue;
+  const profile = SHOPPER_PROFILES[power];
+  const pick = createPicker(profile, createRng(seedRngState(seed, "shop")));
+  let spent = 0;
   return {
-    visit(run, gold) {
+    visit(run, wallet) {
       const startGold = run.gold;
+      const allowance =
+        Math.floor(profile.spendCap * (wallet + spent)) - spent;
       const trip: ShoppingTrip = {
         run,
-        score: createInventoryScore(content, run),
-        budget: () => gold - (startGold - run.gold),
+        profile,
+        score: createInventoryScore(content, run, power),
+        budget: () => allowance - (startGold - run.gold),
       };
       sellSpareGear(trip);
       buyWhileWorthwhile(trip, pick);
-      if (!spreadsPurchases && rerollWithExcessGold(trip)) {
+      for (let used = 0; used < profile.maxRerolls && reroll(trip); used += 1) {
         buyWhileWorthwhile(trip, pick);
       }
-      return startGold - run.gold;
+      const cost = startGold - run.gold;
+      spent += cost;
+      return cost;
     },
   };
 }

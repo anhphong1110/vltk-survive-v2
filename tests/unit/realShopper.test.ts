@@ -24,7 +24,7 @@ function visit(
   overrides: Partial<RunState>,
   offers: readonly ShopOffer[],
   wallet: number,
-  profile: PowerProfile = "p50",
+  profile: PowerProfile = "p90",
 ) {
   const run = campRun(
     runState({
@@ -51,8 +51,8 @@ describe("balance bot real-gear shopper", () => {
     );
 
     expect(spent).toBe(100);
-    expect(run.inventory.equipped.weapon).toBe(10);
-    expect(run.inventory.equipped.robe).toBeNull();
+    const { weapon, robe: body } = run.inventory.equipped;
+    expect([weapon, body].filter((id) => id !== null)).toHaveLength(1);
   });
 
   it("upgrades, keeps the gem and sells the replaced item", () => {
@@ -97,8 +97,34 @@ describe("balance bot real-gear shopper", () => {
     expect(run.inventory.slotEnhance.weapon).toBe(1);
   });
 
-  it("rerolls excess gold once, only for the smarter buyers", () => {
-    expect(visit({}, [], 400, "p50").run.shop?.rerollCount).toBe(1);
-    expect(visit({}, [], 400, "p25").run.shop?.rerollCount).toBe(0);
+  it("holds each profile to its share of the wallet", () => {
+    const offers = [
+      offer(gear(10, "gear:thietKiem", "kim", "common", []), 100),
+      offer(gear(11, "gear:voBao", "thuy", "common", []), 100),
+    ];
+
+    expect(visit({}, offers, 200, "p25").spent).toBe(100);
+    expect(visit({}, offers, 200, "p50").spent).toBe(100);
+    expect(visit({}, offers, 200, "p90").spent).toBe(200);
+  });
+
+  it("leaves gems in replaced gear when the buyer never salvages", () => {
+    const worn = gear(1, "gear:thietKiem", "kim", "uncommon", ["kim-1"]);
+    const better = gear(10, "gear:thietKiem", "kim", "rare", [null, null]);
+    const { run } = visit(
+      inventoryWith([worn], [], CAPPED),
+      [offer(better, 480)],
+      800,
+      "p25",
+    );
+
+    expect(run.inventory.gear).toEqual([better]);
+    expect(run.inventory.gems).toEqual([]);
+  });
+
+  it("rerolls once for p50 only past 350g of spare budget", () => {
+    expect(visit({}, [], 420, "p50").run.shop?.rerollCount).toBe(1);
+    expect(visit({}, [], 400, "p50").run.shop?.rerollCount).toBe(0);
+    expect(visit({}, [], 420, "p25").run.shop?.rerollCount).toBe(0);
   });
 });

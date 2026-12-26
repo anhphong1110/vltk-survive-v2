@@ -1,6 +1,6 @@
 # VLTK-Survive v2 (Wuxia Man – Độc Hiệp) — Tài Liệu Chuẩn Duy Nhất (Source of Truth)
 
-- **Phiên bản:** v1.3 (T14b: khóa trị số T17/T18; trước đó v1.2 đã khóa 5 quyết định D1–D5 từ Phong & hoàn tất rà soát `claude-opus-5.6`)
+- **Phiên bản:** v1.4 (T25a: cân bằng 30 màn Huyền Lôi bằng trang bị thật; v1.3 T14b khóa trị số T17/T18; trước đó v1.2 đã khóa 5 quyết định D1–D5 từ Phong & hoàn tất rà soát `claude-opus-5.6`)
 - **Ngày cập nhật:** 26/12/2026 (UTC+7)
 - **Phạm vi:** Xây dựng lại hoàn toàn (**Full Rebuild — Option B**) trong repo mới `vltk-survive-v2` trên nền **Three.js 3D** (không fallback Phaser). Không vá trực tiếp bản v1 (`/workspace/vltk-survive` @ `46808ec`).
 - **Vai trò tài liệu:** Nguồn chân lý duy nhất cho `docs/rework-plan.md`, mọi ticket và mọi AI agent (Copilot CLI, Cursor, Grok Bot). Mọi con số gắn nhãn `[Đề xuất]` là giá trị khởi điểm sẽ được khóa và kiểm chứng bằng `tests/balance` + playtest.
@@ -171,15 +171,16 @@
 
 | Màn (`w`) | `DPS_single_p50(w)` | `EHP_p50(w)` | `dmgScale(w)` | `speedScale(w)` | Số affix Tinh Anh |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 18 | 122 | `1.00×` | `1.00×` | 1 |
-| 5 (Boss) | 42 | 175 | `1.18×` | `1.04×` | 1 |
-| 10 (Boss) | 115 | 260 | `1.41×` | `1.09×` | 1 |
-| 15 (Boss) | 260 | 380 | `1.63×` | `1.14×` | 1–2 |
-| 20 (Boss) | 490 | 520 | `1.86×` | `1.19×` | 1–2 |
-| 25 (Boss) | 820 | 690 | `2.08×` | `1.24×` | 2 |
-| 30 (Boss) | 1.250 | 880 | `2.31×` | `1.29×` | 2 |
+| 1 | 24 | 122 | `1.00×` | `1.00×` | 1 |
+| 5 (Boss) | 90 | 175 | `1.18×` | `1.04×` | 1 |
+| 10 (Boss) | 185 | 260 | `1.41×` | `1.09×` | 1 |
+| 15 (Boss) | 300 | 380 | `1.63×` | `1.14×` | 1–2 |
+| 20 (Boss) | 420 | 520 | `1.86×` | `1.19×` | 1–2 |
+| 25 (Boss) | 560 | 690 | `2.08×` | `1.24×` | 2 |
+| 30 (Boss) | 720 | 880 | `2.31×` | `1.29×` | 2 |
 
 - **3 hồ sơ bot (`tests/balance`):** `p25` (nhặt 70%, né 40%, mua dàn trải), `p50` (nhặt 85%, né 65%, ≥3/5 Ngũ Hành), `p90` (nhặt 95%, né 85%, 5/5 Ngũ Hành). Đầu ra mục tiêu: `DPS_p90 / DPS_p25 ≤ 1.70×` và 0/30 màn ngoài 60–180s.
+- **Cách mua sắm của bot (trang bị thật cả 30 màn, RNG theo seed):** `p25` chi ≤ 75% ngân sách, nhiễu định giá ±25%, không reroll, không thu hồi ngọc, không xét bộ/vòng và không đổi hành (vẫn cường hóa); `p50` chi ≤ 85%, nhiễu ±15%, tối đa 1 reroll khi còn ≥ 350g, xét bộ/vòng cơ bản, không đổi hành; `p90` chi ≤ 100%, không nhiễu, chấm điểm đủ bộ/huyền thoại/đổi hành, reroll và thu hồi ngọc.
 
 ---
 
@@ -258,4 +259,11 @@ M0 (Chốt SoT & Plan) → M1 (Bootstrap, Contracts, Core Sim/Rules/Save, Balanc
 ## Nhật Ký Rà Soát (Review Log)
 - **26/12/2026 (v1.0 → v1.1):** Opus (`claude-opus-5.5`, `high`) tốn **87.04 credits (~$0.87)** — xử lý 10 Critical + Major/Minor.
 - **26/12/2026 (v1.1 → v1.2):** Khóa D1–D5 từ Phong; chạy Opus (`claude-opus-5.6`, `high`) trên cả GDD v1.2 & `rework-plan.md` tốn **92.19 credits (~$0.92)** — đã áp dụng toàn bộ 7 Critical + 12 Major + 8 Minor (nội suy Power Curve, thông số hero/EXP, 6 ngã rẽ khớp Trùm, sát thương gốc theo vùng, cộng hưởng +8 & trần Đan theo vùng, cấm mọi gói Suno/ElevenLabs, `≤ 3 SkinnedMesh`, `StorageAdapter` cho `save`, và bổ sung `T09b` Playable Shell).
+- **27/12/2026 (v1.3 → v1.4) — T25a:** Bỏ trang bị mô phỏng khỏi campaign cân bằng; Huyền Lôi chạy trang bị thật cả 30 màn (M30 Trùm giáp 32 giữ nguyên; giá trị trang bị, ngân sách 11.895g và `ENHANCE_STEPS` không đổi).
+  - **Mốc `DPS_single_p50` (M1/5/10/15/20/25/30):** `18/42/115/260/490/820/1250` → `24/90/185/300/420/560/720`. Mốc cuối thấp hơn đề xuất khởi điểm `350/590/920/1350` vì bot đo được hiếm khi mua trên đồ Thường/Tốt.
+  - **HP V1:** Bầy M1 `0,85 → 0,95`; Chuẩn M2 `1,75`, M3–4 `1,2`; Trùm M5 `1,16`, Trùm M10 `0,85 → 1,05`.
+  - **HP V2–V4:** Màn thường M24–29: Bầy `0,5 → 0,43`, Chuẩn `0,75 → 0,65`, Tinh Anh `0,6 → 0,52`; Trùm M20 `1 → 0,62`, M25 `1 → 0,48`, M30 `0,9376 → 0,58` (HP M30 = 55.228).
+  - **Hệ số sát thương quái:** M11–14 Bầy `0,8`, Chuẩn/Tinh Anh `0,92`; M16–19 `0,6`; M21–23 `0,55`; M24–29 `0,18`; Trùm M15/20/25/30 `0,6/0,24/0,18/0,25`.
+  - **Bot:** 3 hồ sơ mua sắm ở §6.2; điểm sinh tồn khi chấm trang bị `0,25 → 2`.
+  - **Còn treo:** Liệt Hỏa (T25b) chưa cân bằng lại theo mốc mới.
 - **26/12/2026 (v1.2 → v1.3) — T14b:** Khóa trị số T17/T18: *Cán Long Văn* (2 đòn @30%, CD 2,5s), *Ủng Cưỡi Gió* CD 5s, *Đoạn Hồn Đao* thêm tag `nova`, giá và mức cường hóa mới (2.850g, +52%/ô), cộng hưởng +8 theo ô, *Lực Đan*/*Tốc Đan* 120g, đồ Hiếm 1/2 lỗ theo vùng, đổi hành ≤ 3 và tái luyện ≤ 5 lần/món, choáng `shieldBreak` trần 0,8s, màu độ hiếm mới. Tuning màn M1, M8, M9, M10. HP Trùm M10 chỉnh hệ số 0,88 → 0,85: ở 0,88, `npm run test:balance -- --full` trượt vì hero chết ở M10 (p25, seed 1).

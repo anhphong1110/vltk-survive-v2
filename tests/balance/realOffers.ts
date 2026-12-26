@@ -1,4 +1,5 @@
 import {
+  ELEMENTS,
   GEAR_SLOTS,
   GEM_REMOVE_COST,
   POTIONS,
@@ -10,18 +11,22 @@ import {
   type ShopOffer,
 } from "../../src/contracts/index.ts";
 import type { ActionResult } from "../../src/rules/actions.ts";
-import { quoteEnhance } from "../../src/rules/economy.ts";
-import { findGear, isEquipped } from "../../src/rules/gearInventory.ts";
+import { quoteElementChange, quoteEnhance } from "../../src/rules/economy.ts";
+import {
+  equippedLegendaryEffects,
+  findGear,
+  forgeCountersOf,
+  isEquipped,
+  legendaryEffectOf,
+} from "../../src/rules/gearInventory.ts";
 import { gearResaleValue, potionShopInfo } from "../../src/rules/shop.ts";
 import type { Run } from "../../src/sim/index.ts";
 import type { ScoreInventory } from "./gearScore.ts";
+import type { ShopperProfile } from "./shopperProfiles.ts";
 
 const MIN_GAIN_PER_GOLD = 0.00005;
 
-export type PurchaseKind = "gear" | "enhance" | "potion" | "gem";
-
 export interface Purchase {
-  readonly kind: PurchaseKind;
   readonly cost: number;
   readonly netCost: number;
   readonly gain: number;
@@ -31,6 +36,7 @@ export interface Purchase {
 export interface ShoppingTrip {
   readonly run: Run;
   readonly score: ScoreInventory;
+  readonly profile: ShopperProfile;
   budget(): number;
 }
 
@@ -108,7 +114,7 @@ export function sellSpareGear(trip: ShoppingTrip): void {
   socketHeldGems(run);
   for (const item of run.inventory.gear) {
     if (isEquipped(run.inventory, item.instanceId)) continue;
-    salvageGems(trip, item);
+    if (trip.profile.salvagesGems) salvageGems(trip, item);
     expect(run.sellGear(item.instanceId));
   }
 }
@@ -128,7 +134,6 @@ function gearPurchase(
   const replaced = equippedItem(inventory, gear.slot);
   const refund = replaced ? gearResaleValue(replaced) : 0;
   return {
-    kind: "gear",
     cost: price,
     netCost: price - refund,
     gain: improvement(trip, {
@@ -153,7 +158,6 @@ function gemPurchase(
   const socket = emptySocket(run.inventory);
   if (socket === null) return null;
   return {
-    kind: "gem",
     cost: offer.price,
     netCost: offer.price,
     gain: improvement(
@@ -167,10 +171,18 @@ function gemPurchase(
   };
 }
 
+function isDuplicateLegendary(run: Run, gear: GearInstance): boolean {
+  const effect = legendaryEffectOf(gear.defId);
+  return effect !== null && equippedLegendaryEffects(run.inventory).has(effect);
+}
+
 function offerPurchases(trip: ShoppingTrip): Purchase[] {
   return (trip.run.shop?.offers ?? []).flatMap((offer, index) => {
     if (offer.sold) return [];
-    if (offer.kind === "gear") return gearPurchase(trip, offer, index);
+    if (offer.kind === "gear") {
+      if (isDuplicateLegendary(trip.run, offer.gear)) return [];
+      return gearPurchase(trip, offer, index);
+    }
     return gemPurchase(trip, offer, index) ?? [];
   });
 }
@@ -187,7 +199,6 @@ function enhancePurchases(trip: ShoppingTrip): Purchase[] {
       [slot]: (level + 1) as EnhanceLevel,
     };
     return {
-      kind: "enhance" as const,
       cost: quote.cost,
       netCost: quote.cost,
       gain: improvement(trip, { ...inventory, slotEnhance }),
@@ -205,12 +216,37 @@ function potionPurchases(trip: ShoppingTrip): Purchase[] {
     if (owned >= zoneCap || nextPrice === null) return [];
     const potions = { ...inventory.potions, [potion]: owned + 1 };
     return {
-      kind: "potion" as const,
       cost: nextPrice,
       netCost: nextPrice,
       gain: improvement(trip, { ...inventory, potions }),
       apply: () => expect(toShop(run).buyPotion(potion)),
     };
+  });
+}
+
+function elementPurchases(trip: ShoppingTrip): Purchase[] {
+  const { run, profile } = trip;
+  if (!profile.swapsElements) return [];
+  const { inventory } = run;
+  const state = run.state();
+  return GEAR_SLOTS.flatMap((slot) => {
+    const gear = equippedItem(inventory, slot);
+    if (!gear) return [];
+    const { instanceId } = gear;
+    const { elementChanges } = forgeCountersOf(state, instanceId);
+    return ELEMENTS.flatMap((element) => {
+      const quote = quoteElementChange(gear, element, elementChanges, Infinity);
+      if (!quote.ok) return [];
+      const swapped = inventory.gear.map((item) =>
+        item.instanceId === instanceId ? { ...item, element } : item,
+      );
+      return {
+        cost: quote.cost,
+        netCost: quote.cost,
+        gain: improvement(trip, { ...inventory, gear: swapped }),
+        apply: () => expect(toForge(run).changeElement(instanceId, element)),
+      };
+    });
   });
 }
 
@@ -223,6 +259,7 @@ export function worthwhilePurchases(trip: ShoppingTrip): Purchase[] {
     ...offerPurchases(trip),
     ...enhancePurchases(trip),
     ...potionPurchases(trip),
+    ...elementPurchases(trip),
   ]
     .filter(
       (purchase) =>

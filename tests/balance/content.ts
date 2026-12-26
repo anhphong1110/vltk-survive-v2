@@ -61,8 +61,7 @@ export const campaignPack: ContentPack = {
   fullWaves: ALL_STAGES,
   waveTables: WAVE_TABLES_01_30,
   morphologyFor: plannedRoute,
-  createGear: powerCurveGear,
-  realGearLastWave: 10,
+  realGearLastWave: 30,
 };
 
 export const swarmPack: ContentPack = {

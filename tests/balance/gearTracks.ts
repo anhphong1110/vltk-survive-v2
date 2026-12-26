@@ -6,7 +6,7 @@ import {
 } from "../../src/sim/index.ts";
 import type { CampaignPlan } from "./campaign.ts";
 import { createRealShopper } from "./realShopper.ts";
-import { createShopper } from "./shopper.ts";
+import type { WaveLoadout } from "./types.ts";
 
 export interface GearTrack {
   readonly provider: LoadoutProvider;
@@ -14,32 +14,43 @@ export interface GearTrack {
   visit(run: Run, gold: number): number;
 }
 
-export function createRealGearTrack({
-  content,
-  profile,
-}: CampaignPlan): GearTrack {
-  const shopper = createRealShopper(content, profile);
-  const realGear = createRealGear(content);
+function recordingTrack(
+  source: LoadoutProvider,
+  visit: GearTrack["visit"],
+): GearTrack {
   const startedWith: Loadout[] = [];
   return {
     provider(wave, context) {
-      const loadout = realGear(wave, context);
+      const loadout = source(wave, context);
       startedWith[wave - 1] ??= loadout;
       return loadout;
     },
     startedWith,
-    visit: (run, gold) => shopper.visit(run, gold),
+    visit,
   };
 }
 
-export function createSimulatedGearTrack({
-  loadout,
+function createShopGearTrack({
+  content,
   profile,
+  seed,
 }: CampaignPlan): GearTrack {
-  const shopper = createShopper(profile);
-  return {
-    provider: loadout,
-    startedWith: [],
-    visit: (run, gold) => shopper.visit(run.wave, gold),
-  };
+  const shopper = createRealShopper(content, profile, seed);
+  return recordingTrack(createRealGear(content), (run, gold) =>
+    shopper.visit(run, gold),
+  );
+}
+
+function createInjectedGearTrack(loadout: WaveLoadout): GearTrack {
+  return recordingTrack(loadout, () => 0);
+}
+
+export function createGearTrack(plan: CampaignPlan): GearTrack {
+  const { options, content, hero, profile } = plan;
+  const { createGear, baseStats } = options.pack;
+  return createGear
+    ? createInjectedGearTrack(
+        createGear({ content, profile, baseStats, hero }),
+      )
+    : createShopGearTrack(plan);
 }
