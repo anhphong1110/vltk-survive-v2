@@ -4,7 +4,7 @@ export interface PriceButtonProps {
   readonly label: string;
   readonly price?: number | null;
   readonly blocked: string | null;
-  readonly onClick: () => void;
+  readonly onClick: (button: HTMLButtonElement) => void;
 }
 
 export function PriceButton({
@@ -26,8 +26,8 @@ export function PriceButton({
             event.preventDefault();
           }
         }}
-        onClick={() => {
-          if (blocked === null) onClick();
+        onClick={(event) => {
+          if (blocked === null) onClick(event.currentTarget);
         }}
       >
         <span>{label}</span>

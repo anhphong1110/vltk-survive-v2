@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { inertAround, trapTab, useDockedSheet } from "./modalSheet.ts";
 
 export function useItemSheet() {
   const [pinnedId, setPinned] = useState<number | null>(null);
@@ -7,6 +8,11 @@ export function useItemSheet() {
   const side = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const returningFocus = useRef(false);
+  const releaseBackground = useRef(() => {});
+  const docked = useDockedSheet();
+  const modal = pinnedId !== null && !docked;
+  const sheetNode = () =>
+    side.current?.querySelector<HTMLElement>(".item-sheet");
 
   const open = (instanceId: number, element: HTMLElement) => {
     opener.current = element;
@@ -37,6 +43,7 @@ export function useItemSheet() {
       active === document.body ||
       (side.current?.contains(active) ?? false);
     reset();
+    releaseBackground.current();
     if (pinnedId === null && !focusLost) return;
     const target = opener.current?.isConnected
       ? opener.current
@@ -46,23 +53,34 @@ export function useItemSheet() {
     returningFocus.current = false;
   };
   useEffect(() => {
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.code !== "Escape" || event.repeat) return;
+    const sheet = sheetNode();
+    if (!modal || !sheet) return;
+    releaseBackground.current = inertAround(sheet);
+    if (!sheet.contains(document.activeElement)) {
+      sheet.focus({ preventScroll: true });
+    }
+    return () => releaseBackground.current();
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
       if (root.current?.closest("[inert]")) return;
-      const sheet = side.current?.querySelector(".item-sheet");
+      const sheet = sheetNode();
       if (!sheet?.getClientRects().length) return;
+      if (event.code === "Tab" && modal) return trapTab(sheet, event);
+      if (event.code !== "Escape" || event.repeat) return;
       event.preventDefault();
       event.stopPropagation();
       close();
     };
-    document.addEventListener("keydown", onEscape);
-    return () => document.removeEventListener("keydown", onEscape);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   });
 
   return {
     root,
     side,
     pinnedId,
+    modal,
     shownId: pinnedId ?? peekId,
     open,
     peek,

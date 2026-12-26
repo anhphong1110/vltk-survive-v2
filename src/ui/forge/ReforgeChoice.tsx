@@ -6,10 +6,14 @@ const CHOICE_GUARD_MS = 250;
 
 export function ReforgeChoice({
   pending,
+  saveError,
   onKeep,
+  onRetrySave,
 }: {
   pending: PendingReforgeVm;
+  saveError: string | null;
   onKeep: (keep: "current" | "offered") => void;
+  onRetrySave: () => void;
 }) {
   const ref = useRef<HTMLElement>(null);
   const shownAt = useRef(performance.now());
@@ -20,6 +24,10 @@ export function ReforgeChoice({
   const choose = (keep: "current" | "offered") => {
     if (performance.now() - shownAt.current < CHOICE_GUARD_MS) return;
     onKeep(keep);
+  };
+  const retrySave = () => {
+    ref.current?.focus();
+    onRetrySave();
   };
   const { item } = pending;
   return (
@@ -53,6 +61,14 @@ export function ReforgeChoice({
           </button>
         </div>
       </div>
+      {saveError && (
+        <div class="save-error">
+          <p role="alert">{saveError}</p>
+          <button type="button" onClick={retrySave}>
+            Thử lưu lại
+          </button>
+        </div>
+      )}
     </section>
   );
 }

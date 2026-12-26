@@ -115,6 +115,7 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
                 key={item.instanceId}
                 item={item}
                 pinned={pinnedId !== null}
+                modal={sheet.modal}
                 onClose={sheet.close}
               >
                 {shown.kind === "bag" ? (

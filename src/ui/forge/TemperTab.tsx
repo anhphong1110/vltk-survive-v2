@@ -1,3 +1,4 @@
+import { useRef } from "preact/hooks";
 import type { TemperVm } from "../../view-models/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { ElementMark } from "../components/icons.tsx";
@@ -12,8 +13,12 @@ function SwapElement({
   temper,
 }: ForgeTabProps & { temper: TemperVm }) {
   const { item, preview, element } = forge;
+  const opener = useRef<HTMLElement | null>(null);
   const select = (next: TemperVm["elements"][number]["id"] | null) =>
-    dispatch({ type: "selectForge", patch: { element: next } });
+    dispatch({
+      type: "selectForge",
+      patch: { element: next, instanceId: item?.instanceId ?? null },
+    });
   return (
     <section aria-label="Đổi hành">
       <h3>Đổi hành</h3>
@@ -30,7 +35,10 @@ function SwapElement({
             type="button"
             class={`element-${option.id}`}
             aria-pressed={element === option.id}
-            onClick={() => select(option.id)}
+            onClick={(event) => {
+              opener.current = event.currentTarget;
+              select(option.id);
+            }}
           >
             <ElementMark element={option.id} /> {option.name}
           </button>
@@ -39,6 +47,7 @@ function SwapElement({
       {preview && item && element ? (
         <RingPreview
           preview={preview}
+          opener={opener}
           onCancel={() => select(null)}
           onConfirm={() =>
             dispatch({

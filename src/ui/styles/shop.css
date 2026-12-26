@@ -1,3 +1,8 @@
+.app-ui .screen-shop button {
+  font-size: 16px;
+  line-height: 24px;
+}
+
 .shelf-grid,
 .pill-grid {
   display: grid;
@@ -20,7 +25,12 @@
   border-radius: 8px;
   background: var(--card);
   font-size: 14px;
+  line-height: 20px;
   text-align: center;
+}
+
+.shelf-still {
+  padding-top: 9px;
 }
 
 .panel .pill-card h3 {
@@ -96,9 +106,5 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     gap: 20px;
-  }
-
-  .screen-shop .item-sheet {
-    max-height: calc(100dvh - 128px);
   }
 }

@@ -117,12 +117,11 @@ export function shopVm(state: RunState): ShopVm {
   };
 }
 
-function benchItems(state: RunState, tab: ForgeTab): GearInstance[] {
+function benchItems(state: RunState): GearInstance[] {
   const equipped = GEAR_SLOTS.flatMap((slot) => {
     const id = state.equipped[slot];
     return (id === null ? undefined : findGear(state, id)) ?? [];
   });
-  if (tab !== "temper") return equipped;
   const bag = state.gear.filter((item) => !isEquipped(state, item.instanceId));
   return [...equipped, ...bag];
 }
@@ -141,7 +140,11 @@ function selectedItem(
 function previewFor(
   state: RunState,
   gear: GearInstance,
-  { tab, socket, element }: ForgeSelection,
+  {
+    tab,
+    socket,
+    element,
+  }: Pick<ForgeSelection, "tab" | "socket" | "element">,
 ): RingPreviewVm | null {
   if (tab === "gems" && socket) {
     return socketPreviewVm(state, gear.instanceId, socket);
@@ -156,8 +159,11 @@ export function forgeVm(
   selection: ForgeSelection,
 ): ForgeVm {
   const { tab, slot } = selection;
-  const items = tab === "enhance" ? [] : benchItems(state, tab);
+  const items = tab === "enhance" ? [] : benchItems(state);
   const gear = selectedItem(items, selection);
+  const bound = gear?.instanceId === selection.instanceId;
+  const socket = bound ? selection.socket : null;
+  const element = bound ? selection.element : null;
   const context = { inventory: state, hero: state.hero, wave: state.wave };
   return {
     gold: state.gold,
@@ -169,9 +175,9 @@ export function forgeVm(
     item: gear ? itemDetail(gear, context) : null,
     bench: gear && tab === "gems" ? gemBench(state, gear) : null,
     temper: gear && tab === "temper" ? temperVm(state, gear) : null,
-    preview: gear ? previewFor(state, gear, selection) : null,
-    socket: selection.socket,
-    element: selection.element,
+    preview: gear ? previewFor(state, gear, { tab, socket, element }) : null,
+    socket,
+    element,
     pending: pendingReforgeVm(state),
     leaveBlocked: state.pendingReforge
       ? "Chọn Giữ cũ hoặc Lấy mới trước khi rời Lò Rèn"

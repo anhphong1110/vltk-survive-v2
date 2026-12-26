@@ -112,6 +112,7 @@ describe("forge view model", () => {
   test("previews the ring before a gem is socketed", () => {
     const vm = forge({
       tab: "gems",
+      instanceId: 1,
       socket: { kind: "socket", socketIndex: 1, gemId: "moc-1" },
     });
     expect(vm.preview?.slots).toHaveLength(5);
@@ -120,10 +121,24 @@ describe("forge view model", () => {
 
   test("previews the ring and price before an element swap", () => {
     expect(forge({ tab: "temper" }).preview).toBeNull();
-    const vm = forge({ tab: "temper", element: "moc" });
+    const vm = forge({ tab: "temper", instanceId: 1, element: "moc" });
     expect(vm.temper?.swaps).toMatch(/^Đã đổi hành 0 \/ \d+$/);
     expect(vm.preview?.slots).toHaveLength(5);
     expect(vm.preview?.confirm.price).toBeGreaterThan(0);
+  });
+
+  test("offers bag gear on the gem bench", () => {
+    const vm = forge({ tab: "gems", instanceId: 2 });
+    expect(vm.items.map((item) => item.instanceId)).toEqual([1, 2]);
+    expect(vm.item?.instanceId).toBe(2);
+    expect(vm.bench).not.toBeNull();
+  });
+
+  test("drops a preview chosen for a different item", () => {
+    const vm = forge({ tab: "temper", instanceId: 99, element: "moc" });
+    expect(vm.item?.instanceId).toBe(1);
+    expect(vm.element).toBeNull();
+    expect(vm.preview).toBeNull();
   });
 
   test("offers the old and new line and blocks leaving", () => {

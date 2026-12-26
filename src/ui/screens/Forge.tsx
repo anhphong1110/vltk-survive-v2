@@ -54,20 +54,26 @@ export function ForgeScreen({ vm, dispatch }: ScreenViewProps) {
         gold={forge.gold}
         dispatch={dispatch}
       />
-      {forge.pending && (
-        <ReforgeChoice
-          pending={forge.pending}
-          onKeep={(keep) => dispatch({ type: "resolveReforge", keep })}
-        />
-      )}
-      <Tabs
-        label="Công việc trong lò"
-        tabs={FORGE_TABS}
-        active={forge.tab}
-        onSelect={(tab) => dispatch({ type: "selectForge", patch: { tab } })}
-      >
-        <View key={forge.tab} forge={forge} dispatch={dispatch} />
-      </Tabs>
+      <div class="camp-body">
+        {forge.pending && (
+          <ReforgeChoice
+            pending={forge.pending}
+            saveError={vm.error}
+            onKeep={(keep) => dispatch({ type: "resolveReforge", keep })}
+            onRetrySave={() => dispatch({ type: "retrySave" })}
+          />
+        )}
+        <Tabs
+          label="Công việc trong lò"
+          tabs={FORGE_TABS}
+          active={forge.tab}
+          onSelect={(tab) =>
+            dispatch({ type: "selectForge", patch: { tab } })
+          }
+        >
+          <View key={forge.tab} forge={forge} dispatch={dispatch} />
+        </Tabs>
+      </div>
       <ForgeFooter forge={forge} dispatch={dispatch} />
     </Screen>
   );

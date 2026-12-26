@@ -6,10 +6,12 @@ import { StatChangeList } from "../inventory/StatChangeList.tsx";
 
 export function RingPreview({
   preview,
+  opener,
   onCancel,
   onConfirm,
 }: {
   preview: RingPreviewVm;
+  opener: { readonly current: HTMLElement | null };
   onCancel: () => void;
   onConfirm: () => void;
 }) {
@@ -18,11 +20,13 @@ export function RingPreview({
     ref.current?.scrollIntoView({ block: "nearest" });
   }, [preview.title]);
   const leave = (action: () => void) => {
+    const initiator = opener.current;
     ref.current
       ?.closest(".bench-result")
       ?.querySelector<HTMLElement>(".bench-detail")
       ?.focus({ preventScroll: true });
     action();
+    if (initiator?.isConnected) initiator.focus();
   };
   return (
     <section class="ring-preview" ref={ref} aria-label={preview.title}>

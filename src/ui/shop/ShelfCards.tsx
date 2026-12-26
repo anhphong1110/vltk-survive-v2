@@ -8,7 +8,11 @@ import type {
 } from "../../view-models/shopForgeVm.ts";
 import { ConfirmAction } from "../components/ConfirmAction.tsx";
 import { GearButton } from "../components/GearButton.tsx";
-import { ElementDisc, RarityBadge } from "../components/GearTile.tsx";
+import {
+  ElementDisc,
+  GearTile,
+  RarityBadge,
+} from "../components/GearTile.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import type { useItemSheet } from "../components/useItemSheet.ts";
 
@@ -20,20 +24,29 @@ const RISKY_RARITIES = new Set(["rare", "legendary"]);
 function ItemSummary({
   item,
   sheet,
+  sold = false,
 }: {
   item: SellEntryVm["item"];
   sheet: Sheet;
+  sold?: boolean;
 }) {
   const id = item.instanceId;
   return (
     <>
-      <GearButton
-        item={item}
-        caption={item.slotLabel}
-        selected={sheet.pinnedId === id}
-        onOpen={(opener) => sheet.open(id, opener)}
-        onPeek={(on, next) => sheet.peek(on ? id : null, next)}
-      />
+      {sold ? (
+        <span class="shelf-still">
+          <GearTile item={item} />
+          <RarityBadge rarity={item.rarity} />
+        </span>
+      ) : (
+        <GearButton
+          item={item}
+          caption={item.slotLabel}
+          selected={sheet.pinnedId === id}
+          onOpen={(opener) => sheet.open(id, opener)}
+          onPeek={(on, next) => sheet.peek(on ? id : null, next)}
+        />
+      )}
       <strong>{item.name}</strong>
       <span class="tip-muted">
         {item.slotLabel} · Hành {item.element.name}
@@ -53,7 +66,7 @@ export function GearCard({
 }) {
   return (
     <li class="shelf-card">
-      <ItemSummary item={card.item} sheet={sheet} />
+      <ItemSummary item={card.item} sheet={sheet} sold={card.sold} />
       <span class="tip-muted">
         Bán lại {card.item.resale} vàng ({RESALE_RATE})
       </span>

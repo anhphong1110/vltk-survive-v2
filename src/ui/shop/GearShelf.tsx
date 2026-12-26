@@ -26,7 +26,7 @@ function findShown(shop: ShopVm, id: number | null): Shown | null {
   if (entry) return { kind: "bag", entry };
   const card = shop.cards.find(
     (offer): offer is ShopGearCardVm =>
-      offer.kind === "gear" && offer.item.instanceId === id,
+      offer.kind === "gear" && !offer.sold && offer.item.instanceId === id,
   );
   return card ? { kind: "offer", card } : null;
 }
@@ -104,6 +104,7 @@ export function GearShelf({
             key={item.instanceId}
             item={item}
             pinned={sheet.pinnedId !== null}
+            modal={sheet.modal}
             onClose={sheet.close}
           >
             {shown.kind === "offer" ? (

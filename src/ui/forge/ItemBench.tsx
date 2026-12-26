@@ -80,6 +80,7 @@ export function ItemBench({
             key={item.instanceId}
             item={item}
             pinned
+            modal={sheet.modal}
             onClose={sheet.close}
           />
         )}

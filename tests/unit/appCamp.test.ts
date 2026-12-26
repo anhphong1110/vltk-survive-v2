@@ -147,6 +147,49 @@ describe("shop and forge flow", () => {
     });
   });
 
+  test("clears a pending preview when equipment changes", () => {
+    const app = continueFrom(campState());
+    app.send(
+      { type: "enterForge" },
+      {
+        type: "selectForge",
+        patch: { tab: "temper", instanceId: 2, element: "moc" },
+      },
+    );
+    expect(app.vm().forge?.preview).not.toBeNull();
+
+    app.send({ type: "openInventory" }, { type: "equipGear", instanceId: 2 });
+    app.send({ type: "back" });
+    expect(app.vm().forge).toMatchObject({ element: null, preview: null });
+  });
+
+  test("retries a failed save", () => {
+    const storage = new MemoryStorageAdapter();
+    const app = createApp(storage);
+    createSaveStore(storage).save("runInProgress", campState());
+    app.send({ type: "continue" }, { type: "enterForge" });
+    const write = storage.setItem.bind(storage);
+    storage.setItem = () => {
+      throw new Error("full");
+    };
+    app.send({ type: "reforgeGear", instanceId: 1 });
+    expect(app.vm().error).not.toBeNull();
+    expect(app.saved().pendingReforge).toBeNull();
+
+    storage.setItem = write;
+    app.send({ type: "retrySave" });
+    expect(app.vm().error).toBeNull();
+    expect(app.saved().pendingReforge).not.toBeNull();
+  });
+
+  test("stays put when the forge shortcut names a missing item", () => {
+    const app = continueFrom(campState());
+    app.send({ type: "openInventory" });
+    app.send({ type: "sendToForge", instanceId: 404 });
+    expect(app.session.run.phase).toBe("shop");
+    expect(app.vm().overlay).toBe("inventory");
+  });
+
   test("blocks the forge shortcut during combat", () => {
     const app = continueFrom(campState());
     app.send({ type: "nextWave" }, { type: "openInventory" });

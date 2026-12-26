@@ -101,6 +101,9 @@ export class AppModel {
       case "nextWave":
         this.nextWave();
         break;
+      case "retrySave":
+        this.retrySave();
+        break;
       case "dismissToast":
         this.toasts.dismiss(action.id);
         break;
@@ -219,7 +222,9 @@ export class AppModel {
   private changeGear(change: (run: Run) => ActionResult): void {
     const { run } = this.options.session;
     if (this.flow.overlay !== "inventory" || this.flow.confirm !== null) return;
-    if (change(run).ok) this.persist(run);
+    if (!change(run).ok) return;
+    this.selectForge({});
+    this.persist(run);
   }
 
   private command(action: IntermissionAction): void {
@@ -242,8 +247,9 @@ export class AppModel {
     const { run } = this.options.session;
     if (this.flow.overlay !== "inventory" || this.flow.confirm !== null) return;
     const item = run.inventory.gear.find((g) => g.instanceId === instanceId);
+    if (!item) return;
     if (run.phase === "shop") run.enterForge();
-    if (!item || run.phase !== "forge") return;
+    if (run.phase !== "forge") return;
     const equipped = run.inventory.equipped[item.slot] === instanceId;
     const tab = equipped ? this.forgeSelection.tab : "temper";
     this.selectForge({ tab, instanceId, slot: item.slot });
@@ -256,6 +262,12 @@ export class AppModel {
     if (!isFlowLive(this.flow) || !session.run.canStartNextWave) return;
     session.startNextWave();
     this.syncRun();
+  }
+
+  private retrySave(): void {
+    if (!isFlowLive(this.flow)) return;
+    this.saves.forgetWrittenRun();
+    this.persist(this.options.session.run);
   }
 
   private move(event: FlowEvent): void {

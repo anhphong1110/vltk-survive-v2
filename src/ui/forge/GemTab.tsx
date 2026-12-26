@@ -1,8 +1,10 @@
+import { useRef } from "preact/hooks";
 import type {
   GemBenchVm,
   SocketRequest,
   SocketVm,
 } from "../../view-models/shopForgeVm.ts";
+import { moveArrowFocus } from "../components/arrowNav.ts";
 import { PriceButton } from "../components/PriceButton.tsx";
 import type { ForgeTabProps } from "./forgeProps.ts";
 import { ItemBench } from "./ItemBench.tsx";
@@ -12,7 +14,7 @@ interface SocketRowProps {
   readonly socket: SocketVm;
   readonly options: GemBenchVm["options"];
   readonly selected: SocketRequest | null;
-  readonly onSelect: (request: SocketRequest) => void;
+  readonly onSelect: (request: SocketRequest, from: HTMLElement) => void;
 }
 
 function GemOptions({
@@ -25,7 +27,10 @@ function GemOptions({
     return <span class="tip-muted">Chưa có ngọc trong túi</span>;
   }
   return (
-    <div class="gem-options">
+    <div
+      class="gem-options"
+      onKeyDown={(event) => moveArrowFocus(event, "button")}
+    >
       {options.map((option) => (
         <button
           key={option.gemId}
@@ -35,12 +40,15 @@ function GemOptions({
             selected.socketIndex === socket.index &&
             selected.gemId === option.gemId
           }
-          onClick={() =>
-            onSelect({
-              kind: "socket",
-              socketIndex: socket.index,
-              gemId: option.gemId,
-            })
+          onClick={(event) =>
+            onSelect(
+              {
+                kind: "socket",
+                socketIndex: socket.index,
+                gemId: option.gemId,
+              },
+              event.currentTarget,
+            )
           }
         >
           Khảm {option.name} ×{option.count}
@@ -68,8 +76,8 @@ function SocketRow(props: SocketRowProps) {
               label="Gỡ"
               price={remove.price}
               blocked={remove.blocked}
-              onClick={() =>
-                onSelect({ kind: "remove", socketIndex: socket.index })
+              onClick={(from) =>
+                onSelect({ kind: "remove", socketIndex: socket.index }, from)
               }
             />
           )}
@@ -87,8 +95,12 @@ function SocketRow(props: SocketRowProps) {
 
 export function GemTab({ forge, dispatch }: ForgeTabProps) {
   const { bench, item, preview, socket } = forge;
+  const opener = useRef<HTMLElement | null>(null);
   const select = (request: SocketRequest | null) =>
-    dispatch({ type: "selectForge", patch: { socket: request } });
+    dispatch({
+      type: "selectForge",
+      patch: { socket: request, instanceId: item?.instanceId ?? null },
+    });
   const confirm = () => {
     if (!item || !socket) return;
     const { instanceId } = item;
@@ -109,7 +121,10 @@ export function GemTab({ forge, dispatch }: ForgeTabProps) {
               socket={entry}
               options={bench.options}
               selected={socket}
-              onSelect={select}
+              onSelect={(request, from) => {
+                opener.current = from;
+                select(request);
+              }}
             />
           ))}
         </ul>
@@ -117,6 +132,7 @@ export function GemTab({ forge, dispatch }: ForgeTabProps) {
       {preview && (
         <RingPreview
           preview={preview}
+          opener={opener}
           onCancel={() => select(null)}
           onConfirm={confirm}
         />

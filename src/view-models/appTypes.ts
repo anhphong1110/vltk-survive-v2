@@ -45,6 +45,7 @@ export type AppAction =
       readonly patch: Partial<ForgeSelection>;
     }
   | { readonly type: "nextWave" }
+  | { readonly type: "retrySave" }
   | { readonly type: "dismissToast"; readonly id: number }
   | { readonly type: "chooseSect"; readonly sectId: SectId }
   | { readonly type: "pause" }

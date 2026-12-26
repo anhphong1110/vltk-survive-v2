@@ -23,14 +23,20 @@
   gap: 8px;
 }
 
-.app-ui .slot-pick {
+.app-ui .screen-forge button {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.app-ui .slot-list .slot-pick {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   width: 100%;
   padding: 10px 2px 4px;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .app-ui .slot-pick[aria-pressed="true"],
@@ -52,7 +58,8 @@
   flex-direction: column;
   align-items: center;
   width: 72px;
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 20px;
   text-align: center;
 }
 
@@ -95,6 +102,8 @@
 .gem-options small {
   display: block;
   color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
 }
 
 .app-ui .element-picker button {
@@ -157,6 +166,21 @@
 .panel .reforge-compare h3 {
   margin: 0;
   font-size: 14px;
+  line-height: 20px;
+}
+
+.save-error {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.panel .save-error p {
+  margin: 0;
+  color: var(--danger);
 }
 
 @media (min-width: 520px) {
@@ -168,11 +192,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .app-ui .slot-pick {
+  .app-ui .slot-list .slot-pick {
     flex-direction: row;
     gap: 12px;
     padding: 8px;
-    font-size: 14px;
     text-align: left;
   }
 }

@@ -36,21 +36,25 @@ export function ShopScreen({ vm, dispatch }: ScreenViewProps) {
           onClick={() => dispatch({ type: "rerollShop" })}
         />
       </CampHeader>
-      <Tabs
-        label="Mục trong tiệm"
-        tabs={SHOP_TABS}
-        active={tab}
-        onSelect={setTab}
-      >
-        {tab === "gear" ? (
-          <GearShelf shop={shop} dispatch={dispatch} />
-        ) : (
-          <PillShelf
-            shop={shop}
-            onBuy={(potionId) => dispatch({ type: "buyPotion", potionId })}
-          />
-        )}
-      </Tabs>
+      <div class="camp-body">
+        <Tabs
+          label="Mục trong tiệm"
+          tabs={SHOP_TABS}
+          active={tab}
+          onSelect={setTab}
+        >
+          {tab === "gear" ? (
+            <GearShelf shop={shop} dispatch={dispatch} />
+          ) : (
+            <PillShelf
+              shop={shop}
+              onBuy={(potionId) =>
+                dispatch({ type: "buyPotion", potionId })
+              }
+            />
+          )}
+        </Tabs>
+      </div>
       <footer class="actions camp-footer">
         <button type="button" onClick={() => dispatch({ type: "enterForge" })}>
           Lò Rèn

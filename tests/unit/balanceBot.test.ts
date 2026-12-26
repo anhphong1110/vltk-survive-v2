@@ -8,7 +8,11 @@ import { fixturePack, swarmPack } from "../balance/content.ts";
 import { dpsRatio, findViolations, goldRatio } from "../balance/metrics.ts";
 import { fullOptions, smokeOptions } from "../balance/options.ts";
 import { runBalance } from "../balance/runner.ts";
-import type { ContentPack } from "../balance/types.ts";
+import type {
+  BalanceResult,
+  ContentPack,
+  WaveStatus,
+} from "../balance/types.ts";
 
 function stages(first: number, last: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);
@@ -85,6 +89,7 @@ describe("headless balance bot", () => {
   it("survives stages 1-10 with real shop and forge gear", () => {
     const result = runBalance({ ...smokeOptions(), waves: stages(1, 10) });
 
+    expect(findViolations(result)).toEqual([]);
     for (const run of result.runs) {
       expect(run.realLoadouts).toHaveLength(10);
       expect(run.waves.map((wave) => wave.status)).toEqual(
@@ -98,4 +103,68 @@ describe("headless balance bot", () => {
       );
     }
   }, 60_000);
+
+  it("samples real-gear DPS per seed and keeps the worst ratio", () => {
+    const result = runBalance({
+      ...smokeOptions(),
+      seeds: [1, 2],
+      waves: [2],
+    });
+    const seeds = result.dps
+      .filter((sample) => sample.profile === "p50")
+      .map((sample) => sample.seed);
+    expect(seeds).toEqual([1, 2]);
+
+    const dps = result.dps.map((sample) => ({
+      ...sample,
+      dps: sample.profile === "p90" ? 100 + 20 * sample.seed : 100,
+    }));
+    expect(dpsRatio({ ...result, dps }, "huyenLoi", 2)).toBe(1.4);
+    expect(dpsRatio({ ...result, dps: [] }, "huyenLoi", 2)).toBeNull();
+  }, 60_000);
+
+  it("forgives only short clears of real-gear stages 1-10", () => {
+    const outcome = (
+      wave: number,
+      clearSeconds: number,
+      status: WaveStatus = "cleared",
+    ) => ({
+      wave,
+      status,
+      clearSeconds,
+      hpRatio: 1,
+      goldCollected: 0,
+      goldSpent: 0,
+      goldUsable: 0,
+    });
+    const result: BalanceResult = {
+      ...runBalance({ ...smokeOptions(fixturePack), waves: [1] }),
+      realGearLastWave: 10,
+      waves: [],
+      dps: [],
+      runs: [
+        {
+          seed: 1,
+          sectId: "huyenLoi",
+          profile: "p50",
+          realLoadouts: [],
+          waves: [
+            outcome(10, 30),
+            outcome(10, 181),
+            outcome(11, 30),
+            outcome(5, 30, "defeated"),
+          ],
+        },
+      ],
+    };
+
+    expect(findViolations(result)).toEqual([
+      expect.stringContaining("wave 10 p50 seed 1: clear time 181.0s"),
+      expect.stringContaining("wave 11 p50 seed 1: clear time 30.0s"),
+      expect.stringContaining("wave 5 p50 seed 1: hero died"),
+    ]);
+    expect(
+      findViolations({ ...result, realGearLastWave: 0 }),
+    ).toHaveLength(4);
+  });
 });

@@ -22,6 +22,7 @@ function PillCard({ pill, onBuy }: { pill: PillCardVm; onBuy: () => void }) {
         )}
       </span>
       <span>{pill.bought}</span>
+      <span class="tip-muted">Giá {pill.priceGrowth}</span>
       <PriceButton
         label="Mua"
         price={pill.buy.price}

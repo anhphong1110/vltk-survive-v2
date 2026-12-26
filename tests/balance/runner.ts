@@ -4,6 +4,7 @@ import {
   type PowerProfile,
   type SectId,
 } from "../../src/contracts/index.ts";
+import type { Loadout } from "../../src/rules/simulatedGear.ts";
 import {
   probeSingleTargetDps,
   type SimContent,
@@ -47,21 +48,35 @@ function sampleDps(
 ): DpsSample[] {
   const { options, content, hero, gear } = bench;
   const measured = new Map<string, number>();
-  const loadoutAt = (wave: number, profile: PowerProfile) => {
-    if (wave > options.pack.realGearLastWave) return gear[profile](wave);
-    const { realLoadouts } = runs.find((run) => run.profile === profile)!;
-    return realLoadouts[Math.min(wave, realLoadouts.length) - 1]!;
+  const measure = (loadout: Loadout): number => {
+    const key = JSON.stringify(loadout);
+    const dps =
+      measured.get(key) ??
+      probeSingleTargetDps(content, hero, loadout, options.seeds[0]!);
+    measured.set(key, dps);
+    return dps;
+  };
+  const loadoutsAt = (wave: number, profile: PowerProfile) => {
+    if (wave > options.pack.realGearLastWave) {
+      return [{ seed: options.seeds[0]!, loadout: gear[profile](wave) }];
+    }
+    return runs
+      .filter((run) => run.profile === profile)
+      .flatMap(({ seed, realLoadouts }) => {
+        const loadout = realLoadouts[wave - 1];
+        return loadout ? [{ seed, loadout }] : [];
+      });
   };
   return options.waves.flatMap((wave) =>
-    POWER_PROFILES.map((profile) => {
-      const loadout = loadoutAt(wave, profile);
-      const key = JSON.stringify(loadout);
-      const dps =
-        measured.get(key) ??
-        probeSingleTargetDps(content, hero, loadout, options.seeds[0]!);
-      measured.set(key, dps);
-      return { sectId: hero.sectId, wave, profile, dps };
-    }),
+    POWER_PROFILES.flatMap((profile) =>
+      loadoutsAt(wave, profile).map(({ seed, loadout }) => ({
+        sectId: hero.sectId,
+        wave,
+        profile,
+        seed,
+        dps: measure(loadout),
+      })),
+    ),
   );
 }
 

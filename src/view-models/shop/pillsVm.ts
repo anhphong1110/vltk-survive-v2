@@ -1,8 +1,17 @@
-import { POTIONS, type PotionId } from "../../contracts/economy.ts";
+import {
+  POTION_COST_GROWTH,
+  POTIONS,
+  type PotionId,
+} from "../../contracts/economy.ts";
 import type { RunState } from "../../contracts/run.ts";
 import { POTION_CATALOG } from "../../data/gear/potions.ts";
 import { canBuyPotion, potionShopInfo } from "../../rules/shop.ts";
-import { STAT_LABELS, statTotal, statValue } from "../gearLabels.ts";
+import {
+  percentText,
+  STAT_LABELS,
+  statTotal,
+  statValue,
+} from "../gearLabels.ts";
 import { priceVm, type PriceVm } from "../priceVm.ts";
 import { statSources, sumStats } from "../statsVm.ts";
 
@@ -14,8 +23,11 @@ export interface PillCardVm {
   readonly before: string;
   readonly after: string | null;
   readonly bought: string;
+  readonly priceGrowth: string;
   readonly buy: PriceVm;
 }
+
+const PRICE_GROWTH_TEXT = `+${percentText(POTION_COST_GROWTH - 1)} mỗi lần`;
 
 function statTotals(state: RunState) {
   return sumStats(statSources(state).flatMap((source) => source.lines));
@@ -42,6 +54,7 @@ function pillCard(state: RunState, potionId: PotionId): PillCardVm {
     before: statTotal(stat, statTotals(state)[stat]),
     after,
     bought: `đã mua ${info.owned} / ${info.zoneCap}`,
+    priceGrowth: PRICE_GROWTH_TEXT,
     buy: priceVm(canBuyPotion(state, potionId), state.gold, {
       zoneLocked: `Đạt trần vùng này (${info.owned}/${info.zoneCap}), vùng sau mở thêm`,
       capReached: `Đã đạt trần tối đa ${info.hardCap}`,

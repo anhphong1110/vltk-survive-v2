@@ -22,7 +22,7 @@ import type { HostileKindId } from "../contracts/enemies.ts";
 import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
-import { INTERMISSION_PHASES } from "../rules/actions.ts";
+import { LAUNCH_PHASES } from "../rules/actions.ts";
 import { openShop } from "../rules/shop.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
@@ -214,7 +214,7 @@ export class Run extends RunCommands {
 
   get canStartNextWave(): boolean {
     return (
-      INTERMISSION_PHASES.includes(this.phase) && this.pendingReforge === null
+      LAUNCH_PHASES.includes(this.phase) && this.pendingReforge === null
     );
   }
 

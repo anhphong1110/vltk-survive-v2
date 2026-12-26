@@ -63,6 +63,10 @@ export class GameSaves {
     this.notice = null;
   }
 
+  forgetWrittenRun(): void {
+    this.writtenRun = null;
+  }
+
   clearRun(): void {
     this.track(this.store.clear("runInProgress"));
     this.writtenRun = null;

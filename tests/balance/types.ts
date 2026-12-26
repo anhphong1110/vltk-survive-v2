@@ -67,6 +67,7 @@ export interface DpsSample {
   readonly sectId: SectId;
   readonly wave: number;
   readonly profile: PowerProfile;
+  readonly seed: number;
   readonly dps: number;
 }
 

@@ -7,7 +7,6 @@ import { createHuyenLoiContent } from "../../sim/run/content.ts";
 import { createRealGear } from "../../sim/run/realGear.ts";
 import type { LoadoutProvider } from "../../sim/run/simulatedGear.ts";
 import type { WorldSim } from "../../sim/world.ts";
-import { INTERMISSION_PHASES } from "../../rules/actions.ts";
 import type { RunSessionPort } from "../../view-models/appModel.ts";
 import type { SessionPhase } from "../../view-models/screenFlow.ts";
 
@@ -17,7 +16,7 @@ function sessionPhaseOf(phase: RunPhase): SessionPhase {
   if (phase === "victory") return "victory";
   if (phase === "gameOver") return "defeat";
   if (phase === "levelUp") return "levelUp";
-  return INTERMISSION_PHASES.includes(phase) ? "intermission" : "fighting";
+  return phase === "combat" ? "fighting" : "intermission";
 }
 
 export class WaveSession implements RunSessionPort {
