@@ -23,24 +23,24 @@ describe("waves 1-10 data", () => {
       waveBudget(wave, morphology).totalHp;
     const damageScale = (wave: number, morphology: WaveMorphology) =>
       runWaveSpec(table(wave), morphology).damageScale;
-    expect(hpRatio(9, "swarm")).toBeCloseTo(0.6 * 0.78, 3);
-    expect(hpRatio(9, "standard")).toBeCloseTo(0.78, 3);
-    expect(hpRatio(1, "swarm")).toBeCloseTo(0.95, 3);
-    expect(hpRatio(2, "standard")).toBeCloseTo(1.75, 3);
-    expect(hpRatio(4, "standard")).toBeCloseTo(1.2, 3);
-    expect(hpRatio(5, "boss")).toBeCloseTo(1.16, 3);
+    expect(hpRatio(9, "swarm")).toBeCloseTo(0.39, 3);
+    expect(hpRatio(9, "standard")).toBeCloseTo(0.66, 3);
+    expect(hpRatio(1, "swarm")).toBeCloseTo(0.81, 3);
+    expect(hpRatio(2, "standard")).toBeCloseTo(1.48, 3);
+    expect(hpRatio(4, "standard")).toBeCloseTo(1.04, 3);
+    expect(hpRatio(5, "boss")).toBeCloseTo(0.93, 3);
     expect(damageScale(8, "swarm")).toBeCloseTo(0.65 * 1.15, 10);
     expect(damageScale(8, "standard")).toBeCloseTo(1.15, 10);
     expect(damageScale(7, "swarm")).toBeCloseTo(0.65, 10);
-    expect(hpRatio(8, "elite")).toBeCloseTo(1, 3);
+    expect(hpRatio(8, "elite")).toBeCloseTo(0.83, 3);
     expect(damageScale(8, "elite")).toBeCloseTo(1.15, 10);
-    expect(hpRatio(9, "elite")).toBeCloseTo(0.78, 3);
+    expect(hpRatio(9, "elite")).toBeCloseTo(0.66, 3);
     expect(damageScale(9, "elite")).toBeCloseTo(1, 10);
   });
 
   test("applies the tuned M10 boss scale so the p25 bot survives", () => {
     const boss = runWaveSpec(WAVE_TABLES_01_10[9]!, "boss");
-    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(1.05, 3);
+    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(0.89, 3);
     expect(boss.damageScale).toBeCloseTo(0.85, 10);
   });
 

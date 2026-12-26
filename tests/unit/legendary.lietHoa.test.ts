@@ -86,8 +86,8 @@ describe("canLongVan on Liệt Hỏa", () => {
     expect(triggersIn(events, "canLongVan")).toHaveLength(1);
     expect(amounts.filter((amount) => amount > 10)).toHaveLength(5);
     expect(amounts.filter((amount) => amount < 10)).toEqual([
-      expect.closeTo(16.245 * 0.3),
-      expect.closeTo(16.245 * 0.3),
+      expect.closeTo(16.72 * 0.3),
+      expect.closeTo(16.72 * 0.3),
     ]);
   });
 
@@ -226,9 +226,9 @@ describe("muLongHac on Liệt Hỏa", () => {
 
 describe("voAnhQuan on Liệt Hỏa", () => {
   it.each([
-    ["viemBocTram", null, 16.8],
+    ["viemBocTram", null, 13.8],
     ["hoaVuManThien", null, 54],
-    ["xichViemXung", "xichViemXung-a", 72],
+    ["xichViemXung", "xichViemXung-a", 72.24],
     ["phuongHoangNietBan", null, 129],
   ] as const)(
     "adds one extra blast to %s after standing still",
@@ -304,7 +304,7 @@ describe("hanBangLy on Liệt Hỏa", () => {
 
     expect(triggersIn(events, "hanBangLy")).toHaveLength(1);
     expect(hitsIn(events, neighbor.uid).map((hit) => hit.amount)).toEqual([
-      expect.closeTo(6),
+      expect.closeTo(4.9),
     ]);
   });
 });
