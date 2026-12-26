@@ -1,0 +1,141 @@
+import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
+import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
+import { PICKUP_KINDS } from "../../contracts/simEvents.ts";
+import { clampX, clampZ } from "../combat/spawns.ts";
+import type { SimRuntime } from "../state.ts";
+import type { BossDefinition } from "../definitions.ts";
+
+const SEPARATION_STRENGTH = 0.25;
+const XP_PICKUP_OFFSET_SU = 8;
+
+export function rebuildEnemyGrid(rt: SimRuntime): void {
+  const { grid, enemies } = rt;
+  const { x, z, radius } = enemies.buffer;
+  grid.clear();
+  for (let slot = 0; slot < enemies.count; slot += 1) {
+    if (enemies.hp[slot]! > 0) {
+      grid.insert(slot, x[slot]!, z[slot]!, radius[slot]!);
+    }
+  }
+}
+
+function tickTimers(rt: SimRuntime, slot: number): void {
+  const { enemies, dt } = rt;
+  enemies.attackCooldown[slot] = Math.max(
+    0,
+    enemies.attackCooldown[slot]! - dt,
+  );
+  enemies.windupSeconds[slot] = Math.max(0, enemies.windupSeconds[slot]! - dt);
+  enemies.slowSeconds[slot] = Math.max(0, enemies.slowSeconds[slot]! - dt);
+  enemies.stunSeconds[slot] = Math.max(0, enemies.stunSeconds[slot]! - dt);
+  enemies.hitSeconds[slot] = Math.max(0, enemies.hitSeconds[slot]! - dt);
+}
+
+function advanceBossPhase(
+  rt: SimRuntime,
+  slot: number,
+  boss: BossDefinition,
+): void {
+  const { enemies } = rt;
+  const phase = enemies.bossPhase[slot]!;
+  const threshold = boss.phaseThresholds[phase];
+  if (threshold === undefined) return;
+  if (enemies.buffer.hpRatio[slot]! > threshold) return;
+  enemies.bossPhase[slot] = phase + 1;
+  boss.onPhaseChange?.(rt, slot, phase + 1);
+  const event = rt.events.emit("bossPhaseChanged");
+  event.enemyUid = enemies.buffer.uid[slot]!;
+  event.bossId = boss.id;
+  event.phaseIndex = phase + 1;
+  event.element = rt.enemyElement(slot);
+}
+
+function separate(rt: SimRuntime, slot: number): void {
+  const { x, z, radius, uid } = rt.enemies.buffer;
+  const found = rt.queryCircle(x[slot]!, z[slot]!, radius[slot]!, rt.neighbors);
+  for (let index = 0; index < found; index += 1) {
+    const other = rt.neighbors[index]!;
+    if (other === slot) continue;
+    const dx = x[slot]! - x[other]!;
+    const dz = z[slot]! - z[other]!;
+    const distance = Math.sqrt(dx * dx + dz * dz);
+    const overlap = radius[slot]! + radius[other]! - distance;
+    if (overlap <= 0) continue;
+    const push = overlap * SEPARATION_STRENGTH;
+    if (distance > 0) {
+      x[slot] = clampX(x[slot]! + (dx / distance) * push);
+      z[slot] = clampZ(z[slot]! + (dz / distance) * push);
+    } else {
+      x[slot] = clampX(x[slot]! + (uid[slot]! > uid[other]! ? push : -push));
+    }
+  }
+}
+
+function composeFlags(rt: SimRuntime, slot: number): number {
+  const { enemies } = rt;
+  let flags = enemies.baseFlags[slot]!;
+  if (enemies.windupSeconds[slot]! > 0) flags |= ENTITY_FLAGS.windup;
+  if (enemies.slowSeconds[slot]! > 0) flags |= ENTITY_FLAGS.slowed;
+  if (enemies.stunSeconds[slot]! > 0) flags |= ENTITY_FLAGS.stunned;
+  if (enemies.hitSeconds[slot]! > 0) flags |= ENTITY_FLAGS.recentlyHit;
+  return flags;
+}
+
+export function updateEnemies(rt: SimRuntime): void {
+  const { enemies } = rt;
+  rebuildEnemyGrid(rt);
+  const count = Math.min(enemies.count, MAX_ACTIVE_ENEMIES);
+  for (let slot = 0; slot < count; slot += 1) {
+    if (enemies.hp[slot]! <= 0) continue;
+    tickTimers(rt, slot);
+    const definition = rt.hostiles[enemies.buffer.kindIndex[slot]!]!;
+    if ("phaseThresholds" in definition) {
+      advanceBossPhase(rt, slot, definition);
+    }
+    if (enemies.stunSeconds[slot]! <= 0) definition.behavior.update(rt, slot);
+    separate(rt, slot);
+  }
+  for (let slot = 0; slot < enemies.count; slot += 1) {
+    enemies.buffer.flags[slot] = composeFlags(rt, slot);
+  }
+}
+
+function dropLoot(rt: SimRuntime, slot: number): void {
+  const { enemies, pickups } = rt;
+  const x = enemies.buffer.x[slot]!;
+  const z = enemies.buffer.z[slot]!;
+  if (enemies.countsTowardWave[slot] === 1) {
+    const gold = rt.takeGoldShare();
+    if (gold > 0) pickups.drop(PICKUP_KINDS.indexOf("gold"), x, z, gold);
+  }
+  const xp = enemies.xpReward[slot]!;
+  if (xp > 0) {
+    pickups.drop(PICKUP_KINDS.indexOf("xp"), x + XP_PICKUP_OFFSET_SU, z, xp);
+  }
+}
+
+function reapDeaths(rt: SimRuntime): void {
+  const { enemies } = rt;
+  let reapedAny = true;
+  while (reapedAny) {
+    reapedAny = false;
+    for (let slot = 0; slot < enemies.count; slot += 1) {
+      if (enemies.hp[slot]! > 0 || enemies.reaped[slot] === 1) continue;
+      enemies.reaped[slot] = 1;
+      reapedAny = true;
+      dropLoot(rt, slot);
+      rt.hostiles[enemies.buffer.kindIndex[slot]!]!.behavior.onDeath?.(
+        rt,
+        slot,
+      );
+    }
+  }
+}
+
+export function removeDeadEnemies(rt: SimRuntime): void {
+  const { enemies } = rt;
+  reapDeaths(rt);
+  for (let slot = enemies.count - 1; slot >= 0; slot -= 1) {
+    if (enemies.hp[slot]! <= 0) enemies.removeAt(slot);
+  }
+}

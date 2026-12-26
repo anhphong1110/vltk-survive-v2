@@ -1,0 +1,235 @@
+import type { ElementId } from "../../contracts/elements.ts";
+import { ELEMENTS } from "../../contracts/elements.ts";
+import type { TagBonus } from "../../contracts/gear.ts";
+import type { SkillTag } from "../../contracts/skills.ts";
+import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
+import { elementMultipliers } from "../../rules/elements.ts";
+import {
+  armorMitigation,
+  resolveDamage,
+  tagBonusMultiplier,
+  type DamageOutcome,
+} from "../../rules/damage.ts";
+import {
+  resolveFalloff,
+  targetingShape,
+  type TargetingShape,
+} from "../../rules/falloff.ts";
+import { ringDamageMultiplier } from "../../rules/gearRing.ts";
+import type { HitSource } from "../definitions.ts";
+import type { DamageScratch, SimRuntime } from "../state.ts";
+import { isInsideCone } from "./shapes.ts";
+
+const HIT_FLASH_SECONDS = 0.1;
+const RADIUS_ONLY_TAGS: readonly SkillTag[] = [];
+const PREAPPLIED_TAG_BONUSES: readonly TagBonus[] = [];
+
+export function createDamageScratch(): DamageScratch {
+  return {
+    packet: {
+      amount: 0,
+      element: "kim",
+      armorPen: 0,
+      critChance: 0,
+      critMultiplier: 1,
+      aoeRadius: null,
+      tags: [],
+    },
+    modifiers: { skillScale: 1, tagBonuses: [], elementMultiplier: 1 },
+    target: { armor: 0, affixMask: 0, falloffMultiplier: 1 },
+    outcome: { amount: 0, critical: false },
+  };
+}
+
+function rollDamage(
+  rt: SimRuntime,
+  slot: number,
+  source: HitSource,
+  falloff: number,
+  shapeTags: readonly SkillTag[],
+): DamageOutcome {
+  const { packet, modifiers, target, outcome } = rt.damageScratch;
+  const { enemies, stats } = rt;
+  const enemyElement: ElementId =
+    ELEMENTS[enemies.buffer.elementIndex[slot]!]!;
+  packet.amount = source.damage;
+  packet.element = source.element;
+  packet.armorPen = stats.armorPen;
+  packet.critChance = stats.critChance;
+  packet.critMultiplier = stats.critMultiplier;
+  packet.aoeRadius = source.aoeRadius;
+  packet.tags = shapeTags;
+  modifiers.skillScale =
+    stats.damageMultiplier *
+    rt.buffModifiers.damageMultiplier *
+    ringDamageMultiplier(rt.modifiers.ringBonus) *
+    tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
+  modifiers.tagBonuses = PREAPPLIED_TAG_BONUSES;
+  modifiers.elementMultiplier = elementMultipliers(
+    source.element,
+    enemyElement,
+    rt.modifiers.ringBonus,
+  ).damageDealt;
+  target.armor = enemies.armor[slot]!;
+  target.affixMask = enemies.buffer.affixMask[slot]!;
+  target.falloffMultiplier = falloff;
+  return resolveDamage(outcome, packet, modifiers, target, rt.rng);
+}
+
+export function hitEnemy(
+  rt: SimRuntime,
+  slot: number,
+  source: HitSource,
+  falloff: number,
+  shapeTags: readonly SkillTag[] = source.tags,
+): void {
+  const { enemies } = rt;
+  const hp = enemies.hp[slot]!;
+  if (hp <= 0) return;
+  const outcome = rollDamage(rt, slot, source, falloff, shapeTags);
+  const dealt = Math.min(hp, outcome.amount);
+  enemies.hp[slot] = hp - dealt;
+  if (enemies.countsTowardWave[slot] === 1) rt.remainingHp -= dealt;
+  enemies.hitSeconds[slot] = HIT_FLASH_SECONDS;
+  enemies.buffer.hpRatio[slot] =
+    enemies.hp[slot]! / enemies.maxHp[slot]!;
+  rt.pendingHeal += dealt * rt.stats.lifeSteal;
+  const event = rt.events.emit("enemyDamaged");
+  event.enemyUid = enemies.buffer.uid[slot]!;
+  event.amount = dealt;
+  event.critical = outcome.critical;
+  event.element = source.element;
+  event.skillId = source.skillId;
+  event.x = enemies.buffer.x[slot]!;
+  event.z = enemies.buffer.z[slot]!;
+  if (enemies.hp[slot]! <= 0) announceKill(rt, slot);
+}
+
+function announceKill(rt: SimRuntime, slot: number): void {
+  const { enemies } = rt;
+  const event = rt.events.emit("enemyKilled");
+  event.enemyUid = enemies.buffer.uid[slot]!;
+  event.kindId = rt.hostileKinds[enemies.buffer.kindIndex[slot]!]!;
+  event.elite = (enemies.baseFlags[slot]! & ENTITY_FLAGS.elite) !== 0;
+  event.x = enemies.buffer.x[slot]!;
+  event.z = enemies.buffer.z[slot]!;
+}
+
+function slotForId(
+  rt: SimRuntime,
+  slots: Uint16Array,
+  count: number,
+  uid: number,
+): number {
+  for (let index = 0; index < count; index += 1) {
+    const slot = slots[index]!;
+    if (rt.enemies.buffer.uid[slot] === uid) return slot;
+  }
+  return -1;
+}
+
+function strikeOrdered(
+  rt: SimRuntime,
+  slots: Uint16Array,
+  count: number,
+  source: HitSource,
+  shape: TargetingShape,
+  originX: number,
+  originZ: number,
+): number {
+  const { candidateIds, candidateDistances, enemies } = rt;
+  for (let index = 0; index < count; index += 1) {
+    const slot = slots[index]!;
+    const dx = enemies.buffer.x[slot]! - originX;
+    const dz = enemies.buffer.z[slot]! - originZ;
+    candidateIds[index] = enemies.buffer.uid[slot]!;
+    candidateDistances[index] = dx * dx + dz * dz;
+  }
+  const result = resolveFalloff(
+    rt.falloff,
+    shape,
+    candidateIds,
+    candidateDistances,
+    count,
+  );
+  const shapeTags = shape === "sequence" ? source.tags : RADIUS_ONLY_TAGS;
+  for (let index = 0; index < result.count; index += 1) {
+    const slot = slotForId(rt, slots, count, result.targetIds[index]!);
+    hitEnemy(rt, slot, source, result.multipliers[index]!, shapeTags);
+  }
+  return result.count;
+}
+
+export function strikeCircle(
+  rt: SimRuntime,
+  x: number,
+  z: number,
+  radius: number,
+  source: HitSource,
+): number {
+  const count = rt.queryCircle(x, z, radius, rt.strikeSlots);
+  const shape = targetingShape(source.aoeRadius, RADIUS_ONLY_TAGS);
+  return strikeOrdered(rt, rt.strikeSlots, count, source, shape, x, z);
+}
+
+export function strikeCone(
+  rt: SimRuntime,
+  x: number,
+  z: number,
+  radius: number,
+  facingRadians: number,
+  halfAngleRadians: number,
+  source: HitSource,
+): number {
+  const { buffer } = rt.enemies;
+  const found = rt.queryCircle(x, z, radius, rt.strikeSlots);
+  let count = 0;
+  for (let index = 0; index < found; index += 1) {
+    const slot = rt.strikeSlots[index]!;
+    const inside = isInsideCone(
+      buffer.x[slot]! - x,
+      buffer.z[slot]! - z,
+      facingRadians,
+      halfAngleRadians,
+    );
+    if (!inside) continue;
+    rt.strikeSlots[count] = slot;
+    count += 1;
+  }
+  const shape = targetingShape(source.aoeRadius, RADIUS_ONLY_TAGS);
+  return strikeOrdered(rt, rt.strikeSlots, count, source, shape, x, z);
+}
+
+export function strikeSequence(
+  rt: SimRuntime,
+  slots: Uint16Array,
+  count: number,
+  source: HitSource,
+): number {
+  let living = 0;
+  for (let index = 0; index < count; index += 1) {
+    const slot = slots[index]!;
+    if (!rt.enemies.isAlive(slot)) continue;
+    rt.strikeSlots[living] = slot;
+    living += 1;
+  }
+  return strikeOrdered(rt, rt.strikeSlots, living, source, "sequence", 0, 0);
+}
+
+export function mitigatedHeroDamage(
+  rt: SimRuntime,
+  amount: number,
+  element: ElementId,
+): number {
+  const taken = elementMultipliers(
+    rt.heroElement,
+    element,
+    rt.modifiers.ringBonus,
+  ).damageTaken;
+  return (
+    amount *
+    taken *
+    armorMitigation(rt.stats.armor, 0) *
+    rt.buffModifiers.damageTakenMultiplier
+  );
+}
