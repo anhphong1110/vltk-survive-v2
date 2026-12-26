@@ -13,6 +13,7 @@ import { OverlayLayer } from "../../src/debug/overlay/overlayLayer.ts";
 import { SandboxController } from "../../src/debug/sandboxController.ts";
 import { RenderEngine } from "../../src/render/index.ts";
 import { GameShell } from "../../src/render/shell.ts";
+import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import { HERO_RADIUS_SU } from "../../src/sim/systems/heroSystem.ts";
 import { createWorstCaseWorld, renderSnapshot } from "./render.fixtures.ts";
 
@@ -29,15 +30,19 @@ function createSandbox() {
   let pending: ((nowMs: number) => void) | null = null;
   let nowMs = 0;
   const engine = new RenderEngine();
+  const store = createSaveStore(new MemoryStorageAdapter());
   const shell = new GameShell({
     engine,
     controls: {
       autoAim: true,
       sample: () => {},
       consumeActions: () => {},
+      setActive: () => {},
       dispose: () => {},
     },
-    hud: { update: () => {}, dispose: () => {} },
+    ui: { update: () => {}, dispose: () => {} },
+    store,
+    touch: false,
     scheduler: {
       request: (frame) => {
         pending = frame;
@@ -48,13 +53,28 @@ function createSandbox() {
   });
   const sandbox = new SandboxController(shell, engine);
   shell.start();
+  shell.dispatch({ type: "newRun" });
+  shell.dispatch({ type: "chooseSect", sectId: "huyenLoi" });
+  const resolveLevelUps = (): void => {
+    while (shell.session.phase === "levelUp") {
+      shell.dispatch({ type: "chooseLevelUp", index: 0 });
+    }
+  };
   const run = (frames: number): void => {
     for (let frame = 0; frame < frames; frame += 1) {
+      resolveLevelUps();
       nowMs += STEP_MS;
       pending?.(nowMs);
     }
+    resolveLevelUps();
   };
-  return { engine, shell, sandbox, run };
+  return { engine, store, shell, sandbox, run };
+}
+
+function restartRun(shell: GameShell): void {
+  shell.dispatch({ type: "restart" });
+  shell.dispatch({ type: "confirm" });
+  shell.dispatch({ type: "chooseSect", sectId: "huyenLoi" });
 }
 
 function key(code: string, target?: object, init: object = {}): Event {
@@ -322,8 +342,23 @@ describe("wave controls", () => {
     expect(shell.session.sandboxMode).toBe(false);
     cheat(sandbox);
     expect(shell.session.sandboxMode).toBe(true);
-    shell.restart();
+    restartRun(shell);
     expect(shell.session.sandboxMode).toBe(false);
+  });
+
+  test("never overwrite the saved run or record unlocks", () => {
+    const { shell, store, sandbox, run } = createSandbox();
+    const saved = store.load("runInProgress").data;
+    const meta = store.load("meta").data;
+    expect(saved).not.toBeNull();
+    sandbox.jumpToWave(10);
+    sandbox.clearWave();
+    run(3);
+    expect(shell.model.flow.screen).toBe("results");
+    expect(store.load("runInProgress").data).toEqual(saved);
+    expect(store.load("meta").data).toEqual(meta);
+    shell.dispatch({ type: "restart" });
+    expect(shell.model.flow.confirm).toBe("replaceRun");
   });
 });
 

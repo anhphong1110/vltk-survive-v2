@@ -41,6 +41,8 @@ export interface SettingsSave {
   readonly graphicsQuality: "low" | "medium" | "high";
   readonly autoAim: boolean;
   readonly screenShake: boolean;
+  readonly reducedMotion?: boolean;
+  readonly showPerf?: boolean;
 }
 
 export interface CodexSave {

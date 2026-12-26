@@ -1,6 +1,7 @@
 .debug-root {
   position: absolute;
   inset: 0;
+  z-index: 4;
   pointer-events: none;
 }
 

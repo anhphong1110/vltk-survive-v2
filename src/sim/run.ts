@@ -1,6 +1,11 @@
 import type { HeroState } from "../contracts/hero.ts";
 import { createRng, seedRngState, type RngState } from "../contracts/rng.ts";
-import type { LevelUpOffer, RunPhase, WaveResult } from "../contracts/run.ts";
+import type {
+  LevelUpOffer,
+  RunPhase,
+  RunState,
+  WaveResult,
+} from "../contracts/run.ts";
 import type { SimInput, WaveSpec } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
 import type { SectId, SkillId } from "../contracts/skills.ts";
@@ -10,6 +15,11 @@ import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_10 } from "../data/waves/w01_10.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
+import {
+  assertResumable,
+  toRunState,
+  type RunProgress,
+} from "./run/checkpoint.ts";
 import { grantProgressionFloor, intermissionHp } from "./run/intermission.ts";
 import {
   applyLevelUp,
@@ -29,6 +39,7 @@ export interface RunOptions {
   readonly sectId?: SectId;
   readonly hero?: HeroState;
   readonly waveTables?: readonly WaveTableSpec[];
+  readonly restore?: RunState;
   readonly firstWave?: number;
   morphologyFor?(wave: number): WaveMorphology;
 }
@@ -55,17 +66,40 @@ export class Run {
   private damageTaken = 0;
   private damageBySkill: Partial<Record<SkillId, number>> = {};
   private visitor: ((event: SimEvent) => void) | null = null;
+  private waveStart!: RunProgress;
 
   constructor(private readonly options: RunOptions) {
     this.tables = options.waveTables ?? WAVE_TABLES_01_10;
     this.hero = options.hero ?? startingHero(options.sectId ?? "huyenLoi");
     this.combatRng = seedRngState(options.seed, "combat");
     this.levelRng = createRng(seedRngState(options.seed, "loot"));
-    this.startWave(options.firstWave ?? 1);
+    if (options.restore === undefined) {
+      this.startWave(options.firstWave ?? 1);
+    } else this.restore(options.restore);
   }
 
   get waveCount(): number {
     return this.tables.length;
+  }
+
+  get goldHeld(): number {
+    const unbanked = this.midWave || this.phase === "gameOver";
+    return unbanked ? this.gold + this.waveGold : this.gold;
+  }
+
+  checkpoint(): RunState {
+    return toRunState(
+      this.options.seed,
+      this.waveSpec.morphology,
+      this.combatRng,
+      this.midWave ? this.waveStart : this.progress(),
+    );
+  }
+
+  private get midWave(): boolean {
+    return (
+      this.phase === "combat" || this.levelUpOffer?.resumePhase === "combat"
+    );
   }
 
   step(input: Readonly<SimInput>, visit?: (event: SimEvent) => void): void {
@@ -152,6 +186,36 @@ export class Run {
     this.waveGold = 0;
     this.damageTaken = 0;
     this.damageBySkill = {};
+    this.waveStart = this.progress();
+  }
+
+  private progress(): RunProgress {
+    return {
+      phase: this.phase,
+      wave: this.wave,
+      hero: this.hero,
+      gold: this.gold,
+      goldEarned: this.goldEarned,
+      pendingLevelUps: this.pendingLevelUps,
+      levelUpOffer: this.levelUpOffer,
+      waveResults: [...this.waveResults],
+      lootRng: this.levelRng.snapshot(),
+    };
+  }
+
+  private restore(state: RunState): void {
+    assertResumable(state, this.waveCount);
+    this.hero = state.hero;
+    this.gold = state.gold;
+    this.goldEarned = state.goldEarned;
+    this.pendingLevelUps = state.pendingLevelUps;
+    this.waveResults.push(...state.waveResults);
+    this.combatRng = state.rng.combat;
+    this.levelRng.restore(state.rng.loot);
+    this.loadout = this.options.loadout(state.wave);
+    this.startWave(state.wave);
+    this.levelUpOffer = state.levelUpOffer;
+    this.phase = state.phase;
   }
 
   private readonly observe = (event: SimEvent): void => {

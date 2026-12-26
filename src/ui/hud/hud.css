@@ -1,0 +1,360 @@
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+
+.hud-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+
+.hud-top {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) 44px;
+  align-items: start;
+  gap: 8px;
+}
+
+.hud-vitals,
+.hud-progress {
+  padding: 2px 6px 4px;
+  border-radius: 8px;
+  background: #101820cc;
+  font-size: 12px;
+}
+
+.hud-vitals-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.hud-gold {
+  color: var(--gold);
+}
+
+.hud-shield {
+  color: var(--shield);
+}
+
+.hud-progress {
+  text-align: center;
+}
+
+.hud-zone {
+  overflow: hidden;
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.app-ui .hud-pause {
+  justify-self: end;
+  width: 44px;
+  padding: 0;
+}
+
+.meter {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #000a;
+}
+
+.meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+}
+
+.meter-hp {
+  height: 8px;
+  margin: 2px 0;
+}
+
+.meter-hp > span {
+  background: var(--hp);
+}
+
+.meter-shield {
+  height: 4px;
+}
+
+.meter-shield > span {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--shield) 0 4px,
+    #2f6d8a 4px 6px
+  );
+}
+
+.meter-wave {
+  height: 6px;
+  margin: 4px 0 2px;
+}
+
+.meter-wave > span {
+  background: var(--text);
+}
+
+.meter-xp {
+  height: 4px;
+}
+
+.meter-xp > span {
+  background: var(--xp);
+}
+
+.hud-boss {
+  align-self: flex-end;
+  width: calc(100% - 96px);
+}
+
+.hud-boss-label {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.hud-boss-bar {
+  position: relative;
+}
+
+.meter-boss {
+  height: 12px;
+  border: 1px solid var(--line);
+}
+
+.meter-boss > span {
+  background: var(--danger);
+}
+
+.hud-boss-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--focus);
+}
+
+.hud-chips {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-perf {
+  margin-right: auto;
+  opacity: 0.75;
+  font-size: 12px;
+}
+
+.app-ui .hud-auto {
+  background: #101820cc;
+  font-size: 12px;
+}
+
+.app-ui .hud-auto[aria-pressed="true"] {
+  border-color: var(--xp);
+  color: var(--xp);
+}
+
+.hud-skills {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-skill {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #101820dd;
+  font: 700 11px var(--title-font);
+  color: var(--tho);
+}
+
+.hud-skill.empty {
+  color: var(--text-2);
+}
+
+.skill-level,
+.skill-variant {
+  position: absolute;
+  bottom: 0;
+  right: 2px;
+  font: 9px system-ui, sans-serif;
+  color: var(--text);
+}
+
+.skill-variant {
+  top: 0;
+  bottom: auto;
+  color: var(--gold);
+}
+
+.cooldown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: conic-gradient(
+    #000c calc(var(--ratio) * 1turn),
+    #0004 0
+  );
+  color: var(--focus);
+  font: 700 13px system-ui, sans-serif;
+}
+
+.app-ui .hud-buff,
+.app-ui .hud-dash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  background: #101820dd;
+  touch-action: none;
+}
+
+.app-ui .hud-dash {
+  width: 56px;
+  height: 56px;
+  border-color: var(--text);
+}
+
+.app-ui .hud-buff.running {
+  box-shadow: 0 0 0 3px var(--xp);
+}
+
+.hud-actions kbd {
+  font: 9px system-ui, sans-serif;
+  color: var(--text-2);
+}
+
+.hud-actions.desktop {
+  position: absolute;
+  bottom: var(--safe-bottom);
+  left: var(--safe-left);
+  right: var(--safe-right);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+}
+
+.hud-actions.desktop .hud-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-actions.touch .hud-cluster {
+  position: absolute;
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  width: 112px;
+  height: 112px;
+}
+
+.hud-actions.touch .hud-dash {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+}
+
+.hud-actions.touch .hud-buff {
+  position: absolute;
+}
+
+.hud-actions.touch .hud-buff:first-of-type {
+  right: 4px;
+  bottom: 64px;
+}
+
+.hud-actions.touch .hud-buff:nth-of-type(2) {
+  right: 64px;
+  bottom: 4px;
+}
+
+.hud-actions.touch .hud-skills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(136px + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 416px) {
+  .hud-top {
+    --hud-side: clamp(136px, 30%, 196px);
+    grid-template-columns: var(--hud-side) minmax(0, 224px) var(--hud-side);
+    justify-content: space-between;
+  }
+
+  .hud-boss {
+    align-self: center;
+    width: 240px;
+  }
+
+  .hud-skill {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hud-actions.touch .hud-skills {
+    bottom: var(--safe-bottom);
+    left: calc(140px + env(safe-area-inset-left, 0px));
+    right: calc(140px + env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 600px) {
+  .hud-top {
+    grid-template-columns: 280px 224px 280px;
+  }
+
+  .hud-vitals,
+  .hud-progress {
+    font-size: 14px;
+  }
+
+  .app-ui .hud-pause {
+    width: 48px;
+    height: 48px;
+  }
+
+  .meter-xp {
+    height: 6px;
+  }
+
+  .hud-boss {
+    width: 360px;
+  }
+
+  .hud-actions.desktop .hud-skill {
+    width: 48px;
+    height: 48px;
+    font-size: 15px;
+  }
+}

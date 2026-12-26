@@ -1,5 +1,5 @@
 import { SIM_TICK_HZ } from "../../contracts/constants.ts";
-import type { RunPhase } from "../../contracts/run.ts";
+import type { RunPhase, RunState } from "../../contracts/run.ts";
 import type { SimInput } from "../../contracts/sim.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
 import type { SectId } from "../../contracts/skills.ts";
@@ -7,7 +7,8 @@ import { Run } from "../../sim/run.ts";
 import { createHuyenLoiContent } from "../../sim/run/content.ts";
 import { createSimulatedGear } from "../../sim/run/simulatedGear.ts";
 import type { WorldSim } from "../../sim/world.ts";
-import type { SessionPhase } from "../../view-models/shellHudVm.ts";
+import type { RunSessionPort } from "../../view-models/appModel.ts";
+import type { SessionPhase } from "../../view-models/screenFlow.ts";
 
 export const INTERMISSION_TICKS = 2 * SIM_TICK_HZ;
 
@@ -16,20 +17,20 @@ export type SimEventVisitor = (event: SimEvent) => void;
 function sessionPhaseOf(phase: RunPhase): SessionPhase {
   if (phase === "victory") return "victory";
   if (phase === "gameOver") return "defeat";
+  if (phase === "levelUp") return "levelUp";
   return phase === "shop" ? "intermission" : "fighting";
 }
 
-export class WaveSession {
+export class WaveSession implements RunSessionPort {
   readonly content = createHuyenLoiContent();
-  private readonly loadout;
-  private run!: Run;
+  run!: Run;
+  private readonly loadout = createSimulatedGear(this.content);
   private spawned = 0;
-  private intermissionTicks = 0;
+  private intermissionTicks = INTERMISSION_TICKS;
   private visitor: SimEventVisitor | null = null;
   private sandboxed = false;
 
-  constructor(private readonly seed = 1) {
-    this.loadout = createSimulatedGear(this.content);
+  constructor(private seed = 1) {
     this.restart();
   }
 
@@ -67,10 +68,18 @@ export class WaveSession {
     this.sandboxed = true;
   }
 
+  start(seed: number): void {
+    this.seed = seed;
+    this.restart();
+  }
+
   restart(): void {
-    const { seed, content, loadout } = this;
-    this.begin(new Run({ seed, content, loadout }));
-    this.sandboxed = false;
+    this.boot();
+  }
+
+  resume(state: RunState): void {
+    this.boot(state);
+    this.seed = state.seed;
   }
 
   load(run: Run): void {
@@ -85,6 +94,14 @@ export class WaveSession {
     this.spawned = this.run.waveSpec.enemyCount;
   }
 
+  chooseLevelUp(index: number): void {
+    this.run.chooseLevelUp(index);
+  }
+
+  autoResolveLevelUps(): void {
+    this.run.autoResolveLevelUps();
+  }
+
   step(input: Readonly<SimInput>, visit: SimEventVisitor): void {
     if (this.phase === "intermission") {
       this.intermissionTicks -= 1;
@@ -94,13 +111,20 @@ export class WaveSession {
     if (this.phase !== "fighting") return;
     this.visitor = visit;
     this.run.step(input, this.observe);
-    this.run.autoResolveLevelUps();
     this.intermissionTicks = INTERMISSION_TICKS;
+  }
+
+  private boot(restore?: RunState): void {
+    const { content, loadout } = this;
+    const seed = restore?.seed ?? this.seed;
+    this.begin(new Run({ seed, content, loadout, restore }));
+    this.sandboxed = false;
   }
 
   private begin(run: Run): void {
     this.run = run;
     this.spawned = 0;
+    this.intermissionTicks = INTERMISSION_TICKS;
   }
 
   private readonly observe = (event: SimEvent): void => {

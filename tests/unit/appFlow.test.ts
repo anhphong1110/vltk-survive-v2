@@ -1,0 +1,343 @@
+import { describe, expect, test } from "vitest";
+import { SAVE_KEYS } from "../../src/contracts/index.ts";
+import { WaveSession } from "../../src/render/loop/waveSession.ts";
+import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
+import { AppModel } from "../../src/view-models/appModel.ts";
+import { UNUSABLE_SAVE_TEXT } from "../../src/view-models/gameSaves.ts";
+import { levelUpCard, levelUpVm } from "../../src/view-models/levelUpVm.ts";
+import {
+  flowAt,
+  isFlowLive,
+  nextFlow,
+} from "../../src/view-models/screenFlow.ts";
+import { sectSelectVm } from "../../src/view-models/sectSelectVm.ts";
+import { createAutopilot } from "../balance/autopilot.ts";
+
+const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
+const LIMIT = 150_000;
+
+function createApp(storage = new MemoryStorageAdapter(), touch = false) {
+  const session = new WaveSession();
+  const store = createSaveStore(storage);
+  const applied: boolean[] = [];
+  const model = new AppModel({
+    session,
+    store,
+    touch,
+    nextSeed: () => 11,
+    applyAutoAim: (autoAim) => applied.push(autoAim),
+  });
+  return {
+    model,
+    session,
+    store,
+    storage,
+    applied,
+    vm: () => model.view(STATS),
+  };
+}
+
+type App = ReturnType<typeof createApp>;
+
+function startRun({ model }: App): void {
+  model.dispatch({ type: "newRun" });
+  model.dispatch({ type: "chooseSect", sectId: "huyenLoi" });
+}
+
+function playUntil(app: App, done: () => boolean): void {
+  const { model, session } = app;
+  const autopilot = createAutopilot("p50", 1);
+  for (let tick = 0; tick < LIMIT && !done(); tick += 1) {
+    if (session.phase === "levelUp") {
+      model.dispatch({ type: "chooseLevelUp", index: 0 });
+    } else if (model.simulating) {
+      session.step(autopilot(session.sim.snapshot), () => {});
+      model.syncRun();
+    }
+  }
+  expect(done()).toBe(true);
+}
+
+describe("screen flow", () => {
+  test("escape walks settings back to pause and then to the run", () => {
+    let flow = nextFlow(flowAt("run"), { type: "back" });
+    expect(flow.overlay).toBe("pause");
+    expect(isFlowLive(flow)).toBe(false);
+    flow = nextFlow(flow, { type: "openSettings" });
+    flow = nextFlow(flow, { type: "back" });
+    expect(flow.overlay).toBe("pause");
+    expect(isFlowLive(nextFlow(flow, { type: "back" }))).toBe(true);
+  });
+
+  test("escape cancels a confirmation before anything else", () => {
+    const asked = nextFlow(flowAt("run"), {
+      type: "ask",
+      confirm: "abandon",
+    });
+    expect(isFlowLive(asked)).toBe(false);
+    expect(nextFlow(asked, { type: "back" })).toEqual(flowAt("run"));
+  });
+
+  test("P toggles pause during a run and does nothing in menus", () => {
+    const paused = nextFlow(flowAt("run"), { type: "togglePause" });
+    expect(paused.overlay).toBe("pause");
+    expect(nextFlow(paused, { type: "togglePause" })).toEqual(flowAt("run"));
+    const sects = flowAt("sectSelect");
+    expect(nextFlow(sects, { type: "togglePause" })).toEqual(sects);
+  });
+
+  test("returns from title settings and school select to the title", () => {
+    const settings = nextFlow(flowAt("title"), { type: "openSettings" });
+    expect(settings.screen).toBe("settings");
+    expect(nextFlow(settings, { type: "back" }).screen).toBe("title");
+    const sects = nextFlow(flowAt("sectSelect"), { type: "back" });
+    expect(sects.screen).toBe("title");
+  });
+});
+
+describe("school select", () => {
+  test("shows Liet Hoa locked behind the stage 5 boss", () => {
+    const app = createApp();
+    app.model.dispatch({ type: "newRun" });
+    const [huyenLoi, lietHoa] = app.vm().sects!;
+    expect(huyenLoi).toMatchObject({ name: "Huyền Lôi Tông", playable: true });
+    expect(lietHoa).toMatchObject({ name: "Liệt Hỏa Đường", playable: false });
+    expect(lietHoa!.lockText).toContain("ải 5");
+  });
+
+  test("keeps the unplayable school closed even once unlocked", () => {
+    const app = createApp();
+    const meta = app.store.load("meta").data;
+    const unlocked = sectSelectVm({
+      ...meta,
+      unlockedSects: ["huyenLoi", "lietHoa"],
+    });
+    expect(unlocked[1]!.playable).toBe(false);
+    app.model.dispatch({ type: "newRun" });
+    app.model.dispatch({ type: "chooseSect", sectId: "lietHoa" });
+    expect(app.vm().screen).toBe("sectSelect");
+  });
+});
+
+describe("level up", () => {
+  test("offers cards, pauses the sim and applies the chosen one", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.session.phase === "levelUp");
+    const offer = app.vm().levelUp!;
+    expect(offer.cards.length).toBeGreaterThan(0);
+    expect(app.model.simulating).toBe(false);
+    const pending = app.session.run.pendingLevelUps;
+    app.model.dispatch({ type: "chooseLevelUp", index: 7 });
+    expect(app.session.run.pendingLevelUps).toBe(pending);
+    app.model.dispatch({ type: "pause" });
+    app.model.dispatch({ type: "chooseLevelUp", index: 0 });
+    expect(app.session.run.pendingLevelUps).toBe(pending);
+    expect(app.vm().levelUp).toBeNull();
+    app.model.dispatch({ type: "back" });
+    app.model.dispatch({ type: "chooseLevelUp", index: 0 });
+    expect(app.session.run.pendingLevelUps).toBe(pending - 1);
+  });
+
+  test("labels both level 4 variants", () => {
+    const app = createApp();
+    const { hero } = app.session.run;
+    const [skill] = hero.activeSkills;
+    const vm = levelUpVm(
+      { ...hero, activeSkills: [{ ...skill!, level: 3 }] },
+      (["a", "b"] as const).map((letter) => ({
+        kind: "variant" as const,
+        skillId: skill!.skillId,
+        variantId: `${skill!.skillId}-${letter}` as const,
+      })),
+    );
+    expect(vm.title).toBe("Chọn biến thể Lv4");
+    expect(vm.cards.map((card) => card.badge)).toEqual([
+      "Lv4 · Biến thể A",
+      "Lv4 · Biến thể B",
+    ]);
+  });
+});
+
+describe("settings", () => {
+  test("defaults auto-aim from the device and persists changes", () => {
+    const app = createApp(new MemoryStorageAdapter(), true);
+    expect(app.model.settings.autoAim).toBe(true);
+    app.model.dispatch({
+      type: "changeSettings",
+      patch: {
+        autoAim: false,
+        musicVolume: 0.25,
+        screenShake: false,
+        showPerf: true,
+        graphicsQuality: "low",
+      },
+    });
+    expect(app.applied).toEqual([false]);
+    expect(createApp(app.storage, true).model.settings).toMatchObject({
+      autoAim: false,
+      musicVolume: 0.25,
+      screenShake: false,
+      showPerf: true,
+      graphicsQuality: "low",
+    });
+  });
+});
+
+describe("continue", () => {
+  test("is offered only while a run is saved", () => {
+    const app = createApp();
+    expect(app.vm().savedStage).toBeNull();
+    startRun(app);
+    expect(createApp(app.storage).vm().savedStage).toBe(1);
+  });
+
+  test("replays the saved stage from its starting state", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.session.wave === 3);
+    const saved = app.store.load("runInProgress").data!;
+    playUntil(app, () => app.session.sim.snapshot.tick === 120);
+
+    const next = createApp(app.storage);
+    next.model.dispatch({ type: "continue" });
+    expect(next.vm().screen).toBe("run");
+    expect(next.session.wave).toBe(3);
+    expect(next.session.run.checkpoint()).toEqual(saved);
+  });
+
+  test("asks before a new run replaces the save", () => {
+    const app = createApp();
+    startRun(app);
+    const next = createApp(app.storage);
+    next.model.dispatch({ type: "newRun" });
+    expect(next.vm()).toMatchObject({
+      screen: "title",
+      confirm: "replaceRun",
+    });
+    next.model.dispatch({ type: "confirm" });
+    expect(next.vm().screen).toBe("sectSelect");
+  });
+
+  test("keeps the save when the run is left for the title", () => {
+    const app = createApp();
+    startRun(app);
+    app.model.dispatch({ type: "toTitle" });
+    app.model.dispatch({ type: "confirm" });
+    expect(app.vm()).toMatchObject({ screen: "title", savedStage: 1 });
+  });
+
+  test("resumes between stages with the next stage labelled", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.session.phase === "intermission");
+    const { wave } = app.session;
+
+    const next = createApp(app.storage);
+    expect(next.vm().savedStage).toBe(wave + 1);
+    next.model.dispatch({ type: "continue" });
+    expect(next.vm()).toMatchObject({
+      screen: "run",
+      intermission: true,
+      hud: { stage: wave, waveRatio: 1 },
+    });
+    playUntil(next, () => next.session.wave === wave + 1);
+  });
+
+  test("resumes with the same pending level-up and saves the pick", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(
+      app,
+      () => app.session.run.levelUpOffer?.resumePhase === "shop",
+    );
+    const offer = app.vm().levelUp;
+
+    const next = createApp(app.storage);
+    next.model.dispatch({ type: "continue" });
+    expect(next.vm().levelUp).toEqual(offer);
+    next.model.dispatch({ type: "chooseLevelUp", index: 0 });
+    expect(next.store.load("runInProgress").data).toEqual(
+      next.session.run.checkpoint(),
+    );
+  });
+
+  test("explains a corrupted save on the title", () => {
+    const storage = new MemoryStorageAdapter();
+    storage.setItem(SAVE_KEYS.runInProgress, "{broken");
+    expect(createApp(storage).vm()).toMatchObject({
+      savedStage: null,
+      error: UNUSABLE_SAVE_TEXT,
+    });
+  });
+});
+
+describe("skill texts", () => {
+  test("upgrades past level 4 include the variant multiplier", () => {
+    const { hero } = createApp().session.run;
+    const card = levelUpCard(
+      {
+        ...hero,
+        activeSkills: [
+          {
+            skillId: "thienTeTanLoi",
+            level: 4,
+            variantId: "thienTeTanLoi-b",
+          },
+        ],
+      },
+      { kind: "upgrade", skillId: "thienTeTanLoi", toLevel: 5 },
+    );
+    expect(card.name).toBe("Cửu Thiên Đoạn");
+    expect(card.details).toEqual(["Sát thương 253.4 → 296.8"]);
+  });
+
+  test("execute is described as a damage bonus at low health", () => {
+    const { hero } = createApp().session.run;
+    const card = levelUpCard(hero, {
+      kind: "variant",
+      variantId: "thienTeTanLoi-b",
+    });
+    expect(card.details).toContain(
+      "Sát thương ×1.4 khi máu địch từ 30% trở xuống",
+    );
+  });
+});
+
+describe("ten-stage loop", () => {
+  test("runs from title to victory, unlocks and clears the save", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.model.flow.screen === "results");
+    const { result, savedStage, hud } = app.vm();
+    expect(result).toMatchObject({ victory: true, stage: 10 });
+    expect(result!.stages).toHaveLength(10);
+    expect(savedStage).toBeNull();
+    expect(hud).toBeNull();
+    expect(app.store.load("meta").data).toMatchObject({
+      highestBossWaveDefeated: 10,
+      unlockedSects: ["huyenLoi", "lietHoa"],
+    });
+    app.model.dispatch({ type: "restart" });
+    expect(app.vm()).toMatchObject({ screen: "run", result: null });
+    expect(app.session.wave).toBe(1);
+  });
+
+  test("ends on the defeat summary", () => {
+    const app = createApp();
+    startRun(app);
+    const idle = createAutopilot("p50", 1)(app.session.sim.snapshot);
+    Object.assign(idle, { moveX: 0, moveZ: 0, dash: false, autoAim: false });
+    for (let tick = 0; tick < LIMIT; tick += 1) {
+      if (app.model.flow.screen === "results") break;
+      if (app.session.phase === "levelUp") {
+        app.model.dispatch({ type: "chooseLevelUp", index: 0 });
+      } else {
+        app.session.step(idle, () => {});
+        app.model.syncRun();
+      }
+    }
+    expect(app.vm().result).toMatchObject({ victory: false });
+    expect(app.vm().savedStage).toBeNull();
+  });
+});
