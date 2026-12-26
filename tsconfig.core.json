@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "jsx": null,
+    "jsxImportSource": null,
+    "types": []
+  },
+  "include": [
+    "src/contracts",
+    "src/data",
+    "src/rules",
+    "src/sim",
+    "src/view-models",
+    "src/save"
+  ]
+}
