@@ -1,3 +1,4 @@
+import { mountDebugSandbox } from "./debug/mountDebugSandbox.tsx";
 import { createCanvasRenderEngine } from "./render/platform/canvasEngine.ts";
 import { GameShell } from "./render/shell.ts";
 import { mountShellHud } from "./ui/hud/ShellHud.tsx";
@@ -29,8 +30,10 @@ function bootPlayableShell(root: HTMLElement): () => void {
     onDash: () => controls.pressDash(),
   });
   const shell = new GameShell({ engine, controls, hud });
+  const disposeDebug = mountDebugSandbox(root, shell, engine);
   shell.start();
   return () => {
+    disposeDebug();
     shell.dispose();
     joystick.dispose();
     canvas.remove();

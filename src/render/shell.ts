@@ -1,7 +1,8 @@
 import type { SimInput } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
-import type { WorldSnapshot } from "../contracts/snapshot.ts";
+import type { RenderSnapshot, WorldSnapshot } from "../contracts/snapshot.ts";
 import { createIdleInput } from "../sim/fixture.ts";
+import type { Run } from "../sim/run.ts";
 import {
   createShellHudState,
   type ShellHudState,
@@ -30,6 +31,11 @@ export interface FrameScheduler {
   cancel(handle: number): void;
 }
 
+export interface FrameProbe {
+  beforeStep(): void;
+  beforeRender(snapshot: RenderSnapshot, nowMs: number): void;
+}
+
 export interface GameShellOptions {
   readonly engine: RenderEngine;
   readonly controls: ShellControls;
@@ -45,6 +51,7 @@ const BROWSER_SCHEDULER: FrameScheduler = {
 export class GameShell {
   readonly session = new WaveSession();
   paused = false;
+  probe: FrameProbe | null = null;
   private readonly clock = new FixedStepClock();
   private readonly input = createIdleInput();
   private readonly hudState = createShellHudState();
@@ -78,6 +85,15 @@ export class GameShell {
 
   restart(): void {
     this.session.restart();
+    this.resume();
+  }
+
+  loadRun(run: Run): void {
+    this.session.load(run);
+    this.resume();
+  }
+
+  resume(): void {
     this.clock.reset();
     this.paused = false;
     this.options.controls.consumeActions();
@@ -106,6 +122,7 @@ export class GameShell {
     for (let step = 0; step < steps; step += 1) {
       const { hero } = this.session.sim.snapshot;
       controls.sample(this.input, hero.x, hero.z);
+      this.probe?.beforeStep();
       this.session.step(this.input, this.showEffect);
       controls.consumeActions();
     }
@@ -126,6 +143,7 @@ export class GameShell {
     frameSnapshot.world = session.sim.snapshot;
     frameSnapshot.interpolation =
       session.phase === "fighting" ? this.clock.alpha : 1;
+    this.probe?.beforeRender(frameSnapshot, this.nowMs);
     this.options.engine.render(frameSnapshot, this.nowMs);
   }
 

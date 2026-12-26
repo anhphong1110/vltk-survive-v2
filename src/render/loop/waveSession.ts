@@ -2,6 +2,7 @@ import { SIM_TICK_HZ } from "../../contracts/constants.ts";
 import type { RunPhase } from "../../contracts/run.ts";
 import type { SimInput } from "../../contracts/sim.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
+import type { SectId } from "../../contracts/skills.ts";
 import { Run } from "../../sim/run.ts";
 import { createHuyenLoiContent } from "../../sim/run/content.ts";
 import { createSimulatedGear } from "../../sim/run/simulatedGear.ts";
@@ -25,6 +26,7 @@ export class WaveSession {
   private spawned = 0;
   private intermissionTicks = 0;
   private visitor: SimEventVisitor | null = null;
+  private sandboxed = false;
 
   constructor(private readonly seed = 1) {
     this.loadout = createSimulatedGear(this.content);
@@ -43,6 +45,10 @@ export class WaveSession {
     return this.run.waveCount;
   }
 
+  get sectId(): SectId {
+    return this.run.hero.sectId;
+  }
+
   get phase(): SessionPhase {
     return sessionPhaseOf(this.run.phase);
   }
@@ -53,10 +59,30 @@ export class WaveSession {
     return unspawned + this.sim.snapshot.enemies.count;
   }
 
+  get sandboxMode(): boolean {
+    return this.sandboxed;
+  }
+
+  markSandbox(): void {
+    this.sandboxed = true;
+  }
+
   restart(): void {
     const { seed, content, loadout } = this;
-    this.run = new Run({ seed, content, loadout });
-    this.spawned = 0;
+    this.begin(new Run({ seed, content, loadout }));
+    this.sandboxed = false;
+  }
+
+  load(run: Run): void {
+    this.begin(run);
+    this.markSandbox();
+  }
+
+  clearWave(): void {
+    if (this.phase !== "fighting") return;
+    this.markSandbox();
+    this.sim.forceClearWave();
+    this.spawned = this.run.waveSpec.enemyCount;
   }
 
   step(input: Readonly<SimInput>, visit: SimEventVisitor): void {
@@ -70,6 +96,11 @@ export class WaveSession {
     this.run.step(input, this.observe);
     this.run.autoResolveLevelUps();
     this.intermissionTicks = INTERMISSION_TICKS;
+  }
+
+  private begin(run: Run): void {
+    this.run = run;
+    this.spawned = 0;
   }
 
   private readonly observe = (event: SimEvent): void => {

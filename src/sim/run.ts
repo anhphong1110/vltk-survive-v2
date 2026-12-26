@@ -29,6 +29,7 @@ export interface RunOptions {
   readonly sectId?: SectId;
   readonly hero?: HeroState;
   readonly waveTables?: readonly WaveTableSpec[];
+  readonly firstWave?: number;
   morphologyFor?(wave: number): WaveMorphology;
 }
 
@@ -60,7 +61,7 @@ export class Run {
     this.hero = options.hero ?? startingHero(options.sectId ?? "huyenLoi");
     this.combatRng = seedRngState(options.seed, "combat");
     this.levelRng = createRng(seedRngState(options.seed, "loot"));
-    this.startWave(1);
+    this.startWave(options.firstWave ?? 1);
   }
 
   get waveCount(): number {
