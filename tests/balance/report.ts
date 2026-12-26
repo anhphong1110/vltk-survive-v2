@@ -69,13 +69,22 @@ function table(rows: readonly (readonly string[])[]): string[] {
   return [format(rows[0]!), rule, ...rows.slice(1).map(format)];
 }
 
+function gearSourceLine(realGearLastWave: number): string {
+  const simulated = "simulated gear (purchases do not change hero stats)";
+  if (realGearLastWave === 0) return `Gear: ${simulated}.`;
+  return (
+    `Gear: waves 1-${realGearLastWave} real shop/forge purchases; ` +
+    `later waves ${simulated}.`
+  );
+}
+
 function header(result: BalanceResult): string[] {
   const lines = [
     `Balance bot | mode: ${result.mode} | content: ${result.packId} | ` +
       `seeds: ${result.seeds.join(",")}`,
     `Bounds: clear ${MIN_WAVE_SECONDS}-${MAX_WAVE_SECONDS}s, ` +
       `DPS p90/p25 <= ${MAX_DPS_P90_TO_P25_RATIO.toFixed(2)}`,
-    "Gold is a simulated shopper; purchases do not change hero stats.",
+    gearSourceLine(result.realGearLastWave),
   ];
   if (result.skippedSects.length > 0) {
     lines.push(`Skipped sects (no content): ${result.skippedSects.join(", ")}`);

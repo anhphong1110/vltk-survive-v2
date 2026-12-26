@@ -30,6 +30,7 @@ export interface ContentPack {
   readonly waveTables: readonly WaveTableSpec[];
   morphologyFor(wave: number): WaveMorphology;
   readonly createGear: GearFactory;
+  readonly realGearLastWave: number;
 }
 
 export type BalanceMode = "smoke" | "full";
@@ -59,6 +60,7 @@ export interface CampaignRun {
   readonly sectId: SectId;
   readonly profile: PowerProfile;
   readonly waves: readonly WaveOutcome[];
+  readonly realLoadouts: readonly Loadout[];
 }
 
 export interface DpsSample {
@@ -71,6 +73,7 @@ export interface DpsSample {
 export interface BalanceResult {
   readonly mode: BalanceMode;
   readonly packId: string;
+  readonly realGearLastWave: number;
   readonly seeds: readonly number[];
   readonly waves: readonly number[];
   readonly sects: readonly SectId[];

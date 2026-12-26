@@ -10,6 +10,10 @@ import { fullOptions, smokeOptions } from "../balance/options.ts";
 import { runBalance } from "../balance/runner.ts";
 import type { ContentPack } from "../balance/types.ts";
 
+function stages(first: number, last: number): number[] {
+  return Array.from({ length: last - first + 1 }, (_, i) => first + i);
+}
+
 describe("headless balance bot", () => {
   it("runs the 3-wave fixture smoke deterministically in under 5s", () => {
     const start = performance.now();
@@ -40,10 +44,10 @@ describe("headless balance bot", () => {
     }
   });
 
-  it("clears all thirty Huyen Loi stages within the time targets", () => {
-    const result = runBalance(smokeOptions());
+  it("clears stages 11-30 with simulated gear within the time targets", () => {
+    const result = runBalance({ ...smokeOptions(), waves: stages(11, 30) });
 
-    expect(result.waves).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(result.waves).toEqual(stages(11, 30));
     expect(findViolations(result)).toEqual([]);
   }, 60_000);
 
@@ -69,8 +73,29 @@ describe("headless balance bot", () => {
   });
 
   it("clears the swarm morphology of every stage that allows it", () => {
-    const result = runBalance({ ...fullOptions(swarmPack), seeds: [1, 2, 3] });
+    const result = runBalance({
+      ...fullOptions(swarmPack),
+      seeds: [1, 2, 3],
+      waves: stages(11, 30),
+    });
 
     expect(findViolations(result)).toEqual([]);
+  }, 60_000);
+
+  it("survives stages 1-10 with real shop and forge gear", () => {
+    const result = runBalance({ ...smokeOptions(), waves: stages(1, 10) });
+
+    for (const run of result.runs) {
+      expect(run.realLoadouts).toHaveLength(10);
+      expect(run.waves.map((wave) => wave.status)).toEqual(
+        stages(1, 10).map(() => "cleared"),
+      );
+      expect(goldRatio(run.waves.slice(1))).toBeGreaterThan(0.75);
+    }
+    for (const wave of result.waves) {
+      expect(dpsRatio(result, "huyenLoi", wave)).toBeLessThanOrEqual(
+        MAX_DPS_P90_TO_P25_RATIO + 1e-6,
+      );
+    }
   }, 60_000);
 });

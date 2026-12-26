@@ -41,12 +41,20 @@ function createSectBench(
   };
 }
 
-function sampleDps(bench: SectBench): DpsSample[] {
+function sampleDps(
+  bench: SectBench,
+  runs: readonly CampaignRun[],
+): DpsSample[] {
   const { options, content, hero, gear } = bench;
   const measured = new Map<string, number>();
+  const loadoutAt = (wave: number, profile: PowerProfile) => {
+    if (wave > options.pack.realGearLastWave) return gear[profile](wave);
+    const { realLoadouts } = runs.find((run) => run.profile === profile)!;
+    return realLoadouts[Math.min(wave, realLoadouts.length) - 1]!;
+  };
   return options.waves.flatMap((wave) =>
     POWER_PROFILES.map((profile) => {
-      const loadout = gear[profile](wave);
+      const loadout = loadoutAt(wave, profile);
       const key = JSON.stringify(loadout);
       const dps =
         measured.get(key) ??
@@ -86,15 +94,17 @@ export function runBalance(requested: BalanceOptions): BalanceResult {
   const benches = sects.map((sectId) =>
     createSectBench(options, content, sectId),
   );
+  const campaigns = benches.map((bench) => ({ bench, runs: runSect(bench) }));
   return {
     mode: options.mode,
     packId: pack.id,
+    realGearLastWave: pack.realGearLastWave,
     seeds: options.seeds,
     waves,
     sects,
     skippedWaves: requested.waves.filter((wave) => !supported.has(wave)),
     skippedSects: requested.sects.filter((sect) => !pack.heroes[sect]),
-    runs: benches.flatMap(runSect),
-    dps: benches.flatMap(sampleDps),
+    runs: campaigns.flatMap(({ runs }) => runs),
+    dps: campaigns.flatMap(({ bench, runs }) => sampleDps(bench, runs)),
   };
 }
