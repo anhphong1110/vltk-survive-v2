@@ -60,7 +60,7 @@
 }
 
 .node-boss {
-  color: var(--danger);
+  color: var(--hp);
 }
 
 .path-branches,
@@ -122,7 +122,7 @@
 .panel .path-destination {
   margin-top: 8px;
   padding: 8px;
-  border-top: 2px solid var(--danger);
+  border-top: 2px solid var(--hp);
   font-weight: 700;
 }
 
@@ -196,6 +196,13 @@
   color: var(--gold);
 }
 
+.app-ui .choice-button[aria-disabled="true"] {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--text-2);
+  cursor: default;
+}
+
 .app-ui .choice-button.decline {
   margin-top: 8px;
 }
@@ -213,6 +220,21 @@
   flex-direction: row;
   align-items: center;
   gap: 12px;
+}
+
+.result-head .gem-mark {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.result-head .gem-mark .element-disc {
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
 }
 
 .result-head > div {

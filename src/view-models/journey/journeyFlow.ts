@@ -28,6 +28,10 @@ export const NO_JOURNEY: JourneyVm = {
 export class JourneyFlow {
   private result: EventResultVm | null = null;
 
+  get showingResult(): boolean {
+    return this.result !== null;
+  }
+
   reset(): void {
     this.result = null;
   }
