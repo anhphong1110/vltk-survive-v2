@@ -1,0 +1,224 @@
+import {
+  MAX_ACTIVE_SKILL_SLOTS,
+  MAX_BUFF_SKILL_SLOTS,
+  SKILL_PHASES,
+  type LearnedActiveSkill,
+  type LearnedBuffSkill,
+  type SkillPhase,
+} from "../../contracts/skills.ts";
+import type { HeroBuildState } from "../../contracts/hero.ts";
+import type { SimInput } from "../../contracts/sim.ts";
+import type {
+  ActiveSkillDefinition,
+  BuffSkillDefinition,
+  SkillDefinition,
+} from "../definitions.ts";
+import type { SkillRegistry } from "../registries.ts";
+import { IDLE_PHASE, SkillSlot, type SkillBar } from "../skillSlot.ts";
+import type { SimRuntime } from "../state.ts";
+
+const PHASE_EPSILON = 1e-9;
+
+function slotFor<Definition extends SkillDefinition>(
+  previous: readonly SkillSlot<Definition>[],
+  definition: SkillDefinition,
+  kind: Definition["kind"],
+  level: number,
+): SkillSlot<Definition> {
+  if (definition.kind !== kind) {
+    throw new Error(`Skill ${definition.id} is not an ${kind} skill`);
+  }
+  const slot =
+    previous.find((candidate) => candidate.skillId === definition.id) ??
+    new SkillSlot(definition as Definition);
+  slot.level = level;
+  slot.refreshPower();
+  return slot;
+}
+
+export function buildSkillBar(
+  registry: SkillRegistry,
+  hero: HeroBuildState,
+  previous: SkillBar = { active: [], buffs: [] },
+): SkillBar {
+  const active = hero.activeSkills
+    .slice(0, MAX_ACTIVE_SKILL_SLOTS)
+    .map((learned: LearnedActiveSkill) => {
+      const slot = slotFor<ActiveSkillDefinition>(
+        previous.active,
+        registry.get(learned.skillId),
+        "active",
+        learned.level,
+      );
+      slot.variantId = learned.variantId;
+      return slot;
+    });
+  const buffs = hero.buffSkills
+    .slice(0, MAX_BUFF_SKILL_SLOTS)
+    .map((learned: LearnedBuffSkill) =>
+      slotFor<BuffSkillDefinition>(
+        previous.buffs,
+        registry.get(learned.skillId),
+        "buff",
+        learned.level,
+      ),
+    );
+  return { active, buffs };
+}
+
+function emitPhase(
+  rt: SimRuntime,
+  slot: SkillSlot<ActiveSkillDefinition>,
+  phase: SkillPhase,
+): void {
+  const event = rt.events.emit("skillPhaseStarted");
+  event.skillId = slot.skillId;
+  event.phase = phase;
+  event.x = rt.snapshot.hero.x;
+  event.z = rt.snapshot.hero.z;
+  event.facingRadians = slot.facingRadians;
+}
+
+function aimCast(
+  rt: SimRuntime,
+  slot: SkillSlot<ActiveSkillDefinition>,
+  target: number,
+  input: Readonly<SimInput>,
+): void {
+  const { hero } = rt.snapshot;
+  const { x, z } = rt.enemies.buffer;
+  const dx = x[target]! - hero.x;
+  const dz = z[target]! - hero.z;
+  const manual = !input.autoAim && (input.aimX !== 0 || input.aimZ !== 0);
+  if (!manual) {
+    slot.facingRadians = Math.atan2(dz, dx);
+    slot.targetX = x[target]!;
+    slot.targetZ = z[target]!;
+    return;
+  }
+  const reach = Math.min(slot.definition.range, Math.sqrt(dx * dx + dz * dz));
+  slot.facingRadians = Math.atan2(input.aimZ, input.aimX);
+  slot.targetX = hero.x + Math.cos(slot.facingRadians) * reach;
+  slot.targetZ = hero.z + Math.sin(slot.facingRadians) * reach;
+}
+
+function tryBeginCast(
+  rt: SimRuntime,
+  slot: SkillSlot<ActiveSkillDefinition>,
+  input: Readonly<SimInput>,
+): void {
+  const { hero } = rt.snapshot;
+  const { definition } = slot;
+  const target = rt.nearestEnemy(hero.x, hero.z, definition.range);
+  if (target < 0) return;
+  aimCast(rt, slot, target, input);
+  slot.refreshPower();
+  slot.phase = 0;
+  slot.phaseSeconds = 0;
+  slot.cooldownSeconds = definition.cooldownSeconds / rt.attackSpeed();
+  hero.facingRadians = slot.facingRadians;
+  emitPhase(rt, slot, "windup");
+}
+
+function enterNextPhase(
+  rt: SimRuntime,
+  slot: SkillSlot<ActiveSkillDefinition>,
+): void {
+  slot.phase =
+    slot.phase >= SKILL_PHASES.length - 1 ? IDLE_PHASE : slot.phase + 1;
+  if (slot.phase === IDLE_PHASE) return;
+  emitPhase(rt, slot, SKILL_PHASES[slot.phase]!);
+  if (SKILL_PHASES[slot.phase] === "active") {
+    slot.definition.onActivate(rt, slot);
+  }
+}
+
+function advanceCast(
+  rt: SimRuntime,
+  slot: SkillSlot<ActiveSkillDefinition>,
+): void {
+  const { phases } = slot.definition;
+  slot.phaseSeconds += rt.dt * rt.attackSpeed();
+  while (slot.phase !== IDLE_PHASE) {
+    const duration = phases[SKILL_PHASES[slot.phase]!];
+    if (slot.phaseSeconds + PHASE_EPSILON < duration) break;
+    slot.phaseSeconds -= duration;
+    enterNextPhase(rt, slot);
+  }
+  if (slot.phase !== IDLE_PHASE && SKILL_PHASES[slot.phase] === "active") {
+    slot.definition.onActiveTick?.(rt, slot);
+  }
+}
+
+export function updateActiveSkills(
+  rt: SimRuntime,
+  input: Readonly<SimInput>,
+): void {
+  const { active } = rt.skillBar;
+  for (let index = 0; index < active.length; index += 1) {
+    const slot = active[index]!;
+    slot.cooldownSeconds = Math.max(0, slot.cooldownSeconds - rt.dt);
+    if (slot.phase !== IDLE_PHASE) advanceCast(rt, slot);
+    else if (slot.cooldownSeconds <= 0) tryBeginCast(rt, slot, input);
+  }
+}
+
+function tickBuff(rt: SimRuntime, slot: SkillSlot<BuffSkillDefinition>): void {
+  slot.cooldownSeconds = Math.max(0, slot.cooldownSeconds - rt.dt);
+  if (slot.remainingSeconds <= 0) return;
+  slot.remainingSeconds = Math.max(0, slot.remainingSeconds - rt.dt);
+  slot.definition.onTick?.(rt, slot);
+  if (slot.remainingSeconds > 0) return;
+  rt.events.emit("buffEnded").skillId = slot.definition.id;
+  slot.definition.onEnd?.(rt, slot);
+}
+
+function startBuff(rt: SimRuntime, slot: SkillSlot<BuffSkillDefinition>): void {
+  if (slot.cooldownSeconds > 0 || slot.remainingSeconds > 0) return;
+  slot.refreshPower();
+  slot.targetX = rt.snapshot.hero.x;
+  slot.targetZ = rt.snapshot.hero.z;
+  slot.facingRadians = rt.snapshot.hero.facingRadians;
+  slot.remainingSeconds = slot.definition.durationSeconds;
+  slot.cooldownSeconds = slot.definition.cooldownSeconds;
+  rt.events.emit("buffStarted").skillId = slot.definition.id;
+  slot.definition.onStart?.(rt, slot);
+}
+
+function applyBuffModifiers(rt: SimRuntime): void {
+  const modifiers = rt.buffModifiers;
+  modifiers.damageMultiplier = 1;
+  modifiers.attackSpeedMultiplier = 1;
+  modifiers.moveSpeedMultiplier = 1;
+  modifiers.damageTakenMultiplier = 1;
+  const { buffs } = rt.skillBar;
+  for (let index = 0; index < buffs.length; index += 1) {
+    const slot = buffs[index]!;
+    if (slot.remainingSeconds > 0) slot.definition.apply?.(modifiers, slot);
+  }
+}
+
+export function updateBuffs(rt: SimRuntime, input: Readonly<SimInput>): void {
+  const { buffs } = rt.skillBar;
+  for (let index = 0; index < buffs.length; index += 1) {
+    const slot = buffs[index]!;
+    tickBuff(rt, slot);
+    if (index === 0 ? input.buffSlot0 : input.buffSlot1) startBuff(rt, slot);
+  }
+  applyBuffModifiers(rt);
+}
+
+export function writeSkillSnapshot(rt: SimRuntime): void {
+  const { hero } = rt.snapshot;
+  const { active, buffs } = rt.skillBar;
+  for (let index = 0; index < MAX_ACTIVE_SKILL_SLOTS; index += 1) {
+    const slot = active[index];
+    hero.skillCooldownSeconds[index] = slot?.cooldownSeconds ?? 0;
+    hero.skillPhaseIndex[index] = slot?.phase ?? IDLE_PHASE;
+  }
+  for (let index = 0; index < MAX_BUFF_SKILL_SLOTS; index += 1) {
+    const slot = buffs[index];
+    hero.buffCooldownSeconds[index] = slot?.cooldownSeconds ?? 0;
+    hero.buffRemainingSeconds[index] = slot?.remainingSeconds ?? 0;
+  }
+}

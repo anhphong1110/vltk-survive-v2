@@ -1,0 +1,91 @@
+import type { DamagePacket } from "../contracts/combat.ts";
+import type { ElementId } from "../contracts/elements.ts";
+import type { HostileKindId } from "../contracts/enemies.ts";
+import type { HeroComputedStats } from "../contracts/hero.ts";
+import type { SimCombatModifiers, WaveSpec } from "../contracts/sim.ts";
+import type { WorldSnapshot } from "../contracts/snapshot.ts";
+import type {
+  DamageModifiers,
+  DamageOutcome,
+  DamageTarget,
+} from "../rules/damage.ts";
+import type { FalloffScratch } from "../rules/falloff.ts";
+import type { SpawnPacing } from "../rules/waveBudget.ts";
+import type {
+  BuffModifiers,
+  HitSource,
+  HostileDefinition,
+  SimContext,
+  SkillDefinition,
+} from "./definitions.ts";
+import type { FieldPool, TelegraphPool } from "./pools/areaPools.ts";
+import type { PickupPool } from "./pools/pickupPool.ts";
+import type { SimContent } from "./registries.ts";
+import type { SkillBar } from "./skillSlot.ts";
+import type { SpatialGrid } from "./spatialGrid.ts";
+
+export type Writable<T> = { -readonly [Key in keyof T]: T[Key] };
+
+export type SimStatus = "running" | "cleared" | "defeated";
+
+export interface HeroMotion {
+  dashSeconds: number;
+  dashX: number;
+  dashZ: number;
+  dashCooldownSeconds: number;
+  invulnerableSeconds: number;
+}
+
+export interface SpawnPlan {
+  readonly kinds: Uint16Array;
+  readonly hp: Float64Array;
+  readonly pacing: SpawnPacing | null;
+  spawned: number;
+  accumulator: number;
+}
+
+export interface DamageScratch {
+  readonly packet: Writable<DamagePacket>;
+  readonly modifiers: Writable<DamageModifiers>;
+  readonly target: Writable<DamageTarget>;
+  readonly outcome: DamageOutcome;
+}
+
+export interface SimRuntime extends SimContext {
+  stats: HeroComputedStats;
+  modifiers: SimCombatModifiers;
+  heroElement: ElementId;
+  skillBar: SkillBar;
+  status: SimStatus;
+  remainingHp: number;
+  pendingHeal: number;
+  readonly content: SimContent;
+  readonly snapshot: WorldSnapshot;
+  readonly fields: FieldPool;
+  readonly telegraphs: TelegraphPool;
+  readonly pickups: PickupPool;
+  readonly grid: SpatialGrid;
+  readonly falloff: FalloffScratch;
+  readonly damageScratch: DamageScratch;
+  readonly strikeSlots: Uint16Array;
+  readonly neighbors: Uint16Array;
+  readonly projectileHits: Uint16Array;
+  readonly candidateIds: Uint32Array;
+  readonly candidateDistances: Float64Array;
+  readonly heroMotion: HeroMotion;
+  readonly buffModifiers: BuffModifiers;
+  readonly skillDefinitions: readonly SkillDefinition[];
+  readonly hostiles: readonly HostileDefinition[];
+  readonly hostileKinds: readonly HostileKindId[];
+  readonly spawnPlan: SpawnPlan;
+  readonly eliteWave: boolean;
+  readonly speedScale: number;
+  readonly enemyDamage: number;
+  readonly waveSpec: WaveSpec;
+  attackSpeed(): number;
+  skillIndexOf(skillId: string): number;
+  hostileEffectIndex(kindIndex: number): number;
+  storedSource(skillIndex: number, damage: number): Writable<HitSource>;
+  takeGoldShare(): number;
+  enemyElement(slot: number): ElementId;
+}

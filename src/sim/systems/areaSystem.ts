@@ -1,0 +1,111 @@
+import { TELEGRAPH_KINDS } from "../../contracts/combat.ts";
+import { damageHeroFrom } from "../combat/heroDamage.ts";
+import { isInsideCone, isInsideLine } from "../combat/shapes.ts";
+import { strikeCircle } from "../combat/strikes.ts";
+import type { SimRuntime } from "../state.ts";
+import { HERO_RADIUS_SU } from "./heroSystem.ts";
+
+function pulseField(rt: SimRuntime, slot: number): void {
+  const { fields } = rt;
+  const { x, z, radius, hostile, elementIndex } = fields.buffer;
+  if (hostile[slot] === 0) {
+    const source = rt.storedSource(
+      fields.skillIndex[slot]!,
+      fields.damage[slot]!,
+    );
+    strikeCircle(rt, x[slot]!, z[slot]!, radius[slot]!, source);
+    return;
+  }
+  const dx = rt.snapshot.hero.x - x[slot]!;
+  const dz = rt.snapshot.hero.z - z[slot]!;
+  const reach = radius[slot]! + HERO_RADIUS_SU;
+  if (dx * dx + dz * dz > reach * reach) return;
+  damageHeroFrom(
+    rt,
+    fields.damage[slot]!,
+    elementIndex[slot]!,
+    fields.sourceUid[slot]!,
+    fields.sourceKind[slot]!,
+  );
+}
+
+export function updateFields(rt: SimRuntime): void {
+  const { fields, dt } = rt;
+  const { x, z, remainingRatio } = fields.buffer;
+  for (let slot = fields.count - 1; slot >= 0; slot -= 1) {
+    fields.lifeSeconds[slot] = fields.lifeSeconds[slot]! - dt;
+    if (fields.followHero[slot] === 1) {
+      x[slot] = rt.snapshot.hero.x;
+      z[slot] = rt.snapshot.hero.z;
+    }
+    fields.tickTimer[slot] = fields.tickTimer[slot]! - dt;
+    if (fields.tickTimer[slot]! <= 0) {
+      fields.tickTimer[slot] =
+        fields.tickTimer[slot]! + fields.tickSeconds[slot]!;
+      pulseField(rt, slot);
+    }
+    remainingRatio[slot] = Math.max(
+      0,
+      fields.lifeSeconds[slot]! / fields.durationSeconds[slot]!,
+    );
+    if (fields.lifeSeconds[slot]! <= 0) fields.removeAt(slot);
+  }
+}
+
+function isHeroInTelegraph(rt: SimRuntime, slot: number): boolean {
+  const { buffer } = rt.telegraphs;
+  const dx = rt.snapshot.hero.x - buffer.x[slot]!;
+  const dz = rt.snapshot.hero.z - buffer.z[slot]!;
+  const distance = Math.sqrt(dx * dx + dz * dz);
+  const a = buffer.extentA[slot]!;
+  const b = buffer.extentB[slot]!;
+  const facing = buffer.facingRadians[slot]!;
+  switch (TELEGRAPH_KINDS[buffer.shapeIndex[slot]!]!) {
+    case "circle":
+      return distance <= a + HERO_RADIUS_SU;
+    case "ring":
+      return (
+        distance >= a - HERO_RADIUS_SU && distance <= b + HERO_RADIUS_SU
+      );
+    case "cone":
+      return (
+        distance <= a + HERO_RADIUS_SU && isInsideCone(dx, dz, facing, b)
+      );
+    case "line":
+      return isInsideLine(dx, dz, facing, a, b + HERO_RADIUS_SU);
+  }
+}
+
+function resolveTelegraph(rt: SimRuntime, slot: number): void {
+  const { telegraphs } = rt;
+  const { buffer } = telegraphs;
+  const hitHero =
+    isHeroInTelegraph(rt, slot) &&
+    damageHeroFrom(
+      rt,
+      telegraphs.damage[slot]!,
+      buffer.elementIndex[slot]!,
+      telegraphs.sourceUid[slot]!,
+      telegraphs.sourceKind[slot]!,
+    );
+  const event = rt.events.emit("telegraphResolved");
+  event.telegraphUid = buffer.uid[slot]!;
+  event.hitHero = hitHero;
+  event.x = buffer.x[slot]!;
+  event.z = buffer.z[slot]!;
+}
+
+export function updateTelegraphs(rt: SimRuntime): void {
+  const { telegraphs, dt } = rt;
+  for (let slot = telegraphs.count - 1; slot >= 0; slot -= 1) {
+    telegraphs.elapsedSeconds[slot] = telegraphs.elapsedSeconds[slot]! + dt;
+    const progress = Math.min(
+      1,
+      telegraphs.elapsedSeconds[slot]! / telegraphs.durationSeconds[slot]!,
+    );
+    telegraphs.buffer.progress[slot] = progress;
+    if (progress < 1) continue;
+    resolveTelegraph(rt, slot);
+    telegraphs.removeAt(slot);
+  }
+}

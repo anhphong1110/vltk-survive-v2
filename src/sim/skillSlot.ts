@@ -1,0 +1,50 @@
+import type { ElementId } from "../contracts/elements.ts";
+import type {
+  SkillId,
+  SkillTag,
+  SkillVariantId,
+} from "../contracts/skills.ts";
+import type {
+  ActiveSkillDefinition,
+  BuffSkillDefinition,
+  SkillCast,
+  SkillDefinition,
+} from "./definitions.ts";
+
+const CAST_MEMORY_SIZE = 8;
+export const IDLE_PHASE = -1;
+
+export class SkillSlot<Definition extends SkillDefinition> implements SkillCast {
+  readonly skillId: SkillId;
+  readonly element: ElementId;
+  readonly tags: readonly SkillTag[];
+  readonly memory = new Float32Array(CAST_MEMORY_SIZE);
+  level = 1;
+  variantId: SkillVariantId | null = null;
+  damage = 0;
+  aoeRadius: number | null = null;
+  targetX = 0;
+  targetZ = 0;
+  facingRadians = 0;
+  cooldownSeconds = 0;
+  phase = IDLE_PHASE;
+  phaseSeconds = 0;
+  remainingSeconds = 0;
+
+  constructor(readonly definition: Definition) {
+    this.skillId = definition.id;
+    this.element = definition.element;
+    this.tags = definition.tags;
+  }
+
+  refreshPower(): void {
+    const { baseDamage, damagePerLevel, aoeRadius } = this.definition;
+    this.damage = baseDamage + damagePerLevel * (this.level - 1);
+    this.aoeRadius = aoeRadius;
+  }
+}
+
+export interface SkillBar {
+  active: SkillSlot<ActiveSkillDefinition>[];
+  buffs: SkillSlot<BuffSkillDefinition>[];
+}

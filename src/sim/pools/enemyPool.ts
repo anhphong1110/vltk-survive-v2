@@ -1,0 +1,98 @@
+import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
+import type { EnemyBuffer } from "../../contracts/snapshot.ts";
+import { clearRow, moveRow, type Column } from "./columns.ts";
+
+export class EnemyPool {
+  readonly hp = new Float64Array(MAX_ACTIVE_ENEMIES);
+  readonly maxHp = new Float64Array(MAX_ACTIVE_ENEMIES);
+  readonly armor = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly speed = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly damage = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly xpReward = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly attackCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly windupSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly slowSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly slowFactor = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly stunSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly hitSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly behaviorState = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly memoryA = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly memoryB = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly bossPhase = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly countsTowardWave = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly baseFlags = new Uint16Array(MAX_ACTIVE_ENEMIES);
+  readonly reaped = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  private readonly columns: readonly Column[];
+  private nextUid = 1;
+
+  constructor(readonly buffer: EnemyBuffer) {
+    this.columns = [
+      buffer.uid,
+      buffer.kindIndex,
+      buffer.elementIndex,
+      buffer.x,
+      buffer.z,
+      buffer.facingRadians,
+      buffer.previousX,
+      buffer.previousZ,
+      buffer.radius,
+      buffer.hpRatio,
+      buffer.affixMask,
+      buffer.flags,
+      this.hp,
+      this.maxHp,
+      this.armor,
+      this.speed,
+      this.damage,
+      this.xpReward,
+      this.attackCooldown,
+      this.windupSeconds,
+      this.slowSeconds,
+      this.slowFactor,
+      this.stunSeconds,
+      this.hitSeconds,
+      this.behaviorState,
+      this.memoryA,
+      this.memoryB,
+      this.bossPhase,
+      this.countsTowardWave,
+      this.baseFlags,
+      this.reaped,
+    ];
+  }
+
+  get count(): number {
+    return this.buffer.count;
+  }
+
+  get full(): boolean {
+    return this.buffer.count >= this.buffer.capacity;
+  }
+
+  isAlive(slot: number): boolean {
+    return slot >= 0 && slot < this.buffer.count && this.hp[slot]! > 0;
+  }
+
+  add(): number {
+    if (this.full) return -1;
+    const slot = this.buffer.count;
+    this.buffer.count += 1;
+    clearRow(this.columns, slot);
+    this.buffer.uid[slot] = this.nextUid;
+    this.nextUid += 1;
+    return slot;
+  }
+
+  removeAt(slot: number): void {
+    const last = this.buffer.count - 1;
+    if (slot !== last) moveRow(this.columns, last, slot);
+    this.buffer.count = last;
+  }
+
+  slotOfUid(uid: number): number {
+    for (let slot = 0; slot < this.buffer.count; slot += 1) {
+      if (this.buffer.uid[slot] === uid) return slot;
+    }
+    return -1;
+  }
+}
