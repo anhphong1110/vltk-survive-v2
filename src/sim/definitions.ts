@@ -83,6 +83,7 @@ export interface TelegraphRequest {
   extentB: number;
   durationSeconds: number;
   damage: number;
+  requiresSource: boolean;
 }
 
 export interface SimContext {
@@ -124,6 +125,15 @@ export interface SimContext {
   spawnHostileField(sourceSlot: number): number;
   spawnTelegraph(sourceSlot: number): number;
   spawnEnemy(kindId: HostileKindId, x: number, z: number): number;
+  spawnSummon(
+    kindId: HostileKindId,
+    x: number,
+    z: number,
+    hp: number,
+    summonerSlot: number,
+  ): number;
+  destroyEnemy(slot: number): void;
+  cancelTelegraphs(sourceSlot: number): void;
   moveEnemyToward(slot: number, x: number, z: number): void;
   slowEnemy(slot: number, factor: number, seconds: number): void;
   stunEnemy(slot: number, seconds: number): void;
@@ -166,6 +176,14 @@ export type SkillDefinition = ActiveSkillDefinition | BuffSkillDefinition;
 export interface EnemyBehavior {
   onSpawn?(ctx: SimContext, slot: number): void;
   update(ctx: SimContext, slot: number): void;
+  onStunned?(ctx: SimContext, slot: number): void;
+  onTelegraphResolved?(
+    ctx: SimContext,
+    slot: number,
+    x: number,
+    z: number,
+    facingRadians: number,
+  ): void;
   onDeath?(ctx: SimContext, slot: number): void;
 }
 
@@ -190,7 +208,12 @@ export interface EnemyDefinition extends HostileDefinitionBase {
 export interface BossDefinition extends HostileDefinitionBase {
   readonly id: BossId;
   readonly phaseThresholds: readonly number[];
-  onPhaseChange?(ctx: SimContext, slot: number, phaseIndex: number): void;
+  onPhaseChange?(
+    ctx: SimContext,
+    slot: number,
+    phaseIndex: number,
+    previousPhaseIndex: number,
+  ): void;
 }
 
 export type HostileDefinition = EnemyDefinition | BossDefinition;
