@@ -166,13 +166,13 @@ describe("rng streams", () => {
 
 describe("power curve", () => {
   test.each([
-    [1, 24, 122, 1, 1, 1, 1],
-    [5, 90, 175, 1.18, 1.04, 1, 1],
-    [10, 185, 260, 1.41, 1.09, 1, 1],
-    [15, 300, 380, 1.63, 1.14, 1, 2],
-    [20, 420, 520, 1.86, 1.19, 1, 2],
-    [25, 560, 690, 2.08, 1.24, 2, 2],
-    [30, 720, 880, 2.31, 1.29, 2, 2],
+    [1, 28, 122, 1, 1, 1, 1],
+    [5, 112, 175, 1.18, 1.04, 1, 1],
+    [10, 218, 260, 1.41, 1.09, 1, 1],
+    [15, 313, 380, 1.63, 1.14, 1, 2],
+    [20, 441, 520, 1.86, 1.19, 1, 2],
+    [25, 601, 690, 2.08, 1.24, 2, 2],
+    [30, 700, 880, 2.31, 1.29, 2, 2],
   ])("wave %i returns its anchor", (wave, dps, ehp, damage, speed, min, max) => {
     expect(dpsSingle(wave)).toBe(dps);
     expect(ehpP50(wave)).toBe(ehp);
@@ -182,9 +182,9 @@ describe("power curve", () => {
   });
 
   test("values between anchors are log-linear", () => {
-    expect(dpsSingle(3)).toBeCloseTo(Math.sqrt(24 * 90), 10);
+    expect(dpsSingle(3)).toBeCloseTo(Math.sqrt(28 * 112), 10);
     expect(ehpP50(3)).toBeCloseTo(Math.sqrt(122 * 175), 10);
-    expect(dpsSingle(27)).toBeCloseTo(560 * (720 / 560) ** 0.4, 8);
+    expect(dpsSingle(27)).toBeCloseTo(601 * (700 / 601) ** 0.4, 8);
   });
 
   test("every scaling stat rises on every wave", () => {
@@ -228,10 +228,10 @@ describe("power curve", () => {
   });
 
   test("wave HP follows the budget formula", () => {
-    expect(waveHp(1, "swarm")).toBe(7488);
-    expect(waveHp(1, "standard")).toBe(5328);
-    expect(waveHp(1, "elite")).toBe(2736);
-    expect(waveHp(5, "boss")).toBe(8073);
+    expect(waveHp(1, "swarm")).toBe(8736);
+    expect(waveHp(1, "standard")).toBe(6216);
+    expect(waveHp(1, "elite")).toBe(3192);
+    expect(waveHp(5, "boss")).toBe(10046);
   });
 
   test("the gold budget totals 11,895g with 9,605g usable at p50", () => {

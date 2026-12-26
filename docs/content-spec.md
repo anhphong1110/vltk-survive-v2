@@ -59,27 +59,27 @@ Ghi chú: `lienLoi-b` nảy qua lại; khi chỉ còn một mục tiêu thì n�
 ### 1.2. Liệt Hỏa Đường · `lietHoa` · Tô Yến · Hỏa (`hoa`) · mở khi hạ `traiChuHacLam`
 | ID | Tên | Tag gốc | windup / active / recovery | CD | Tầm | `aoeRadius` | Lv1 / 2 / 3 (+/cấp) | Cách đánh | Hiệu ứng | DPS Lv1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hoaTienLienChau` | Hỏa Tiễn Liên Châu | `projectile` `multi-hit` `pierce` `single` `element` | 0.08 / 0.14 / 0.22 | 0.95s | 400 | `null` | 12 / 13.7 / 15.4 (+1.7) | 3 đạn cách 0.03s, tỏa 0.08 rad, 620 su/s, r14, xa 460 su, xuyên 1 | — | 37.9 |
-| `phiDaoHoiToan` | Phi Đao Hồi Toàn | `boomerang` `pierce` `element` | 0.12 / 0.1 / 0.12 | 2.2s | 280 | `null` | 31 / 36.5 / 42 (+5.5) | 1 đao, tỏa 0 rad, 560 su/s, r20, xa 300 su, xuyên 7/lượt | — | 28.2 |
-| `viemBocTram` | Viêm Bộc Trảm | `strike` `multi-hit` `single` `element` | 0.15 / 0.25 / 0.15 | 1.6s | 180 | 55 | 28 / 34 / 40 (+6) | 2 đòn r55, cách 0.18s, cùng 1 mục tiêu | — | 35 |
+| `hoaTienLienChau` | Hỏa Tiễn Liên Châu | `projectile` `multi-hit` `pierce` `single` `element` | 0.08 / 0.14 / 0.22 | 1s | 400 | `null` | 9.8 / 12.4 / 15 (+2.6) | 3 đạn cách 0.03s, tỏa 0.08 rad, 620 su/s, r14, xa 460 su, xuyên 1 | — | 29.4 |
+| `phiDaoHoiToan` | Phi Đao Hồi Toàn | `boomerang` `pierce` `element` | 0.12 / 0.1 / 0.12 | 2.2s | 280 | `null` | 25 / 32.6 / 40.2 (+7.6) | 1 đao, tỏa 0 rad, 560 su/s, r20, xa 300 su, xuyên 7/lượt | — | 22.7 |
+| `viemBocTram` | Viêm Bộc Trảm | `strike` `multi-hit` `single` `element` | 0.15 / 0.25 / 0.15 | 1.6s | 180 | 55 | 23 / 30.8 / 38.6 (+7.8) | 2 đòn r55, cách 0.18s, cùng 1 mục tiêu | — | 28.8 |
 | `hoaVuManThien` | Hỏa Vũ Mãn Thiên | `zone` `aoe` `element` | 0.3 / 0.1 / 0.2 | 5.5s | 340 | 120 | 9 / 11.3 / 13.6 (+2.3) | vùng r120, 2.5s, tick 0.25s | — | 16.4 |
-| `xichViemXung` | Xích Viêm Xung | `dash` `pierce` `aoe` `element` | 0.12 / 0.35 / 0.13 | 3s | 200 | `null` | 96 / 104 / 112 (+8) | xung 220 su, nửa rộng 26 su, 1 lượt | — | 32 |
+| `xichViemXung` | Xích Viêm Xung | `dash` `pierce` `aoe` `element` | 0.12 / 0.35 / 0.13 | 3s | 200 | `null` | 82 / 94.8 / 107.6 (+12.8) | xung 220 su, nửa rộng 26 su, 1 lượt | — | 27.3 |
 | `phuongHoangNietBan` | Phượng Hoàng Niết Bàn | `strike` `single` `element` | 0.5 / 0.15 / 0.35 | 8s | 300 | 58 | 215 / 290 / 365 (+75) | 1 đòn r58 | — | 26.9 |
 
 **Biến thể Lv4** (chọn 1, giữ tới Lv6; thay hẳn tag, cách đánh và hiệu ứng gốc):
 
 | ID | Tên | Tag thay thế | Hệ số | Lv4 / 5 / 6 | Cách đánh | Hiệu ứng | DPS Lv4 → 6 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `hoaTienLienChau-a` | Xuyên Vân Tiễn | `projectile` `multi-hit` `pierce` `aoe` `element` | ×1 | 17.1 / 18.8 / 20.5 | 3 đạn cách 0.03s, tỏa 0.3 rad, 680 su/s, r16, xa 520 su, xuyên 3 | — | 54 → 65 |
-| `hoaTienLienChau-b` | Ngũ Tiễn Tụ Hỏa | `projectile` `multi-hit` `single` `element` | ×0.95 | 16.2 / 17.9 / 19.5 | 5 đạn cách 0.02s, tỏa 0.04 rad, 680 su/s, r14, xa 460 su, xuyên 0 | — | 86 → 103 |
-| `phiDaoHoiToan-a` | Tam Yến Hồi Sào | `boomerang` `pierce` `aoe` `element` | ×0.75 | 35.6 / 39.8 / 43.9 | 3 đao, tỏa 1.6 rad, 560 su/s, r20, xa 300 su, xuyên 7/lượt | — | 32 → 40 |
-| `phiDaoHoiToan-b` | Huyền Đao Trụ Hỏa | `boomerang` `pierce` `multi-hit` `single` `element` | ×0.6 | 28.5 / 31.8 / 35.1 | 1 đao, tỏa 0 rad, 560 su/s, r26, xa 300 su, xuyên 7/lượt, treo ở đỉnh 3 đòn mỗi 0.15s | — | 65 → 80 |
-| `viemBocTram-a` | Bộc Liệt Trảm | `strike` `multi-hit` `aoe` `element` | ×1 | 46 / 52 / 58 | 2 đòn r70, cách 0.18s, cùng 1 mục tiêu | nổ r90 @100% khi hạ mục tiêu | 58 → 73 |
-| `viemBocTram-b` | Tuyệt Mệnh Trảm | `strike` `multi-hit` `single` `element` | ×1.3 | 59.8 / 67.6 / 75.4 | 2 đòn r50, cách 0.18s, cùng 1 mục tiêu | mục tiêu ≤ 35% HP nhận ×1.35 | 75 → 94 |
+| `hoaTienLienChau-a` | Xuyên Vân Tiễn | `projectile` `multi-hit` `pierce` `aoe` `element` | ×1 | 17.6 / 20.2 / 22.8 | 3 đạn cách 0.03s, tỏa 0.3 rad, 680 su/s, r16, xa 520 su, xuyên 3 | — | 53 → 68 |
+| `hoaTienLienChau-b` | Ngũ Tiễn Tụ Hỏa | `projectile` `multi-hit` `single` `element` | ×0.95 | 16.7 / 19.2 / 21.7 | 5 đạn cách 0.02s, tỏa 0.04 rad, 680 su/s, r14, xa 460 su, xuyên 0 | — | 84 → 108 |
+| `phiDaoHoiToan-a` | Tam Yến Hồi Sào | `boomerang` `pierce` `aoe` `element` | ×0.75 | 35.9 / 41.6 / 47.3 | 3 đao, tỏa 1.6 rad, 560 su/s, r20, xa 300 su, xuyên 7/lượt | — | 33 → 43 |
+| `phiDaoHoiToan-b` | Huyền Đao Trụ Hỏa | `boomerang` `pierce` `multi-hit` `single` `element` | ×0.6 | 28.7 / 33.2 / 37.8 | 1 đao, tỏa 0 rad, 560 su/s, r26, xa 300 su, xuyên 7/lượt, treo ở đỉnh 3 đòn mỗi 0.15s | — | 65 → 86 |
+| `viemBocTram-a` | Bộc Liệt Trảm | `strike` `multi-hit` `aoe` `element` | ×1 | 46.4 / 54.2 / 62 | 2 đòn r70, cách 0.18s, cùng 1 mục tiêu | nổ r90 @100% khi hạ mục tiêu | 58 → 78 |
+| `viemBocTram-b` | Tuyệt Mệnh Trảm | `strike` `multi-hit` `single` `element` | ×1.3 | 60.3 / 70.5 / 80.6 | 2 đòn r50, cách 0.18s, cùng 1 mục tiêu | mục tiêu ≤ 35% HP nhận ×1.35 | 75 → 101 |
 | `hoaVuManThien-a` | Liêu Nguyên Hỏa Vũ | `zone` `aoe` `element` | ×0.95 | 15.1 / 17.3 / 19.5 | vùng r140, 3s, tick 0.25s | lửa đất r140, 2s, tick 0.5s gây 8.4 / 9.9 / 11.4 | 39 → 51 |
 | `hoaVuManThien-b` | Tụ Hỏa Vũ | `zone` `single` `multi-hit` `element` | ×1.65 | 26.2 / 30 / 33.8 | vùng r58, 2.5s, tick 0.25s | — | 48 → 62 |
-| `xichViemXung-a` | Hỏa Lộ | `dash` `pierce` `aoe` `zone` `element` | ×1 | 120 / 128 / 136 | xung 260 su, nửa rộng 34 su, 1 lượt, vệt lửa 2.5s tick 0.5s gây 13.9 / 16.2 / 18.6 | — | 63 → 76 |
-| `xichViemXung-b` | Song Xung Phá | `dash` `pierce` `multi-hit` `single` `element` | ×0.8 | 96 / 102.4 / 108.8 | xung 220 su, nửa rộng 26 su, 2 lượt cách 0.3s | — | 64 → 73 |
+| `xichViemXung-a` | Hỏa Lộ | `dash` `pierce` `aoe` `zone` `element` | ×1 | 120.4 / 133.2 / 146 | xung 260 su, nửa rộng 34 su, 1 lượt, vệt lửa 2.5s tick 0.5s gây 13.9 / 16.2 / 18.6 | — | 63 → 80 |
+| `xichViemXung-b` | Song Xung Phá | `dash` `pierce` `multi-hit` `single` `element` | ×0.8 | 96.3 / 106.6 / 116.8 | xung 220 su, nửa rộng 26 su, 2 lượt cách 0.3s | — | 64 → 78 |
 | `phuongHoangNietBan-a` | Phượng Vũ Cửu Thiên | `strike` `aoe` `element` | ×0.83 | 365.2 / 427.5 / 489.7 | 1 đòn r130 | lửa đất r110, 2s, tick 0.5s gây 29.2 / 34.2 / 39.2 | 60 → 81 |
 | `phuongHoangNietBan-b` | Niết Bàn Trùng Sinh | `strike` `single` `element` | ×1.42 | 624.8 / 731.3 / 837.8 | 1 đòn r58 | mục tiêu ≤ 30% HP nhận ×1.4; hồi 4% Max HP khi kết liễu (≤ 1/lần) | 78 → 105 |
 
@@ -526,6 +526,10 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 | T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~600g của GDD §5.1. |
 
 ## 10. Nhật ký thay đổi
+- **27/12/2026 — T25b (Hội tụ hai phái 30 màn với đồ thật, 10 seeds):**
+  - Hạ sát thương đầu ván không khóa của Liệt Hỏa, giữ sức mạnh ở Lv4 và tăng nhẹ ở Lv5–6: `hoaTienLienChau` CD 0.95s → 1s, gốc 12 → 9.8 (+2.6/cấp); `phiDaoHoiToan` 31 → 25 (+7.6/cấp); `viemBocTram` 28 → 23 (+7.8/cấp); `xichViemXung` 96 → 82 (+12.8/cấp). Không đụng trang bị, `ENHANCE_STEPS` hay trị số đã khóa.
+  - Hội tụ `POWER_ANCHORS.dpsSingleP50` = `round(0.5 × (HL_p50 + LH_p50))` → `[28, 112, 218, 313, 441, 601, 700]` (HL/LH p50: W1 26.4/29.9, W5 97.3/125.7, W10 195.2/239.9, W15 302.3/322.8, W20 423.7/458.6, W25 576.9/624.9, W30 654.2/745.3), cập nhật `hpScale` tương ứng ở `w01_10.ts` và `w11_30.ts` (M15 Trùm 0.89, M20 Trùm 0.58 / `damageScale` 0.22, M25 Trùm 0.45, M30 Trùm 0.60).
+  - Kết quả `test:balance --full` (10 seeds × 3 hồ sơ × 2 phái): 0 chết, 0 vi phạm; trung vị p50 cả ván Huyền Lôi 3000.4s, Liệt Hỏa 2862.8s (lệch 4.8% ≤ 15%); trần DPS `p90/p25` Huyền Lôi 1.66, Liệt Hỏa 1.64 (≤ 1.70).
 - **26/12/2026 — T21 (Liệt Hỏa, chỉnh theo bot hai phái):**
   - Cân bằng mục 1.2: cấp 1–3 mạnh hơn và đường cong phẳng hơn (`hoaTienLienChau`, `phiDaoHoiToan`, `viemBocTram`, `hoaVuManThien`, `xichViemXung`); `hoaTienLienChau` gốc xuyên 1 và thêm tag `pierce` (vì vậy không còn +20% xuyên giáp của đòn hẹp); phi đao 560 su/s, `-a` tỏa 1.6 rad; `viemBocTram` tầm 180 (bán kính giữ 55); `hoaVuManThien` gốc r120; `phanThanQuyet` 12s / 6s, hào quang r120.
   - Sau review: đòn diện rộng giảm theo mục tiêu và ngắm tay không còn lệch hướng khiến bot p25 Liệt Hỏa chết, nên chỉnh thêm: `hoaTienLienChau` bắn dồn nhanh hơn (0.03s, `-b` 0.02s) và đạn to hơn (r14, `-a` r16, `-b` r14); `viemBocTram` 28 sát thương gốc; `hoaVuManThien` 9; `xichViemXung` 96 (+8). Giá trị đã khóa và Huyền Lôi giữ nguyên.

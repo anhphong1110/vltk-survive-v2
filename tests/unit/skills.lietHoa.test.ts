@@ -79,9 +79,9 @@ describe("Liệt Hỏa data", () => {
 
 describe("hoaTienLienChau", () => {
   it.each([
-    [null, 3, 12],
-    ["hoaTienLienChau-a", 3, 17.1],
-    ["hoaTienLienChau-b", 5, 16.245],
+    [null, 3, 9.8],
+    ["hoaTienLienChau-a", 3, 17.6],
+    ["hoaTienLienChau-b", 5, 16.72],
   ] as const)("fires %s as %i arrows", (variantId, count, damage) => {
     const arena = arenaFor("hoaTienLienChau", variantId);
     const { uid } = arena.spawn(60, 0);
@@ -117,7 +117,7 @@ describe("phiDaoHoiToan", () => {
     const arena = arenaFor("phiDaoHoiToan");
     const { uid } = arena.spawn(150, 0);
 
-    expect(amounts(castOnce(arena, 2), uid)).toEqual(repeated(2, 31));
+    expect(amounts(castOnce(arena, 2), uid)).toEqual(repeated(2, 25));
     expect(arena.rt.projectiles.count).toBe(0);
   });
 
@@ -133,7 +133,7 @@ describe("phiDaoHoiToan", () => {
     const events = castOnce(arena, 2);
 
     for (const { uid } of targets) {
-      expect(amounts(events, uid)).toEqual(repeated(2, 35.625));
+      expect(amounts(events, uid)).toEqual(repeated(2, 35.85));
     }
   });
 
@@ -141,7 +141,7 @@ describe("phiDaoHoiToan", () => {
     const arena = arenaFor("phiDaoHoiToan", "phiDaoHoiToan-b");
     const { uid } = arena.spawn(280, 0);
 
-    expect(amounts(castOnce(arena, 3), uid)).toEqual(repeated(5, 28.5));
+    expect(amounts(castOnce(arena, 3), uid)).toEqual(repeated(5, 28.68));
   });
 });
 
@@ -150,7 +150,7 @@ describe("viemBocTram", () => {
     const arena = arenaFor("viemBocTram");
     const { uid } = arena.spawn(60, 0);
 
-    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(2, 28));
+    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(2, 23));
   });
 
   it("explodes on a kill with Bộc Liệt Trảm", () => {
@@ -160,7 +160,7 @@ describe("viemBocTram", () => {
     const neighbor = arena.spawn(60, 95);
 
     expect(amounts(castOnce(arena, 1), neighbor.uid)).toEqual(
-      repeated(1, 46),
+      repeated(1, 46.4),
     );
   });
 
@@ -170,7 +170,7 @@ describe("viemBocTram", () => {
     arena.rt.enemies.hp[slot] = arena.rt.enemies.maxHp[slot]! * 0.3;
 
     expect(amounts(castOnce(arena, 1), uid)).toEqual(
-      repeated(2, 59.8 * 1.35),
+      repeated(2, 60.32 * 1.35),
     );
   });
 });
@@ -239,7 +239,7 @@ describe("xichViemXung", () => {
     const beside = arena.spawn(150, 90);
     const events = castOnce(arena, 1);
 
-    expect(amounts(events, near.uid)).toEqual(repeated(1, 96));
+    expect(amounts(events, near.uid)).toEqual(repeated(1, 82));
     expect(amounts(events, far.uid)).toHaveLength(1);
     expect(amounts(events, beside.uid)).toHaveLength(0);
   });
@@ -249,7 +249,7 @@ describe("xichViemXung", () => {
     const { uid } = arena.spawn(150, 0);
     const dealt = amounts(castOnce(arena, 4), uid);
 
-    expect(dealt[0]).toBeCloseTo(120);
+    expect(dealt[0]).toBeCloseTo(120.4);
     expect(dealt.slice(1)).toEqual(repeated(5, 13.9));
   });
 
@@ -258,7 +258,7 @@ describe("xichViemXung", () => {
     const { uid } = arena.spawn(150, 0);
     const hits = hitsIn(castOnce(arena, 1.5), uid);
 
-    expect(hits.map((hit) => hit.amount)).toEqual(repeated(2, 96));
+    expect(hits.map((hit) => hit.amount)).toEqual(repeated(2, 96.32));
     expect(hits[1]!.tick - hits[0]!.tick).toBe(seconds(0.3));
   });
 });
@@ -306,7 +306,7 @@ describe("wide strike falloff", () => {
 
   it.each([
     ["phuongHoangNietBan", "phuongHoangNietBan-a", 365.2],
-    ["viemBocTram", "viemBocTram-a", 46],
+    ["viemBocTram", "viemBocTram-a", 46.4],
   ] as const)(
     "fades %s from the 4th target out from the impact",
     (skillId, variantId, damage) => {
@@ -382,6 +382,6 @@ describe("Liệt Hỏa buffs", () => {
     arena.run(1, { buffSlot0: true });
     arena.rt.skillBar.active[0]!.cooldownSeconds = 0;
 
-    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(3, 15));
+    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(3, 12.25));
   });
 });
