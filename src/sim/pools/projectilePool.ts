@@ -13,6 +13,7 @@ export class ProjectilePool {
   readonly splashRadius = new Float32Array(MAX_ACTIVE_PROJECTILES);
   readonly pierce = new Uint8Array(MAX_ACTIVE_PROJECTILES);
   readonly hitCount = new Uint8Array(MAX_ACTIVE_PROJECTILES);
+  readonly passive = new Uint8Array(MAX_ACTIVE_PROJECTILES);
   readonly skillIndex = new Int16Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_PROJECTILES);
@@ -42,6 +43,7 @@ export class ProjectilePool {
       this.splashRadius,
       this.pierce,
       this.hitCount,
+      this.passive,
       this.skillIndex,
       this.sourceUid,
       this.sourceKind,

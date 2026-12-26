@@ -42,7 +42,7 @@ export interface SkillCast extends HitSource {
   readonly targetX: number;
   readonly targetZ: number;
   readonly facingRadians: number;
-  readonly memory: Float32Array;
+  readonly memory: Float64Array;
 }
 
 export interface BuffModifiers {

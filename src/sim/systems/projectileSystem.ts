@@ -87,6 +87,7 @@ function isSpentOnEnemies(rt: SimRuntime, slot: number): boolean {
 
 function isSpent(rt: SimRuntime, slot: number): boolean {
   const { projectiles } = rt;
+  if (projectiles.passive[slot] === 1) return false;
   if (projectiles.buffer.hostile[slot] === 0) {
     return isSpentOnEnemies(rt, slot);
   }
