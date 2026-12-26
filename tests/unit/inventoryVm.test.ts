@@ -18,7 +18,12 @@ import {
   isCloseSwipe,
 } from "../../src/ui/components/gestures.ts";
 import { rarityVm } from "../../src/view-models/gearLabels.ts";
-import { inventoryVm } from "../../src/view-models/inventoryVm.ts";
+import {
+  filterBag,
+  inventoryVm,
+  NO_BAG_FILTER,
+  type BagFilter,
+} from "../../src/view-models/inventoryVm.ts";
 import { itemDetail } from "../../src/view-models/itemVm.ts";
 import { resultVm } from "../../src/view-models/resultVm.ts";
 import {
@@ -259,8 +264,9 @@ describe("swap preview", () => {
     const inventory = inventoryWith(fullRing(), [
       gear(9, "gear:trucThuong", "kim"),
     ]);
-    const source = { inventory, hero, wave: 1 };
+    const source = { inventory, hero, wave: 1, gold: 120.6 };
     const shop = inventoryVm({ ...source, phase: "shop" });
+    expect(shop.gold).toBe(120);
     expect(shop.lockReason).toBeNull();
     expect(inventoryVm({ ...source, phase: "forge" }).lockReason).toBeNull();
     expect(shop.slots).toHaveLength(5);
@@ -270,6 +276,62 @@ describe("swap preview", () => {
     const combat = inventoryVm({ ...source, phase: "combat" });
     expect(combat.lockReason).not.toBeNull();
     expect(combat.bag[0]!.equipBlocked).toBe(combat.lockReason);
+  });
+
+  test("filters the bag by slot, element and rarity together", () => {
+    const inventory = inventoryWith(
+      [],
+      [
+        gear(1, "gear:thietKiem", "kim"),
+        gear(2, "gear:thietKiem", "moc", "rare"),
+        gear(3, "gear:nonLa", "moc", "rare"),
+      ],
+    );
+    const { bag } = inventoryVm({
+      inventory,
+      hero,
+      wave: 1,
+      gold: 0,
+      phase: "shop",
+    });
+    const ids = (filter: Partial<BagFilter>) =>
+      filterBag(bag, { ...NO_BAG_FILTER, ...filter }).map(
+        (entry) => entry.item.instanceId,
+      );
+    expect(ids({})).toEqual([1, 2, 3]);
+    expect(ids({ element: "moc", rarity: "rare" })).toEqual([2, 3]);
+    expect(ids({ slot: "weapon", element: "moc" })).toEqual([2]);
+    expect(ids({ slot: "hat", rarity: "common" })).toEqual([]);
+  });
+
+  test("counts open edges and lights or strikes the ring bonus badges", () => {
+    const status = (worn: ReturnType<typeof fullRing>) =>
+      inventoryVm({
+        inventory: inventoryWith(worn),
+        hero,
+        wave: 1,
+        gold: 0,
+        phase: "shop",
+      }).ringStatus;
+    const full = status(fullRing());
+    expect(full.openCount).toBe(5);
+    expect(full.badges.map((b) => [b.name, b.active, b.countered])).toEqual([
+      ["Tam Tài", false, false],
+      ["Viên Mãn", true, false],
+    ]);
+    const three = status(fullRing().slice(0, 4));
+    expect(three.openCount).toBe(3);
+    expect(three.badges.map((b) => b.active)).toEqual([true, false]);
+    const ring = fullRing();
+    const broken = status([
+      ring[0]!,
+      gear(2, "gear:voBao", "moc"),
+      ...ring.slice(2),
+    ]);
+    expect(broken.badges.map((b) => [b.active, b.countered])).toEqual([
+      [false, true],
+      [false, true],
+    ]);
   });
 });
 

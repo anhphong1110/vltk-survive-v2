@@ -35,6 +35,7 @@ function ForgeFooter({ forge, dispatch }: ForgeTabProps) {
       />
       <PriceButton
         label={`Vào ải ${forge.nextStage}`}
+        primary
         blocked={forge.leaveBlocked}
         onClick={() => dispatch({ type: "nextWave" })}
       />
@@ -47,7 +48,7 @@ export function ForgeScreen({ vm, dispatch }: ScreenViewProps) {
   if (!forge) return null;
   const View = TAB_VIEWS[forge.tab];
   return (
-    <Screen label="Lò Rèn" variant="forge">
+    <Screen label="Lò Rèn" variant="forge" initialFocus="tab">
       <CampHeader
         title="Lò Rèn"
         subtitle={`Chuẩn bị cho ải ${forge.nextStage}`}

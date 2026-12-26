@@ -22,7 +22,7 @@ export function ShopScreen({ vm, dispatch }: ScreenViewProps) {
   const [tab, setTab] = useState<ShopTab>("gear");
   if (!shop) return null;
   return (
-    <Screen label="Tiệm" variant="shop">
+    <Screen label="Tiệm" variant="shop" initialFocus="tab">
       <CampHeader
         title="Tiệm"
         subtitle={`Đã dọn sạch ải ${shop.clearedStage}`}
@@ -62,6 +62,7 @@ export function ShopScreen({ vm, dispatch }: ScreenViewProps) {
         <button
           type="button"
           class="cta"
+          data-primary
           onClick={() => dispatch({ type: "nextWave" })}
         >
           Vào ải {shop.nextStage}

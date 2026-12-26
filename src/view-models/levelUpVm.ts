@@ -25,6 +25,7 @@ import {
   formDetails,
   skillDamage,
   skillDetails,
+  type DetailLineVm,
 } from "./skillText.ts";
 
 export interface LevelUpCardVm {
@@ -36,7 +37,7 @@ export interface LevelUpCardVm {
   readonly levels: string;
   readonly badge: string | null;
   readonly tags: readonly string[];
-  readonly details: readonly string[];
+  readonly details: readonly DetailLineVm[];
   readonly legendary: string | null;
 }
 
@@ -54,13 +55,15 @@ function upgradeDetails(
   spec: SkillSpec,
   fromLevel: number,
   variantId?: SkillVariantId,
-): string[] {
+): DetailLineVm[] {
   if (spec.kind === "buff") {
     return buffUpgradeDetails(spec, fromLevel, fromLevel + 1);
   }
   const multiplier = activeForm(spec, variantId)?.damageMultiplier;
   return [
-    `Sát thương ${skillDamage(spec, fromLevel, multiplier)} → ${skillDamage(spec, fromLevel + 1, multiplier)}`,
+    {
+      text: `Sát thương ${skillDamage(spec, fromLevel, multiplier)} → ${skillDamage(spec, fromLevel + 1, multiplier)}`,
+    },
   ];
 }
 

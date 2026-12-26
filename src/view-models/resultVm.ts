@@ -60,7 +60,9 @@ function buildLine(skill: LearnedActiveSkill | LearnedBuffSkill): BuildLineVm {
     level: skill.level,
     buff: spec?.kind === "buff",
     detail: spec
-      ? skillDetails(spec, skill.level, variantId ?? undefined).join(" · ")
+      ? skillDetails(spec, skill.level, variantId ?? undefined)
+          .map((line) => line.text)
+          .join(" · ")
       : "",
   };
 }

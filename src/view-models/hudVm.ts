@@ -196,7 +196,7 @@ function sealOf(vm: HudVm, slot: SkillSlotVm): string {
 }
 
 function updateLegendaries(vm: HudVm, { run }: HudSource): void {
-  vm.legendaryMemo.update(run.hero, run.inventory);
+  vm.legendaryMemo.update(run.hero, run.inventory, run.sim.snapshot);
   vm.legendaries = vm.legendaryMemo.badges;
   for (const slot of vm.skills) slot.seal = sealOf(vm, slot);
   for (const slot of vm.buffs) slot.seal = sealOf(vm, slot);

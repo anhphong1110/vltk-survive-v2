@@ -9,10 +9,12 @@ import { createSkillCatalog } from "../../src/view-models/labels.ts";
 import { levelUpCard } from "../../src/view-models/levelUpVm.ts";
 import {
   buffUpgradeDetails,
-  COST_PREFIX,
   skillDetails,
+  type DetailLineVm,
 } from "../../src/view-models/skillText.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
+
+const texts = (lines: readonly DetailLineVm[]) => lines.map(({ text }) => text);
 
 const NO_MODIFIERS = {
   damagePct: 0,
@@ -120,7 +122,7 @@ function lietHoaHero(): HeroState {
 
 describe("data-driven skill text", () => {
   test("describes fire trails, ground fire, kill blasts and healing", () => {
-    const details = skillDetails(fireDash, 1);
+    const details = texts(skillDetails(fireDash, 1));
     expect(details).toEqual([
       "Phân thân lửa xung 240 su, 1 lượt (hero giữ vị trí)",
       "Vệt lửa 2s: 20 sát thương mỗi 0.5s",
@@ -133,18 +135,31 @@ describe("data-driven skill text", () => {
   });
 
   test("never calls a non-lightning strike a lightning bolt", () => {
-    const details = skillDetails(fireDash, 4, "xichViemXung-b").join("\n");
+    const details = texts(skillDetails(fireDash, 4, "xichViemXung-b")).join("\n");
     expect(details).toContain("2 đòn giáng cùng 1 mục tiêu, bán kính 90");
     for (const spec of [...HUYEN_LOI_SKILL_SPECS, fireDash]) {
-      expect(skillDetails(spec, 1).join("\n")).not.toContain("tia sét");
+      expect(texts(skillDetails(spec, 1)).join("\n")).not.toContain("tia sét");
     }
+  });
+
+  test("states how long a slow lasts", () => {
+    const slowing: ActiveSkillSpec = {
+      ...fireDash,
+      effects: [{ kind: "slow", speedMultiplier: 0.6, seconds: 2 }],
+    };
+    expect(texts(skillDetails(slowing, 1))).toContain(
+      "Làm chậm còn 60% trong 2s",
+    );
   });
 
   test("shows the HP price of a buff and its old and new values", () => {
     expect(buffUpgradeDetails(burningBlood, 1, 2)).toEqual([
-      "Sát thương +25% → +30%",
-      `${COST_PREFIX} −10% HP hiện tại khi kích hoạt (không hạ dưới 1 HP)`,
-      "Kéo dài 8s",
+      { text: "Sát thương +25% → +30%" },
+      {
+        text: "↓ −10% HP hiện tại khi kích hoạt (không hạ dưới 1 HP)",
+        tone: "cost",
+      },
+      { text: "Kéo dài 8s" },
     ]);
   });
 });
@@ -157,7 +172,8 @@ describe("level up cards", () => {
       catalog,
     );
     expect(card.elementId).toBe("hoa");
-    expect(card.details).toContain("Sát thương +25% → +30%");
+    expect(card.details).toContainEqual({ text: "Sát thương +25% → +30%" });
+    expect(card.details.filter((line) => line.tone === "cost")).toHaveLength(1);
     const variant = levelUpCard(
       lietHoaHero(),
       { kind: "variant", variantId: "xichViemXung-a" },

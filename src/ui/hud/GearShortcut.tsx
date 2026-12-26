@@ -28,6 +28,7 @@ export function GearShortcut({
         {legendaries.map((badge) => (
           <li
             key={badge.effectId}
+            class={badge.triggered ? "triggered" : undefined}
             title={`${badge.name}: ${badge.summary}`}
             aria-label={badge.name}
           >

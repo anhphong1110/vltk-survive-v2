@@ -11,6 +11,7 @@ import { LegendaryBlock } from "./LegendaryBlock.tsx";
 
 export interface ItemTooltipProps {
   readonly item: ItemDetailVm;
+  readonly worn?: ItemDetailVm | null;
   readonly pinned: boolean;
   readonly modal: boolean;
   readonly onClose: () => void;
@@ -137,8 +138,46 @@ export function ItemFacts({ item }: { item: ItemDetailVm }) {
   );
 }
 
+function ItemTitle({ item }: { item: ItemDetailVm }) {
+  return (
+    <div class="tip-title">
+      <h3>{item.name}</h3>
+      <RarityBadge rarity={item.rarity} />
+      <span class="tip-muted">
+        <span class={`tip-element element-${item.element.id}`}>
+          Hành {item.element.name}
+        </span>{" "}
+        · {item.slotLabel} · Ô +{item.enhance}
+        {item.equipped ? " · Đang mặc" : ""}
+      </span>
+    </div>
+  );
+}
+
+function CompareColumn({
+  caption,
+  item,
+}: {
+  caption: string;
+  item: ItemDetailVm;
+}) {
+  return (
+    <section class="tip-column" aria-label={caption}>
+      <header class="tip-column-head">
+        <h4>{caption}</h4>
+        <div class="tip-column-item">
+          <GearTile item={item} />
+          <ItemTitle item={item} />
+        </div>
+      </header>
+      <ItemFacts item={item} />
+    </section>
+  );
+}
+
 export function ItemTooltip({
   item,
+  worn = null,
   pinned,
   modal,
   onClose,
@@ -155,7 +194,7 @@ export function ItemTooltip({
   return (
     <div
       ref={sheet}
-      class={`item-sheet rarity-${item.rarity.id}${pinned ? "" : " peek"}`}
+      class={`item-sheet rarity-${item.rarity.id}${worn ? " comparing" : ""}${pinned ? "" : " peek"}`}
       style={rarityStyle(item.rarity)}
       role={modal ? "dialog" : "group"}
       aria-modal={modal ? true : undefined}
@@ -165,17 +204,7 @@ export function ItemTooltip({
     >
       <header class="tip-head">
         <GearTile item={item} />
-        <div class="tip-title">
-          <h3>{item.name}</h3>
-          <RarityBadge rarity={item.rarity} />
-          <span class="tip-muted">
-            <span class={`tip-element element-${item.element.id}`}>
-              Hành {item.element.name}
-            </span>{" "}
-            · {item.slotLabel} · Ô +{item.enhance}
-            {item.equipped ? " · Đang mặc" : ""}
-          </span>
-        </div>
+        <ItemTitle item={item} />
         <button
           type="button"
           class="tip-close"
@@ -185,7 +214,14 @@ export function ItemTooltip({
           ✕
         </button>
       </header>
-      <ItemFacts item={item} />
+      {worn ? (
+        <div class="tip-compare">
+          <CompareColumn caption="Đang mặc" item={worn} />
+          <CompareColumn caption="Đang xem" item={item} />
+        </div>
+      ) : (
+        <ItemFacts item={item} />
+      )}
       {children}
     </div>
   );

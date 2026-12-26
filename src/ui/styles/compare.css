@@ -1,0 +1,52 @@
+.tip-column {
+  min-width: 0;
+}
+
+.tip-column-head,
+.tip-compare .tip-column:first-child {
+  display: none;
+}
+
+.tip-column-item {
+  display: flex;
+  gap: 12px;
+  padding: 7px 7px 0;
+}
+
+@media (min-width: 920px) {
+  .item-sheet.comparing {
+    max-width: 720px;
+  }
+
+  .item-sheet.comparing .tip-head {
+    justify-content: flex-end;
+  }
+
+  .item-sheet.comparing .tip-head > .gear-tile,
+  .item-sheet.comparing .tip-head > .tip-title,
+  .tip-worn-line {
+    display: none;
+  }
+
+  .tip-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+  }
+
+  .tip-column-head,
+  .tip-compare .tip-column:first-child {
+    display: block;
+  }
+
+  .tip-compare .tip-column:first-child {
+    padding-right: 12px;
+    border-right: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 920px) and (min-height: 561px) and (pointer: fine) {
+  .inv-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}

@@ -44,6 +44,9 @@ export function GearTile({ item }: { item: ItemTileVm }) {
       style={rarityStyle(item.rarity)}
     >
       <SlotIcon slot={item.slot} />
+      <span class="rarity-disc" aria-hidden="true">
+        <RarityShapeIcon shape={item.rarity.shape} />
+      </span>
       <ElementDisc element={item.element} />
       <span class="enhance-badge">+{item.enhance}</span>
     </span>

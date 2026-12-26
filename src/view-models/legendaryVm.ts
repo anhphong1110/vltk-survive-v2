@@ -45,6 +45,17 @@ export interface LegendaryBadgeVm {
   readonly glyph: string;
   readonly slot: GearSlot;
   readonly summary: string;
+  readonly triggered: boolean;
+}
+
+export const LEGENDARY_PULSE_SECONDS = 1;
+
+export interface CastClock {
+  readonly elapsedSeconds: number;
+  readonly hero: {
+    readonly skillCooldownSeconds: ArrayLike<number>;
+    readonly buffCooldownSeconds: ArrayLike<number>;
+  };
 }
 
 const BEFORE_TEXT: Readonly<Record<LegendaryEffectId, string>> = {
@@ -280,6 +291,7 @@ export function legendaryBadges(inventory: RunInventory): LegendaryBadgeVm[] {
       glyph: skillGlyph(name),
       slot,
       summary: mechanic,
+      triggered: false,
     };
   });
 }
@@ -289,13 +301,65 @@ export class LegendaryMemo {
   seals: ReadonlyMap<SkillId, string> = new Map();
   private hero: HeroState | null = null;
   private inventory: RunInventory | null = null;
+  private badgeSkills: readonly (readonly SkillId[])[] = [];
+  private readonly cooldowns = new Map<SkillId, number>();
+  private readonly firedAt = new Map<SkillId, number>();
+  #seconds = 0;
 
-  update(hero: HeroState, inventory: RunInventory): void {
+  update(hero: HeroState, inventory: RunInventory, clock: CastClock): void {
+    this.refresh(hero, inventory);
+    if (clock.elapsedSeconds < this.#seconds) {
+      this.cooldowns.clear();
+      this.firedAt.clear();
+    }
+    this.#seconds = clock.elapsedSeconds;
+    this.observe(hero.activeSkills, clock.hero.skillCooldownSeconds);
+    this.observe(hero.buffSkills, clock.hero.buffCooldownSeconds);
+    this.pulse();
+  }
+
+  private refresh(hero: HeroState, inventory: RunInventory): void {
     if (hero === this.hero && inventory === this.inventory) return;
     this.hero = hero;
     this.inventory = inventory;
     this.badges = legendaryBadges(inventory);
     this.seals = legendarySeals(hero, inventory);
+    this.badgeSkills = this.badges.map(({ effectId }) =>
+      modifiedSkills(effectId, hero),
+    );
+  }
+
+  private observe(
+    learned: readonly { readonly skillId: SkillId }[],
+    cooldowns: ArrayLike<number>,
+  ): void {
+    for (let index = 0; index < learned.length; index += 1) {
+      const { skillId } = learned[index]!;
+      const cooldown = cooldowns[index] ?? 0;
+      const previous = this.cooldowns.get(skillId);
+      if (previous !== undefined && cooldown > previous) {
+        this.firedAt.set(skillId, this.#seconds);
+      }
+      this.cooldowns.set(skillId, cooldown);
+    }
+  }
+
+  private firedRecently(skillId: SkillId): boolean {
+    const at = this.firedAt.get(skillId);
+    return at !== undefined && this.#seconds - at < LEGENDARY_PULSE_SECONDS;
+  }
+
+  private pulse(): void {
+    const triggered = this.badgeSkills.map((skills) =>
+      skills.some((skillId) => this.firedRecently(skillId)),
+    );
+    if (this.badges.every((badge, i) => badge.triggered === triggered[i])) {
+      return;
+    }
+    this.badges = this.badges.map((badge, i) => ({
+      ...badge,
+      triggered: triggered[i]!,
+    }));
   }
 }
 

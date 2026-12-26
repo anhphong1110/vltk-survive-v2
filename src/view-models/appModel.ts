@@ -231,8 +231,15 @@ export class AppModel {
   }
 
   private composeInventory(run: Run): InventoryVm {
-    const { inventory, hero, wave, phase, journey } = run;
-    return inventoryVm({ inventory, hero, wave, phase, journey });
+    const { inventory, hero, wave, phase, journey, goldHeld } = run;
+    return inventoryVm({
+      inventory,
+      hero,
+      wave,
+      phase,
+      journey,
+      gold: goldHeld,
+    });
   }
 
   private changeGear(change: (run: Run) => ActionResult): void {

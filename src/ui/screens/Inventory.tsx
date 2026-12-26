@@ -5,17 +5,17 @@ import type {
   InventoryVm,
   RingSlotVm,
 } from "../../view-models/inventoryVm.ts";
-import { moveArrowFocus } from "../components/arrowNav.ts";
-import { GearButton } from "../components/GearButton.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { Screen } from "../components/Screen.tsx";
 import { ItemTooltip } from "../components/Tooltip.tsx";
 import { useItemSheet } from "../components/useItemSheet.ts";
+import { BagSection } from "../inventory/BagSection.tsx";
 import { RingView } from "../inventory/RingView.tsx";
 import { StatsPanel } from "../inventory/StatsPanel.tsx";
 import { SwapPanel } from "../inventory/SwapPanel.tsx";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 import "../styles/inventory.css";
+import "../styles/compare.css";
 
 type Shown =
   | { readonly kind: "slot"; readonly slot: RingSlotVm }
@@ -53,12 +53,15 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
   const shown = findShown(inventory, sheet.shownId);
   const item =
     shown?.kind === "slot" ? shown.slot.item : (shown?.entry.item ?? null);
+  const worn = shown?.kind === "bag" ? shown.entry.worn : null;
+  const actions = { pinnedId, onOpen: open, onPeek: peek };
 
   return (
     <Screen label="Túi đồ" variant="inventory">
       <div ref={root}>
         <header class="inv-head">
           <h1>Túi đồ</h1>
+          <p class="inv-gold">{inventory.gold} vàng</p>
           <button
             type="button"
             data-primary
@@ -75,34 +78,12 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
               <RingView
                 slots={inventory.slots}
                 edges={inventory.edges}
-                actions={{ pinnedId, onOpen: open, onPeek: peek }}
+                status={inventory.ringStatus}
+                actions={actions}
               />
               <p class="ring-summary">{inventory.ringSummary}</p>
             </section>
-            <section aria-label="Hành trang">
-              <h2>Hành trang ({inventory.bag.length})</h2>
-              {inventory.bag.length === 0 ? (
-                <p class="hint">Chưa có trang bị chưa mặc.</p>
-              ) : (
-                <div
-                  class="bag-grid"
-                  onKeyDown={(event) => moveArrowFocus(event, ".gear-button")}
-                >
-                  {inventory.bag.map(({ item: bagItem }) => (
-                    <GearButton
-                      key={bagItem.instanceId}
-                      item={bagItem}
-                      caption={bagItem.slotLabel}
-                      selected={pinnedId === bagItem.instanceId}
-                      onOpen={(element) => open(bagItem.instanceId, element)}
-                      onPeek={(on, next) =>
-                        peek(on ? bagItem.instanceId : null, next)
-                      }
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
+            <BagSection bag={inventory.bag} actions={actions} />
           </div>
           <div class="inv-side" ref={sheet.side} onFocusCapture={sheet.pinPeeked}>
             {!(item && shown) && (
@@ -114,16 +95,16 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
               <ItemTooltip
                 key={item.instanceId}
                 item={item}
+                worn={worn}
                 pinned={pinnedId !== null}
                 modal={sheet.modal}
                 onClose={sheet.close}
               >
                 {shown.kind === "bag" ? (
                   <>
-                    {shown.entry.worn && (
-                      <p class="tip-muted">
-                        Đang mặc: {shown.entry.worn.name} (
-                        {shown.entry.worn.rarity.label})
+                    {worn && (
+                      <p class="tip-muted tip-worn-line">
+                        Đang mặc: {worn.name} ({worn.rarity.label})
                       </p>
                     )}
                     <SwapPanel

@@ -4,6 +4,7 @@ export interface PriceButtonProps {
   readonly label: string;
   readonly price?: number | null;
   readonly blocked: string | null;
+  readonly primary?: boolean;
   readonly onClick: (button: HTMLButtonElement) => void;
 }
 
@@ -11,6 +12,7 @@ export function PriceButton({
   label,
   price = null,
   blocked,
+  primary = false,
   onClick,
 }: PriceButtonProps) {
   const reasonId = useId();
@@ -19,6 +21,7 @@ export function PriceButton({
       <button
         type="button"
         class="price-button"
+        data-primary={primary ? true : undefined}
         aria-disabled={blocked !== null}
         aria-describedby={blocked === null ? undefined : reasonId}
         onKeyDown={(event) => {

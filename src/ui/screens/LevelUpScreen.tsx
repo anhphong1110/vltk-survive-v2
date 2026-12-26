@@ -4,7 +4,6 @@ import { LegendarySeal } from "../components/gearIcons.tsx";
 import "../styles/gear.css";
 import { Screen } from "../components/Screen.tsx";
 import type { LevelUpCardVm } from "../../view-models/levelUpVm.ts";
-import { COST_PREFIX } from "../../view-models/skillText.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 function Card({
@@ -30,12 +29,9 @@ function Card({
       <strong>{card.name}</strong>
       <span class="level-levels">{card.levels}</span>
       <span class="level-tags">{card.tags.join(" · ")}</span>
-      {card.details.map((line) => (
-        <span
-          key={line}
-          class={`level-detail${line.startsWith(COST_PREFIX) ? " cost" : ""}`}
-        >
-          {line}
+      {card.details.map(({ text, tone }) => (
+        <span key={text} class={`level-detail${tone ? ` ${tone}` : ""}`}>
+          {text}
         </span>
       ))}
       {card.legendary && (
