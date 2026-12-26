@@ -113,6 +113,11 @@ export function nullable<T>(rule: Rule<T>): Rule<T | null> {
     value === null || rule(value, path, report);
 }
 
+export function optional<T>(rule: Rule<T>): Rule<T | undefined> {
+  return (value, path, report): value is T | undefined =>
+    value === undefined || rule(value, path, report);
+}
+
 function checkFields(
   value: Readonly<Record<string, unknown>>,
   fields: readonly (readonly [string, Rule<unknown>])[],

@@ -1,5 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { totalXpAtLevel, type HeroState } from "../../src/contracts/index.ts";
+import {
+  isBossWave,
+  totalXpAtLevel,
+  type HeroState,
+} from "../../src/contracts/index.ts";
 import {
   createHuyenLoiContent,
   createSimulatedGear,
@@ -61,37 +65,31 @@ describe("simulated gear", () => {
 });
 
 describe("Huyen Loi run", () => {
-  test("plays stages 1 to 10 with both bosses through to victory", () => {
+  test("plays all thirty stages with six bosses through to victory", () => {
     const run = createRun(1);
     const autopilot = createAutopilot("p50", 1);
-    for (let wave = 1; wave <= 10; wave += 1) {
+    for (let wave = 1; wave <= 30; wave += 1) {
       expect(run.wave).toBe(wave);
       expect(playWave(run, autopilot).status).toBe("cleared");
-      if (wave === 10) break;
+      if (wave === 30) break;
 
       expect(run.phase).toBe("shop");
       const { hp, maxHp } = run.sim.snapshot.hero;
-      const healed = wave === 5 ? 1 : 0.35;
+      const healed = isBossWave(wave) ? 1 : 0.35;
       expect(run.hero.hp).toBeCloseTo(Math.min(maxHp, hp + maxHp * healed));
       run.startNextWave();
     }
 
     expect(run.phase).toBe("victory");
-    expect(run.hero.level).toBeGreaterThan(5);
-    expect(run.goldEarned).toBeGreaterThanOrEqual(cumulativeFloor(10).gold);
-    expect(run.waveResults.map((result) => result.morphology)).toEqual([
-      "swarm",
-      "standard",
-      "standard",
-      "standard",
-      "boss",
-      "standard",
-      "standard",
-      "standard",
-      "standard",
-      "boss",
-    ]);
-  }, 20_000);
+    expect(run.hero.level).toBeGreaterThan(20);
+    expect(run.goldEarned).toBeGreaterThanOrEqual(cumulativeFloor(30).gold);
+    expect(run.waveResults.map((result) => result.morphology)).toEqual(
+      Array.from({ length: 30 }, (_, i) => {
+        if (i === 0) return "swarm";
+        return isBossWave(i + 1) ? "boss" : "standard";
+      }),
+    );
+  }, 60_000);
 
   test("rejects a next wave and a level-up choice outside their phases", () => {
     const run = createRun(1);

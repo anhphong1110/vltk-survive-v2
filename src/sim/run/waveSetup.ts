@@ -1,7 +1,7 @@
 import type { WaveSpec } from "../../contracts/sim.ts";
 import type { WaveMorphology } from "../../contracts/waves.ts";
 import type { WaveTableSpec } from "../../data/schema/waves.ts";
-import { WAVE_TUNINGS_01_10 } from "../../data/waves/w01_10.ts";
+import { WAVE_TUNINGS_01_30 } from "../../data/waves/w11_30.ts";
 import { tuneWaveBudget, waveBudget } from "../../rules/waveBudget.ts";
 
 export function defaultMorphology(table: WaveTableSpec): WaveMorphology {
@@ -21,7 +21,7 @@ export function runWaveSpec(
   }
   const budget = tuneWaveBudget(
     waveBudget(table.wave, morphology),
-    WAVE_TUNINGS_01_10,
+    WAVE_TUNINGS_01_30,
   );
   return table.bossId === null
     ? { ...budget, roster: table.roster, affixPool: table.affixPool }

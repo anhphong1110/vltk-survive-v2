@@ -14,7 +14,7 @@ import { sectSelectVm } from "../../src/view-models/sectSelectVm.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
-const LIMIT = 150_000;
+const LIMIT = 500_000;
 
 function createApp(storage = new MemoryStorageAdapter(), touch = false) {
   const session = new WaveSession();
@@ -344,24 +344,24 @@ describe("skill texts", () => {
   });
 });
 
-describe("ten-stage loop", () => {
+describe("thirty-stage loop", () => {
   test("runs from title to victory, unlocks and clears the save", () => {
     const app = createApp();
     startRun(app);
     playUntil(app, () => app.model.flow.screen === "results");
     const { result, savedStage, hud } = app.vm();
-    expect(result).toMatchObject({ victory: true, stage: 10 });
-    expect(result!.stages).toHaveLength(10);
+    expect(result).toMatchObject({ victory: true, stage: 30 });
+    expect(result!.stages).toHaveLength(30);
     expect(savedStage).toBeNull();
     expect(hud).toBeNull();
     expect(app.store.load("meta").data).toMatchObject({
-      highestBossWaveDefeated: 10,
+      highestBossWaveDefeated: 30,
       unlockedSects: ["huyenLoi", "lietHoa"],
     });
     app.model.dispatch({ type: "restart" });
     expect(app.vm()).toMatchObject({ screen: "run", result: null });
     expect(app.session.wave).toBe(1);
-  });
+  }, 60_000);
 
   test("ends on the defeat summary", () => {
     const app = createApp();

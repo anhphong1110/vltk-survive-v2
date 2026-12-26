@@ -61,7 +61,7 @@ describe("hud view model", () => {
     const vm = read(run);
     expect(vm).toMatchObject({
       stage: 1,
-      stageCount: 10,
+      stageCount: 30,
       zone: "Trúc Lâm Hắc Phong",
       level: 1,
       gold: 0,
@@ -139,6 +139,26 @@ describe("hud view model", () => {
     while (run.phase === "combat") run.step(autopilot(run.sim.snapshot));
     expect(run.phase).toBe("levelUp");
     expect(read(run).hp).toBe(Math.ceil(run.sim.snapshot.hero.hp));
+  });
+});
+
+describe("twin boss hp bars", () => {
+  test("tracks the health of both brothers", () => {
+    const content = createHuyenLoiContent();
+    const loadout = createSimulatedGear(content);
+    const run = new Run({ seed: 3, content, loadout, firstWave: 15 });
+    play(run, 1);
+    const { enemies } = run.sim.snapshot;
+    const initial = read(run).bosses;
+    expect(initial).toHaveLength(2);
+    expect(initial[0]!.hpRatio).toBeCloseTo(1, 5);
+    expect(initial[1]!.hpRatio).toBeCloseTo(1, 5);
+
+    enemies.hpRatio[1] = 0.5;
+
+    const updated = read(run).bosses;
+    expect(updated[0]!.hpRatio).toBeCloseTo(1, 5);
+    expect(updated[1]!.hpRatio).toBeCloseTo(0.5, 5);
   });
 });
 

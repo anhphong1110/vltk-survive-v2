@@ -4,7 +4,7 @@ import {
   type ActiveSkillId,
   type SectId,
 } from "../contracts/skills.ts";
-import { P50_START_LEVELS_01_10 } from "../data/waves/w01_10.ts";
+import { P50_START_LEVELS_01_30 } from "../data/waves/w11_30.ts";
 import type { SimContent } from "../sim/registries.ts";
 import { Run } from "../sim/run.ts";
 import { startingHero } from "../sim/run/heroStart.ts";
@@ -44,7 +44,7 @@ export class SandboxRunFactory {
   create(sectId: SectId, wave: number): Run {
     const { content, seed } = this;
     const start = sandboxHero(content, sectId);
-    const level = P50_START_LEVELS_01_10[wave - 1] ?? start.level;
+    const level = P50_START_LEVELS_01_30[wave - 1] ?? start.level;
     const hero = referenceBuild(start, level, (id) => content.skills.has(id));
     const loadout = this.loadoutFor(sectId, start);
     return new Run({ seed, content, loadout, hero, firstWave: wave });

@@ -17,11 +17,19 @@ import {
   nonNegative,
   object,
   oneOf,
+  optional,
   positive,
   positiveUpTo,
   refine,
   text,
 } from "./rules.ts";
+
+export interface GroundFieldSpec {
+  readonly radius: number;
+  readonly durationSeconds: number;
+  readonly tickSeconds: number;
+  readonly tickDamageMultiplier: number;
+}
 
 export type HostileDelivery =
   | { readonly kind: "impact" }
@@ -38,20 +46,14 @@ export type HostileDelivery =
       readonly radius: number;
       readonly maxDistance: number;
     }
-  | {
-      readonly kind: "field";
-      readonly radius: number;
-      readonly durationSeconds: number;
-      readonly tickSeconds: number;
-      readonly tickDamageMultiplier: number;
-    }
+  | ({ readonly kind: "field" } & GroundFieldSpec)
   | {
       readonly kind: "summon";
       readonly enemyId: EnemyId;
       readonly count: number;
       readonly hpRatio: number;
     }
-  | { readonly kind: "selfDestruct" }
+  | { readonly kind: "selfDestruct"; readonly residue?: GroundFieldSpec }
   | {
       readonly kind: "guard";
       readonly damageReductionPct: number;
@@ -107,6 +109,26 @@ export const telegraphRule = object<TelegraphSpec>({
   staggerSeconds: nonNegative,
 });
 
+const groundFieldFields = {
+  radius: distance,
+  durationSeconds: positive,
+  tickSeconds: positive,
+  tickDamageMultiplier: positive,
+};
+
+function inspectFieldTick(
+  field: GroundFieldSpec,
+  path: string,
+  report: Report,
+): void {
+  inspectTick(
+    field.tickSeconds,
+    field.durationSeconds,
+    childPath(path, "tickSeconds"),
+    report,
+  );
+}
+
 const deliveryRule = refine(
   byKind<HostileDelivery>({
     impact: {},
@@ -118,31 +140,24 @@ const deliveryRule = refine(
       radius: distance,
       maxDistance: distance,
     },
-    field: {
-      radius: distance,
-      durationSeconds: positive,
-      tickSeconds: positive,
-      tickDamageMultiplier: positive,
-    },
+    field: groundFieldFields,
     summon: {
       enemyId: enemyIdRule,
       count: integerBetween(1, MAX_SUMMONS),
       hpRatio: fraction,
     },
-    selfDestruct: {},
+    selfDestruct: {
+      residue: optional(
+        refine(object<GroundFieldSpec>(groundFieldFields), inspectFieldTick),
+      ),
+    },
     guard: {
       damageReductionPct: between(0.01, 0.9),
       durationSeconds: positive,
     },
   }),
   (delivery, path, report) => {
-    if (delivery.kind !== "field") return;
-    inspectTick(
-      delivery.tickSeconds,
-      delivery.durationSeconds,
-      childPath(path, "tickSeconds"),
-      report,
-    );
+    if (delivery.kind === "field") inspectFieldTick(delivery, path, report);
   },
 );
 

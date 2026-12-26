@@ -41,15 +41,15 @@ describe("FixedStepClock", () => {
 });
 
 describe("WaveSession", () => {
-  test("chains the ten Huyen Loi stages to victory and restarts", () => {
+  test("chains the thirty Huyen Loi stages to victory and restarts", () => {
     const session = new WaveSession();
     const total = session.enemiesRemaining;
     expect(total).toBeGreaterThan(0);
-    expect(session.waveCount).toBe(10);
+    expect(session.waveCount).toBe(30);
     const autopilot = createAutopilot("p50", 1);
     const waves = new Set<number>();
     let intermissionTicks = 0;
-    for (let tick = 0; tick < 120_000; tick += 1) {
+    for (let tick = 0; tick < 500_000; tick += 1) {
       if (session.phase === "victory" || session.phase === "defeat") break;
       if (session.phase === "levelUp") session.autoResolveLevelUps();
       if (session.phase === "intermission") intermissionTicks += 1;
@@ -57,14 +57,14 @@ describe("WaveSession", () => {
       session.step(autopilot(session.sim.snapshot), () => {});
     }
     expect(session.phase).toBe("victory");
-    expect([...waves]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(intermissionTicks).toBe(9 * INTERMISSION_TICKS);
+    expect([...waves]).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(intermissionTicks).toBe(29 * INTERMISSION_TICKS);
     expect(session.enemiesRemaining).toBe(0);
     session.restart();
     expect(session.wave).toBe(1);
     expect(session.phase).toBe("fighting");
     expect(session.enemiesRemaining).toBe(total);
-  });
+  }, 60_000);
 });
 
 function createShell() {

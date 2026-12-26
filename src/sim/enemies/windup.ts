@@ -3,6 +3,7 @@ import { attackCooldownScale } from "../affixes.ts";
 import { writeTelegraphShape } from "../combat/spawns.ts";
 import type { SimContext } from "../definitions.ts";
 import { MAX_HOSTILE_ATTACKS } from "../pools/enemyPool.ts";
+import { lockPartnerBodies } from "./bodies.ts";
 import { faceHero } from "./movement.ts";
 import {
   ACTION,
@@ -64,6 +65,7 @@ function strikeDamage(base: number, attack: HostileAttackSpec): number {
 function placeMark(
   ctx: SimContext,
   slot: number,
+  profile: HostileProfile,
   attack: HostileAttackSpec,
 ): boolean {
   const { x, z, facingRadians } = ctx.enemies.buffer;
@@ -76,7 +78,9 @@ function placeMark(
   request.durationSeconds = attack.telegraph.durationSeconds;
   request.damage = strikeDamage(ctx.enemies.damage[slot]!, attack);
   request.requiresSource = true;
-  return ctx.spawnTelegraph(slot) >= 0;
+  if (ctx.spawnTelegraph(slot) < 0) return false;
+  if (profile.bodies.length > 1) lockPartnerBodies(ctx, slot);
+  return true;
 }
 
 export function startAttack(
@@ -86,9 +90,10 @@ export function startAttack(
   index: number,
 ): boolean {
   const { enemies } = ctx;
+  if (enemies.markLockSeconds[slot]! > 0) return false;
   const attack = profile.attacks[index]!;
   faceHero(ctx, slot);
-  if (!placeMark(ctx, slot, attack)) return false;
+  if (!placeMark(ctx, slot, profile, attack)) return false;
   enemies.behaviorState[slot] = ACTION.windup;
   enemies.actionAttack[slot] = index;
   enemies.lungeWindup[slot] = attack.delivery.kind === "lunge" ? 1 : 0;
@@ -98,8 +103,18 @@ export function startAttack(
   enemies.cooldownsByAttack[slot * MAX_HOSTILE_ATTACKS + index] =
     attack.cooldownSeconds *
     phaseOf(ctx, profile, slot).cooldownMultiplier *
+    enrageCooldownScale(ctx, slot, profile) *
     attackCooldownScale(enemies, slot);
   return true;
+}
+
+function enrageCooldownScale(
+  ctx: SimContext,
+  slot: number,
+  profile: HostileProfile,
+): number {
+  if (ctx.enemies.enraged[slot] === 0) return 1;
+  return profile.partnerEnrage?.cooldownMultiplier ?? 1;
 }
 
 export function finishWindupIfSpent(
@@ -127,7 +142,8 @@ export function continueWindup(
     return;
   }
   if (enemies.actionSeconds[slot]! > 0) return;
-  if (placeMark(ctx, slot, attack)) enemies.marksPending[slot]! += 1;
+  if (enemies.markLockSeconds[slot]! > 0) return;
+  if (placeMark(ctx, slot, profile, attack)) enemies.marksPending[slot]! += 1;
   enemies.marksPlaced[slot]! += 1;
   enemies.actionSeconds[slot] = attack.telegraph.staggerSeconds;
 }

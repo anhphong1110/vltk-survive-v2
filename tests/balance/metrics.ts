@@ -1,4 +1,5 @@
 import {
+  isBossWave,
   MAX_DPS_P90_TO_P25_RATIO,
   MAX_SECT_MEDIAN_CLEAR_TIME_GAP,
   MAX_WAVE_SECONDS,
@@ -8,6 +9,13 @@ import {
 } from "../../src/contracts/index.ts";
 import type { BalanceResult, CampaignRun, WaveOutcome } from "./types.ts";
 
+export const NORMAL_P50_TARGET = {
+  firstWave: 11,
+  lastWave: 29,
+  minSeconds: 71,
+  maxSeconds: 136,
+} as const;
+export const MAX_P25_CLEAR_SECONDS = 168;
 const RATIO_TOLERANCE = 1e-6;
 
 export function median(values: readonly number[]): number {
@@ -89,6 +97,47 @@ function dpsViolations(result: BalanceResult): string[] {
   );
 }
 
+function clearTargetViolations(result: BalanceResult): string[] {
+  return result.sects.flatMap((sectId) =>
+    result.waves.flatMap((wave) => {
+      const p50 = outcomesFor(result, sectId, "p50", wave);
+      const p25 = outcomesFor(result, sectId, "p25", wave);
+      return [
+        ...p50Violations(sectId, wave, p50),
+        ...p25Violations(sectId, wave, p25),
+      ];
+    }),
+  );
+}
+
+function p50Violations(
+  sectId: SectId,
+  wave: number,
+  outcomes: readonly WaveOutcome[],
+): string[] {
+  const { firstWave, lastWave, minSeconds, maxSeconds } = NORMAL_P50_TARGET;
+  if (wave < firstWave || wave > lastWave || isBossWave(wave)) return [];
+  const seconds = median(outcomes.map((outcome) => outcome.clearSeconds));
+  if (seconds >= minSeconds && seconds <= maxSeconds) return [];
+  return [
+    `${sectId} wave ${wave}: p50 median ${seconds.toFixed(1)}s outside ` +
+      `${minSeconds}-${maxSeconds}s`,
+  ];
+}
+
+function p25Violations(
+  sectId: SectId,
+  wave: number,
+  outcomes: readonly WaveOutcome[],
+): string[] {
+  const slowest = Math.max(...outcomes.map((outcome) => outcome.clearSeconds));
+  if (slowest <= MAX_P25_CLEAR_SECONDS) return [];
+  return [
+    `${sectId} wave ${wave}: p25 ${slowest.toFixed(1)}s > ` +
+      `${MAX_P25_CLEAR_SECONDS}s`,
+  ];
+}
+
 export function sectGap(result: BalanceResult): number | null {
   if (result.sects.length < 2) return null;
   const totals = result.sects.map((sectId) =>
@@ -112,6 +161,7 @@ export function findViolations(result: BalanceResult): string[] {
   return [
     ...result.runs.flatMap(runViolations),
     ...dpsViolations(result),
+    ...clearTargetViolations(result),
     ...gapViolation,
   ];
 }

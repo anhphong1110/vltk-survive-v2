@@ -8,7 +8,7 @@ import {
   type SkillVariantId,
 } from "../contracts/skills.ts";
 import { ENTITY_FLAGS, type WorldSnapshot } from "../contracts/snapshot.ts";
-import { B12_BOSSES } from "../data/bosses/b12.ts";
+import { ALL_BOSSES } from "../data/roster.ts";
 import type { Run } from "../sim/run.ts";
 import {
   skillElement,
@@ -221,15 +221,15 @@ function readBoss(
   slot: number,
 ): void {
   const kindId = world.hostileKinds[world.enemies.kindIndex[slot]!];
-  const spec = B12_BOSSES.find((entry) => entry.id === kindId);
+  const spec = ALL_BOSSES.find((entry) => entry.id === kindId);
   const hpRatio = world.enemies.hpRatio[slot]!;
   const thresholds = spec?.phaseThresholds ?? [];
   const phaseIndex = thresholds.filter((limit) => hpRatio <= limit).length;
+  boss.hpRatio = hpRatio;
   boss.name = spec?.name ?? "Trùm";
   boss.phaseName = spec?.phases[phaseIndex]?.name ?? "";
   boss.phase = phaseIndex + 1;
   boss.phaseCount = thresholds.length + 1;
-  boss.hpRatio = hpRatio;
   boss.thresholds = thresholds;
 }
 

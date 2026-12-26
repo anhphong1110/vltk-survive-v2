@@ -1,9 +1,6 @@
-import type { AffixId, BossId, EnemyId } from "../../contracts/enemies.ts";
-import {
-  plannedMorphologies,
-  type WaveTuning,
-  type WaveTableSpec,
-} from "../schema/waves.ts";
+import type { AffixId, EnemyId } from "../../contracts/enemies.ts";
+import type { WaveTuning, WaveTableSpec } from "../schema/waves.ts";
+import { bossWave, densityWave } from "./waveEntries.ts";
 
 const EARLY_AFFIXES: readonly AffixId[] = ["tanKhi", "hoGiap", "tocHanh"];
 const LATE_AFFIXES: readonly AffixId[] = [
@@ -11,30 +8,6 @@ const LATE_AFFIXES: readonly AffixId[] = [
   "phanTach",
   "hoaHoan",
 ];
-
-function densityWave(
-  wave: number,
-  roster: readonly EnemyId[],
-  affixPool: readonly AffixId[] = [],
-): WaveTableSpec {
-  return {
-    wave,
-    morphologies: plannedMorphologies(wave),
-    roster,
-    affixPool,
-    bossId: null,
-  };
-}
-
-function bossWave(wave: number, bossId: BossId): WaveTableSpec {
-  return {
-    wave,
-    morphologies: plannedMorphologies(wave),
-    roster: [],
-    affixPool: [],
-    bossId,
-  };
-}
 
 const ZONE1_EARLY: readonly EnemyId[] = ["enemy:cuocPhi", "enemy:noTruc"];
 const ZONE1_FULL: readonly EnemyId[] = [...ZONE1_EARLY, "enemy:thietGiac"];

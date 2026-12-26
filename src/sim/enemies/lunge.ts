@@ -71,7 +71,13 @@ export function advanceLunge(
     enemies.lungeConnected[slot] = 1;
   }
   if (enemies.lungeRemaining[slot]! > 0) return;
-  enemies.behaviorState[slot] = ACTION.idle;
+  if (profile.retreatSeconds > 0) {
+    enemies.behaviorState[slot] = ACTION.retreat;
+    enemies.actionSeconds[slot] =
+      attack.recoverySeconds + profile.retreatSeconds;
+  } else {
+    enemies.behaviorState[slot] = ACTION.idle;
+  }
   enemies.stunSeconds[slot] = Math.max(
     enemies.stunSeconds[slot]!,
     attack.recoverySeconds,

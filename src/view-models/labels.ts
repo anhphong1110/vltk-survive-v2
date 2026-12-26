@@ -9,8 +9,7 @@ import {
 import type { ElementId } from "../contracts/elements.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import { zoneOfWave, type ZoneId } from "../contracts/waves.ts";
-import { B12_BOSSES } from "../data/bosses/b12.ts";
-import { ZONE12_ENEMIES } from "../data/enemies/zone12.ts";
+import { ALL_BOSSES, ALL_ENEMIES } from "../data/roster.ts";
 import { HUYEN_LOI_SKILL_SPECS } from "../data/skills/huyenLoi.ts";
 import type { SkillSpec } from "../data/schema/skills.ts";
 
@@ -75,7 +74,7 @@ const SKILL_ELEMENTS: ReadonlyMap<SkillId, ElementId> = new Map(
 );
 
 const HOSTILE_NAMES: ReadonlyMap<string, string> = new Map(
-  [...ZONE12_ENEMIES, ...B12_BOSSES].map((spec) => [spec.id, spec.name]),
+  [...ALL_ENEMIES, ...ALL_BOSSES].map((spec) => [spec.id, spec.name]),
 );
 
 export function zoneName(wave: number): string {

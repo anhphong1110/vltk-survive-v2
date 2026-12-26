@@ -8,9 +8,15 @@ import {
 import {
   distanceToHero,
   isTouchingHero,
+  moveAwayFromHero,
   reposition,
 } from "./movement.ts";
-import { ACTION, phaseOf, type HostileProfile } from "./profile.ts";
+import {
+  ACTION,
+  activeAttack,
+  phaseOf,
+  type HostileProfile,
+} from "./profile.ts";
 import { continueWindup, selectAttack, startAttack } from "./windup.ts";
 
 function engage(
@@ -21,7 +27,7 @@ function engage(
   const attack = selectAttack(ctx, slot, profile, distanceToHero(ctx, slot));
   if (attack >= 0 && startAttack(ctx, slot, profile, attack)) return;
   const { approachRange } = phaseOf(ctx, profile, slot);
-  reposition(ctx, slot, profile.preferredDistance, approachRange);
+  reposition(ctx, slot, profile, approachRange);
 }
 
 function act(ctx: SimContext, slot: number, profile: HostileProfile): void {
@@ -30,6 +36,13 @@ function act(ctx: SimContext, slot: number, profile: HostileProfile): void {
     case ACTION.windup:
       continueWindup(ctx, slot, profile);
       return;
+    case ACTION.retreat:
+      if (enemies.actionSeconds[slot]! > 0) {
+        moveAwayFromHero(ctx, slot);
+        return;
+      }
+      enemies.behaviorState[slot] = ACTION.idle;
+      break;
     case ACTION.recovery:
     case ACTION.transition:
       if (enemies.actionSeconds[slot]! > 0) return;
@@ -38,12 +51,32 @@ function act(ctx: SimContext, slot: number, profile: HostileProfile): void {
   engage(ctx, slot, profile);
 }
 
+function breakCharge(
+  ctx: SimContext,
+  slot: number,
+  profile: HostileProfile,
+): void {
+  const { enemies } = ctx;
+  if (enemies.behaviorState[slot] !== ACTION.windup) return;
+  if (enemies.lungeWindup[slot] !== 1) return;
+  ctx.cancelTelegraphs(slot, true);
+  enemies.windupSeconds[slot] = 0;
+  enemies.marksPending[slot] = 0;
+  enemies.behaviorState[slot] = ACTION.recovery;
+  enemies.actionSeconds[slot] = activeAttack(
+    ctx,
+    profile,
+    slot,
+  ).recoverySeconds;
+}
+
 function touchHero(
   ctx: SimContext,
   slot: number,
   profile: HostileProfile,
 ): void {
   const { enemies } = ctx;
+  if (enemies.behaviorState[slot] === ACTION.transition) return;
   if (enemies.contactCooldown[slot]! > 0) return;
   if (enemies.guardSeconds[slot]! > 0 || !isTouchingHero(ctx, slot)) return;
   const damage = enemies.damage[slot]! * profile.contactDamageMultiplier;
@@ -62,7 +95,10 @@ export function createHostileBehavior(profile: HostileProfile): EnemyBehavior {
       act(ctx, slot, profile);
       touchHero(ctx, slot, profile);
     },
-    onStunned: cancelLunge,
+    onStunned(ctx, slot) {
+      cancelLunge(ctx, slot);
+      if (profile.stunBreaksCharge) breakCharge(ctx, slot, profile);
+    },
     onTelegraphResolved(ctx, slot, x, z, facingRadians) {
       resolveAttack(ctx, slot, profile, x, z, facingRadians);
     },

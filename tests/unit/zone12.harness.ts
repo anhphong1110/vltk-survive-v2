@@ -14,6 +14,7 @@ import {
   FIXTURE_HERO,
   FIXTURE_STATS,
   registerZone12Content,
+  type SimContent,
 } from "../../src/sim/index.ts";
 
 export const HERO_HP = 1e7;
@@ -23,10 +24,17 @@ export interface ArenaOptions {
   readonly morphology?: "standard" | "boss" | "elite";
   readonly seed?: number;
   readonly affixPool?: readonly AffixId[];
+  readonly register?: (content: SimContent) => SimContent;
 }
 
 export function createArena(options: ArenaOptions = {}) {
-  const { wave = 1, morphology = "standard", seed = 1, affixPool } = options;
+  const {
+    wave = 1,
+    morphology = "standard",
+    seed = 1,
+    affixPool,
+    register = registerZone12Content,
+  } = options;
   const hero = {
     ...FIXTURE_HERO,
     hp: HERO_HP,
@@ -46,7 +54,7 @@ export function createArena(options: ArenaOptions = {}) {
         lifeSteal: 0,
       },
     },
-    registerZone12Content(createFixtureContent()),
+    register(createFixtureContent()),
   );
   const rt = (sim as unknown as { runtime: RuntimeContext }).runtime;
   rt.spawnPlan.spawned =

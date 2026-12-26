@@ -410,8 +410,9 @@ export class RuntimeContext implements SimRuntime {
     strikes.destroyEnemy(this, slot);
   }
 
-  cancelTelegraphs(sourceSlot: number): void {
-    spawns.removeTelegraphsFrom(this, this.enemies.buffer.uid[sourceSlot]!);
+  cancelTelegraphs(sourceSlot: number, keepAffixes = false): void {
+    const uid = this.enemies.buffer.uid[sourceSlot]!;
+    spawns.removeTelegraphsFrom(this, uid, keepAffixes);
   }
 
   private kindIndexOf(kindId: HostileKindId): number {

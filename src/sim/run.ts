@@ -12,7 +12,7 @@ import type { SectId, SkillId } from "../contracts/skills.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
-import { WAVE_TABLES_01_10 } from "../data/waves/w01_10.ts";
+import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
 import {
@@ -69,7 +69,7 @@ export class Run {
   private waveStart!: RunProgress;
 
   constructor(private readonly options: RunOptions) {
-    this.tables = options.waveTables ?? WAVE_TABLES_01_10;
+    this.tables = options.waveTables ?? WAVE_TABLES_01_30;
     this.hero = options.hero ?? startingHero(options.sectId ?? "huyenLoi");
     this.combatRng = seedRngState(options.seed, "combat");
     this.levelRng = createRng(seedRngState(options.seed, "loot"));

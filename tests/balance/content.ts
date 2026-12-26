@@ -1,5 +1,5 @@
 import { isBossWave, type WaveMorphology } from "../../src/contracts/index.ts";
-import { WAVE_TABLES_01_10, type WaveTableSpec } from "../../src/data/index.ts";
+import { WAVE_TABLES_01_30, type WaveTableSpec } from "../../src/data/index.ts";
 import {
   createFixtureContent,
   createHuyenLoiContent,
@@ -36,7 +36,7 @@ export const fixturePack: ContentPack = {
   createGear: powerCurveGear,
 };
 
-const TEN_STAGES = WAVE_TABLES_01_10.map((table) => table.wave);
+const ALL_STAGES = WAVE_TABLES_01_30.map((table) => table.wave);
 
 function plannedRoute(wave: number): WaveMorphology {
   if (isBossWave(wave)) return "boss";
@@ -44,25 +44,25 @@ function plannedRoute(wave: number): WaveMorphology {
 }
 
 function swarmRoute(wave: number): WaveMorphology {
-  const { morphologies } = WAVE_TABLES_01_10[wave - 1]!;
+  const { morphologies } = WAVE_TABLES_01_30[wave - 1]!;
   return morphologies.includes("swarm") ? "swarm" : plannedRoute(wave);
 }
 
 export const huyenLoiPack: ContentPack = {
-  id: "huyen-loi-m1-m10",
+  id: "huyen-loi-m1-m30",
   createContent: createHuyenLoiContent,
   heroes: { huyenLoi: startingHero("huyenLoi") },
   baseStats: RUN_BASE_STATS,
-  smokeWaves: TEN_STAGES,
-  fullWaves: TEN_STAGES,
-  waveTables: WAVE_TABLES_01_10,
+  smokeWaves: ALL_STAGES,
+  fullWaves: ALL_STAGES,
+  waveTables: WAVE_TABLES_01_30,
   morphologyFor: plannedRoute,
   createGear: powerCurveGear,
 };
 
 export const swarmPack: ContentPack = {
   ...huyenLoiPack,
-  id: "huyen-loi-m1-m10-swarm",
+  id: "huyen-loi-m1-m30-swarm",
   morphologyFor: swarmRoute,
 };
 

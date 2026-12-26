@@ -1,8 +1,10 @@
 import { ELEMENTS, type ElementId } from "../../contracts/elements.ts";
+import { BOSS_SPECS } from "../../contracts/enemies.ts";
 import type {
   BossSpec,
   EnemySpec,
   HostileAttackSpec,
+  PartnerEnrageSpec,
 } from "../../data/schema.ts";
 import type { SimContext } from "../definitions.ts";
 import { MAX_HOSTILE_ATTACKS } from "../pools/enemyPool.ts";
@@ -13,6 +15,7 @@ export const ACTION = {
   recovery: 2,
   lunge: 3,
   transition: 4,
+  retreat: 5,
 } as const;
 
 export interface HostilePhase {
@@ -20,15 +23,20 @@ export interface HostilePhase {
   readonly moveSpeedMultiplier: number;
   readonly cooldownMultiplier: number;
   readonly transitionSeconds: number;
+  readonly transitionDamageCapPct: number;
   readonly elementIndex: number;
   readonly approachRange: number;
 }
 
 export interface HostileProfile {
   readonly attacks: readonly HostileAttackSpec[];
-  readonly phases: readonly HostilePhase[];
+  readonly bodies: readonly (readonly HostilePhase[])[];
   readonly preferredDistance: number;
   readonly contactDamageMultiplier: number;
+  readonly partnerEnrage: PartnerEnrageSpec | null;
+  readonly flankRadians: number;
+  readonly retreatSeconds: number;
+  readonly stunBreaksCharge: boolean;
 }
 
 interface PhaseInput {
@@ -37,6 +45,7 @@ interface PhaseInput {
   readonly moveSpeedMultiplier: number;
   readonly cooldownMultiplier: number;
   readonly transitionSeconds: number;
+  readonly transitionDamageCapPct?: number;
 }
 
 function createPhase(
@@ -53,6 +62,7 @@ function createPhase(
     moveSpeedMultiplier: input.moveSpeedMultiplier,
     cooldownMultiplier: input.cooldownMultiplier,
     transitionSeconds: input.transitionSeconds,
+    transitionDamageCapPct: input.transitionDamageCapPct ?? 0,
     elementIndex: ELEMENTS.indexOf(input.element),
     approachRange: Math.min(
       ...attackIndices.map((index) => attacks[index]!.range),
@@ -60,24 +70,14 @@ function createPhase(
   };
 }
 
-function createProfile(
-  attacks: readonly HostileAttackSpec[],
-  phases: readonly PhaseInput[],
-  preferredDistance: number,
-  contactDamageMultiplier: number,
-): HostileProfile {
+function checkAttackCount(attacks: readonly HostileAttackSpec[]): void {
   if (attacks.length > MAX_HOSTILE_ATTACKS) {
     throw new RangeError(`Too many hostile attacks: ${attacks.length}`);
   }
-  return {
-    attacks,
-    phases: phases.map((phase) => createPhase(attacks, phase)),
-    preferredDistance,
-    contactDamageMultiplier,
-  };
 }
 
 export function createEnemyProfile(spec: EnemySpec): HostileProfile {
+  checkAttackCount(spec.attacks);
   const onlyPhase: PhaseInput = {
     element: spec.element,
     attackIds: spec.attacks.map((attack) => attack.id),
@@ -85,21 +85,47 @@ export function createEnemyProfile(spec: EnemySpec): HostileProfile {
     cooldownMultiplier: 1,
     transitionSeconds: 0,
   };
-  return createProfile(
-    spec.attacks,
-    [onlyPhase],
-    spec.preferredDistance,
-    spec.contactDamageMultiplier,
+  return {
+    attacks: spec.attacks,
+    bodies: [[createPhase(spec.attacks, onlyPhase)]],
+    preferredDistance: spec.preferredDistance,
+    contactDamageMultiplier: spec.contactDamageMultiplier,
+    partnerEnrage: null,
+    flankRadians: spec.hitAndRun?.flankRadians ?? 0,
+    retreatSeconds: spec.hitAndRun?.retreatSeconds ?? 0,
+    stunBreaksCharge: spec.stunBreaksCharge ?? false,
+  };
+}
+
+function bodyPhases(spec: BossSpec, body: number): HostilePhase[] {
+  const partnerElement = BOSS_SPECS[spec.id].partnerElement;
+  return spec.phases.map((phase) =>
+    createPhase(spec.attacks, {
+      ...phase,
+      element:
+        body === 1 && partnerElement !== null ? partnerElement : phase.element,
+      attackIds: phase.attackIds.filter((id) => {
+        const attack = spec.attacks.find((entry) => entry.id === id);
+        return attack?.body == null || attack.body === body;
+      }),
+    }),
   );
 }
 
 export function createBossProfile(spec: BossSpec): HostileProfile {
-  return createProfile(
-    spec.attacks,
-    spec.phases,
-    0,
-    spec.contactDamageMultiplier,
-  );
+  checkAttackCount(spec.attacks);
+  return {
+    attacks: spec.attacks,
+    bodies: Array.from({ length: spec.bodyCount }, (_, body) =>
+      bodyPhases(spec, body),
+    ),
+    preferredDistance: 0,
+    contactDamageMultiplier: spec.contactDamageMultiplier,
+    partnerEnrage: spec.partnerEnrage,
+    flankRadians: 0,
+    retreatSeconds: 0,
+    stunBreaksCharge: false,
+  };
 }
 
 export function phaseOf(
@@ -107,7 +133,8 @@ export function phaseOf(
   profile: HostileProfile,
   slot: number,
 ): HostilePhase {
-  return profile.phases[ctx.enemies.bossPhase[slot]!]!;
+  const { bodyIndex, bossPhase } = ctx.enemies;
+  return profile.bodies[bodyIndex[slot]!]![bossPhase[slot]!]!;
 }
 
 export function activeAttack(

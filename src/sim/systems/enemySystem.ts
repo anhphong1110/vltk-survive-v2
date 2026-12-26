@@ -35,6 +35,8 @@ function tickTimers(rt: SimRuntime, slot: number): void {
   countDown(enemies.contactCooldown, slot, dt);
   countDown(enemies.actionSeconds, slot, dt);
   countDown(enemies.guardSeconds, slot, dt);
+  countDown(enemies.markLockSeconds, slot, dt);
+  countDown(enemies.transitionCapSeconds, slot, dt);
   const first = slot * MAX_HOSTILE_ATTACKS;
   for (let index = first; index < first + MAX_HOSTILE_ATTACKS; index += 1) {
     countDown(enemies.cooldownsByAttack, index, dt);
