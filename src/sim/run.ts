@@ -3,7 +3,7 @@ import { createRng, seedRngState, type RngState } from "../contracts/rng.ts";
 import type { LevelUpOffer, RunPhase, WaveResult } from "../contracts/run.ts";
 import type { SimInput, WaveSpec } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
-import { SECT_SPECS, type SectId, type SkillId } from "../contracts/skills.ts";
+import type { SectId, SkillId } from "../contracts/skills.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
@@ -17,7 +17,8 @@ import {
   rollLevelUpOptions,
   variantChoicesFor,
 } from "./run/levelUp.ts";
-import { RUN_BASE_STATS, type LoadoutProvider } from "./run/simulatedGear.ts";
+import { startingHero } from "./run/heroStart.ts";
+import type { LoadoutProvider } from "./run/simulatedGear.ts";
 import { defaultMorphology, runWaveSpec } from "./run/waveSetup.ts";
 import { createSim, type WorldSim } from "./world.ts";
 
@@ -32,18 +33,6 @@ export interface RunOptions {
 }
 
 type ResumePhase = LevelUpOffer["resumePhase"];
-
-export function startingHero(sectId: SectId): HeroState {
-  const [skillId] = SECT_SPECS[sectId].activeSkills;
-  return {
-    sectId,
-    level: 1,
-    xp: 0,
-    hp: RUN_BASE_STATS.maxHp,
-    activeSkills: [{ skillId: skillId!, level: 1, variantId: null }],
-    buffSkills: [],
-  };
-}
 
 export class Run {
   phase: RunPhase = "combat";
@@ -132,7 +121,7 @@ export class Run {
     const morphology =
       this.options.morphologyFor?.(wave) ?? defaultMorphology(table);
     const previousMaxHp = this.loadout?.stats.maxHp;
-    this.loadout = this.options.loadout(wave, this.hero);
+    this.loadout = this.options.loadout(wave);
     const { maxHp } = this.loadout.stats;
     const gainedMaxHp = Math.max(0, maxHp - (previousMaxHp ?? maxHp));
     this.hero = {

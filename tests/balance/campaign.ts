@@ -5,13 +5,16 @@ import {
   type HeroState,
   type PowerProfile,
 } from "../../src/contracts/index.ts";
-import { Run, type SimContent } from "../../src/sim/index.ts";
+import {
+  Run,
+  type LoadoutProvider,
+  type SimContent,
+} from "../../src/sim/index.ts";
 import { createAutopilot } from "./autopilot.ts";
 import { createShopper } from "./shopper.ts";
 import type {
   BalanceOptions,
   CampaignRun,
-  Loadout,
   WaveOutcome,
 } from "./types.ts";
 import { playWave } from "./waveRun.ts";
@@ -22,7 +25,7 @@ export interface CampaignPlan {
   readonly hero: HeroState;
   readonly seed: number;
   readonly profile: PowerProfile;
-  loadoutFor(wave: number, hero: HeroState): Loadout;
+  readonly loadout: LoadoutProvider;
 }
 
 function unreached(wave: number): WaveOutcome {
@@ -48,7 +51,7 @@ export function runCampaign(plan: CampaignPlan): CampaignRun {
     hero,
     waveTables: options.pack.waveTables,
     morphologyFor: (wave) => options.pack.morphologyFor(wave),
-    loadout: (wave, current) => plan.loadoutFor(wave, current),
+    loadout: plan.loadout,
   });
   const waves: WaveOutcome[] = [];
   const lastWave = Math.max(...options.waves);

@@ -53,7 +53,9 @@ export {
   type XpLedger,
 } from "./spawner.ts";
 export { probeSingleTargetDps } from "./dpsProbe.ts";
-export { Run, startingHero, type RunOptions } from "./run.ts";
+export { Run, type RunOptions } from "./run.ts";
+export { RUN_BASE_STATS, startingHero } from "./run/heroStart.ts";
+export { referenceBuild } from "./run/referenceBuild.ts";
 export { createHuyenLoiContent } from "./run/content.ts";
 export {
   applyLevelUp,
@@ -70,8 +72,8 @@ export {
 } from "./run/intermission.ts";
 export {
   createSimulatedGear,
-  RUN_BASE_STATS,
   type LoadoutProvider,
+  type SimulatedGearOptions,
 } from "./run/simulatedGear.ts";
 export {
   createFixtureContent,

@@ -35,6 +35,7 @@ export interface HeroMotion {
   dashZ: number;
   dashCooldownSeconds: number;
   invulnerableSeconds: number;
+  hitGraceSeconds: number;
 }
 
 export interface DamageScratch {

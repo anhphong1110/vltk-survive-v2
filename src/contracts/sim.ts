@@ -37,6 +37,7 @@ export interface WaveSpec {
   readonly targetAlive: number;
   readonly goldBudget: number;
   readonly roster?: readonly HostileKindId[];
+  readonly damageScale?: number;
 }
 
 export interface SimCombatModifiers {

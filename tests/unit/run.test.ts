@@ -1,19 +1,21 @@
 import { describe, expect, test } from "vitest";
-import { totalXpAtLevel } from "../../src/contracts/index.ts";
+import { totalXpAtLevel, type HeroState } from "../../src/contracts/index.ts";
 import {
   createHuyenLoiContent,
   createSimulatedGear,
   cumulativeFloor,
   grantProgressionFloor,
   intermissionHp,
+  probeSingleTargetDps,
   Run,
+  startingHero,
 } from "../../src/sim/index.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 import { playWave } from "../balance/waveRun.ts";
 
 function createRun(seed: number): Run {
   const content = createHuyenLoiContent();
-  const loadout = createSimulatedGear(content, seed);
+  const loadout = createSimulatedGear(content);
   return new Run({ seed, content, loadout });
 }
 
@@ -38,6 +40,23 @@ describe("intermission", () => {
       progress: ahead,
       gold: 0,
     });
+  });
+});
+
+describe("simulated gear", () => {
+  test("keeps the damage gained from levelling up on the same wave", () => {
+    const content = createHuyenLoiContent();
+    const loadout = createSimulatedGear(content)(6);
+    const fresh = startingHero("huyenLoi");
+    const [skill] = fresh.activeSkills;
+    const upgraded: HeroState = {
+      ...fresh,
+      activeSkills: [{ ...skill!, level: 3 }],
+    };
+    const dps = (hero: HeroState) =>
+      probeSingleTargetDps(content, hero, loadout, 1);
+
+    expect(dps(upgraded)).toBeGreaterThan(dps(fresh));
   });
 });
 

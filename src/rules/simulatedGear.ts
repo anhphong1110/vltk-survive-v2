@@ -15,9 +15,6 @@ export interface Loadout {
   readonly modifiers: SimCombatModifiers;
 }
 
-export const SIMULATED_GEAR_HP_HEADROOM = 1.25;
-export const SIMULATED_GEAR_LIFE_STEAL = 0.05;
-
 function ringBonusFor(profile: PowerProfile): RingBonusId | null {
   const open = BOT_PROFILE_SPECS[profile].minOpenRingSlots;
   if (open >= RING_BONUSES.vienMan.minOpen) return "vienMan";
@@ -37,19 +34,16 @@ export function simulatedGearLoadout(
   wave: number,
   profile: PowerProfile,
   baseStats: HeroComputedStats,
-  unitDps: number,
+  referenceDps: number,
 ): Loadout {
   const modifiers = profileModifiers(profile);
   const damageMultiplier =
     dpsSingle(wave, profile) /
-    (unitDps * ringDamageMultiplier(modifiers.ringBonus));
+    (referenceDps * ringDamageMultiplier(modifiers.ringBonus));
   const curveHp = ehpP50(wave) * armorMitigation(baseStats.armor, 0);
-  const maxHp = Math.round(
-    Math.max(baseStats.maxHp, curveHp) * SIMULATED_GEAR_HP_HEADROOM,
-  );
-  const lifeSteal = SIMULATED_GEAR_LIFE_STEAL;
+  const maxHp = Math.round(Math.max(baseStats.maxHp, curveHp));
   return {
-    stats: { ...baseStats, damageMultiplier, maxHp, lifeSteal },
+    stats: { ...baseStats, damageMultiplier, maxHp },
     modifiers,
   };
 }

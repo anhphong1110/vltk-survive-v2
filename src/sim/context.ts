@@ -168,7 +168,8 @@ export class RuntimeContext implements SimRuntime {
       enemyBaseDamage(this.wave) *
       (morphology === "boss"
         ? 1
-        : MORPHOLOGY_SPECS[morphology].damageMultiplier);
+        : MORPHOLOGY_SPECS[morphology].damageMultiplier) *
+      (setup.wave.damageScale ?? 1);
     this.remainingHp = setup.wave.totalHp;
     this.source = {
       skillId: "lienLoi",

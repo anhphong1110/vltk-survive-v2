@@ -2,6 +2,8 @@ import { ELEMENTS } from "../../contracts/elements.ts";
 import type { SimRuntime } from "../state.ts";
 import { mitigatedHeroDamage } from "./strikes.ts";
 
+export const HIT_GRACE_SECONDS = 0.45;
+
 export function damageHeroFrom(
   rt: SimRuntime,
   amount: number,
@@ -11,6 +13,8 @@ export function damageHeroFrom(
 ): boolean {
   const { hero } = rt.snapshot;
   if (rt.status !== "running" || hero.invulnerable) return false;
+  if (rt.heroMotion.hitGraceSeconds > 0) return false;
+  rt.heroMotion.hitGraceSeconds = HIT_GRACE_SECONDS;
   const total = mitigatedHeroDamage(rt, amount, ELEMENTS[elementIndex]!);
   const absorbed = Math.min(hero.shield, total);
   hero.shield -= absorbed;

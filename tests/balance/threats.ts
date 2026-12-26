@@ -1,7 +1,10 @@
 import { TELEGRAPH_KINDS, type WorldSnapshot } from "../../src/contracts/index.ts";
 import { HERO_RADIUS_SU } from "../../src/sim/index.ts";
 
-const PROJECTILE_ALERT_SU = 110;
+const PROJECTILE_ALERT_SU = 170;
+const PROJECTILE_MARGIN_SU = 14;
+const TELEGRAPH_MARGIN_SU = 30;
+const CONE_MARGIN_RADIANS = 0.15;
 const FIELD_MARGIN_SU = 20;
 const UINT32_RANGE = 0x1_0000_0000;
 const TELEGRAPH_SALT = 0x7e1e;
@@ -48,6 +51,31 @@ function addSidestep(
   out.z += acrossZ * side;
 }
 
+function isInsideDirected(
+  dx: number,
+  dz: number,
+  facing: number,
+  shape: "line" | "cone",
+  extentA: number,
+  extentB: number,
+): boolean {
+  const headingX = Math.cos(facing);
+  const headingZ = Math.sin(facing);
+  const along = dx * headingX + dz * headingZ;
+  const lateral = Math.abs(dz * headingX - dx * headingZ);
+  if (shape === "line") {
+    return (
+      along >= -HERO_RADIUS_SU &&
+      along <= extentA + HERO_RADIUS_SU &&
+      lateral <= extentB + HERO_RADIUS_SU + TELEGRAPH_MARGIN_SU
+    );
+  }
+  return (
+    Math.hypot(dx, dz) <= extentA + HERO_RADIUS_SU &&
+    Math.atan2(lateral, along) <= extentB + CONE_MARGIN_RADIANS
+  );
+}
+
 function dodgeTelegraph(
   world: Readonly<WorldSnapshot>,
   slot: number,
@@ -68,12 +96,14 @@ function dodgeTelegraph(
     if (inside) addAway(out, dx * sign, dz * sign);
     return inside;
   }
-  const reach =
-    shape === "line" ? Math.hypot(inner, outer) : inner + HERO_RADIUS_SU;
-  if (distance > reach) return false;
-  if (shape === "circle") addAway(out, dx, dz);
-  else addSidestep(out, dx, dz, facing);
-  return true;
+  if (shape === "circle") {
+    const inside = distance <= inner + HERO_RADIUS_SU + TELEGRAPH_MARGIN_SU;
+    if (inside) addAway(out, dx, dz);
+    return inside;
+  }
+  const inside = isInsideDirected(dx, dz, facing, shape, inner, outer);
+  if (inside) addSidestep(out, dx, dz, facing);
+  return inside;
 }
 
 export function dodgeTelegraphs(
@@ -90,6 +120,23 @@ export function dodgeTelegraphs(
   return threatened;
 }
 
+function isOnCollisionCourse(
+  world: Readonly<WorldSnapshot>,
+  slot: number,
+): boolean {
+  const { projectiles, hero } = world;
+  const dx = hero.x - projectiles.x[slot]!;
+  const dz = hero.z - projectiles.z[slot]!;
+  if (dx * dx + dz * dz > PROJECTILE_ALERT_SU ** 2) return false;
+  const facing = projectiles.facingRadians[slot]!;
+  const headingX = Math.cos(facing);
+  const headingZ = Math.sin(facing);
+  const lateral = Math.abs(dz * headingX - dx * headingZ);
+  const reach =
+    projectiles.radius[slot]! + HERO_RADIUS_SU + PROJECTILE_MARGIN_SU;
+  return dx * headingX + dz * headingZ > 0 && lateral <= reach;
+}
+
 export function avoidProjectiles(
   world: Readonly<WorldSnapshot>,
   awareness: Awareness,
@@ -98,10 +145,10 @@ export function avoidProjectiles(
   const { projectiles, hero } = world;
   for (let slot = 0; slot < projectiles.count; slot += 1) {
     if (projectiles.hostile[slot] !== 1) continue;
+    if (!isOnCollisionCourse(world, slot)) continue;
+    if (!notices(awareness, PROJECTILE_SALT, projectiles.uid[slot]!)) continue;
     const dx = hero.x - projectiles.x[slot]!;
     const dz = hero.z - projectiles.z[slot]!;
-    if (dx * dx + dz * dz > PROJECTILE_ALERT_SU ** 2) continue;
-    if (!notices(awareness, PROJECTILE_SALT, projectiles.uid[slot]!)) continue;
     addSidestep(out, dx, dz, projectiles.facingRadians[slot]!);
   }
 }

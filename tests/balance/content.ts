@@ -1,17 +1,20 @@
-import { isBossWave } from "../../src/contracts/index.ts";
+import { isBossWave, type WaveMorphology } from "../../src/contracts/index.ts";
 import { WAVE_TABLES_01_10, type WaveTableSpec } from "../../src/data/index.ts";
 import {
   createFixtureContent,
   createHuyenLoiContent,
+  createSimulatedGear,
   FIXTURE_HERO,
   FIXTURE_STATS,
   RUN_BASE_STATS,
   startingHero,
 } from "../../src/sim/index.ts";
-import { powerCurveInjector } from "./injectors.ts";
-import type { ContentPack } from "./types.ts";
+import type { ContentPack, GearFactory } from "./types.ts";
 
 const FIXTURE_WAVES = [1, 2, 3];
+
+const powerCurveGear: GearFactory = ({ content, ...options }) =>
+  createSimulatedGear(content, options);
 
 const fixtureTables: readonly WaveTableSpec[] = FIXTURE_WAVES.map((wave) => ({
   wave,
@@ -30,10 +33,20 @@ export const fixturePack: ContentPack = {
   fullWaves: FIXTURE_WAVES,
   waveTables: fixtureTables,
   morphologyFor: () => "standard",
-  injector: powerCurveInjector,
+  createGear: powerCurveGear,
 };
 
 const TEN_STAGES = WAVE_TABLES_01_10.map((table) => table.wave);
+
+function plannedRoute(wave: number): WaveMorphology {
+  if (isBossWave(wave)) return "boss";
+  return wave === 1 ? "swarm" : "standard";
+}
+
+function swarmRoute(wave: number): WaveMorphology {
+  const { morphologies } = WAVE_TABLES_01_10[wave - 1]!;
+  return morphologies.includes("swarm") ? "swarm" : plannedRoute(wave);
+}
 
 export const huyenLoiPack: ContentPack = {
   id: "huyen-loi-m1-m10",
@@ -43,11 +56,14 @@ export const huyenLoiPack: ContentPack = {
   smokeWaves: TEN_STAGES,
   fullWaves: TEN_STAGES,
   waveTables: WAVE_TABLES_01_10,
-  morphologyFor: (wave) => {
-    if (isBossWave(wave)) return "boss";
-    return wave === 1 ? "swarm" : "standard";
-  },
-  injector: powerCurveInjector,
+  morphologyFor: plannedRoute,
+  createGear: powerCurveGear,
+};
+
+export const swarmPack: ContentPack = {
+  ...huyenLoiPack,
+  id: "huyen-loi-m1-m10-swarm",
+  morphologyFor: swarmRoute,
 };
 
 export const activePack: ContentPack = huyenLoiPack;

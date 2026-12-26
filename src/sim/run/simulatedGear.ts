@@ -1,48 +1,57 @@
-import {
-  HERO_BASE_STATS,
-  type HeroComputedStats,
-  type HeroState,
-} from "../../contracts/hero.ts";
+import type { HeroComputedStats, HeroState } from "../../contracts/hero.ts";
 import type { PowerProfile } from "../../contracts/powerCurve.ts";
+import { P50_START_LEVELS_01_10 } from "../../data/waves/w01_10.ts";
 import {
-  profileModifiers,
   simulatedGearLoadout,
   type Loadout,
 } from "../../rules/simulatedGear.ts";
 import { probeSingleTargetDps } from "../dpsProbe.ts";
 import type { SimContent } from "../registries.ts";
+import { RUN_BASE_STATS, startingHero } from "./heroStart.ts";
+import { referenceBuild } from "./referenceBuild.ts";
 
-export const RUN_BASE_STATS: HeroComputedStats = {
-  ...HERO_BASE_STATS,
-  damageMultiplier: 1,
-  attackSpeedMultiplier: 1,
-  critChance: 0.05,
-  critMultiplier: 1.5,
-  armorPen: 0,
-  lifeSteal: 0,
-  pickupRadius: 80,
-};
+const PROBE_SEED = 1;
 
-export type LoadoutProvider = (wave: number, hero: HeroState) => Loadout;
+export type LoadoutProvider = (wave: number) => Loadout;
+
+export interface SimulatedGearOptions {
+  readonly profile?: PowerProfile;
+  readonly baseStats?: HeroComputedStats;
+  readonly hero?: HeroState;
+}
 
 export function createSimulatedGear(
   content: SimContent,
-  seed: number,
-  profile: PowerProfile = "p50",
-  baseStats: HeroComputedStats = RUN_BASE_STATS,
+  options: SimulatedGearOptions = {},
 ): LoadoutProvider {
-  const measured = new Map<string, number>();
+  const {
+    profile = "p50",
+    baseStats = RUN_BASE_STATS,
+    hero = startingHero("huyenLoi"),
+  } = options;
   const unitLoadout: Loadout = {
     stats: { ...baseStats, damageMultiplier: 1 },
-    modifiers: { ...profileModifiers(profile), ringBonus: null },
+    modifiers: { ringBonus: null, tagBonuses: [], weaponElement: null },
   };
-  return (wave, hero) => {
-    const key = JSON.stringify([hero.activeSkills, hero.buffSkills]);
-    let unitDps = measured.get(key);
-    if (unitDps === undefined) {
-      unitDps = probeSingleTargetDps(content, hero, unitLoadout, seed);
-      measured.set(key, unitDps);
+  const measured = new Map<number, number>();
+  const referenceDps = (level: number): number => {
+    let dps = measured.get(level);
+    if (dps === undefined) {
+      const build = referenceBuild(hero, level, (skillId) =>
+        content.skills.has(skillId),
+      );
+      dps = probeSingleTargetDps(content, build, unitLoadout, PROBE_SEED);
+      measured.set(level, dps);
     }
-    return simulatedGearLoadout(wave, profile, baseStats, unitDps);
+    return dps;
+  };
+  return (wave) => {
+    const level = P50_START_LEVELS_01_10[wave - 1] ?? hero.level;
+    return simulatedGearLoadout(
+      wave,
+      profile,
+      baseStats,
+      referenceDps(level),
+    );
   };
 }

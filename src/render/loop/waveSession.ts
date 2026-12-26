@@ -27,7 +27,7 @@ export class WaveSession {
   private visitor: SimEventVisitor | null = null;
 
   constructor(private readonly seed = 1) {
-    this.loadout = createSimulatedGear(this.content, seed);
+    this.loadout = createSimulatedGear(this.content);
     this.restart();
   }
 
