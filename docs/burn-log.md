@@ -93,3 +93,6 @@ T02 merged into develop: bed25ea
 | 2026-12-27 00:52:15 | T21 | code | claude-sonnet-5.6 (high) | 921.43 | Liệt Hỏa Đường (8 skills, 12 variants), projectile/boomerang/dash executors, M5 unlock, Hỏa projectile outline #481D21/#FFE4A3, 10/10 legendaries, 2-sect balance bot |
 | 2026-12-27 00:52:15 | T21 | review | claude-opus-5.6 (high) | 268.94 | Read-only Opus review of T21 (2 Critical: wide-strike falloff & T19 content rename; 5 Major, 5 Minor) |
 | 2026-12-27 00:52:15 | T21 | fix | claude-sonnet-5.6 (high) | 232.02 | Apply Opus fixes (C1 wide-strike falloff, C2 T19 rename, M2 raw DPS ratio, M4/M5 proofs & manual aim, 5 minors) + T20 real-gear merge (1014 pass, 2.8% gap) |
+| 2026-12-27 00:59:06 | T24 | code | claude-sonnet-5.6 (high) | 549.69 | Worker A: 6 forks (M5 B0 +50%), 9 events with locked EV/caps, rest FSM + pendingRest, checkpoint save/resume, PathMap/EventModal/RestModal UI + 9 icons |
+| 2026-12-27 00:59:06 | T24 | review | claude-opus-5.6 (high) | 181.20 | Read-only Opus review of T24 (0 Critical, 1 Major, 13 Minor) |
+| 2026-12-27 00:59:06 | T24 | fix | claude-sonnet-5.6 (high) | 126.96 | Fix eventLevels vs XP floor, camp pendingRest save guard, skill catalog, rounded full-HP check, HP bar/ItemTooltip/pathMap text & full fork/event table tests |
