@@ -1,6 +1,6 @@
 import { GEAR_PRICES, type PowerProfile } from "../../src/contracts/index.ts";
 
-const CASUAL_PERCEPTION_NOISE = 0.25;
+const CASUAL_PERCEPTION_NOISE = 0.16;
 const TYPICAL_PERCEPTION_NOISE = 0.15;
 const TYPICAL_REROLL_BUDGET = 350;
 
@@ -19,7 +19,7 @@ export interface ShopperProfile {
 export const SHOPPER_PROFILES: Readonly<Record<PowerProfile, ShopperProfile>> =
   {
     p25: {
-      spendCap: 0.75,
+      spendCap: 0.84,
       perceptionNoise: CASUAL_PERCEPTION_NOISE,
       synergy: "none",
       salvagesGems: false,

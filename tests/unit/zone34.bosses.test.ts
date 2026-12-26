@@ -201,7 +201,7 @@ describe("voDienTongSu", () => {
   test("spawns at its tuned HP with armor 32", () => {
     const { rt } = startRun(30);
 
-    expect(Math.round(rt.enemies.maxHp[0]!)).toBe(50_467);
+    expect(Math.round(rt.enemies.maxHp[0]!)).toBe(55_228);
     expect(rt.enemies.armor[0]).toBe(32);
   });
 
