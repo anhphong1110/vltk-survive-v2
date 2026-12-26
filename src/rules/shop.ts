@@ -179,7 +179,8 @@ export function sellGear(
 }
 
 function potionPrice(state: RunState, potionId: PotionId): number {
-  const base = potionCost(potionId, state.potions[potionId]);
+  const paid = state.potions[potionId] - state.freeUpgrades.potions[potionId];
+  const base = potionCost(potionId, paid);
   return relicPrice(base, state.relicId, "shopPricePct");
 }
 

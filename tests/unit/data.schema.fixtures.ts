@@ -218,6 +218,7 @@ export const waves = Array.from({ length: TOTAL_WAVES }, (_, index): WaveTableSp
 export const event: EventSpec = {
   id: "tanQuyenCamThuat",
   name: "Biến cố",
+  description: "Một cuốn bí kíp nằm giữa đường.",
   firstWave: 2,
   choices: [
     { id: "nhan", label: "Nhận", costs: [{ kind: "hp", maxHpPct: 0.2 }], gains: [{ kind: "gold", budgetPct: 0.3 }] },

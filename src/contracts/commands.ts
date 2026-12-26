@@ -10,7 +10,12 @@ import type {
   ManualId,
 } from "./gear.ts";
 import type { RngState } from "./rng.ts";
-import type { EventId, RouteBranch, RouteBranchIndex } from "./routes.ts";
+import type {
+  EventId,
+  RestChoice,
+  RouteBranch,
+  RouteBranchIndex,
+} from "./routes.ts";
 import type { LevelUpOption, RunPhase, RunState, WaveResult } from "./run.ts";
 import type { StatLine } from "./stats.ts";
 
@@ -34,6 +39,7 @@ export type RunCommand =
   | { readonly type: "chooseRoute"; readonly branchIndex: RouteBranchIndex }
   | { readonly type: "resolveEvent"; readonly optionIndex: number }
   | { readonly type: "declineEvent" }
+  | { readonly type: "takeRest"; readonly choice: RestChoice }
   | { readonly type: "openShop" }
   | { readonly type: "openForge" }
   | { readonly type: "startNextWave" }
@@ -73,7 +79,10 @@ export type CommandRejection =
   | "zoneLocked"
   | "alreadySold"
   | "legendaryAlreadyEquipped"
-  | "reforgePending";
+  | "reforgePending"
+  | "notEnoughHp"
+  | "fullHp"
+  | "noEligibleReward";
 
 export type GoldReason =
   | "wave"
@@ -116,6 +125,12 @@ export type RunEvent =
       readonly optionIndex: number | null;
     }
   | { readonly type: "heroHealed"; readonly amount: number }
+  | { readonly type: "maxHpRaised"; readonly amount: number }
+  | {
+      readonly type: "potionGranted";
+      readonly potionId: PotionId;
+      readonly count: number;
+    }
   | { readonly type: "gearAcquired"; readonly gear: GearInstance }
   | { readonly type: "gearSold"; readonly instanceId: GearInstanceId }
   | {

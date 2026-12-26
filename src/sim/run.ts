@@ -10,6 +10,7 @@ import type {
   LevelUpOffer,
   PendingReforge,
   RunInventory,
+  RunJourney,
   RunPhase,
   RunState,
   ShopState,
@@ -23,6 +24,9 @@ import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
 import { LAUNCH_PHASES } from "../rules/actions.ts";
+import { nextAfterEvent } from "../rules/events.ts";
+import { boostedMaxHp, emptyJourney, journeyOf } from "../rules/journey.ts";
+import { routeMorphologyFor, routeOfferAfter } from "../rules/routes.ts";
 import { openShop } from "../rules/shop.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
@@ -31,9 +35,9 @@ import {
   toRunState,
   type RunProgress,
 } from "./run/checkpoint.ts";
-import { RunCommands } from "./run/commands.ts";
 import { grantProgressionFloor, intermissionHp } from "./run/intermission.ts";
 import { emptyInventory, inventoryOf } from "./run/inventory.ts";
+import { JourneyCommands } from "./run/journeyCommands.ts";
 import {
   applyLevelUp,
   preferredLevelUp,
@@ -59,7 +63,7 @@ export interface RunOptions {
 
 type ResumePhase = LevelUpOffer["resumePhase"];
 
-export class Run extends RunCommands {
+export class Run extends JourneyCommands {
   phase: RunPhase = "combat";
   wave = 0;
   hero: HeroState;
@@ -74,6 +78,7 @@ export class Run extends RunCommands {
   levelUpOffer: LevelUpOffer | null = null;
   defeatedBy: HostileKindId | null = null;
   inventory: RunInventory = emptyInventory();
+  journey: RunJourney = emptyJourney();
   readonly waveResults: WaveResult[] = [];
   private loadout!: Loadout;
   private rng: RngStreamStates;
@@ -100,6 +105,10 @@ export class Run extends RunCommands {
 
   get waveCount(): number {
     return this.tables.length;
+  }
+
+  get maxHp(): number {
+    return this.loadout.stats.maxHp;
   }
 
   get goldHeld(): number {
@@ -132,28 +141,45 @@ export class Run extends RunCommands {
   }
 
   protected adopt(state: RunState): void {
+    const previousBoons = this.journey.boons;
     this.inventory = inventoryOf(state);
+    this.journey = journeyOf(state);
+    this.hero = state.hero;
+    this.phase = state.phase;
+    this.pendingLevelUps = state.pendingLevelUps;
     this.gold = state.gold;
     this.goldSpent = state.goldSpent;
     this.shop = state.shop;
     this.pendingReforge = state.pendingReforge;
     this.rng = state.rng;
     this.levelRng.restore(state.rng.loot);
-    this.refitHero();
+    this.refitHero(previousBoons !== state.boons);
+  }
+
+  protected continueJourney(): void {
+    if (this.phase === "rest" || this.phase === "shop") {
+      this.offerLevelUp(nextAfterEvent(this.journey));
+    }
+    this.openShopIfNeeded();
   }
 
   private loadoutFor(wave: number): Loadout {
     const { inventory, hero } = this;
-    return this.options.loadout(wave, { inventory, hero });
+    const { manualIds, boons } = this.journey;
+    const loadout = this.options.loadout(wave, { inventory, hero, manualIds });
+    const maxHp = boostedMaxHp(loadout.stats.maxHp, boons);
+    return { ...loadout, stats: { ...loadout.stats, maxHp } };
   }
 
-  private refitHero(): void {
+  private refitHero(gainedBoons: boolean): void {
     const previous = this.loadout.stats.maxHp;
     this.loadout = this.loadoutFor(this.wave);
     const { maxHp } = this.loadout.stats;
     if (maxHp === previous) return;
-    const hp = Math.min(maxHp, (this.hero.hp / previous) * maxHp);
-    this.hero = { ...this.hero, hp };
+    const hp = gainedBoons
+      ? this.hero.hp + Math.max(0, maxHp - previous)
+      : (this.hero.hp / previous) * maxHp;
+    this.hero = { ...this.hero, hp: Math.min(maxHp, hp) };
   }
 
   step(input: Readonly<SimInput>, visit?: (event: SimEvent) => void): void {
@@ -206,6 +232,7 @@ export class Run extends RunCommands {
   }
 
   enterShop(): boolean {
+    this.assertRested();
     if (this.phase !== "forge" || this.pendingReforge !== null) return false;
     this.phase = "shop";
     this.openShopIfNeeded();
@@ -219,6 +246,7 @@ export class Run extends RunCommands {
   }
 
   startNextWave(): void {
+    this.assertRested();
     if (!this.canStartNextWave) {
       const reason = this.pendingReforge ? "a pending reforge" : this.phase;
       throw new Error(`Cannot start a wave during ${reason}`);
@@ -226,10 +254,18 @@ export class Run extends RunCommands {
     this.startWave(this.wave + 1);
   }
 
+  private assertRested(): void {
+    if (this.journey.pendingRest) {
+      throw new Error("The pending rest must be taken first");
+    }
+  }
+
   private startWave(wave: number): void {
     const table = this.tables[wave - 1]!;
     const morphology =
-      this.options.morphologyFor?.(wave) ?? defaultMorphology(table);
+      this.options.morphologyFor?.(wave) ??
+      routeMorphologyFor(this.journey.routeChoices, wave) ??
+      defaultMorphology(table);
     const previousMaxHp = this.loadout?.stats.maxHp;
     this.loadout = this.loadoutFor(wave);
     const { maxHp } = this.loadout.stats;
@@ -251,7 +287,7 @@ export class Run extends RunCommands {
         legendaryEffectIds: [],
         setBonusIds: [],
         ...this.loadout.gear,
-        manualIds: [],
+        manualIds: this.journey.manualIds,
         relicId: null,
         combatRng: this.combatRng,
       },
@@ -281,6 +317,7 @@ export class Run extends RunCommands {
       waveResults: [...this.waveResults],
       rng: { ...this.rng, loot: this.levelRng.snapshot() },
       inventory: this.inventory,
+      journey: this.journey,
     };
   }
 
@@ -296,6 +333,7 @@ export class Run extends RunCommands {
     this.combatRng = state.rng.combat;
     this.levelRng.restore(state.rng.loot);
     this.inventory = inventoryOf(state);
+    this.journey = journeyOf(state);
     this.loadout = this.loadoutFor(state.wave);
     this.startWave(state.wave);
     this.shop = state.shop;
@@ -376,8 +414,13 @@ export class Run extends RunCommands {
       this.phase = "victory";
       return;
     }
-    this.phase = "shop";
-    this.offerLevelUp("shop");
+    this.journey = {
+      ...this.journey,
+      routeOffer: routeOfferAfter(this.wave),
+    };
+    const next = this.journey.routeOffer === null ? "shop" : "pathMap";
+    this.phase = next;
+    this.offerLevelUp(next);
     this.openShopIfNeeded();
   }
 }

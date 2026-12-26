@@ -29,6 +29,8 @@ import {
   nullable,
   object,
   oneOf,
+  optional,
+  positive,
   positiveUpTo,
   refine,
   reportDuplicates,
@@ -39,17 +41,30 @@ import {
 } from "./rules.ts";
 
 export type EventCost =
-  | { readonly kind: "gold"; readonly budgetPct: number }
+  | {
+      readonly kind: "gold";
+      readonly budgetPct: number;
+      readonly goldCap?: number;
+    }
   | { readonly kind: "hp"; readonly maxHpPct: number };
 
 export type RewardOutcome =
   | { readonly kind: "gold"; readonly budgetPct: number }
-  | { readonly kind: "heal"; readonly maxHpPct: number }
+  | {
+      readonly kind: "heal";
+      readonly maxHpPct: number;
+      readonly fullHpMaxHpBonus?: number;
+    }
   | { readonly kind: "levelUp"; readonly count: number }
   | {
       readonly kind: "gear";
       readonly rarity: GearRarity;
       readonly slot: GearSlot | null;
+    }
+  | {
+      readonly kind: "zoneTieredWeapon";
+      readonly earlyRarity: GearRarity;
+      readonly lateRarity: GearRarity;
     }
   | { readonly kind: "gem"; readonly tier: GemTier; readonly count: number }
   | {
@@ -70,6 +85,7 @@ export interface EventChoiceSpec {
 export interface EventSpec {
   readonly id: EventId;
   readonly name: string;
+  readonly description: string;
   readonly firstWave: number;
   readonly choices: readonly EventChoiceSpec[];
 }
@@ -89,15 +105,16 @@ const MAX_EVENT_CHOICES = 4;
 const BRANCHES_PER_FORK = 2;
 
 const costRule = byKind<EventCost>({
-  gold: { budgetPct: positiveUpTo(1.5) },
+  gold: { budgetPct: positiveUpTo(1.5), goldCap: optional(positive) },
   hp: { maxHpPct: positiveUpTo(0.6) },
 });
 
 export const rewardOutcomeRule = byKind<RewardOutcome>({
   gold: { budgetPct: positiveUpTo(1.5) },
-  heal: { maxHpPct: fraction },
+  heal: { maxHpPct: fraction, fullHpMaxHpBonus: optional(positive) },
   levelUp: { count: integerBetween(1, 2) },
   gear: { rarity: rarityRule, slot: nullable(slotRule) },
+  zoneTieredWeapon: { earlyRarity: rarityRule, lateRarity: rarityRule },
   gem: { tier: gemTierRule, count: integerBetween(1, 2) },
   potion: { potionId: potionRule, count: integerBetween(1, 2) },
   randomManual: {},
@@ -167,6 +184,7 @@ export const eventSpecRule = refine(
   object<EventSpec>({
     id: eventRule,
     name: text,
+    description: text,
     firstWave: waveRule,
     choices: arrayOf(choiceRule),
   }),

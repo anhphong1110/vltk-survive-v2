@@ -1,3 +1,4 @@
+import type { ManualId } from "../../contracts/gear.ts";
 import type { HeroComputedStats, HeroState } from "../../contracts/hero.ts";
 import type { PowerProfile } from "../../contracts/powerCurve.ts";
 import type { RunInventory } from "../../contracts/run.ts";
@@ -26,6 +27,7 @@ const LATE_GEAR_DAMAGE_BONUS: Readonly<Record<PowerProfile, number>> = {
 export interface LoadoutContext {
   readonly inventory: RunInventory;
   readonly hero: HeroState;
+  readonly manualIds?: readonly ManualId[];
 }
 
 export type LoadoutProvider = (

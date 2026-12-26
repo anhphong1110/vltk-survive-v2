@@ -63,6 +63,10 @@ function playUntil(app: App, done: () => boolean): void {
     if (session.phase === "levelUp") {
       model.dispatch({ type: "chooseLevelUp", index: 0 });
     } else if (session.phase === "intermission") {
+      if (!session.run.canStartNextWave) {
+        session.run.autoResolveJourney();
+        model.syncRun();
+      }
       model.dispatch({ type: "nextWave" });
     } else if (model.simulating) {
       session.step(autopilot(session.sim.snapshot), () => {});

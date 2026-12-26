@@ -81,7 +81,7 @@ interface GearPool {
   readonly templates: readonly GearTemplateSpec[];
 }
 
-function pickWeighted<T>(
+export function pickWeighted<T>(
   rng: Rng,
   items: readonly T[],
   weightOf: (item: T) => number,
@@ -95,7 +95,7 @@ function pickWeighted<T>(
   return items[items.length - 1]!;
 }
 
-function pickUniform<T>(rng: Rng, items: readonly T[]): T {
+export function pickUniform<T>(rng: Rng, items: readonly T[]): T {
   return items[rng.nextInt(0, items.length)]!;
 }
 

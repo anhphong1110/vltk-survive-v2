@@ -134,6 +134,13 @@ const run: RunState = {
     { afterWave: 2, branch: { morphology: "swarm", nodeTypes: ["gem"] } },
   ],
   eventOffer: { eventId: "suoiLinhDuoc", optionCount: 2 },
+  pendingRest: true,
+  seenEvents: ["suoiLinhDuoc"],
+  boons: { maxHp: 30, maxHpPct: 0.05 },
+  freeUpgrades: {
+    potions: { lucDan: 0, tocDan: 0, tamDan: 0, huyetDan: 1, thietDan: 0 },
+    enhance: { weapon: 1, robe: 0, hat: 0, boots: 0, charm: 0 },
+  },
   shop: {
     offers: [
       { kind: "gear", gear: sword, price: 480, sold: false },
