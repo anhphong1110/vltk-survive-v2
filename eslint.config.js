@@ -8,6 +8,12 @@ export default defineConfig(
   {
     files: ["**/*.{ts,tsx}"],
     extends: [tseslint.configs.recommended],
+    rules: {
+      "@typescript-eslint/triple-slash-reference": [
+        "error",
+        { lib: "never", path: "never", types: "never" },
+      ],
+    },
   },
   {
     files: ["**/*.cjs"],

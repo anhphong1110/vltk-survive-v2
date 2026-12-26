@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "check:bundle": "node scripts/check-bundle-size.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.core.json",
     "lint": "eslint . --max-warnings 0",
     "depcruise": "depcruise src --config .dependency-cruiser.cjs",
@@ -16,7 +17,7 @@
     "test:unit": "vitest run tests/unit",
     "test:perf": "vitest run tests/perf",
     "test:balance": "vitest run tests/balance --passWithNoTests",
-    "verify": "npm run typecheck && npm run lint && npm run depcruise && npm run test && npm run build"
+    "verify": "npm run typecheck && npm run lint && npm run depcruise && npm run test && npm run build && npm run check:bundle"
   },
   "dependencies": {
     "preact": "^11.3.0",
