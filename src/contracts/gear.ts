@@ -1,6 +1,7 @@
 import type { ElementId } from "./elements.ts";
 import type { SkillTag } from "./skills.ts";
 import type { StatLine } from "./stats.ts";
+import type { ZoneId } from "./waves.ts";
 
 export const GEAR_SLOTS = ["weapon", "robe", "hat", "boots", "charm"] as const;
 export type GearSlot = (typeof GEAR_SLOTS)[number];
@@ -57,7 +58,30 @@ export const RARITY_SPECS: Readonly<Record<GearRarity, RaritySpec>> = {
   },
 };
 
+export const RARE_SOCKETS_BY_ZONE: Readonly<Record<ZoneId, number>> = {
+  1: 1,
+  2: 1,
+  3: 2,
+  4: 2,
+};
+
+export const SHIELD_BREAK_STUN_CAP_SECONDS = 0.8;
+
 export const LEGENDARY_MIN_WAVE = 10;
+
+export const CAN_LONG_VAN_LIMITS = {
+  extraHits: 2,
+  damagePct: 0.3,
+  cooldownSeconds: 2.5,
+  maxTriggersPerCast: 1,
+} as const;
+export const UNG_CUOI_GIO_COOLDOWN_SECONDS = 5;
+export const DOAN_HON_DAO_TRIGGER_TAGS: readonly SkillTag[] = [
+  "projectile",
+  "boomerang",
+  "strike",
+  "nova",
+];
 
 export const GEM_TIERS = [1, 2, 3] as const;
 export type GemTier = (typeof GEM_TIERS)[number];

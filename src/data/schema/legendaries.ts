@@ -1,6 +1,9 @@
 import {
+  CAN_LONG_VAN_LIMITS,
+  DOAN_HON_DAO_TRIGGER_TAGS,
   LEGENDARY_EFFECTS,
   LEGENDARY_EFFECT_SLOTS,
+  UNG_CUOI_GIO_COOLDOWN_SECONDS,
   type GearSlot,
   type LegendaryEffectId,
   type SkillTag,
@@ -228,10 +231,60 @@ function inspectDamageOverTime(
   }
 }
 
+function sameTags(
+  actual: readonly SkillTag[],
+  expected: readonly SkillTag[],
+): boolean {
+  return (
+    actual.length === expected.length &&
+    expected.every((tag) => actual.includes(tag))
+  );
+}
+
+function inspectLockedValues(
+  effect: LegendaryEffectSpec,
+  path: string,
+  report: Report,
+): void {
+  const lock = (field: string, actual: number, expected: number) => {
+    if (actual !== expected) {
+      report(
+        childPath(path, field),
+        "contractMismatch",
+        `${effect.id} requires ${expected}`,
+      );
+    }
+  };
+  if (effect.id === "canLongVan") {
+    const { extraHits, damagePct, cooldownSeconds } = CAN_LONG_VAN_LIMITS;
+    lock("params.extraHits", effect.params.extraHits, extraHits);
+    lock("params.damagePct", effect.params.damagePct, damagePct);
+    lock("cooldownSeconds", effect.cooldownSeconds, cooldownSeconds);
+  }
+  if (effect.id === "ungCuoiGio") {
+    lock(
+      "cooldownSeconds",
+      effect.cooldownSeconds,
+      UNG_CUOI_GIO_COOLDOWN_SECONDS,
+    );
+  }
+  if (
+    effect.id === "doanHonDao" &&
+    !sameTags(effect.triggerTags, DOAN_HON_DAO_TRIGGER_TAGS)
+  ) {
+    report(
+      childPath(path, "triggerTags"),
+      "contractMismatch",
+      `doanHonDao must trigger on ${DOAN_HON_DAO_TRIGGER_TAGS.join(", ")}`,
+    );
+  }
+}
+
 export const legendaryEffectRule = refine(
   effectWithParamsRule,
   inspectSlot,
   inspectDamageOverTime,
+  inspectLockedValues,
 );
 
 export const validateLegendaryEffectSpec = toValidator(legendaryEffectRule);

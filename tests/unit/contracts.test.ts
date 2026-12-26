@@ -351,10 +351,10 @@ describe("content structure", () => {
     expect(sum(specs.map((spec) => spec.lastZoneDropRate))).toBeCloseTo(1, 10);
   });
 
-  test("enhancement reaches +33% at +5 and +46% at +8", () => {
+  test("enhancement reaches +36% at +5 and +52% at +8", () => {
     const bonuses = ENHANCE_STEPS.map((step) => step.bonusPct);
-    expect(sum(bonuses.slice(0, 5))).toBeCloseTo(0.33, 10);
-    expect(sum(bonuses)).toBeCloseTo(0.46, 10);
+    expect(sum(bonuses.slice(0, 5))).toBeCloseTo(0.36, 10);
+    expect(sum(bonuses)).toBeCloseTo(0.52, 10);
   });
 
   test("potion caps open up by zone until the hard cap", () => {

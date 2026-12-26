@@ -3,6 +3,7 @@ import {
   ENHANCE_STEPS,
   GEAR_SLOTS,
   goldBudget,
+  MAX_ENHANCE_RESONANCE,
   potionPurchaseCap,
   POTIONS,
   STAT_SHOP_CAPS,
@@ -20,7 +21,6 @@ import {
   demandRatio,
   elementChangeCost,
   enhanceBonusPct,
-  enhanceResonance,
   enhanceTotalCost,
   gearSellValue,
   gearUpgradeNetCost,
@@ -39,8 +39,12 @@ import {
   quoteReroll,
   reforgeCost,
   rerollCost,
+  shieldBreakStunSeconds,
   sinkDemand,
+  slotResonance,
+  socketCount,
   usableGold,
+  weaponTagResonance,
 } from "../../src/rules/economy.ts";
 
 const RICH = 100_000;
@@ -120,34 +124,72 @@ describe("sink 1: gear and rerolls", () => {
 });
 
 describe("sink 2: slot enhancement", () => {
-  test("bonus and cost accumulate to +46% for 4,390g", () => {
+  test("bonus and cost accumulate to +52% for 2,850g", () => {
+    expect(ENHANCE_STEPS.map((step) => step.cost)).toEqual([
+      60, 110, 180, 260, 360, 480, 620, 780,
+    ]);
     expect(LEVELS.map((level) => Math.round(enhanceBonusPct(level) * 100)))
-      .toEqual([0, 10, 18, 24, 29, 33, 37, 41, 46]);
-    expect(enhanceTotalCost(5)).toBe(1490);
-    expect(enhanceTotalCost(8)).toBe(4390);
+      .toEqual([0, 10, 18, 25, 31, 36, 41, 46, 52]);
+    expect(enhanceTotalCost(5)).toBe(970);
+    expect(enhanceTotalCost(8)).toBe(2850);
   });
 
   test("each percent costs more than the one before", () => {
     const rates = ENHANCE_STEPS.map((step) => step.cost / step.bonusPct);
-    for (let index = 1; index < 7; index += 1) {
+    for (let index = 1; index < rates.length; index += 1) {
       expect(rates[index]).toBeGreaterThan(rates[index - 1]!);
     }
   });
 
   test("+6 needs zone 3 and +8 is the cap", () => {
-    expect(quoteEnhance(4, 1, RICH)).toEqual(ok(600));
+    expect(quoteEnhance(4, 1, RICH)).toEqual(ok(360));
     expect(quoteEnhance(5, 2, RICH)).toEqual(rejected("zoneLocked"));
-    expect(quoteEnhance(5, 3, RICH)).toEqual(ok(750));
-    expect(quoteEnhance(7, 4, 1199)).toEqual(rejected("notEnoughGold"));
+    expect(quoteEnhance(5, 3, RICH)).toEqual(ok(480));
+    expect(quoteEnhance(7, 4, 779)).toEqual(rejected("notEnoughGold"));
     expect(quoteEnhance(8, 4, RICH)).toEqual(rejected("capReached"));
   });
 
-  test.each(GEAR_SLOTS)("%s at +8 adds one 10%% tag resonance", (slot) => {
-    expect(enhanceResonance({ ...NO_ENHANCE, [slot]: 7 }, "chain")).toBeNull();
-    expect(enhanceResonance({ ...NO_ENHANCE, [slot]: 8 }, "chain")).toEqual({
-      tag: "chain",
-      effectPct: 0.1,
+  test.each(GEAR_SLOTS)("%s only resonates at +8", (slot) => {
+    expect(slotResonance({ ...NO_ENHANCE, [slot]: 7 }, slot)).toBeNull();
+    expect(slotResonance({ ...NO_ENHANCE, [slot]: 8 }, slot)).toEqual(
+      MAX_ENHANCE_RESONANCE[slot],
+    );
+  });
+
+  test("each slot resonates with its own bonus", () => {
+    expect(MAX_ENHANCE_RESONANCE).toEqual({
+      weapon: { mainTagDamagePct: 0.15 },
+      robe: { maxHpPct: 0.15, shieldPct: 0.15 },
+      hat: { critChance: 0.06, critDamagePct: 0.15 },
+      boots: { dashCooldownPct: -0.15, attackSpeedPct: 0.1 },
+      charm: { buffCooldownPct: -0.12, radiusPct: 0.1 },
     });
+  });
+
+  test("only the weapon boosts the slot-1 tag", () => {
+    expect(weaponTagResonance({ ...NO_ENHANCE, robe: 8 }, "chain")).toBeNull();
+    expect(weaponTagResonance({ ...NO_ENHANCE, weapon: 8 }, "chain")).toEqual({
+      tag: "chain",
+      effectPct: 0.15,
+    });
+  });
+});
+
+describe("gear limits", () => {
+  test("rare sockets follow the zone", () => {
+    expect(ZONES.map((zone) => socketCount("rare", zone))).toEqual([
+      1, 1, 2, 2,
+    ]);
+    expect(socketCount("common", 4)).toBe(0);
+    expect(socketCount("uncommon", 4)).toBe(1);
+    expect(socketCount("legendary", 1)).toBe(2);
+  });
+
+  test("shield break stuns take the longest and cap at 0.8s", () => {
+    expect(shieldBreakStunSeconds([])).toBe(0);
+    expect(shieldBreakStunSeconds([0.6])).toBe(0.6);
+    expect(shieldBreakStunSeconds([0.6, 0.8])).toBe(0.8);
+    expect(shieldBreakStunSeconds([0.8, 1.4])).toBe(0.8);
   });
 });
 
@@ -181,6 +223,17 @@ describe("sink 4: forge", () => {
     );
   });
 
+  test("forge operations stop at their per-item limits", () => {
+    expect(quoteElementChange(gear(), "hoa", 2, RICH)).toEqual(ok(280));
+    expect(quoteElementChange(gear(), "hoa", 3, RICH)).toEqual(
+      rejected("capReached"),
+    );
+    expect(quoteReforge(gear(), 4, false, RICH)).toEqual(ok(260));
+    expect(quoteReforge(gear(), 5, false, RICH)).toEqual(
+      rejected("capReached"),
+    );
+  });
+
   test("reforging climbs by 40g and needs a reforge line", () => {
     expect([0, 1, 2].map(reforgeCost)).toEqual([100, 140, 180]);
     expect(quoteReforge(gear(), 1, false, RICH)).toEqual(ok(140));
@@ -196,8 +249,9 @@ describe("sink 4: forge", () => {
 describe("sink 5: stat shop", () => {
   test("each purchase costs 30% more", () => {
     expect([0, 1, 2, 3, 4, 5].map((n) => potionCost("lucDan", n))).toEqual([
-      100, 130, 169, 220, 286, 371,
+      120, 156, 203, 264, 343, 446,
     ]);
+    expect([0, 1].map((n) => potionCost("tocDan", n))).toEqual([120, 156]);
     expect(potionCost("tamDan", 1)).toBe(143);
   });
 
@@ -232,10 +286,10 @@ describe("demand against usable gold", () => {
   test("each sink matches the GDD spend estimate", () => {
     expect(sinkDemand()).toEqual({
       gear: 2890,
-      enhance: 4880,
+      enhance: 4170,
       gems: 1700,
       forge: 1000,
-      potions: 1788,
+      potions: 2036,
     });
   });
 
