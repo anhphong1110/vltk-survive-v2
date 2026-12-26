@@ -131,7 +131,7 @@ const affixParams: EliteAffixParams = {
 };
 
 const legendaryParams: LegendaryEffectParams = {
-  canLongVan: { extraHits: 2, damagePct: 0.5 },
+  canLongVan: { extraHits: 2, damagePct: 0.3 },
   doanHonDao: { charges: 1, armorPenBonus: 0.3, bleedSeconds: 3, bleedTickSeconds: 0.5, bleedDamagePct: 0.6 },
   giapVayDong: { hpLossPct: 0.3, windowSeconds: 1, novaRadius: 120, novaDamagePct: 2, buffCooldownRefundPct: 0.3 },
   huyetTamY: { lifeStealPct: 0.05, shieldMaxHpPct: 0.2, shieldSeconds: 5 },
@@ -283,8 +283,8 @@ export const catalog: ContentCatalog = {
         name: id,
         slot: LEGENDARY_EFFECT_SLOTS[id],
         trigger: "skillHit",
-        triggerTags: ["element"],
-        cooldownSeconds: 1,
+        triggerTags: id === "doanHonDao" ? ["element", "nova"] : ["element"],
+        cooldownSeconds: id === "canLongVan" ? 2.5 : id === "ungCuoiGio" ? 5 : 1,
         mechanic: id,
         params: legendaryParams[id],
       }) as LegendaryEffectSpec,

@@ -1,5 +1,5 @@
-# VLTK-Survive v2 — Đặc Tả Nội Dung v2.0 (T11)
-> Nguồn: `docs/GDD-source-of-truth.md` v1.2 (thắng khi mâu thuẫn). ID lấy nguyên văn từ `src/contracts/*`.
+# VLTK-Survive v2 — Đặc Tả Nội Dung v2.1 (T11, T14b)
+> Nguồn: `docs/GDD-source-of-truth.md` v1.3 (thắng khi mâu thuẫn). ID lấy nguyên văn từ `src/contracts/*`.
 > Kiểu và validator: `src/data/schema.ts`. Người dùng: T12, T13, T14, T17, T21, T22, T23, T24, T25.
 
 ## 0. Cách đọc
@@ -72,28 +72,28 @@ Ghi chú: `lienLoi-b` nảy qua lại; khi chỉ còn một mục tiêu thì n�
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hoaTienLienChau-a` | Xuyên Vân Tiễn | `projectile` `multi-hit` `pierce` `aoe` `element` | ×1 | 16.4 / 19.2 / 22 | 3 đạn cách 0.06s, tỏa 0.3 rad, 680 su/s, r10, xa 520 su, xuyên 3 | — | 52 → 69 |
 | `hoaTienLienChau-b` | Ngũ Tiễn Tụ Hỏa | `projectile` `multi-hit` `single` `element` | ×0.95 | 15.6 / 18.2 / 20.9 | 5 đạn cách 0.06s, tỏa 0.04 rad, 680 su/s, r8, xa 460 su, xuyên 0 | — | 82 → 110 |
-| `phiDaoHoiToan-a` | Tam Yến Hồi Sào | `boomerang` `pierce` `aoe` `element` | ×0.65 | 29.9 / 35.1 / 40.3 | 3 đao, tỏa 0.7 rad, 460 su/s, r20, xa 300 su, xuyên 7/lượt | — | 27 → 37 |
-| `phiDaoHoiToan-b` | Huyền Đao Trụ Hỏa | `boomerang` `pierce` `multi-hit` `single` `element` | ×0.6 | 27.6 / 32.4 / 37.2 | 1 đao, tỏa 0 rad, 460 su/s, r26, xa 300 su, xuyên 7/lượt, treo ở đỉnh 4 đòn mỗi 0.15s | — | 75 → 101 |
+| `phiDaoHoiToan-a` | Tam Yến Hồi Sào | `boomerang` `pierce` `aoe` `element` | ×0.75 | 34.5 / 40.5 / 46.5 | 3 đao, tỏa 0.7 rad, 460 su/s, r20, xa 300 su, xuyên 7/lượt | — | 31 → 42 |
+| `phiDaoHoiToan-b` | Huyền Đao Trụ Hỏa | `boomerang` `pierce` `multi-hit` `single` `element` | ×0.6 | 27.6 / 32.4 / 37.2 | 1 đao, tỏa 0 rad, 460 su/s, r26, xa 300 su, xuyên 7/lượt, treo ở đỉnh 3 đòn mỗi 0.15s | — | 63 → 85 |
 | `viemBocTram-a` | Bộc Liệt Trảm | `strike` `multi-hit` `aoe` `element` | ×1 | 49.5 / 58 / 66.5 | 2 đòn r70, cách 0.18s, cùng 1 mục tiêu | nổ r90 @100% khi hạ mục tiêu | 62 → 83 |
 | `viemBocTram-b` | Tuyệt Mệnh Trảm | `strike` `multi-hit` `single` `element` | ×1.3 | 64.4 / 75.4 / 86.5 | 2 đòn r50, cách 0.18s, cùng 1 mục tiêu | mục tiêu ≤ 35% HP nhận ×1.35 | 80 → 108 |
 | `hoaVuManThien-a` | Liêu Nguyên Hỏa Vũ | `zone` `aoe` `element` | ×0.95 | 14.1 / 16.5 / 19 | vùng r140, 3s, tick 0.25s | lửa đất r140, 2s, tick 0.5s @60% | 37 → 50 |
 | `hoaVuManThien-b` | Tụ Hỏa Vũ | `zone` `single` `multi-hit` `element` | ×1.65 | 24.4 / 28.7 / 33 | vùng r58, 2.5s, tick 0.25s | — | 44 → 60 |
 | `xichViemXung-a` | Hỏa Lộ | `dash` `pierce` `aoe` `zone` `element` | ×1 | 99 / 116 / 133 | xung 260 su, nửa rộng 34 su, 1 lượt, vệt lửa 2.5s tick 0.5s @14% | — | 56 → 75 |
 | `xichViemXung-b` | Song Xung Phá | `dash` `pierce` `multi-hit` `single` `element` | ×0.8 | 79.2 / 92.8 / 106.4 | xung 220 su, nửa rộng 26 su, 2 lượt cách 0.3s | — | 53 → 71 |
-| `phuongHoangNietBan-a` | Phượng Vũ Cửu Thiên | `strike` `aoe` `element` | ×1 | 440 / 515 / 590 | 1 đòn r130 | lửa đất r110, 2s, tick 0.5s @8% | 73 → 97 |
-| `phuongHoangNietBan-b` | Niết Bàn Trùng Sinh | `strike` `single` `element` | ×1.35 | 594 / 695.3 / 796.5 | 1 đòn r58 | mục tiêu ≤ 30% HP nhận ×1.4; hồi 4% Max HP khi kết liễu (≤ 1/lần) | 74 → 100 |
+| `phuongHoangNietBan-a` | Phượng Vũ Cửu Thiên | `strike` `aoe` `element` | ×1 | 440 / 515 / 590 | 1 đòn r130 | lửa đất r110, 2s, tick 0.5s @8% | Lv6 ≈ 81 |
+| `phuongHoangNietBan-b` | Niết Bàn Trùng Sinh | `strike` `single` `element` | ×1.35 | 594 / 695.3 / 796.5 | 1 đòn r58 | mục tiêu ≤ 30% HP nhận ×1.4; hồi 4% Max HP khi kết liễu (≤ 1/lần) | Lv6 ≈ 105 |
 
 **2 Buff** (không có biến thể Lv4):
 
 | ID | Tên | Vai trò | Tag | CD / kéo dài | Lv1 | Mỗi cấp | Lv6 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `phanThanQuyet` | Phần Thân Quyết | `defense` | `nova` `aoe` `element` | 14s / 5s | +8% `moveSpeedPct`, +18% `damageReductionPct`, hào quang r80 tick 0.5s 7, khiên 12% Max HP | +1% `moveSpeedPct`, +2% `damageReductionPct`, +2.8/tick | +13% `moveSpeedPct`, +28% `damageReductionPct`, hào quang r80 tick 0.5s 21, khiên 12% Max HP |
-| `nhienHuyetCong` | Nhiên Huyết Công | `offense` | `element` | 16s / 6s | +25% `damagePct`, trả 6% HP hiện tại | +5% `damagePct` | +50% `damagePct`, trả 6% HP hiện tại |
+| `phanThanQuyet` | Phần Thân Quyết | `defense` | `nova` `aoe` `element` | 14s / 5s | +8% `moveSpeedPct`, +18% `damageReductionPct`, hào quang r80 tick 0.5s 7, khiên 15% Max HP | +1% `moveSpeedPct`, +2% `damageReductionPct`, +2.8/tick | +13% `moveSpeedPct`, +28% `damageReductionPct`, hào quang r80 tick 0.5s 21, khiên 15% Max HP |
+| `nhienHuyetCong` | Nhiên Huyết Công | `offense` | `element` | 16s / 6s | +25% `damagePct`, trả 4% HP hiện tại | +5% `damagePct` | +50% `damagePct`, trả 4% HP hiện tại |
 
 Ghi chú: "lửa đất" và vệt lửa là `field` của sim. `xichViemXung` là **phân thân lửa** xung theo hướng mục tiêu, hero không đổi vị trí, vì `SimContext.hero` chỉ đọc. `phiDaoHoiToan` đánh mỗi mục tiêu tối đa 1 lần lượt đi và 1 lần lượt về. `nhienHuyetCong` không thể hạ hero dưới 1 HP.
 
 ### 1.3. So sánh hai phái
-Cột DPS ở hai bảng trên là DPS thô lên **một** mục tiêu khi trúng đủ đòn (tham chiếu), chưa tính đồ, giáp, chí mạng, kết liễu. Bốn chiêu mạnh nhất ở Lv6: Huyền Lôi **381**, Liệt Hỏa **419** (lệch 9.9%). Liệt Hỏa hơn về đơn mục tiêu để bù khống chế và tầm phủ của Huyền Lôi.
+Cột DPS ở hai bảng trên là DPS thô lên **một** mục tiêu khi trúng đủ đòn (tham chiếu), chưa tính đồ, giáp, chí mạng, kết liễu. Bốn chiêu mạnh nhất ở Lv6: Huyền Lôi **381**, Liệt Hỏa **≈ 407** (lệch ≈ 6.8%). Liệt Hỏa hơn về đơn mục tiêu để bù khống chế và tầm phủ của Huyền Lôi. Với `phuongHoangNietBan`, T21 chỉnh hệ số để đạt DPS Lv6 đã khóa (`-a` ≈ 81, `-b` ≈ 105); các cột sát thương của hai biến thể này được cập nhật theo hệ số đó.
 
 ## 2. Quái thường (T13, T23)
 HP không ghi cứng: sim chia `WaveHP` theo `hpWeight`, nên đổi trọng số không làm lệch tổng HP màn. Cột "Chạm" là hệ số sát thương va chạm. Đòn của quái xuất hiện ở M1–5 báo tối thiểu **0.75s** (`MIN_EARLY_TELEGRAPH_SECONDS`), validator chặn mọi vi phạm.
@@ -133,7 +133,7 @@ HP không ghi cứng: sim chia `WaveHP` theo `hpWeight`, nên đổi trọng s�
 | `enemy:tuyetLang` | `voMoi` Vồ Mồi | 110 / 2.6s / 0.4s | `line 120 × ±18` **0.55s**, `self` | ×1 | lao 120 su @560 su/s |
 | `enemy:thuongBang` | `xungThuong` Xung Thương | 300 / 4.8s / 0.7s | `line 320 × ±20` **0.75s**, `self` | ×1.5 | lao 320 su @720 su/s |
 | `enemy:hanVu` | `bangTram` Băng Trâm | 420 / 5.2s / 0.6s | `circle r58` **0.85s**, `target`, 3 dấu cách 0.25s | ×0.9 | đánh theo hình báo |
-| `enemy:hoaBinh` | `noBinh` Nổ Bình | 65 / 3s / 0.1s | `circle r105` **0.7s**, `self` | ×1.7 | nổ rồi tự chết |
+| `enemy:hoaBinh` | `noBinh` Nổ Bình | 65 / 3s / 0.1s | `circle r105` **0.7s**, `self` | ×1.7 | nổ rồi tự chết, để lại vũng dầu cháy r85 tồn tại 2.5s, gây ×0.25 mỗi 0.5s |
 | `enemy:thachMon` | `hopTru` Hợp Trụ | 90 / 4.5s / 0.8s | `circle r110` **0.9s**, `self` | ×1.5 | đánh theo hình báo |
 | `enemy:thachMon` | `beMon` Bế Môn | 280 / 8s / 0.2s | `circle r26` **0.6s**, `self` | ×0 | giảm 50% sát thương nhận, 2s |
 | `enemy:voNhan` | `tamAn` Tam Ấn | 380 / 3.6s / 0.5s | `cone 380 su, ±0.28 rad` **0.7s**, `self` | ×0.8 | 3 đạn, tỏa 0.5 rad, 380 su/s, r10, xa 460 su |
@@ -165,6 +165,8 @@ Cặp cấm: `tanKhi` + `hoGiap`; tối đa 1 affix vùng trong {`hoaHoan`, `han
 | `hanSuong` | Hàn Sương | 16 | 1 | `circle r75` **0.9s**, `target`, CD 7s, vùng 3s tick 0.5s ×0.25 | Đánh dấu chỗ hero rồi để lại vùng sương gây sát thương theo tick. Không làm chậm hero vì contract chưa có kênh này. |
 | `phanChan` | Phản Chấn | 16 | 0.8 | mất ≥ 15% trong 1s → `circle r110` **0.8s**, `self`, CD 5s, ×0.9 | Mất từ 15% Max HP trong 1s thì tích chấn, báo rồi dội vòng quanh thân. Không phản sát thương tức thời. |
 
+**Tổ hợp cấm** (`FORBIDDEN_PAIRS` trong `rollAffixMask`): không `tanKhi` + `hoGiap`; tối đa 1 affix tạo vùng trong {`hoaHoan`, `hanSuong`, `phanChan`}; không `phanTach` trên quái cảm tử (`enemy:dangDong`, `enemy:hoaBinh`).
+
 ## 3. Sáu Trùm (T13: M5, M10 · T23: M15–M30)
 - HP lấy từ `waveHp(w, "boss")`; M15 chia đều hai thân.
 - Mỗi Trùm có 2–3 pha. Trùm hai thân phải có ít nhất một đòn cho mỗi thân ở mọi pha.
@@ -175,10 +177,12 @@ Cặp cấm: `tanKhi` + `hoGiap`; tối đa 1 affix vùng trong {`hoaHoan`, `han
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M5 | `traiChuHacLam` | Trại Chủ Hắc Lâm | `tho` | 3767 | 40 | 95 | 10 | ×0.8 | 260 | 14.2 | Bài học telegraph: quạt → vạch → vòng tròn dập đất khi vào P2. Không có đòn nào báo dưới 0.75s. |
 | M10 | `hongDangNuongTu` | Hồng Đăng Nương Tử | `hoa` | 11294 | 36 | 120 | 12 | ×0.7 | 540 | 28.2 | Đèn rơi ép di chuyển liên tục; `vongDang` an toàn cả trong lõi lẫn ngoài vành. Quái gọi thêm không tính vào tiến độ màn. |
-| M15 | `songDaoHuynhDe` | Song Đao Huynh Đệ | `moc` | 2 thân × 13874 | 34 | 125 | 18 | ×0.7 | 480/thân | 32.6 | Hai thân có HP, pha và cooldown riêng. Hai thân không bắt đầu telegraph cách nhau dưới 0.4s. Khi một thân chết, thân còn lại nhận `partnerEnrage` (tốc ×1.2, sát thương ×1.2, CD ×0.8) tới hết trận; màn chỉ xong khi cả hai chết. |
-| M20 | `hanBangTruongLao` | Hàn Băng Trưởng Lão | `thuy` | 56463 | 38 | 90 | 30 | ×0.7 | 1500 | 59.5 | Vạch và vành xen kẽ: đứng xa tránh vành, bước ngang tránh vạch. Vùng băng gây sát thương, không làm chậm hero. |
-| M25 | `huyetMaTuongQuan` | Huyết Ma Tướng Quân | `hoa` | 101467 | 44 | 125 | 38 | ×0.9 | 2200 | 99.8 | Trùm áp sát: xung trận nối quạt. P3 thêm `luyenNguc`, chỗ an toàn là lõi 120 su sát thân Trùm. |
-| M30 | `voDienTongSu` | Vô Diện Tông Sư | `shifting` | 165313 | 42 | 115 | 42 | ×0.8 | 100 | 110.9 | Đổi hành theo pha, xem mục 3.3. Là Trùm cuối nên XP chỉ mang tính tượng trưng. |
+| M15 | `songDaoHuynhDe` | Song Đao Huynh Đệ | `kim` / `thuy` (thân 0 / 1) | 2 thân × 13874 (tổng 27747) | 34 | 125 | 18 | ×0.7 | 480/thân | 32.6 | Hai thân có HP, pha và cooldown riêng. Hai thân không bắt đầu telegraph cách nhau dưới 0.4s. Khi một thân chết, thân còn lại nhận `partnerEnrage` (tốc ×1.2, sát thương ×1.15, CD ×0.8) tới hết trận; `dmgScale` 1.63; màn chỉ xong khi cả hai chết. |
+| M20 | `hanBangTruongLao` | Hàn Băng Trưởng Lão | `thuy` | 56463 | 38 | 90 | 30 | ×0.7 | 1500 | 59.5 | Vạch và vành xen kẽ: đứng xa tránh vành, bước ngang tránh vạch. Vùng băng gây sát thương, không làm chậm hero. `dmgScale` 1.86. |
+| M25 | `huyetMaTuongQuan` | Huyết Ma Tướng Quân | `hoa` | 101467 | 44 | 125 | 38 | ×0.9 | 2200 | 99.8 | Trùm áp sát: xung trận nối quạt. P3 thêm `luyenNguc`, chỗ an toàn là lõi 120 su sát thân Trùm. `dmgScale` 2.08. |
+| M30 | `voDienTongSu` | Vô Diện Tông Sư | `shifting` | ≈ 155000 | 42 | 115 | 32 | ×0.8 | 100 | 110.9 | Đổi hành theo pha, xem mục 3.3. Là Trùm cuối nên XP chỉ mang tính tượng trưng. `dmgScale` 2.31. HP khóa riêng, không lấy từ `waveHp`. |
+
+**Mục tiêu cân bằng T23:** màn thường M11–M29 có p50 trong 71–136s; mọi màn có p25 ≤ 168s, kể cả khi hành của người chơi bị khắc; bot phải xác nhận cả 30 màn trong 60–180s.
 
 ### 3.1. Pha
 | Trùm | Pha | HP | Hành | Đòn | Tốc / CD | Chuyển pha |
@@ -187,8 +191,8 @@ Cặp cấm: `tanKhi` + `hoGiap`; tối đa 1 affix vùng trong {`hoaHoan`, `han
 | M5 Trại Chủ Hắc Lâm | P2 Phá Sơn | 50% → 0% | `tho` | `hoanhChuy` `nutDat` `dapDia` | ×1.15 / ×0.85 | 1.2s |
 | M10 Hồng Đăng Nương Tử | P1 Thả Đăng | 100% → 50% | `hoa` | `roiDang` `quatLua` | ×1 / ×1 | — |
 | M10 Hồng Đăng Nương Tử | P2 Hỏa Hoàn | 50% → 0% | `hoa` | `roiDang` `quatLua` `vongDang` `goiDang` | ×1.1 / ×0.9 | 1.2s |
-| M15 Song Đao Huynh Đệ | P1 Song Hành | 100% → 50% | `moc` | `daiDao` `truongDao` | ×1 / ×1 | — |
-| M15 Song Đao Huynh Đệ | P2 Giao Đao | 50% → 0% | `moc` | `daiDao` `truongDao` `toanDao` `phiDiep` | ×1.1 / ×0.9 | 1s |
+| M15 Song Đao Huynh Đệ | P1 Song Hành | 100% → 50% | `kim` / `thuy` | `daiDao` `truongDao` | ×1 / ×1 | — |
+| M15 Song Đao Huynh Đệ | P2 Giao Đao | 50% → 0% | `kim` / `thuy` | `daiDao` `truongDao` `toanDao` `phiDiep` | ×1.1 / ×0.9 | 1s |
 | M20 Hàn Băng Trưởng Lão | P1 Hàn Trượng | 100% → 66% | `thuy` | `bangTuyen` `tuyetTru` | ×1 / ×1 | — |
 | M20 Hàn Băng Trưởng Lão | P2 Băng Hoàn | 66% → 33% | `thuy` | `bangTuyen` `tuyetTru` `bangHoan` | ×1.05 / ×0.95 | 1.2s |
 | M20 Hàn Băng Trưởng Lão | P3 Tuyết Lở | 33% → 0% | `thuy` | `bangTuyen` `bangHoan` `tuyetLo` | ×1.15 / ×0.85 | 1.2s |
@@ -206,7 +210,7 @@ Cặp cấm: `tanKhi` + `hoGiap`; tối đa 1 affix vùng trong {`hoaHoan`, `han
 | M5 | `nutDat` Nứt Đất | 400 / 6s / 0.6s | `line 420 × ±30` **1s**, `self` | ×1.5 | đánh theo hình báo |
 | M5 | `dapDia` Dập Địa | 130 / 5.5s / 0.9s | `circle r150` **1.1s**, `self` | ×1.8 | đánh theo hình báo |
 | M10 | `roiDang` Rơi Đăng | 480 / 5s / 0.5s | `circle r75` **0.85s**, `target`, 3 dấu cách 0.25s | ×1.1 | đòn + vùng r75 2s, tick 0.5s ×0.2 |
-| M10 | `quatLua` Quạt Lửa | 340 / 3.4s / 0.5s | `cone 360 su, ±0.45 rad` **0.75s**, `self` | ×0.9 | 5 đạn, tỏa 0.9 rad, 360 su/s, r10, xa 480 su |
+| M10 | `quatLua` Quạt Lửa | 340 / ≈3.04s (3.4 ÷ 1.12) / 0.5s | `cone 360 su, ±0.45 rad` **0.75s**, `self` | ×0.9 | 5 đạn, tỏa 0.9 rad, 403.2 su/s (360 × 1.12), r10, xa 480 su |
 | M10 | `vongDang` Vòng Đăng | 260 / 6.5s / 0.8s | `ring 110–260` **1s**, `self` | ×1.7 | đánh theo hình báo |
 | M10 | `goiDang` Gọi Đăng | 600 / 12s / 0.6s | `circle r40` **0.8s**, `self` | ×0 | gọi 3 `enemy:dangDong`, mỗi con 1.2% Max HP Trùm |
 | M15 thân 0 | `daiDao` Đại Đao | 150 / 3.4s / 0.7s | `cone 180 su, ±0.85 rad` **0.85s**, `self` | ×1.4 | đánh theo hình báo |
@@ -232,6 +236,7 @@ Cặp cấm: `tanKhi` + `hoGiap`; tối đa 1 affix vùng trong {`hoaHoan`, `han
 2. Hành mới có hiệu lực ngay khi bắt đầu chuyển pha 1.6s: sát thương vào và ra đều tính theo hành mới. Trong 1.6s này Trùm không đánh, đủ để người chơi đọc dấu hành.
 3. Hero Thổ: trung tính → có lợi (Thổ khắc Thủy) → bị khắc (Mộc khắc Thổ). Hero Hỏa: có lợi (Hỏa khắc Kim) → bị khắc (Thủy khắc Hỏa) → trung tính. Mỗi phái có đúng một pha thuận, một nghịch, một trung tính.
 4. Đạn và vùng đã sinh trước khi đổi giữ sát thương đã chốt. Telegraph chưa nổ của pha cũ bị hủy.
+5. Trong mỗi lần chuyển pha 1.6s, người chơi nhận tối đa 9% Max HP.
 
 ## 4. Bảng 30 màn (T14, T23)
 M1 luôn `swarm`, M2 luôn `standard`; các màn thường khác theo nhánh đã chọn, nên dữ liệu phải hỗ trợ cả ba hình thái. XP giả định p50 nhặt 85%, đánh `standard` (M1 `swarm`).
@@ -332,13 +337,14 @@ Luật áp dụng:
 | --- | --- | --- | --- | --- | --- | --- |
 | `common` | ×1 | 0 | 0 | 70% → 10% | 100g | 40g |
 | `uncommon` | ×1.25 | 1 | 1 | 25% → 35% | 240g | 96g |
-| `rare` | ×1.5 | 1–2 | 1 | 5% → 38% | 480g | 192g |
+| `rare` | ×1.5 | V1–2: 1 · V3–4: 2 | 1 | 5% → 38% | 480g | 192g |
 | `legendary` | ×1.75 | 2 | 1 | 0% → 17% | 850g | 340g |
 
 - Trị số thực = gốc × nhân bậc × (1 + cường hóa ô). Dòng ẩn, nội tại, ngọc và dòng tái luyện **không** nhân bậc hay cường hóa.
 - Dòng ẩn chỉ có hiệu lực khi ô `open`. Nội tại tag chỉ có ở bậc Hiếm. Hành của món rút đều trong 5 hành lúc sinh.
 - Truyền Thuyết chỉ xuất hiện từ M10; đang mặc một hiệu ứng thì mẫu đó bị loại khỏi bể rút.
 - Ký hiệu bậc: C Thường, U Quý, R Hiếm, L Truyền Thuyết.
+- Màu UI: Quý (`uncommon`) `#4F8DFF`; Truyền Thuyết dùng khung hai tông (viền ngoài vàng, viền trong `#E5484D`).
 
 ### 6.2. Mẫu đồ
 | `defId` | Tên | Ô | Bậc | Chỉ số gốc (Thường) | Dòng ẩn | Nội tại Hiếm / hiệu ứng | Bộ | Trọng số |
@@ -378,6 +384,7 @@ Luật áp dụng:
 | `thienLoi` | Thiên Lôi | +12% sát thương `chain`; +12% sát thương `zone` | khi `hit` (`chain` `zone`): giáng `strike` r58 @80%, CD 1.5s |
 | `huyenVu` | Huyền Vũ | +40 `maxHp`; +6 `armor` | khi `buffCast`: khiên 20% Max HP, CD 6s; khi `shieldBreak`: choáng 0.6s quái trong 110 su, CD 6s |
 
+- Choáng khi `shieldBreak` (`huyenVu` 4 món 0.6s, `relic:chuongNgocNut` 0.8s) không cộng dồn: lấy thời lượng dài nhất, trần 0.8s.
 - Đổi hành hoặc ô bị `locked` không làm mất hiệu ứng bộ. Mỗi bộ có 4 món nên không thể đủ 4 món của hai bộ.
 - `thienLoi` với Liệt Hỏa kích qua `hoaVuManThien` và `xichViemXung-a` (tag `zone`). Tia sét phụ không tự kích lại chính nó.
 
@@ -400,18 +407,30 @@ Luật áp dụng:
 | `boots` | `moveSpeedPct` +3% … +8%; `attackSpeedPct` +3% … +7%; `armor` +2 … +5 |
 | `charm` | `damagePct` +3% … +8%; `critChance` +2% … +5%; `pickupRadiusPct` +10% … +25%; `maxHp` +10 … +30 |
 
-**Cường hóa** theo `ENHANCE_STEPS`: +1 80g +10% · +2 150g +8% · +3 260g +6% · +4 400g +5% · +5 600g +4% · +6 750g +4% · +7 950g +4% · +8 1200g +5%. +6 trở lên cần Vùng 3; +8 thêm cộng hưởng +10% hiệu lực tag chiêu chính.
+**Cường hóa** theo `ENHANCE_STEPS`: +1 60g +10% · +2 110g +8% · +3 180g +7% · +4 260g +6% · +5 360g +5% · +6 480g +5% · +7 620g +5% · +8 780g +6% (tổng 2850g và +52% mỗi ô). +6 trở lên cần Vùng 3.
+
+**Cộng hưởng +8 theo ô:**
+
+| Ô | Hiệu ứng |
+| --- | --- |
+| `weapon` | +15% sát thương cho tag của chiêu ô 1 |
+| `robe` | +15% Max HP và +15% khiên |
+| `hat` | +6% `critChance`, +15% sát thương chí mạng |
+| `boots` | -15% `dashCooldownPct`, +10% `attackSpeedPct` |
+| `charm` | -12% `buffCooldownPct`, +10% `radiusPct` |
+
+**Giới hạn Lò Rèn:** đổi hành tối đa 3 lần mỗi món; tái luyện tối đa 5 lần mỗi món.
 
 ### 6.5. Mười hiệu ứng Truyền Thuyết
 | ID | `trigger` | Tag kích hoạt | CD | Cơ chế | Tham số |
 | --- | --- | --- | --- | --- | --- |
-| `canLongVan` | `skillHit` | `chain` `multi-hit` | — | Mỗi lần thi triển, mục tiêu trúng đòn đầu tiên nhận thêm 3 đòn/nảy, mỗi đòn 45% sát thương đòn gốc. Đòn thêm giữ tag gốc, không tự kích lại. | `extraHits` 3, `damagePct` 0.45 |
-| `doanHonDao` | `crit` | `projectile` `boomerang` `strike` | — | Chí mạng nạp 1 lần: chiêu kế có tag kích hoạt được +50% phá giáp cho cả lần thi triển và gây chảy máu tổng 60% sát thương đòn trong 3s. Chảy máu không chí mạng, làm mới chứ không cộng dồn. | `charges` 1, `armorPenBonus` 0.5, `bleedSeconds` 3, `bleedTickSeconds` 0.5, `bleedDamagePct` 0.6 |
+| `canLongVan` | `skillHit` | `chain` `multi-hit` | 2.5s | Mỗi lần thi triển kích tối đa 1 lần: mục tiêu trúng đòn đầu tiên nhận thêm 2 đòn/nảy, mỗi đòn 30% sát thương đòn gốc. Đòn thêm giữ tag gốc, không tự kích lại. | `extraHits` 2, `damagePct` 0.3 |
+| `doanHonDao` | `crit` | `projectile` `boomerang` `strike` `nova` | — | Chí mạng nạp 1 lần: chiêu kế có tag kích hoạt được +50% phá giáp cho cả lần thi triển và gây chảy máu tổng 60% sát thương đòn trong 3s. Chảy máu không chí mạng, làm mới chứ không cộng dồn. | `charges` 1, `armorPenBonus` 0.5, `bleedSeconds` 3, `bleedTickSeconds` 0.5, `bleedDamagePct` 0.6 |
 | `giapVayDong` | `shieldBreakOrBurst` | mọi tag | 8s | Khiên vỡ hoặc mất quá 25% Max HP trong 1s thì phát nova 110 su, 150% sát thương chiêu chủ động mạnh nhất đang trang bị; hồi 40% thời gian hồi của buff thủ. | `hpLossPct` 0.25, `windowSeconds` 1, `novaRadius` 110, `novaDamagePct` 1.5, `buffCooldownRefundPct` 0.4 |
 | `huyetTamY` | `excessLifeSteal` | mọi tag | — | Cho sẵn 3% hút máu. Phần hồi vượt đầy máu thành Khiên Huyết, trần 30% Max HP; hết 6s không được nạp thêm thì tan. | `lifeStealPct` 0.03, `shieldMaxHpPct` 0.3, `shieldSeconds` 6 |
 | `muLongHac` | `dashEnd` | mọi tag | — | Trong 4s sau khi hero lướt hoặc thi triển chiêu có tag `dash`, chiêu chủ động kế tiếp có +35% tầm và nhắm Tinh Anh/Trùm gần nhất trong tầm mới trước quái thường. | `rangePct` 0.35, `windowSeconds` 4 |
 | `voAnhQuan` | `standStill` | `strike` `zone` | 4s | Đứng yên quá 1.2s thì lần kế tiếp chiêu có tag kích hoạt nổ phụ tại điểm trúng/tâm vùng, cùng bán kính, 60% sát thương (zone tính 60% tổng sát thương các tick lên 1 mục tiêu). | `stillSeconds` 1.2, `damagePct` 0.6 |
-| `ungCuoiGio` | `dashThroughDanger` | mọi tag | — | Lướt xuyên đạn địch, hoặc ở trong vùng báo phát nổ trong vòng 0.15s tới, thì hồi ngay 100% hồi lướt và +30% tốc đánh trong 2.5s. Tối đa 1 lần mỗi cú lướt. | `graceSeconds` 0.15, `dashCooldownRefundPct` 1, `attackSpeedPct` 0.3, `hasteSeconds` 2.5 |
+| `ungCuoiGio` | `dashThroughDanger` | mọi tag | 5s | Lướt xuyên đạn địch, hoặc ở trong vùng báo phát nổ trong vòng 0.15s tới, thì hồi ngay 100% hồi lướt và +30% tốc đánh trong 2.5s. Tối đa 1 lần mỗi cú lướt. | `graceSeconds` 0.15, `dashCooldownRefundPct` 1, `attackSpeedPct` 0.3, `hasteSeconds` 2.5 |
 | `hanBangLy` | `moveAndKill` | mọi tag | — | Khi chạy để lại vệt 45 su trong 2s làm chậm 35%. Quái chết khi đang bị vệt này làm chậm sẽ nổ 60 su, 50% sát thương đòn kết liễu; nổ này không gây nổ dây chuyền. | `trailRadius` 45, `trailSeconds` 2, `speedMultiplier` 0.65, `burstRadius` 60, `burstDamagePct` 0.5 |
 | `ngocBoiSongNgu` | `buffCast` | mọi tag | — | Kích buff thì thi triển miễn phí chiêu chủ động ở ô 1 với +50% bán kính, không đặt lại hồi chiêu. Chiêu không có bán kính tăng 50% cự ly nảy, cỡ đạn hoặc nửa bề rộng lướt. | `radiusPct` 0.5, `damagePct` 1 |
 | `amDuongBoi` | `alternate` | mọi tag | 3s | Đòn trúng mục tiêu khác hành với mục tiêu trước, hoặc chiêu có tag chính khác chiêu trước, gây +30% sát thương và áp hiệu ứng hành vũ khí. Trị số hiệu ứng theo hành ở cuối mục 6.5. | `damagePct` 0.3, `kimArmorPenBonus` 0.2, `mocHealMaxHpPct` 0.01, `thuySpeedMultiplier` 0.75, `thuySlowSeconds` 1.5, `hoaBurnSeconds` 2, `hoaBurnTickSeconds` 0.5, `hoaBurnDamagePct` 0.3, `thoStunSeconds` 0.3 |
@@ -421,7 +440,7 @@ Luật áp dụng:
 | ID | Huyền Lôi | Liệt Hỏa |
 | --- | --- | --- |
 | `canLongVan` | `lienLoi` `loiTrong-a` `loiKiemTran` `lietDiaChan-b` | `hoaTienLienChau` `phiDaoHoiToan-b` `viemBocTram` `hoaVuManThien-b` `xichViemXung-b` |
-| `doanHonDao` | `thienTeTanLoi` | `hoaTienLienChau` `phiDaoHoiToan` `viemBocTram` `phuongHoangNietBan` |
+| `doanHonDao` | `loiTrong` `thienTeTanLoi` | `hoaTienLienChau` `phiDaoHoiToan` `viemBocTram` `phuongHoangNietBan` |
 | `voAnhQuan` | `tranPhu` `thienTeTanLoi` | `viemBocTram` `hoaVuManThien` `xichViemXung-a` `phuongHoangNietBan` |
 
 Bảy hiệu ứng còn lại dựa vào khiên, máu, lướt, buff hoặc hành, nên cả hai phái dùng như nhau. Luật chung: sát thương do Truyền Thuyết, bộ đồ hoặc Bảo vật sinh ra **không** kích tiếp Truyền Thuyết, bộ đồ hay Bảo vật.
@@ -454,8 +473,8 @@ Sau M5, M10, M15, M20, M25 rút 3 thẻ khác nhau theo trọng số, chỉ từ
 ### 7.2. Đan Dược
 | ID | Tên | Mỗi lần | Giá đầu | Trần V1 | V2 | V3 | V4 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `lucDan` | Lực Đan | +5% `damagePct` | 100g | 2 | 3 | 6 | 6 |
-| `tocDan` | Tốc Đan | +5% `attackSpeedPct` | 100g | 2 | 3 | 5 | 5 |
+| `lucDan` | Lực Đan | +5% `damagePct` | 120g | 2 | 3 | 6 | 6 |
+| `tocDan` | Tốc Đan | +5% `attackSpeedPct` | 120g | 2 | 3 | 5 | 5 |
 | `tamDan` | Tâm Đan | +3% `critChance` | 110g | 2 | 3 | 4 | 4 |
 | `huyetDan` | Huyết Đan | +30 `maxHp` | 90g | 2 | 3 | 4 | 4 |
 | `thietDan` | Thiết Đan | +2 `armor` | 90g | 2 | 3 | 4 | 4 |
@@ -482,7 +501,7 @@ Chọn đúng một khi bắt đầu ván, không đổi giữa ván. `waveHealP
 | M30 EHP | 880 | ~860 |
 | Cấp cuối M30 | — | 28; đủ 4 chiêu Lv6 và khoảng 4 điểm cho buff |
 
-Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `huyetDan`, 4 `thietDan`, 3 ngọc `hoa` B3, 2 ngọc `kim` B3, 2 ngọc `thuy` B3, Tam Tài, `quyTucCong` và `thietBoSam`, 80% đòn trúng, Trùm 42 giáp với +20% phá giáp. Tổng: +162.8% sát thương, 54% chí mạng, +25% tốc đánh, 605 HP, 30 giáp, cộng ~10% EHP từ khiên buff thủ. Chưa tính buff công, Truyền Thuyết, bộ đồ và khắc hành, nên ước tính còn thấp hơn mục tiêu 12.1% (Liệt Hỏa) và 20% (Huyền Lôi); T25 phải xác nhận các nguồn đó bù đủ. Đây là phép tính tay, **không thay cho bot**. Bảng thời gian mục tiêu, HP màn và ngân sách vàng vẫn do `src/contracts/powerCurve.ts` quyết định. Nội dung không đặt lại các trị số đó.
+Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `huyetDan`, 4 `thietDan`, 3 ngọc `hoa` B3, 2 ngọc `kim` B3, 2 ngọc `thuy` B3, Tam Tài, `quyTucCong` và `thietBoSam`, 80% đòn trúng, Trùm 42 giáp (trị số cũ; M30 nay giáp 32) với +20% phá giáp. Tổng: +162.8% sát thương, 54% chí mạng, +25% tốc đánh, 605 HP, 30 giáp, cộng ~10% EHP từ khiên buff thủ. Chưa tính buff công, Truyền Thuyết, bộ đồ và khắc hành, nên ước tính còn thấp hơn mục tiêu 12.1% (Liệt Hỏa) và 20% (Huyền Lôi); T25 phải xác nhận các nguồn đó bù đủ. Đây là phép tính tay, **không thay cho bot**. Bảng thời gian mục tiêu, HP màn và ngân sách vàng vẫn do `src/contracts/powerCurve.ts` quyết định. Nội dung không đặt lại các trị số đó.
 
 ## 9. Schema và bàn giao
 - Mọi file dữ liệu import kiểu từ `src/data/index.ts` và phải qua validator tương ứng. Validator trả `ValidationIssue[]` (`path`, `code`, `message`); mảng rỗng là hợp lệ.
@@ -499,3 +518,9 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 | T22, T23 | Sim chưa có kênh làm chậm hero: `hanSuong` và băng của M20 chỉ gây sát thương. |
 | T24 | `RunState` chưa lưu hiệu ứng cho màn sau, nên mọi thưởng/phạt đều áp ngay. |
 | T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~600g của GDD §5.1. |
+
+## 10. Nhật ký thay đổi
+- **26/12/2026 — T14b (v2.0 → v2.1):**
+  - Tuning màn: `WaveHP` M1 -15%, M9 -22%; sát thương quái M8 +15%; `quatLua` của M10 bay nhanh +12% và bắn dày +12% (CD ÷1.12); HP Trùm M10 hệ số 0.88 → 0.85 để bù. M5 không có đòn bắn đạn.
+  - T17/T18: `canLongVan`, `ungCuoiGio`, `doanHonDao`, `ENHANCE_STEPS`, cộng hưởng +8 theo ô, giá `lucDan`/`tocDan`, lỗ ngọc đồ Hiếm, giới hạn Lò Rèn, trần `shieldBreak`, màu độ hiếm.
+  - Đã khóa cho ticket sau (code hiện chưa đổi): T21 (chiêu và buff Liệt Hỏa), T22 (affix và tổ hợp cấm), T23 (Trùm M15–M30, `hoaBinh`, mục tiêu thời gian).

@@ -12,15 +12,19 @@ import {
   GEAR_RARITIES,
   goldBudget,
   LEGENDARY_MIN_WAVE,
+  MAX_ELEMENT_CHANGES_PER_ITEM,
   MAX_ENHANCE_LEVEL,
-  MAX_ENHANCE_TAG_RESONANCE,
+  MAX_ENHANCE_RESONANCE,
+  MAX_REFORGES_PER_ITEM,
   POTION_COST_GROWTH,
   POTION_SPECS,
   potionPurchaseCap,
   POTIONS,
+  RARE_SOCKETS_BY_ZONE,
   RARITY_SPECS,
   REFORGE_BASE_COST,
   REFORGE_COST_STEP,
+  SHIELD_BREAK_STUN_CAP_SECONDS,
   SHOP_REROLL_BASE_COST,
   SHOP_REROLL_COST_STEP,
   STAT_SHOP_CAPS,
@@ -33,6 +37,7 @@ import {
   type ForgeCounters,
   type GearInstance,
   type GearRarity,
+  type GearSlot,
   type GemTier,
   type PotionCounts,
   type PotionId,
@@ -156,16 +161,35 @@ export function quoteEnhance(
   return charge(next.cost, gold);
 }
 
-export function enhanceResonance(
+export function slotResonance<Slot extends GearSlot>(
+  slotEnhance: SlotEnhance,
+  slot: Slot,
+): (typeof MAX_ENHANCE_RESONANCE)[Slot] | null {
+  return slotEnhance[slot] === MAX_ENHANCE_LEVEL
+    ? MAX_ENHANCE_RESONANCE[slot]
+    : null;
+}
+
+export function weaponTagResonance(
   slotEnhance: SlotEnhance,
   mainSkillTag: SkillTag,
 ): TagBonus | null {
-  const resonant = GEAR_SLOTS.some(
-    (slot) => slotEnhance[slot] === MAX_ENHANCE_LEVEL,
-  );
-  return resonant
-    ? { tag: mainSkillTag, effectPct: MAX_ENHANCE_TAG_RESONANCE }
-    : null;
+  const resonance = slotResonance(slotEnhance, "weapon");
+  return resonance === null
+    ? null
+    : { tag: mainSkillTag, effectPct: resonance.mainTagDamagePct };
+}
+
+export function socketCount(rarity: GearRarity, zone: ZoneId): number {
+  return rarity === "rare"
+    ? RARE_SOCKETS_BY_ZONE[zone]
+    : RARITY_SPECS[rarity].maxSockets;
+}
+
+export function shieldBreakStunSeconds(
+  durations: readonly number[],
+): number {
+  return Math.min(SHIELD_BREAK_STUN_CAP_SECONDS, Math.max(0, ...durations));
 }
 
 export function quoteGem(tier: GemTier, zone: ZoneId, gold: number): Quote {
@@ -198,6 +222,9 @@ export function quoteElementChange(
   gold: number,
 ): Quote {
   if (element === gear.element) return reject("invalidTarget");
+  if (previousChanges >= MAX_ELEMENT_CHANGES_PER_ITEM) {
+    return reject("capReached");
+  }
   return charge(elementChangeCost(previousChanges), gold);
 }
 
@@ -213,6 +240,7 @@ export function quoteReforge(
 ): Quote {
   if (hasPendingReforge) return reject("reforgePending");
   if (!RARITY_SPECS[gear.rarity].hasReforgeLine) return reject("invalidTarget");
+  if (previousReforges >= MAX_REFORGES_PER_ITEM) return reject("capReached");
   return charge(reforgeCost(previousReforges), gold);
 }
 
@@ -262,7 +290,7 @@ export interface DemandPlan {
 export const P50_DEMAND_PLAN: DemandPlan = {
   gear: { common: 2, uncommon: 3, rare: 2, legendary: 1 },
   intermissionsWithOneReroll: 4,
-  enhance: { weapon: 8, robe: 3, hat: 0, boots: 0, charm: 0 },
+  enhance: { weapon: 8, robe: 5, hat: 3, boots: 0, charm: 0 },
   gems: { 1: 3, 2: 2, 3: 1 },
   gemRemovals: 1,
   forgedItems: [

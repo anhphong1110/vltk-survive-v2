@@ -1,6 +1,8 @@
 import {
+  CAN_LONG_VAN_LIMITS,
   LEGENDARY_EFFECTS,
   LEGENDARY_EFFECT_SLOTS,
+  UNG_CUOI_GIO_COOLDOWN_SECONDS,
   type GearSlot,
   type LegendaryEffectId,
   type SkillTag,
@@ -228,10 +230,47 @@ function inspectDamageOverTime(
   }
 }
 
+function inspectLockedValues(
+  effect: LegendaryEffectSpec,
+  path: string,
+  report: Report,
+): void {
+  const lock = (field: string, actual: number, expected: number) => {
+    if (actual !== expected) {
+      report(
+        childPath(path, field),
+        "contractMismatch",
+        `${effect.id} requires ${expected}`,
+      );
+    }
+  };
+  if (effect.id === "canLongVan") {
+    const { extraHits, damagePct, cooldownSeconds } = CAN_LONG_VAN_LIMITS;
+    lock("params.extraHits", effect.params.extraHits, extraHits);
+    lock("params.damagePct", effect.params.damagePct, damagePct);
+    lock("cooldownSeconds", effect.cooldownSeconds, cooldownSeconds);
+  }
+  if (effect.id === "ungCuoiGio") {
+    lock(
+      "cooldownSeconds",
+      effect.cooldownSeconds,
+      UNG_CUOI_GIO_COOLDOWN_SECONDS,
+    );
+  }
+  if (effect.id === "doanHonDao" && !effect.triggerTags.includes("nova")) {
+    report(
+      childPath(path, "triggerTags"),
+      "contractMismatch",
+      "doanHonDao must trigger on nova",
+    );
+  }
+}
+
 export const legendaryEffectRule = refine(
   effectWithParamsRule,
   inspectSlot,
   inspectDamageOverTime,
+  inspectLockedValues,
 );
 
 export const validateLegendaryEffectSpec = toValidator(legendaryEffectRule);

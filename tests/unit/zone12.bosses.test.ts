@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { SimEvent } from "../../src/contracts/index.ts";
+import { B12_BOSSES } from "../../src/data/index.ts";
 import { MAX_LIVING_SUMMONS } from "../../src/sim/index.ts";
 import {
   countsAsHit,
@@ -191,6 +192,18 @@ describe("hongDangNuongTu", () => {
     expect(Array.from(arena.rt.projectiles.passive.subarray(0, 5))).toEqual([
       0, 0, 0, 0, 0,
     ]);
+  });
+
+  test("throws the fire fan 12% faster and 12% more often", () => {
+    const quatLua = B12_BOSSES.find(
+      ({ id }) => id === "hongDangNuongTu",
+    )!.attacks.find(({ id }) => id === "quatLua")!;
+
+    expect(quatLua.cooldownSeconds).toBeCloseTo(3.4 / 1.12, 10);
+    if (quatLua.delivery.kind !== "projectiles") {
+      throw new Error("Expected a projectile attack");
+    }
+    expect(quatLua.delivery.speed).toBeCloseTo(360 * 1.12, 10);
   });
 
   test("uses every attack after the threshold", () => {
