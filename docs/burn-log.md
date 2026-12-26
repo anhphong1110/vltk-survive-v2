@@ -28,3 +28,6 @@ T02 merged into develop: bed25ea
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 17:10:52 | T09 | code | claude-sonnet-5.6 (high) | 119.73 | Three.js 3D core, instanced batches, shaders, perf monitor (8 draw calls worst-case) |
+| 2026-12-26 17:10:52 | T09 | review | claude-opus-5.6 (high) | 96.91 | Read-only Opus review of T09 |
+| 2026-12-26 17:10:52 | T09 | fix | claude-sonnet-5.6 (high) | 23.71 | Priority-sort ground markers/bursts, fwidth before discard, drop stencil comment |
