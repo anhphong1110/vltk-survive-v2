@@ -115,6 +115,7 @@ export function addHostileProjectile(
   );
   if (slot < 0) return slot;
   rt.projectiles.buffer.hostile[slot] = 1;
+  rt.projectiles.passive[slot] = 0;
   rt.projectiles.skillIndex[slot] = -1;
   rt.projectiles.sourceUid[slot] = buffer.uid[sourceSlot]!;
   rt.projectiles.sourceKind[slot] = kindIndex;
@@ -172,6 +173,8 @@ export function addHostileField(rt: SimRuntime, sourceSlot: number): number {
 
 export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
   const { telegraphs, telegraphRequest: request } = rt;
+  const requiresSource = request.requiresSource;
+  request.requiresSource = false;
   const slot = telegraphs.add();
   if (slot < 0) return slot;
   const enemy = rt.enemies.buffer;
@@ -193,6 +196,7 @@ export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
   telegraphs.damage[slot] = request.damage;
   telegraphs.sourceUid[slot] = enemy.uid[sourceSlot]!;
   telegraphs.sourceKind[slot] = kindIndex;
+  telegraphs.requiresSource[slot] = requiresSource ? 1 : 0;
   rt.enemies.windupSeconds[sourceSlot] = duration;
   const event = rt.events.emit("telegraphStarted");
   event.telegraphUid = buffer.uid[slot]!;
@@ -201,4 +205,11 @@ export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
   event.x = request.x;
   event.z = request.z;
   return slot;
+}
+
+export function removeTelegraphsFrom(rt: SimRuntime, sourceUid: number): void {
+  const { telegraphs } = rt;
+  for (let slot = telegraphs.count - 1; slot >= 0; slot -= 1) {
+    if (telegraphs.sourceUid[slot] === sourceUid) telegraphs.removeAt(slot);
+  }
 }

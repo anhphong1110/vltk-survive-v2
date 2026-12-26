@@ -117,6 +117,7 @@ export class RuntimeContext implements SimRuntime {
     extentB: 0,
     durationSeconds: 0,
     damage: 0,
+    requiresSource: false,
   };
   readonly skillDefinitions: readonly SkillDefinition[];
   readonly hostiles: readonly HostileDefinition[];
@@ -347,13 +348,41 @@ export class RuntimeContext implements SimRuntime {
   }
 
   spawnEnemy(kindId: HostileKindId, x: number, z: number): number {
-    const kindIndex = this.hostileKinds.indexOf(kindId);
-    if (kindIndex < 0) throw new Error(`Hostile is not registered: ${kindId}`);
+    const kindIndex = this.kindIndexOf(kindId);
     const definition = this.hostiles[kindIndex]!;
     const { totalHp, enemyCount } = this.waveSpec;
     const weight = "hpWeight" in definition ? definition.hpWeight : 1;
     const hp = (totalHp / Math.max(enemyCount, MIN_ADD_HP_SHARE)) * weight;
     return spawns.placeEnemy(this, kindIndex, x, z, hp, false);
+  }
+
+  spawnSummon(
+    kindId: HostileKindId,
+    x: number,
+    z: number,
+    hp: number,
+    summonerSlot: number,
+  ): number {
+    const kindIndex = this.kindIndexOf(kindId);
+    const slot = spawns.placeEnemy(this, kindIndex, x, z, hp, false);
+    if (slot < 0) return slot;
+    this.enemies.xpReward[slot] = 0;
+    this.enemies.summonerUid[slot] = this.enemies.buffer.uid[summonerSlot]!;
+    return slot;
+  }
+
+  destroyEnemy(slot: number): void {
+    strikes.destroyEnemy(this, slot);
+  }
+
+  cancelTelegraphs(sourceSlot: number): void {
+    spawns.removeTelegraphsFrom(this, this.enemies.buffer.uid[sourceSlot]!);
+  }
+
+  private kindIndexOf(kindId: HostileKindId): number {
+    const kindIndex = this.hostileKinds.indexOf(kindId);
+    if (kindIndex < 0) throw new Error(`Hostile is not registered: ${kindId}`);
+    return kindIndex;
   }
 
   moveEnemyToward(slot: number, x: number, z: number): void {

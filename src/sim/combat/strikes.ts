@@ -87,7 +87,9 @@ export function hitEnemy(
   const hp = enemies.hp[slot]!;
   if (hp <= 0) return;
   const outcome = rollDamage(rt, slot, source, falloff, shapeTags);
-  const dealt = Math.min(hp, outcome.amount);
+  const reduction =
+    enemies.guardSeconds[slot]! > 0 ? enemies.guardReduction[slot]! : 0;
+  const dealt = Math.min(hp, outcome.amount * (1 - reduction));
   enemies.hp[slot] = hp - dealt;
   if (enemies.countsTowardWave[slot] === 1) rt.remainingHp -= dealt;
   enemies.hitSeconds[slot] = HIT_FLASH_SECONDS;
@@ -103,6 +105,16 @@ export function hitEnemy(
   event.x = enemies.buffer.x[slot]!;
   event.z = enemies.buffer.z[slot]!;
   if (enemies.hp[slot]! <= 0) announceKill(rt, slot);
+}
+
+export function destroyEnemy(rt: SimRuntime, slot: number): void {
+  const { enemies } = rt;
+  const hp = enemies.hp[slot]!;
+  if (hp <= 0) return;
+  if (enemies.countsTowardWave[slot] === 1) rt.remainingHp -= hp;
+  enemies.hp[slot] = 0;
+  enemies.buffer.hpRatio[slot] = 0;
+  announceKill(rt, slot);
 }
 
 function announceKill(rt: SimRuntime, slot: number): void {

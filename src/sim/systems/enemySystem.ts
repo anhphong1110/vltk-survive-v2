@@ -2,8 +2,9 @@ import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import { PICKUP_KINDS } from "../../contracts/simEvents.ts";
 import { clampX, clampZ } from "../combat/spawns.ts";
+import { isAnchored } from "../enemies/lunge.ts";
+import { MAX_HOSTILE_ATTACKS } from "../pools/enemyPool.ts";
 import type { SimRuntime } from "../state.ts";
-import type { BossDefinition } from "../definitions.ts";
 
 const SEPARATION_STRENGTH = 0.25;
 const XP_PICKUP_OFFSET_SU = 8;
@@ -19,38 +20,57 @@ export function rebuildEnemyGrid(rt: SimRuntime): void {
   }
 }
 
-function tickTimers(rt: SimRuntime, slot: number): void {
-  const { enemies, dt } = rt;
-  enemies.attackCooldown[slot] = Math.max(
-    0,
-    enemies.attackCooldown[slot]! - dt,
-  );
-  enemies.windupSeconds[slot] = Math.max(0, enemies.windupSeconds[slot]! - dt);
-  enemies.slowSeconds[slot] = Math.max(0, enemies.slowSeconds[slot]! - dt);
-  enemies.stunSeconds[slot] = Math.max(0, enemies.stunSeconds[slot]! - dt);
-  enemies.hitSeconds[slot] = Math.max(0, enemies.hitSeconds[slot]! - dt);
+function countDown(column: Float32Array, index: number, dt: number): void {
+  column[index] = Math.max(0, column[index]! - dt);
 }
 
-function advanceBossPhase(
-  rt: SimRuntime,
-  slot: number,
-  boss: BossDefinition,
-): void {
+function tickTimers(rt: SimRuntime, slot: number): void {
+  const { enemies, dt } = rt;
+  countDown(enemies.attackCooldown, slot, dt);
+  countDown(enemies.windupSeconds, slot, dt);
+  countDown(enemies.slowSeconds, slot, dt);
+  countDown(enemies.stunSeconds, slot, dt);
+  countDown(enemies.hitSeconds, slot, dt);
+  countDown(enemies.contactCooldown, slot, dt);
+  countDown(enemies.actionSeconds, slot, dt);
+  countDown(enemies.guardSeconds, slot, dt);
+  const first = slot * MAX_HOSTILE_ATTACKS;
+  for (let index = first; index < first + MAX_HOSTILE_ATTACKS; index += 1) {
+    countDown(enemies.cooldownsByAttack, index, dt);
+  }
+}
+
+function advanceBossPhase(rt: SimRuntime, slot: number): void {
   const { enemies } = rt;
-  const phase = enemies.bossPhase[slot]!;
-  const threshold = boss.phaseThresholds[phase];
-  if (threshold === undefined) return;
-  if (enemies.buffer.hpRatio[slot]! > threshold) return;
-  enemies.bossPhase[slot] = phase + 1;
-  boss.onPhaseChange?.(rt, slot, phase + 1);
+  const boss = rt.hostiles[enemies.buffer.kindIndex[slot]!]!;
+  if (!("phaseThresholds" in boss)) return;
+  const previous = enemies.bossPhase[slot]!;
+  let phase = previous;
+  while (
+    phase < boss.phaseThresholds.length &&
+    enemies.buffer.hpRatio[slot]! <= boss.phaseThresholds[phase]!
+  ) {
+    phase += 1;
+  }
+  if (phase === previous) return;
+  enemies.bossPhase[slot] = phase;
+  boss.onPhaseChange?.(rt, slot, phase, previous);
   const event = rt.events.emit("bossPhaseChanged");
   event.enemyUid = enemies.buffer.uid[slot]!;
   event.bossId = boss.id;
-  event.phaseIndex = phase + 1;
+  event.phaseIndex = phase;
   event.element = rt.enemyElement(slot);
 }
 
+export function advanceBossPhases(rt: SimRuntime): void {
+  const { enemies } = rt;
+  for (let slot = 0; slot < enemies.count; slot += 1) {
+    if (enemies.hp[slot]! > 0) advanceBossPhase(rt, slot);
+  }
+}
+
 function separate(rt: SimRuntime, slot: number): void {
+  if (isAnchored(rt.enemies, slot)) return;
   const { x, z, radius, uid } = rt.enemies.buffer;
   const found = rt.queryCircle(x[slot]!, z[slot]!, radius[slot]!, rt.neighbors);
   for (let index = 0; index < found; index += 1) {
@@ -78,6 +98,7 @@ function composeFlags(rt: SimRuntime, slot: number): number {
   if (enemies.slowSeconds[slot]! > 0) flags |= ENTITY_FLAGS.slowed;
   if (enemies.stunSeconds[slot]! > 0) flags |= ENTITY_FLAGS.stunned;
   if (enemies.hitSeconds[slot]! > 0) flags |= ENTITY_FLAGS.recentlyHit;
+  if (enemies.guardSeconds[slot]! > 0) flags |= ENTITY_FLAGS.shielded;
   return flags;
 }
 
@@ -88,11 +109,13 @@ export function updateEnemies(rt: SimRuntime): void {
   for (let slot = 0; slot < count; slot += 1) {
     if (enemies.hp[slot]! <= 0) continue;
     tickTimers(rt, slot);
+    advanceBossPhase(rt, slot);
     const definition = rt.hostiles[enemies.buffer.kindIndex[slot]!]!;
-    if ("phaseThresholds" in definition) {
-      advanceBossPhase(rt, slot, definition);
+    if (enemies.stunSeconds[slot]! > 0) {
+      definition.behavior.onStunned?.(rt, slot);
+    } else {
+      definition.behavior.update(rt, slot);
     }
-    if (enemies.stunSeconds[slot]! <= 0) definition.behavior.update(rt, slot);
     separate(rt, slot);
   }
   for (let slot = 0; slot < enemies.count; slot += 1) {

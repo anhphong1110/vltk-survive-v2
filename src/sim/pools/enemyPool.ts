@@ -2,6 +2,8 @@ import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
 import type { EnemyBuffer } from "../../contracts/snapshot.ts";
 import { clearRow, moveRow, type Column } from "./columns.ts";
 
+export const MAX_HOSTILE_ATTACKS = 8;
+
 export class EnemyPool {
   readonly hp = new Float64Array(MAX_ACTIVE_ENEMIES);
   readonly maxHp = new Float64Array(MAX_ACTIVE_ENEMIES);
@@ -22,6 +24,22 @@ export class EnemyPool {
   readonly countsTowardWave = new Uint8Array(MAX_ACTIVE_ENEMIES);
   readonly baseFlags = new Uint16Array(MAX_ACTIVE_ENEMIES);
   readonly reaped = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly contactCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly actionSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly actionAttack = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly marksPlaced = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly marksPending = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeRemaining = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeConnected = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeWindup = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeOriginX = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeOriginZ = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly guardSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly guardReduction = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly summonerUid = new Uint32Array(MAX_ACTIVE_ENEMIES);
+  readonly cooldownsByAttack = new Float32Array(
+    MAX_ACTIVE_ENEMIES * MAX_HOSTILE_ATTACKS,
+  );
   private readonly columns: readonly Column[];
   private nextUid = 1;
 
@@ -58,6 +76,19 @@ export class EnemyPool {
       this.countsTowardWave,
       this.baseFlags,
       this.reaped,
+      this.contactCooldown,
+      this.actionSeconds,
+      this.actionAttack,
+      this.marksPlaced,
+      this.marksPending,
+      this.lungeRemaining,
+      this.lungeConnected,
+      this.lungeWindup,
+      this.lungeOriginX,
+      this.lungeOriginZ,
+      this.guardSeconds,
+      this.guardReduction,
+      this.summonerUid,
     ];
   }
 
@@ -78,6 +109,11 @@ export class EnemyPool {
     const slot = this.buffer.count;
     this.buffer.count += 1;
     clearRow(this.columns, slot);
+    this.cooldownsByAttack.fill(
+      0,
+      slot * MAX_HOSTILE_ATTACKS,
+      (slot + 1) * MAX_HOSTILE_ATTACKS,
+    );
     this.buffer.uid[slot] = this.nextUid;
     this.nextUid += 1;
     return slot;
@@ -85,7 +121,14 @@ export class EnemyPool {
 
   removeAt(slot: number): void {
     const last = this.buffer.count - 1;
-    if (slot !== last) moveRow(this.columns, last, slot);
+    if (slot !== last) {
+      moveRow(this.columns, last, slot);
+      this.cooldownsByAttack.copyWithin(
+        slot * MAX_HOSTILE_ATTACKS,
+        last * MAX_HOSTILE_ATTACKS,
+        (last + 1) * MAX_HOSTILE_ATTACKS,
+      );
+    }
     this.buffer.count = last;
   }
 

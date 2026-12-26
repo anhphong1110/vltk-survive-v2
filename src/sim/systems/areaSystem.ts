@@ -79,10 +79,16 @@ function isHeroInTelegraph(rt: SimRuntime, slot: number): boolean {
   }
 }
 
+function livingSourceSlot(rt: SimRuntime, slot: number): number {
+  const source = rt.enemies.slotOfUid(rt.telegraphs.sourceUid[slot]!);
+  return rt.enemies.isAlive(source) ? source : -1;
+}
+
 function resolveTelegraph(rt: SimRuntime, slot: number): void {
   const { telegraphs } = rt;
   const { buffer } = telegraphs;
   const hitHero =
+    telegraphs.damage[slot]! > 0 &&
     isHeroInTelegraph(rt, slot) &&
     damageHeroFrom(
       rt,
@@ -98,17 +104,35 @@ function resolveTelegraph(rt: SimRuntime, slot: number): void {
   event.z = buffer.z[slot]!;
 }
 
+function finishTelegraph(rt: SimRuntime, slot: number): void {
+  const { telegraphs } = rt;
+  const { x, z, facingRadians } = telegraphs.buffer;
+  resolveTelegraph(rt, slot);
+  const source = livingSourceSlot(rt, slot);
+  const originX = x[slot]!;
+  const originZ = z[slot]!;
+  const facing = facingRadians[slot]!;
+  telegraphs.removeAt(slot);
+  if (source < 0) return;
+  const { behavior } = rt.hostiles[rt.enemies.buffer.kindIndex[source]!]!;
+  behavior.onTelegraphResolved?.(rt, source, originX, originZ, facing);
+}
+
 export function updateTelegraphs(rt: SimRuntime): void {
   const { telegraphs, dt } = rt;
   for (let slot = telegraphs.count - 1; slot >= 0; slot -= 1) {
+    const orphaned =
+      telegraphs.requiresSource[slot] === 1 && livingSourceSlot(rt, slot) < 0;
+    if (orphaned) {
+      telegraphs.removeAt(slot);
+      continue;
+    }
     telegraphs.elapsedSeconds[slot] = telegraphs.elapsedSeconds[slot]! + dt;
     const progress = Math.min(
       1,
       telegraphs.elapsedSeconds[slot]! / telegraphs.durationSeconds[slot]!,
     );
     telegraphs.buffer.progress[slot] = progress;
-    if (progress < 1) continue;
-    resolveTelegraph(rt, slot);
-    telegraphs.removeAt(slot);
+    if (progress >= 1) finishTelegraph(rt, slot);
   }
 }

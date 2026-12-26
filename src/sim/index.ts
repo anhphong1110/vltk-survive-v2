@@ -27,6 +27,15 @@ export {
   type SimContent,
   type SkillRegistry,
 } from "./registries.ts";
+export {
+  createBossFromSpec,
+  createEnemyFromSpec,
+  registerBossesB12,
+  registerZone12Content,
+  registerZone12Enemies,
+} from "./enemies/register.ts";
+export { HOSTILE_PROJECTILE_BUDGET } from "./enemies/delivery.ts";
+export { MAX_LIVING_SUMMONS } from "./enemies/summons.ts";
 export { castChain } from "./skills/delivery/chain.ts";
 export {
   createSkillFromSpec,
