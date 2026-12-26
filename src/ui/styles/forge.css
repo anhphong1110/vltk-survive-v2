@@ -1,0 +1,185 @@
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.bench-result {
+  min-width: 0;
+}
+
+.slot-list,
+.bench-picker,
+.socket-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app-ui .slot-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 2px 4px;
+  font-size: 12px;
+}
+
+.app-ui .slot-pick[aria-pressed="true"],
+.app-ui .gem-options button[aria-pressed="true"],
+.app-ui .element-picker button[aria-pressed="true"] {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.bench-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+}
+
+.bench-picker li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bench-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel .bench-head h2 {
+  margin: 0;
+}
+
+.socket-list {
+  display: grid;
+  gap: 8px;
+}
+
+.socket {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.gem-options,
+.element-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gem-options button {
+  flex: 1 1 140px;
+}
+
+.gem-options small {
+  display: block;
+  color: var(--text-2);
+}
+
+.app-ui .element-picker button {
+  flex: 1 1 64px;
+  color: var(--element);
+  font-weight: 700;
+}
+
+.ring-preview {
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.gear-still {
+  padding-top: 9px;
+}
+
+.ring-preview .actions {
+  align-items: flex-start;
+}
+
+.ring-preview .actions > * {
+  flex: 1 1 120px;
+}
+
+.milestone {
+  color: var(--gold);
+}
+
+.reforge-choice {
+  margin-top: 12px;
+  padding: 8px 12px 12px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+}
+
+.reforge-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reforge-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.reforge-compare > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.panel .reforge-compare h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+@media (min-width: 520px) {
+  .bench {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .slot-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-ui .slot-pick {
+    flex-direction: row;
+    gap: 12px;
+    padding: 8px;
+    font-size: 14px;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bench {
+    grid-template-columns: 320px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+}

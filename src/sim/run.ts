@@ -1,11 +1,18 @@
 import type { HeroState } from "../contracts/hero.ts";
-import { createRng, seedRngState, type RngState } from "../contracts/rng.ts";
-import type { GearInstanceId, GearSlot } from "../contracts/gear.ts";
+import {
+  createRng,
+  seedRngState,
+  seedRngStreamStates,
+  type RngState,
+  type RngStreamStates,
+} from "../contracts/rng.ts";
 import type {
   LevelUpOffer,
+  PendingReforge,
   RunInventory,
   RunPhase,
   RunState,
+  ShopState,
   WaveResult,
 } from "../contracts/run.ts";
 import type { SimInput, WaveSpec } from "../contracts/sim.ts";
@@ -15,8 +22,8 @@ import type { HostileKindId } from "../contracts/enemies.ts";
 import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
-import type { ActionResult } from "../rules/actions.ts";
-import { equipGear, unequipGear } from "../rules/equip.ts";
+import { INTERMISSION_PHASES } from "../rules/actions.ts";
+import { openShop } from "../rules/shop.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
 import {
@@ -24,6 +31,7 @@ import {
   toRunState,
   type RunProgress,
 } from "./run/checkpoint.ts";
+import { RunCommands } from "./run/commands.ts";
 import { grantProgressionFloor, intermissionHp } from "./run/intermission.ts";
 import { emptyInventory, inventoryOf } from "./run/inventory.ts";
 import {
@@ -51,7 +59,7 @@ export interface RunOptions {
 
 type ResumePhase = LevelUpOffer["resumePhase"];
 
-export class Run {
+export class Run extends RunCommands {
   phase: RunPhase = "combat";
   wave = 0;
   hero: HeroState;
@@ -59,12 +67,16 @@ export class Run {
   waveSpec!: WaveSpec;
   gold = 0;
   goldEarned = 0;
+  goldSpent = 0;
+  shop: ShopState | null = null;
+  pendingReforge: PendingReforge | null = null;
   pendingLevelUps = 0;
   levelUpOffer: LevelUpOffer | null = null;
   defeatedBy: HostileKindId | null = null;
   inventory: RunInventory = emptyInventory();
   readonly waveResults: WaveResult[] = [];
   private loadout!: Loadout;
+  private rng: RngStreamStates;
   private combatRng: RngState;
   private readonly levelRng;
   private readonly tables: readonly WaveTableSpec[];
@@ -75,8 +87,10 @@ export class Run {
   private waveStart!: RunProgress;
 
   constructor(private readonly options: RunOptions) {
+    super();
     this.tables = options.waveTables ?? WAVE_TABLES_01_30;
     this.hero = options.hero ?? startingHero(options.sectId ?? "huyenLoi");
+    this.rng = seedRngStreamStates(options.seed);
     this.combatRng = seedRngState(options.seed, "combat");
     this.levelRng = createRng(seedRngState(options.seed, "loot"));
     if (options.restore === undefined) {
@@ -108,15 +122,7 @@ export class Run {
     );
   }
 
-  equipGear(instanceId: GearInstanceId): ActionResult {
-    return this.commit(equipGear(this.liveState(), instanceId));
-  }
-
-  unequipGear(slot: GearSlot): ActionResult {
-    return this.commit(unequipGear(this.liveState(), slot));
-  }
-
-  private liveState(): RunState {
+  state(): RunState {
     return toRunState(
       this.options.seed,
       this.waveSpec.morphology,
@@ -125,9 +131,29 @@ export class Run {
     );
   }
 
-  private commit(result: ActionResult): ActionResult {
-    if (result.ok) this.inventory = inventoryOf(result.state);
-    return result;
+  protected adopt(state: RunState): void {
+    this.inventory = inventoryOf(state);
+    this.gold = state.gold;
+    this.goldSpent = state.goldSpent;
+    this.shop = state.shop;
+    this.pendingReforge = state.pendingReforge;
+    this.rng = state.rng;
+    this.levelRng.restore(state.rng.loot);
+    this.refitHero();
+  }
+
+  private loadoutFor(wave: number): Loadout {
+    const { inventory, hero } = this;
+    return this.options.loadout(wave, { inventory, hero });
+  }
+
+  private refitHero(): void {
+    const previous = this.loadout.stats.maxHp;
+    this.loadout = this.loadoutFor(this.wave);
+    const { maxHp } = this.loadout.stats;
+    if (maxHp === previous) return;
+    const hp = Math.min(maxHp, (this.hero.hp / previous) * maxHp);
+    this.hero = { ...this.hero, hp };
   }
 
   step(input: Readonly<SimInput>, visit?: (event: SimEvent) => void): void {
@@ -162,6 +188,7 @@ export class Run {
     this.levelUpOffer = null;
     this.phase = offer.resumePhase;
     this.offerLevelUp(offer.resumePhase);
+    this.openShopIfNeeded();
   }
 
   autoResolveLevelUps(): void {
@@ -172,9 +199,29 @@ export class Run {
     }
   }
 
+  enterForge(): boolean {
+    if (this.phase !== "shop") return false;
+    this.phase = "forge";
+    return true;
+  }
+
+  enterShop(): boolean {
+    if (this.phase !== "forge" || this.pendingReforge !== null) return false;
+    this.phase = "shop";
+    this.openShopIfNeeded();
+    return true;
+  }
+
+  get canStartNextWave(): boolean {
+    return (
+      INTERMISSION_PHASES.includes(this.phase) && this.pendingReforge === null
+    );
+  }
+
   startNextWave(): void {
-    if (this.phase !== "shop") {
-      throw new Error(`Cannot start a wave during ${this.phase}`);
+    if (!this.canStartNextWave) {
+      const reason = this.pendingReforge ? "a pending reforge" : this.phase;
+      throw new Error(`Cannot start a wave during ${reason}`);
     }
     this.startWave(this.wave + 1);
   }
@@ -184,7 +231,7 @@ export class Run {
     const morphology =
       this.options.morphologyFor?.(wave) ?? defaultMorphology(table);
     const previousMaxHp = this.loadout?.stats.maxHp;
-    this.loadout = this.options.loadout(wave);
+    this.loadout = this.loadoutFor(wave);
     const { maxHp } = this.loadout.stats;
     const gainedMaxHp = Math.max(0, maxHp - (previousMaxHp ?? maxHp));
     this.hero = {
@@ -203,6 +250,7 @@ export class Run {
         ...this.loadout.modifiers,
         legendaryEffectIds: [],
         setBonusIds: [],
+        ...this.loadout.gear,
         manualIds: [],
         relicId: null,
         combatRng: this.combatRng,
@@ -211,6 +259,7 @@ export class Run {
     );
     this.wave = wave;
     this.phase = "combat";
+    this.shop = null;
     this.waveGold = 0;
     this.damageTaken = 0;
     this.damageBySkill = {};
@@ -224,10 +273,13 @@ export class Run {
       hero: this.hero,
       gold: this.gold,
       goldEarned: this.goldEarned,
+      goldSpent: this.goldSpent,
+      shop: this.shop,
+      pendingReforge: this.pendingReforge,
       pendingLevelUps: this.pendingLevelUps,
       levelUpOffer: this.levelUpOffer,
       waveResults: [...this.waveResults],
-      lootRng: this.levelRng.snapshot(),
+      rng: { ...this.rng, loot: this.levelRng.snapshot() },
       inventory: this.inventory,
     };
   }
@@ -239,13 +291,23 @@ export class Run {
     this.goldEarned = state.goldEarned;
     this.pendingLevelUps = state.pendingLevelUps;
     this.waveResults.push(...state.waveResults);
+    this.goldSpent = state.goldSpent;
+    this.rng = state.rng;
     this.combatRng = state.rng.combat;
     this.levelRng.restore(state.rng.loot);
     this.inventory = inventoryOf(state);
-    this.loadout = this.options.loadout(state.wave);
+    this.loadout = this.loadoutFor(state.wave);
     this.startWave(state.wave);
+    this.shop = state.shop;
+    this.pendingReforge = state.pendingReforge;
     this.levelUpOffer = state.levelUpOffer;
-    this.phase = state.phase;
+    this.phase = state.pendingReforge === null ? state.phase : "forge";
+    this.openShopIfNeeded();
+  }
+
+  private openShopIfNeeded(): void {
+    if (this.phase !== "shop" || this.shop !== null) return;
+    this.adopt(openShop(this.state()));
   }
 
   private readonly observe = (event: SimEvent): void => {
@@ -316,5 +378,6 @@ export class Run {
     }
     this.phase = "shop";
     this.offerLevelUp("shop");
+    this.openShopIfNeeded();
   }
 }

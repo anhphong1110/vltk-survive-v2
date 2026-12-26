@@ -2,6 +2,10 @@ import { describe, expect, test } from "vitest";
 import { SAVE_KEYS } from "../../src/contracts/index.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
+import {
+  createHuyenLoiContent,
+  createSimulatedGear,
+} from "../../src/sim/index.ts";
 import { AppModel } from "../../src/view-models/appModel.ts";
 import {
   GameSaves,
@@ -22,7 +26,10 @@ const LIMIT = 500_000;
 const BAG_SWORD = gear(0, "gear:thietKiem", "kim", "rare");
 
 function createApp(storage = new MemoryStorageAdapter(), touch = false) {
-  const session = new WaveSession();
+  const session = new WaveSession(
+    1,
+    createSimulatedGear(createHuyenLoiContent()),
+  );
   const store = createSaveStore(storage);
   const applied: boolean[] = [];
   const model = new AppModel({
@@ -55,6 +62,8 @@ function playUntil(app: App, done: () => boolean): void {
   for (let tick = 0; tick < LIMIT && !done(); tick += 1) {
     if (session.phase === "levelUp") {
       model.dispatch({ type: "chooseLevelUp", index: 0 });
+    } else if (session.phase === "intermission") {
+      model.dispatch({ type: "nextWave" });
     } else if (model.simulating) {
       session.step(autopilot(session.sim.snapshot), () => {});
       model.syncRun();
@@ -145,8 +154,9 @@ describe("screen flow", () => {
     app.model.dispatch({ type: "unequipGear", slot: "weapon" });
     expect(app.vm().inventory?.bag).toHaveLength(1);
     app.model.dispatch({ type: "back" });
-    expect(app.vm()).toMatchObject({ overlay: null, intermission: true });
-    expect(app.model.simulating).toBe(true);
+    expect(app.vm().overlay).toBeNull();
+    expect(app.vm().shop).not.toBeNull();
+    expect(app.model.simulating).toBe(false);
   });
 
   test("publishes a combat view only when the hud changed", () => {
@@ -323,10 +333,12 @@ describe("continue", () => {
     next.model.dispatch({ type: "continue" });
     expect(next.vm()).toMatchObject({
       screen: "run",
-      intermission: true,
+      shop: { nextStage: wave + 1 },
       hud: { stage: wave, waveRatio: 1 },
     });
-    playUntil(next, () => next.session.wave === wave + 1);
+    next.model.dispatch({ type: "nextWave" });
+    expect(next.session.wave).toBe(wave + 1);
+    expect(next.vm().shop).toBeNull();
   });
 
   test("resumes with the same pending level-up and saves the pick", () => {

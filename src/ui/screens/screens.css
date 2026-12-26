@@ -379,20 +379,6 @@
   cursor: pointer;
 }
 
-.banner {
-  position: absolute;
-  top: 30%;
-  left: 50%;
-  width: max-content;
-  max-width: 90%;
-  transform: translate(-50%, -50%);
-  padding: 12px 24px;
-  border-radius: 8px;
-  background: #101820e6;
-  font: 22px var(--title-font);
-  text-align: center;
-}
-
 @media (orientation: portrait) and (max-width: 600px) {
   .screen-pause .panel,
   .screen-level .panel,

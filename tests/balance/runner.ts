@@ -6,7 +6,6 @@ import {
 } from "../../src/contracts/index.ts";
 import {
   probeSingleTargetDps,
-  type LoadoutProvider,
   type SimContent,
 } from "../../src/sim/index.ts";
 import { runCampaign } from "./campaign.ts";
@@ -15,13 +14,14 @@ import type {
   BalanceResult,
   CampaignRun,
   DpsSample,
+  WaveLoadout,
 } from "./types.ts";
 
 interface SectBench {
   readonly options: BalanceOptions;
   readonly content: SimContent;
   readonly hero: HeroState;
-  readonly gear: Readonly<Record<PowerProfile, LoadoutProvider>>;
+  readonly gear: Readonly<Record<PowerProfile, WaveLoadout>>;
 }
 
 function createSectBench(
@@ -31,7 +31,7 @@ function createSectBench(
 ): SectBench {
   const { baseStats, createGear } = options.pack;
   const hero = options.pack.heroes[sectId]!;
-  const gearFor = (profile: PowerProfile): LoadoutProvider =>
+  const gearFor = (profile: PowerProfile): WaveLoadout =>
     createGear({ content, profile, baseStats, hero });
   return {
     options,

@@ -2,12 +2,14 @@
   margin-top: 12px;
 }
 
-.screen-inventory h3 {
+.screen-inventory h3,
+.panel .stats-panel h3 {
   margin: 8px 0 4px;
   font-size: 14px;
 }
 
-.screen-inventory h4 {
+.screen-inventory h4,
+.panel .item-sheet h4 {
   margin: 8px 0 4px;
   font-size: 14px;
 }
@@ -207,7 +209,7 @@
   min-width: 0;
 }
 
-.screen-inventory .tip-title h3 {
+.panel .tip-title h3 {
   margin: 0;
   font-size: 16px;
 }
@@ -269,7 +271,7 @@
   box-shadow: inset 0 0 0 1px #e5484d;
 }
 
-.screen-inventory .legend-block h4 {
+.panel .legend-block h4 {
   margin: 0;
   color: #ffd05b;
 }

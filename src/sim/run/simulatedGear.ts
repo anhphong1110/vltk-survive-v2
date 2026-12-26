@@ -1,5 +1,6 @@
 import type { HeroComputedStats, HeroState } from "../../contracts/hero.ts";
 import type { PowerProfile } from "../../contracts/powerCurve.ts";
+import type { RunInventory } from "../../contracts/run.ts";
 import { P50_START_LEVELS_01_30 } from "../../data/waves/w11_30.ts";
 import {
   simulatedGearLoadout,
@@ -22,7 +23,15 @@ const LATE_GEAR_DAMAGE_BONUS: Readonly<Record<PowerProfile, number>> = {
   p90: 0.9,
 };
 
-export type LoadoutProvider = (wave: number) => Loadout;
+export interface LoadoutContext {
+  readonly inventory: RunInventory;
+  readonly hero: HeroState;
+}
+
+export type LoadoutProvider = (
+  wave: number,
+  context: LoadoutContext,
+) => Loadout;
 
 export interface SimulatedGearOptions {
   readonly profile?: PowerProfile;
@@ -33,7 +42,7 @@ export interface SimulatedGearOptions {
 export function createSimulatedGear(
   content: SimContent,
   options: SimulatedGearOptions = {},
-): LoadoutProvider {
+): (wave: number) => Loadout {
   const {
     profile = "p50",
     baseStats = RUN_BASE_STATS,

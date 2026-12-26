@@ -5,12 +5,14 @@ import { createLeaveAnimator } from "../components/leaveAnimator.ts";
 import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { ForgeScreen } from "./Forge.tsx";
 import { InventoryScreen } from "./InventoryScreen.tsx";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
 import { PauseScreen } from "./PauseScreen.tsx";
 import { ResultScreen } from "./ResultScreen.tsx";
 import { SectSelectScreen } from "./SectSelectScreen.tsx";
 import { SettingsScreen } from "./SettingsScreen.tsx";
+import { ShopScreen } from "./Shop.tsx";
 import { TitleScreen } from "./TitleScreen.tsx";
 import "../styles/theme.css";
 import "./screens.css";
@@ -40,7 +42,11 @@ export function AppRoot({
           hud={vm.hud}
           touch={vm.touch}
           blocked={
-            vm.overlay !== null || vm.confirm !== null || vm.levelUp !== null
+            vm.overlay !== null ||
+            vm.confirm !== null ||
+            vm.levelUp !== null ||
+            vm.shop !== null ||
+            vm.forge !== null
           }
           onPause={() => dispatch({ type: "pause" })}
           onToggleAutoAim={actions.toggleAutoAim}
@@ -48,17 +54,6 @@ export function AppRoot({
           onBuff={actions.buff}
           onInventory={() => dispatch({ type: "openInventory" })}
         />
-      )}
-      {vm.intermission && vm.overlay === null && vm.hud && (
-        <div class="banner" role="status">
-          Đã dọn sạch ải {vm.hud.stage}!
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "openInventory" })}
-          >
-            Xem trang bị
-          </button>
-        </div>
       )}
       {vm.toast && (
         <GearToast
@@ -73,6 +68,10 @@ export function AppRoot({
           )}
           {vm.screen === "sectSelect" && <SectSelectScreen {...props} />}
           {vm.levelUp && <LevelUpScreen {...props} />}
+          <div inert={vm.overlay !== null}>
+            {vm.shop && <ShopScreen {...props} />}
+            {vm.forge && <ForgeScreen {...props} />}
+          </div>
           {vm.overlay !== null && <PauseScreen {...props} />}
           {vm.screen === "results" && <ResultScreen {...props} />}
         </div>

@@ -1,0 +1,126 @@
+.screen-shop,
+.screen-forge {
+  scroll-padding-bottom: 96px;
+}
+
+.screen-shop .panel,
+.screen-forge .panel {
+  max-width: 560px;
+}
+
+.camp-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.screen-shop .camp-head h1,
+.screen-forge .camp-head h1 {
+  margin: 0;
+  text-align: left;
+}
+
+.panel .camp-gold {
+  margin: 0;
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.camp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.app-ui .tabs button {
+  flex: 1 1 96px;
+  min-height: 48px;
+}
+
+.camp-footer {
+  position: sticky;
+  bottom: 0;
+  margin-bottom: 0;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.camp-footer > * {
+  flex: 1 1 120px;
+}
+
+.app-ui .camp-footer button {
+  width: 100%;
+  min-height: 48px;
+}
+
+.app-ui .camp-footer .cta,
+.app-ui .camp-footer .price-button {
+  border-color: var(--focus);
+  font-weight: 700;
+}
+
+.price-action {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+}
+
+.app-ui .price-button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
+  background: var(--panel);
+}
+
+.price-tag {
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-ui .price-button[aria-disabled="true"] {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--text-2);
+  cursor: default;
+}
+
+.app-ui .price-button[aria-disabled="true"] .price-tag {
+  color: var(--text-2);
+}
+
+.price-reason {
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+@media (min-width: 760px) {
+  .screen-shop .panel,
+  .screen-forge .panel {
+    max-width: 920px;
+  }
+
+  .camp-tools {
+    width: auto;
+  }
+}

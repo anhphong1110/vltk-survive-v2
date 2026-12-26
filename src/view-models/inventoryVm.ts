@@ -17,8 +17,9 @@ import {
 import { previousRingSlot, ringDamageMultiplier } from "../rules/gearRing.ts";
 import { percentText, SLOT_LABELS } from "./gearLabels.ts";
 import { itemDetail, type GearContext, type ItemDetailVm } from "./itemVm.ts";
+import { REJECTION_TEXT } from "./priceVm.ts";
 import { RING_BONUS_NAMES, statsVm, type StatsVm } from "./statsVm.ts";
-import { REJECTION_TEXT, swapPreview, type SwapVm } from "./swapVm.ts";
+import { swapPreview, type SwapVm } from "./swapVm.ts";
 
 export * from "./gearLabels.ts";
 export type { LegendaryBlockVm } from "./legendaryVm.ts";
@@ -40,6 +41,7 @@ export interface RingEdgeVm {
   readonly from: GearSlot;
   readonly to: GearSlot;
   readonly state: RingState;
+  readonly stateText: string;
   readonly label: string;
 }
 
@@ -52,6 +54,7 @@ export interface BagEntryVm {
 
 export interface InventoryVm {
   readonly lockReason: string | null;
+  readonly forgeBlocked: string | null;
   readonly slots: readonly RingSlotVm[];
   readonly edges: readonly RingEdgeVm[];
   readonly ringSummary: string;
@@ -80,18 +83,28 @@ function wornItem(
   return id === null ? null : (findGear(inventory, id) ?? null);
 }
 
-function ringSlot(source: InventorySource, slot: GearSlot): RingSlotVm {
-  const { inventory, phase } = source;
+function ringSlotView(source: InventorySource, slot: GearSlot): RingSlotVm {
+  const { inventory } = source;
   const item = wornItem(inventory, slot);
-  const check = canUnequipGear({ ...inventory, phase }, slot);
   return {
     slot,
     slotLabel: SLOT_LABELS[slot],
     enhance: inventory.slotEnhance[slot],
     resonant: slotResonanceInfo(inventory, slot).active,
     item: item ? itemDetail(item, source) : null,
-    unequip: item ? swapPreview(inventory, slot, null) : null,
-    unequipBlocked: check.ok ? null : (REJECTION_TEXT[check.reason] ?? ""),
+    unequip: null,
+    unequipBlocked: null,
+  };
+}
+
+function ringSlot(source: InventorySource, slot: GearSlot): RingSlotVm {
+  const { inventory, phase } = source;
+  const view = ringSlotView(source, slot);
+  const check = canUnequipGear({ ...inventory, phase }, slot);
+  return {
+    ...view,
+    unequip: view.item ? swapPreview(inventory, slot, null) : null,
+    unequipBlocked: check.ok ? null : REJECTION_TEXT[check.reason],
   };
 }
 
@@ -104,9 +117,24 @@ function ringEdges(inventory: RunInventory): RingEdgeVm[] {
       from,
       to,
       state,
+      stateText: EDGE_STATE_TEXT[state],
       label: `${SLOT_LABELS[from]} → ${SLOT_LABELS[to]}: ${EDGE_STATE_TEXT[state]}`,
     };
   });
+}
+
+export interface RingViewVm {
+  readonly slots: readonly RingSlotVm[];
+  readonly edges: readonly RingEdgeVm[];
+  readonly summary: string;
+}
+
+export function ringView(source: InventorySource): RingViewVm {
+  return {
+    slots: GEAR_SLOTS.map((slot) => ringSlotView(source, slot)),
+    edges: ringEdges(source.inventory),
+    summary: ringSummary(source.inventory),
+  };
 }
 
 function ringSummary(inventory: RunInventory): string {
@@ -128,17 +156,19 @@ function bagEntry(source: InventorySource, item: GearInstance): BagEntryVm {
   return {
     item: itemDetail(item, source),
     swap: swapPreview(inventory, item.slot, item),
-    equipBlocked: check.ok ? null : (REJECTION_TEXT[check.reason] ?? ""),
+    equipBlocked: check.ok ? null : REJECTION_TEXT[check.reason],
     worn: worn ? itemDetail(worn, source) : null,
   };
 }
 
 export function inventoryVm(source: InventorySource): InventoryVm {
   const { inventory, phase } = source;
+  const resting = INTERMISSION_PHASES.includes(phase);
   return {
-    lockReason: INTERMISSION_PHASES.includes(phase)
+    lockReason: resting ? null : REJECTION_TEXT.wrongPhase,
+    forgeBlocked: resting
       ? null
-      : REJECTION_TEXT.wrongPhase!,
+      : "Chỉ đưa vào Lò Rèn khi nghỉ giữa đợt (Tiệm hoặc Lò Rèn)",
     slots: GEAR_SLOTS.map((slot) => ringSlot(source, slot)),
     edges: ringEdges(inventory),
     ringSummary: ringSummary(inventory),
