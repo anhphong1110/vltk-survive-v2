@@ -5,5 +5,15 @@ export default defineConfig({
   plugins: [preact()],
   build: {
     target: "es2022",
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "three-core", test: /three[\\/]build[\\/]three\.core/ },
+            { name: "three", test: /node_modules[\\/]three[\\/]/ },
+          ],
+        },
+      },
+    },
   },
 });

@@ -1,0 +1,165 @@
+import { describe, expect, test, vi } from "vitest";
+import type { SimInput } from "../../src/contracts/index.ts";
+import { createIdleInput } from "../../src/sim/fixture.ts";
+import { Controls } from "../../src/ui/input/controls.ts";
+import type { GroundProjector } from "../../src/ui/input/controls.ts";
+import { joystickVector, keyboardVector } from "../../src/ui/input/inputMath.ts";
+
+const projector: GroundProjector = {
+  screenToGround(ndcX, ndcY, out) {
+    out.x = ndcX * 100;
+    out.z = -ndcY * 100;
+    return out;
+  },
+  screenDirectionToGround(right, up, out) {
+    out.x = right;
+    out.z = -up;
+    return out;
+  },
+};
+
+class FakeSurface extends EventTarget {
+  getBoundingClientRect() {
+    return { left: 0, top: 0, width: 400, height: 800 };
+  }
+}
+
+function emit(target: EventTarget, type: string, props: object = {}): Event {
+  const event = Object.assign(new Event(type, { cancelable: true }), props);
+  target.dispatchEvent(event);
+  return event;
+}
+
+function setup(touch = false) {
+  const keyTarget = new EventTarget();
+  const surface = new FakeSurface();
+  const onPause = vi.fn();
+  const onRestart = vi.fn();
+  const controls = new Controls({
+    keyTarget,
+    surface,
+    projector,
+    touch,
+    onPause,
+    onRestart,
+  });
+  const sample = (heroX = 0, heroZ = 0): SimInput => {
+    const input = createIdleInput();
+    controls.sample(input, heroX, heroZ);
+    return input;
+  };
+  const key = (code: string, props: object = {}) =>
+    emit(keyTarget, "keydown", { code, ...props });
+  const pointer = (
+    type: string,
+    pointerType: string,
+    pointerId: number,
+    clientX: number,
+    clientY: number,
+  ) => emit(surface, type, { pointerType, pointerId, clientX, clientY });
+  return { controls, keyTarget, sample, key, pointer, onPause, onRestart };
+}
+
+describe("input vector math", () => {
+  test("keyboard diagonals are normalized and opposites cancel", () => {
+    const out = { right: 0, up: 0 };
+    keyboardVector(true, false, false, true, out);
+    expect(Math.hypot(out.right, out.up)).toBeCloseTo(1);
+    expect(keyboardVector(true, true, true, false, out)).toEqual({
+      right: -1,
+      up: 0,
+    });
+  });
+
+  test("the joystick has a dead zone, a unit limit and an upward y", () => {
+    const out = { right: 0, up: 0 };
+    expect(joystickVector(100, 100, 104, 100, 50, 0.15, out)).toEqual({
+      right: 0,
+      up: 0,
+    });
+    joystickVector(100, 100, 100, -400, 50, 0.15, out);
+    expect(out.right).toBeCloseTo(0);
+    expect(out.up).toBeCloseTo(1);
+    joystickVector(100, 100, 128.75, 100, 50, 0.15, out);
+    expect(out.right).toBeCloseTo(0.5);
+  });
+});
+
+describe("keyboard controls", () => {
+  test("WASD and arrows move until released or the window blurs", () => {
+    const { keyTarget, sample, key } = setup();
+    key("KeyW");
+    key("ArrowRight");
+    const moving = sample();
+    expect(moving.moveX).toBeCloseTo(Math.SQRT1_2);
+    expect(moving.moveZ).toBeCloseTo(-Math.SQRT1_2);
+    emit(keyTarget, "keyup", { code: "KeyW" });
+    expect(sample().moveX).toBe(1);
+    emit(keyTarget, "blur");
+    expect(sample().moveX).toBe(0);
+  });
+
+  test("shortcuts ignore key repeat and browser modifier chords", () => {
+    const { controls, key, onPause, onRestart } = setup();
+    key("Escape");
+    key("KeyP", { repeat: true });
+    key("KeyR", { ctrlKey: true });
+    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(onRestart).not.toHaveBeenCalled();
+    key("KeyR");
+    expect(onRestart).toHaveBeenCalledTimes(1);
+    expect(key("Tab").defaultPrevented).toBe(true);
+    expect(controls.autoAim).toBe(true);
+    expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(false);
+  });
+
+  test("a dash stays queued until a sim step consumes it", () => {
+    const { controls, sample, key } = setup();
+    key("Space");
+    expect(sample().dash).toBe(true);
+    expect(sample().dash).toBe(true);
+    controls.consumeActions();
+    expect(sample().dash).toBe(false);
+  });
+});
+
+describe("pointer controls", () => {
+  test("desktop aims from the hero to the mouse ground point", () => {
+    const { controls, sample, pointer } = setup();
+    expect(controls.autoAim).toBe(false);
+    expect(sample()).toMatchObject({ aimX: 0, aimZ: 0 });
+    pointer("pointermove", "mouse", 1, 400, 0);
+    expect(sample(10, 20)).toMatchObject({
+      autoAim: false,
+      aimX: 90,
+      aimZ: -120,
+    });
+    controls.toggleAutoAim();
+    expect(sample()).toMatchObject({ autoAim: true, aimX: 0, aimZ: 0 });
+  });
+
+  test("touch auto-aims and drags a joystick on the left half only", () => {
+    const { controls, sample, pointer } = setup(true);
+    expect(controls.autoAim).toBe(true);
+    pointer("pointerdown", "touch", 7, 100, 600);
+    pointer("pointerdown", "touch", 8, 300, 600);
+    pointer("pointermove", "touch", 8, 390, 600);
+    expect(sample().moveX).toBe(0);
+    pointer("pointermove", "touch", 7, 300, 600);
+    expect(sample().moveX).toBeCloseTo(1);
+    pointer("pointerup", "touch", 7, 300, 600);
+    expect(sample().moveX).toBe(0);
+  });
+
+  test("dispose detaches every listener", () => {
+    const { controls, sample, key, pointer, onPause } = setup();
+    key("KeyD");
+    controls.dispose();
+    expect(sample().moveX).toBe(0);
+    key("KeyD");
+    key("Escape");
+    pointer("pointermove", "mouse", 1, 400, 0);
+    expect(sample()).toMatchObject({ moveX: 0, aimX: 0 });
+    expect(onPause).not.toHaveBeenCalled();
+  });
+});
