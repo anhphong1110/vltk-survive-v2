@@ -44,6 +44,7 @@ export interface WorldSim extends Sim {
   readonly renderSnapshot: RenderSnapshot;
   step(input: Readonly<SimInput>, dt?: number): void;
   drainEvents(visit: (event: SimEvent) => void): number;
+  forceClearWave(): void;
 }
 
 class World implements WorldSim {
@@ -124,6 +125,12 @@ class World implements WorldSim {
     for (let index = 0; index < count; index += 1) visit(events.at(index));
     events.clear();
     return count;
+  }
+
+  forceClearWave(): void {
+    const { spawnPlan, snapshot } = this.runtime;
+    spawnPlan.spawned = spawnPlan.kinds.length;
+    snapshot.enemies.count = 0;
   }
 
   private tick(input: Readonly<SimInput>): void {

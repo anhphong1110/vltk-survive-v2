@@ -2,6 +2,7 @@ import { SIM_TICK_HZ } from "../../contracts/constants.ts";
 import type { RunPhase } from "../../contracts/run.ts";
 import type { SimInput } from "../../contracts/sim.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
+import type { SectId } from "../../contracts/skills.ts";
 import { Run } from "../../sim/run.ts";
 import { createHuyenLoiContent } from "../../sim/run/content.ts";
 import { createSimulatedGear } from "../../sim/run/simulatedGear.ts";
@@ -43,6 +44,10 @@ export class WaveSession {
     return this.run.waveCount;
   }
 
+  get sectId(): SectId {
+    return this.run.hero.sectId;
+  }
+
   get phase(): SessionPhase {
     return sessionPhaseOf(this.run.phase);
   }
@@ -55,8 +60,18 @@ export class WaveSession {
 
   restart(): void {
     const { seed, content, loadout } = this;
-    this.run = new Run({ seed, content, loadout });
+    this.load(new Run({ seed, content, loadout }));
+  }
+
+  load(run: Run): void {
+    this.run = run;
     this.spawned = 0;
+  }
+
+  clearWave(): void {
+    if (this.phase !== "fighting") return;
+    this.sim.forceClearWave();
+    this.spawned = this.run.waveSpec.enemyCount;
   }
 
   step(input: Readonly<SimInput>, visit: SimEventVisitor): void {
