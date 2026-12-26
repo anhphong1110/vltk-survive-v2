@@ -15,7 +15,7 @@ import {
 } from "../../src/contracts/index.ts";
 import {
   applyProgressionFloor,
-  canSocketGem,
+  isSocketEmpty,
   cumulativeGoldBudget,
   DEMAND_RATIO_RANGE,
   demandRatio,
@@ -203,7 +203,7 @@ describe("sink 3: gems", () => {
   });
 
   test("only empty sockets accept and only filled ones are removed", () => {
-    expect([0, 1, 2].map((index) => canSocketGem(gear(), index))).toEqual([
+    expect([0, 1, 2].map((index) => isSocketEmpty(gear(), index))).toEqual([
       false,
       true,
       false,

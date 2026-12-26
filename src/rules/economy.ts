@@ -198,7 +198,7 @@ export function quoteGem(tier: GemTier, zone: ZoneId, gold: number): Quote {
   return charge(spec.cost, gold);
 }
 
-export function canSocketGem(gear: GearInstance, socketIndex: number): boolean {
+export function isSocketEmpty(gear: GearInstance, socketIndex: number): boolean {
   return gear.sockets[socketIndex] === null;
 }
 
