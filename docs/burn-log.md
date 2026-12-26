@@ -51,6 +51,9 @@ T02 merged into develop: bed25ea
 | 2026-12-26 22:16:30 | T17 | code | claude-sonnet-5.6 (high) | 676.68 | 4-tier gear (28 templates), 2 sets (thienLoi/huyenVu), 5 gems, 5 reforge pools, 16 manuals, 5 potions, 5 relics, 10 Legendary effects sim + tests (704 pass) |
 | 2026-12-26 22:16:30 | T17 | review | claude-opus-5.6 (high) | 247.51 | Read-only Opus review of T17 (0 Critical, 5 Major M1–M5, 9 Minor; variant & manual scratch probe) |
 | 2026-12-26 22:16:30 | T17 | fix | claude-sonnet-5.6 (high) | 227.82 | Fix M1–M5 + 4 minors: tagParam loadout, +8 resonance SimSetup, drop duplicate forge counters, zero-alloc, variant/anti-recursion tests, rebase onto T15b (754 pass) |
+| 2026-12-26 22:34:53 | T18 | code | claude-sonnet-5.6 (high) | 135.91 | Shop rules (gear/gem offers, reroll, 40% resale, zone-capped potions, shop RNG) & Forge rules (+1..+8 enhance/+8 resonance, socketing, element swap <=3, Keep-Old/Take-New reforge <=5, forge RNG) + 46 unit tests (800 pass) |
+| 2026-12-26 22:34:53 | T18 | review | claude-opus-5.6 (high) | 140.60 | Read-only Opus review of T18 (0 Critical, 5 Major M1–M5, 12 Minor) |
+| 2026-12-26 22:34:53 | T18 | fix | claude-sonnet-5.6 (high) | 69.02 | Fix M1–M5 + minors (sellGear gold-only, idempotent openShop, unequipped ringIfEquipped previews, socketLockInfo rarityLimit/fixedAtDrop, RunPhase guards, lostGems, reforgeInfo, dedup legendary stock) + 25 unit tests (825 pass) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
