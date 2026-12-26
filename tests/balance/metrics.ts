@@ -1,0 +1,116 @@
+import {
+  MAX_DPS_P90_TO_P25_RATIO,
+  MAX_SECT_MEDIAN_CLEAR_TIME_GAP,
+  MAX_WAVE_SECONDS,
+  MIN_WAVE_SECONDS,
+  type PowerProfile,
+  type SectId,
+} from "../../src/contracts/index.ts";
+import type { BalanceResult, CampaignRun, WaveOutcome } from "./types.ts";
+
+const RATIO_TOLERANCE = 1e-6;
+
+export function median(values: readonly number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[middle]!
+    : (sorted[middle - 1]! + sorted[middle]!) / 2;
+}
+
+export function outcomesFor(
+  result: BalanceResult,
+  sectId: SectId,
+  profile: PowerProfile,
+  wave: number,
+): WaveOutcome[] {
+  return result.runs
+    .filter((run) => run.sectId === sectId && run.profile === profile)
+    .flatMap((run) => run.waves.filter((outcome) => outcome.wave === wave));
+}
+
+export function dpsRatio(
+  result: BalanceResult,
+  sectId: SectId,
+  wave: number,
+): number {
+  const dpsOf = (profile: PowerProfile): number =>
+    result.dps.find(
+      (sample) =>
+        sample.sectId === sectId &&
+        sample.wave === wave &&
+        sample.profile === profile,
+    )!.dps;
+  return dpsOf("p90") / dpsOf("p25");
+}
+
+export function goldRatio(outcomes: readonly WaveOutcome[]): number {
+  return median(
+    outcomes.map((outcome) =>
+      outcome.goldUsable === 0 ? 0 : outcome.goldSpent / outcome.goldUsable,
+    ),
+  );
+}
+
+export function isOutOfBounds(seconds: number): boolean {
+  return seconds < MIN_WAVE_SECONDS || seconds > MAX_WAVE_SECONDS;
+}
+
+function waveViolation(outcome: WaveOutcome): string | null {
+  if (outcome.status === "defeated") return "hero died";
+  if (outcome.status === "timeout") return "wave never cleared";
+  if (!isOutOfBounds(outcome.clearSeconds)) return null;
+  return (
+    `clear time ${outcome.clearSeconds.toFixed(1)}s outside ` +
+    `${MIN_WAVE_SECONDS}-${MAX_WAVE_SECONDS}s`
+  );
+}
+
+function runViolations(run: CampaignRun): string[] {
+  return run.waves.flatMap((outcome) => {
+    const violation = waveViolation(outcome);
+    if (violation === null) return [];
+    const where = `${run.sectId} wave ${outcome.wave} ${run.profile}`;
+    return [`${where} seed ${run.seed}: ${violation}`];
+  });
+}
+
+function dpsViolations(result: BalanceResult): string[] {
+  return result.sects.flatMap((sectId) =>
+    result.waves.flatMap((wave) => {
+      const ratio = dpsRatio(result, sectId, wave);
+      if (ratio <= MAX_DPS_P90_TO_P25_RATIO + RATIO_TOLERANCE) return [];
+      const limit = MAX_DPS_P90_TO_P25_RATIO.toFixed(2);
+      return [
+        `${sectId} wave ${wave}: DPS p90/p25 ${ratio.toFixed(2)} > ${limit}`,
+      ];
+    }),
+  );
+}
+
+export function sectGap(result: BalanceResult): number | null {
+  if (result.sects.length < 2) return null;
+  const totals = result.sects.map((sectId) =>
+    median(
+      result.runs
+        .filter((run) => run.sectId === sectId && run.profile === "p50")
+        .map((run) =>
+          run.waves.reduce((total, wave) => total + wave.clearSeconds, 0),
+        ),
+    ),
+  );
+  return Math.max(...totals) / Math.min(...totals) - 1;
+}
+
+export function findViolations(result: BalanceResult): string[] {
+  const gap = sectGap(result);
+  const gapViolation =
+    gap !== null && gap > MAX_SECT_MEDIAN_CLEAR_TIME_GAP
+      ? [`sect median clear time gap ${(gap * 100).toFixed(1)}% is too wide`]
+      : [];
+  return [
+    ...result.runs.flatMap(runViolations),
+    ...dpsViolations(result),
+    ...gapViolation,
+  ];
+}
