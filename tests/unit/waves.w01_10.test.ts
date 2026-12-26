@@ -41,7 +41,7 @@ describe("waves 1-10 data", () => {
     expect(boss.damageScale).toBeCloseTo(0.85, 10);
   });
 
-  test("only names hostiles that the Huyen Loi run registers", () => {
+  test("only names hostiles that the game content registers", () => {
     const { enemies, bosses } = createGameContent();
     for (const { roster, bossId } of WAVE_TABLES_01_10) {
       for (const enemyId of roster) expect(enemies.has(enemyId)).toBe(true);

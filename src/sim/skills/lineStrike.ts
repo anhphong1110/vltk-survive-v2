@@ -1,9 +1,11 @@
-import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
 import type { HitSource, SimContext } from "../definitions.ts";
+import {
+  createDistanceOrder,
+  insertByDistanceThenUid,
+} from "./distanceOrder.ts";
 import { areaTargets } from "./hits.ts";
 
-const ordered = new Uint16Array(MAX_ACTIVE_ENEMIES);
-const distances = new Float64Array(MAX_ACTIVE_ENEMIES);
+const order = createDistanceOrder();
 
 export interface Line {
   x: number;
@@ -21,17 +23,6 @@ export const line: Line = {
   halfWidth: 0,
 };
 
-function insertByDistance(slot: number, along: number, size: number): void {
-  let index = size;
-  while (index > 0 && distances[index - 1]! > along) {
-    distances[index] = distances[index - 1]!;
-    ordered[index] = ordered[index - 1]!;
-    index -= 1;
-  }
-  distances[index] = along;
-  ordered[index] = slot;
-}
-
 function collectInLine(ctx: SimContext): number {
   const { x, z, facingRadians, length, halfWidth } = line;
   const cos = Math.cos(facingRadians);
@@ -40,7 +31,7 @@ function collectInLine(ctx: SimContext): number {
   const found = ctx.queryCircle(
     x + cos * half,
     z + sin * half,
-    Math.hypot(half, halfWidth),
+    Math.sqrt(half * half + halfWidth * halfWidth),
     areaTargets,
   );
   const { buffer } = ctx.enemies;
@@ -54,7 +45,7 @@ function collectInLine(ctx: SimContext): number {
     const across = Math.abs(dz * cos - dx * sin);
     if (along < -radius || along > length + radius) continue;
     if (across > halfWidth + radius) continue;
-    insertByDistance(slot, along, size);
+    insertByDistanceThenUid(order, size, buffer.uid, slot, along);
     size += 1;
   }
   return size;
@@ -62,5 +53,5 @@ function collectInLine(ctx: SimContext): number {
 
 export function strikeLine(ctx: SimContext, source: HitSource): void {
   const count = collectInLine(ctx);
-  if (count > 0) ctx.strikeSequence(ordered, count, source);
+  if (count > 0) ctx.strikeSequence(order.slots, count, source);
 }

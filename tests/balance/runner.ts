@@ -4,8 +4,10 @@ import {
   type PowerProfile,
   type SectId,
 } from "../../src/contracts/index.ts";
+import { P50_START_LEVELS_01_30 } from "../../src/data/index.ts";
 import {
   probeSingleTargetDps,
+  referenceBuild,
   type LoadoutProvider,
   type SimContent,
 } from "../../src/sim/index.ts";
@@ -15,6 +17,7 @@ import type {
   BalanceResult,
   CampaignRun,
   DpsSample,
+  RawDpsSample,
 } from "./types.ts";
 
 interface SectBench {
@@ -57,6 +60,25 @@ function sampleDps(bench: SectBench): DpsSample[] {
   );
 }
 
+function sampleRawDps(bench: SectBench): RawDpsSample[] {
+  const { options, content, hero } = bench;
+  const loadout = {
+    stats: { ...options.pack.baseStats, damageMultiplier: 1 },
+    modifiers: { ringBonus: null, tagBonuses: [], weaponElement: null },
+  };
+  const measured = new Map<number, number>();
+  return options.waves.map((wave) => {
+    const level = P50_START_LEVELS_01_30[wave - 1] ?? hero.level;
+    let dps = measured.get(level);
+    if (dps === undefined) {
+      const build = referenceBuild(hero, level, (id) => content.skills.has(id));
+      dps = probeSingleTargetDps(content, build, loadout, options.seeds[0]!);
+      measured.set(level, dps);
+    }
+    return { sectId: hero.sectId, wave, dps };
+  });
+}
+
 function runSect(bench: SectBench): CampaignRun[] {
   const { options, content, hero, gear } = bench;
   return options.seeds.flatMap((seed) =>
@@ -96,5 +118,6 @@ export function runBalance(requested: BalanceOptions): BalanceResult {
     skippedSects: requested.sects.filter((sect) => !pack.heroes[sect]),
     runs: benches.flatMap(runSect),
     dps: benches.flatMap(sampleDps),
+    rawDps: benches.flatMap(sampleRawDps),
   };
 }

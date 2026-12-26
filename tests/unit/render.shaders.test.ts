@@ -95,6 +95,20 @@ describe("projectile outline", () => {
     expect([...outline.slice(0, 3)]).toEqual([1, 0, 0]);
     expect(core.getHex()).toBe(0xffe4a3);
   });
+  test("skips invisible passive carriers and keeps visible ones", () => {
+    const { projectiles } = createWorldSnapshot();
+    projectiles.count = 3;
+    projectiles.passive.set([1, 1, 0]);
+    projectiles.radius.set([0, 20, 8]);
+    projectiles.elementIndex.set([0, ELEMENTS.indexOf("hoa"), 0]);
+    const projectileBatch = new ProjectileBatch();
+    projectileBatch.update(projectiles, 1);
+    const { mesh } = projectileBatch.batch;
+    const outline = mesh.geometry.getAttribute("instanceOutline").array;
+
+    expect(mesh.count).toBe(2);
+    expect([...outline.slice(0, 2)]).toEqual([1, 0]);
+  });
 });
 
 function monitorWithFrames(durations: number[], drawCalls = 10): PerfMonitor {

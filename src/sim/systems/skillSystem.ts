@@ -92,8 +92,8 @@ function aimCast(
   const { x, z } = rt.enemies.buffer;
   const dx = x[target]! - hero.x;
   const dz = z[target]! - hero.z;
-  const manual = !input.autoAim && (input.aimX !== 0 || input.aimZ !== 0);
-  if (!manual) {
+  slot.manualAim = !input.autoAim && (input.aimX !== 0 || input.aimZ !== 0);
+  if (!slot.manualAim) {
     slot.facingRadians = Math.atan2(dz, dx);
     slot.targetX = x[target]!;
     slot.targetZ = z[target]!;

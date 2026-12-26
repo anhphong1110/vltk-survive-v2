@@ -65,6 +65,12 @@ export interface DpsSample {
   readonly dps: number;
 }
 
+export interface RawDpsSample {
+  readonly sectId: SectId;
+  readonly wave: number;
+  readonly dps: number;
+}
+
 export interface BalanceResult {
   readonly mode: BalanceMode;
   readonly packId: string;
@@ -75,4 +81,5 @@ export interface BalanceResult {
   readonly skippedSects: readonly SectId[];
   readonly runs: readonly CampaignRun[];
   readonly dps: readonly DpsSample[];
+  readonly rawDps: readonly RawDpsSample[];
 }

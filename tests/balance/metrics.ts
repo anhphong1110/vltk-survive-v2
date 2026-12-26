@@ -157,6 +157,20 @@ export function sectGap(result: BalanceResult): number | null {
   return Math.max(...totals) / Math.min(...totals) - 1;
 }
 
+export function rawDpsRatio(
+  result: BalanceResult,
+  wave: number,
+): number | null {
+  const dpsOf = (sectId: SectId): number | undefined =>
+    result.rawDps.find(
+      (sample) => sample.sectId === sectId && sample.wave === wave,
+    )?.dps;
+  const lietHoa = dpsOf("lietHoa");
+  const huyenLoi = dpsOf("huyenLoi");
+  if (lietHoa === undefined || huyenLoi === undefined) return null;
+  return lietHoa / huyenLoi;
+}
+
 export function findViolations(result: BalanceResult): string[] {
   const gap = sectGap(result);
   const gapViolation =

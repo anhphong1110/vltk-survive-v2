@@ -46,6 +46,7 @@ export interface SkillCast extends HitSource {
   readonly targetX: number;
   readonly targetZ: number;
   readonly facingRadians: number;
+  readonly manualAim: boolean;
   readonly memory: Float64Array;
   readonly rangeScale: number;
   readonly radiusScale: number;

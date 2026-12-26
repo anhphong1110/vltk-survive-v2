@@ -49,31 +49,51 @@ function effectOf<Kind extends SkillEffect["kind"]>(
   return (found as EffectOf<Kind> | undefined) ?? null;
 }
 
-function isSupported(
-  effect: SkillEffect,
-  delivery: SkillDelivery["kind"],
-): boolean {
-  switch (effect.kind) {
-    case "explosion":
-      return effect.trigger === "kill"
-        ? delivery === "strike"
-        : delivery === "zone" || delivery === "orbit";
-    case "groundFire":
-      return delivery === "strike" || delivery === "zone";
-    case "healOnKill":
-      return delivery === "strike";
-    default:
-      return true;
-  }
+type DeliveryKind = SkillDelivery["kind"];
+type ExplosionTrigger = EffectOf<"explosion">["trigger"];
+
+const CROWD_CONTROL_DELIVERIES: readonly DeliveryKind[] = [
+  "cone",
+  "nova",
+  "orbit",
+  "strike",
+  "zone",
+];
+
+const EFFECT_DELIVERIES: Readonly<
+  Record<
+    Exclude<SkillEffect["kind"], "explosion">,
+    readonly DeliveryKind[]
+  >
+> = {
+  stun: CROWD_CONTROL_DELIVERIES,
+  slow: CROWD_CONTROL_DELIVERIES,
+  pull: ["zone"],
+  execute: ["orbit", "strike"],
+  groundFire: ["strike", "zone"],
+  healOnKill: ["strike"],
+};
+
+const EXPLOSION_DELIVERIES: Readonly<
+  Record<ExplosionTrigger, readonly DeliveryKind[]>
+> = {
+  kill: ["strike"],
+  expire: ["orbit", "zone"],
+};
+
+function supportedDeliveries(effect: SkillEffect): readonly DeliveryKind[] {
+  return effect.kind === "explosion"
+    ? EXPLOSION_DELIVERIES[effect.trigger]
+    : EFFECT_DELIVERIES[effect.kind];
 }
 
 function assertSupported(
   skillId: ActiveSkillId,
-  delivery: SkillDelivery["kind"],
+  delivery: DeliveryKind,
   effects: readonly SkillEffect[],
 ): void {
   for (const effect of effects) {
-    if (!isSupported(effect, delivery)) {
+    if (!supportedDeliveries(effect).includes(delivery)) {
       throw new Error(`Unsupported effect on ${skillId}: ${effect.kind}`);
     }
   }

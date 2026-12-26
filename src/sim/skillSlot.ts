@@ -34,6 +34,7 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   targetX = 0;
   targetZ = 0;
   facingRadians = 0;
+  manualAim = false;
   cooldownSeconds = 0;
   phase = IDLE_PHASE;
   phaseSeconds = 0;

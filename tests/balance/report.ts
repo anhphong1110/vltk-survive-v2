@@ -13,6 +13,7 @@ import {
   median,
   medianRunSeconds,
   outcomesFor,
+  rawDpsRatio,
   sectGap,
 } from "./metrics.ts";
 import type { BalanceResult, WaveOutcome } from "./types.ts";
@@ -101,11 +102,37 @@ function sectGapLines(result: BalanceResult): string[] {
   ];
 }
 
+const RAW_RATIOS_PER_LINE = 10;
+
+function rawDpsLines(result: BalanceResult): string[] {
+  const samples = result.waves.flatMap((wave) => {
+    const ratio = rawDpsRatio(result, wave);
+    return ratio === null ? [] : [{ wave, ratio }];
+  });
+  if (samples.length === 0) return [];
+  const ratios = samples.map((sample) => sample.ratio);
+  const cells = samples.map(
+    ({ wave, ratio }) => `W${wave} ${ratio.toFixed(2)}`,
+  );
+  const lines = [
+    "Raw single-target DPS ratio lietHoa/huyenLoi " +
+      "(reference build, no simulated gear): " +
+      `median ${median(ratios).toFixed(2)}, ` +
+      `range ${Math.min(...ratios).toFixed(2)}-` +
+      `${Math.max(...ratios).toFixed(2)}`,
+  ];
+  for (let start = 0; start < cells.length; start += RAW_RATIOS_PER_LINE) {
+    const row = cells.slice(start, start + RAW_RATIOS_PER_LINE);
+    lines.push(`  ${row.join(" | ")}`);
+  }
+  return lines;
+}
+
 function footer(
   result: BalanceResult,
   violations: readonly string[],
 ): string[] {
-  const lines = sectGapLines(result);
+  const lines = [...rawDpsLines(result), ...sectGapLines(result)];
   if (violations.length === 0) return [...lines, "PASS"];
   return [
     ...lines,

@@ -28,7 +28,7 @@ function lietHoa(
   extra: GearLoadout = {},
 ) {
   covered.add(legendary);
-  return createGearArena({
+  const arena = createGearArena({
     school: "lietHoa",
     legendaries: [legendary],
     actives: forms.map(([skillId, variantId]) => ({
@@ -38,6 +38,8 @@ function lietHoa(
     })),
     ...extra,
   });
+  expect(arena.rt.heroElement).toBe("hoa");
+  return arena;
 }
 
 function hold(arena: Arena) {
@@ -224,9 +226,9 @@ describe("muLongHac on Liệt Hỏa", () => {
 
 describe("voAnhQuan on Liệt Hỏa", () => {
   it.each([
-    ["viemBocTram", null, 19.2],
-    ["hoaVuManThien", null, 48],
-    ["xichViemXung", "xichViemXung-a", 61.2],
+    ["viemBocTram", null, 16.8],
+    ["hoaVuManThien", null, 54],
+    ["xichViemXung", "xichViemXung-a", 72],
     ["phuongHoangNietBan", null, 129],
   ] as const)(
     "adds one extra blast to %s after standing still",
@@ -247,9 +249,12 @@ describe("voAnhQuan on Liệt Hỏa", () => {
 });
 
 describe("ungCuoiGio on Liệt Hỏa", () => {
-  it("hastens a Hỏa hero who dashes through an arrow", () => {
-    const arena = lietHoa("ungCuoiGio", [["xichViemXung", null]]);
-    const { slot } = arena.spawn(150, 0);
+  const castAfterDash = (legendaries: LegendaryEffectId[]) => {
+    const arena = lietHoa("ungCuoiGio", [["phuongHoangNietBan", null]], {
+      legendaries,
+    });
+    hold(arena);
+    const { slot, uid } = arena.spawn(150, 0);
     arena.run(1);
     const request = arena.rt.projectileRequest;
     request.x = arena.rt.snapshot.hero.x + 60;
@@ -261,15 +266,28 @@ describe("ungCuoiGio on Liệt Hỏa", () => {
     request.damage = 10;
     request.splashRadius = 0;
     request.pierce = 0;
-    const before = arena.rt.attackSpeed();
     arena.rt.spawnHostileProjectile(slot);
-    const events = [
+    const dash = [
       ...arena.run(1, { dash: true, moveX: 1 }),
       ...arena.run(seconds(0.3)),
     ];
+    release(arena);
+    const start = arena.rt.snapshot.tick;
+    const first = arena.run(1);
+    const { cooldownSeconds } = arena.rt.skillBar.active[0]!;
+    hold(arena);
+    const cast = [...first, ...arena.run(seconds(1))];
+    const delay = hitsIn(cast, uid)[0]!.tick - start;
+    return { dash, cooldownSeconds, delay };
+  };
 
-    expect(triggersIn(events, "ungCuoiGio")).toHaveLength(1);
-    expect(arena.rt.attackSpeed()).toBeCloseTo(before * 1.3);
+  it("casts a Liệt Hỏa skill faster after dashing through an arrow", () => {
+    const control = castAfterDash([]);
+    const hasted = castAfterDash(["ungCuoiGio"]);
+
+    expect(triggersIn(hasted.dash, "ungCuoiGio")).toHaveLength(1);
+    expect(hasted.cooldownSeconds).toBeCloseTo(control.cooldownSeconds / 1.3);
+    expect(hasted.delay).toBeLessThan(control.delay);
   });
 });
 

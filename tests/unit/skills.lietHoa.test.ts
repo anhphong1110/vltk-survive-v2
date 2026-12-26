@@ -150,7 +150,7 @@ describe("viemBocTram", () => {
     const arena = arenaFor("viemBocTram");
     const { uid } = arena.spawn(60, 0);
 
-    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(2, 32));
+    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(2, 28));
   });
 
   it("explodes on a kill with Bộc Liệt Trảm", () => {
@@ -160,7 +160,7 @@ describe("viemBocTram", () => {
     const neighbor = arena.spawn(60, 95);
 
     expect(amounts(castOnce(arena, 1), neighbor.uid)).toEqual(
-      repeated(1, 50),
+      repeated(1, 46),
     );
   });
 
@@ -170,15 +170,15 @@ describe("viemBocTram", () => {
     arena.rt.enemies.hp[slot] = arena.rt.enemies.maxHp[slot]! * 0.3;
 
     expect(amounts(castOnce(arena, 1), uid)).toEqual(
-      repeated(2, 65 * 1.35),
+      repeated(2, 59.8 * 1.35),
     );
   });
 });
 
 describe("hoaVuManThien", () => {
   it.each([
-    [null, 10, 8],
-    ["hoaVuManThien-b", 10, 24.585],
+    [null, 10, 9],
+    ["hoaVuManThien-b", 10, 26.235],
   ] as const)("rains %s for %i ticks", (variantId, ticks, damage) => {
     const arena = arenaFor("hoaVuManThien", variantId);
     const { uid } = arena.spawn(150, 0);
@@ -201,14 +201,14 @@ describe("hoaVuManThien", () => {
     },
   );
 
-  it("does not scale ground fire with the zone damage", () => {
+  it("scales ground fire with hero damage but not with the zone tick", () => {
     const arena = arenaFor("hoaVuManThien", "hoaVuManThien-a", {
       damageMultiplier: 2,
     });
     const { uid } = arena.spawn(150, 0);
     const dealt = amounts(castOnce(arena, 7), uid);
 
-    expect(dealt[0]).toBeCloseTo(14.155 * 2);
+    expect(dealt[0]).toBeCloseTo(15.105 * 2);
     expect(dealt.at(-1)).toBeCloseTo(8.4 * 2);
   });
 });
@@ -239,7 +239,7 @@ describe("xichViemXung", () => {
     const beside = arena.spawn(150, 90);
     const events = castOnce(arena, 1);
 
-    expect(amounts(events, near.uid)).toEqual(repeated(1, 72));
+    expect(amounts(events, near.uid)).toEqual(repeated(1, 96));
     expect(amounts(events, far.uid)).toHaveLength(1);
     expect(amounts(events, beside.uid)).toHaveLength(0);
   });
@@ -249,7 +249,7 @@ describe("xichViemXung", () => {
     const { uid } = arena.spawn(150, 0);
     const dealt = amounts(castOnce(arena, 4), uid);
 
-    expect(dealt[0]).toBeCloseTo(102);
+    expect(dealt[0]).toBeCloseTo(120);
     expect(dealt.slice(1)).toEqual(repeated(5, 13.9));
   });
 
@@ -258,7 +258,7 @@ describe("xichViemXung", () => {
     const { uid } = arena.spawn(150, 0);
     const hits = hitsIn(castOnce(arena, 1.5), uid);
 
-    expect(hits.map((hit) => hit.amount)).toEqual(repeated(2, 81.6));
+    expect(hits.map((hit) => hit.amount)).toEqual(repeated(2, 96));
     expect(hits[1]!.tick - hits[0]!.tick).toBe(seconds(0.3));
   });
 });
@@ -292,6 +292,54 @@ describe("phuongHoangNietBan", () => {
     castOnce(arena, 1.5);
 
     expect(arena.rt.snapshot.hero.hp).toBe(540);
+  });
+});
+
+describe("wide strike falloff", () => {
+  const crowd = [
+    [48, 30],
+    [0, -44],
+    [0, 38],
+    [34, 0],
+    [0, 0],
+  ] as const;
+
+  it.each([
+    ["phuongHoangNietBan", "phuongHoangNietBan-a", 365.2],
+    ["viemBocTram", "viemBocTram-a", 46],
+  ] as const)(
+    "fades %s from the 4th target out from the impact",
+    (skillId, variantId, damage) => {
+      const arena = arenaFor(skillId, variantId);
+      const farToNear = crowd.map(([dx, dz]) => arena.spawn(100 + dx, dz));
+      const events = castOnce(arena, 1);
+      const shares = [1, 1, 1, 0.8, 1 / 1.5];
+
+      for (const [rank, { uid }] of farToNear.reverse().entries()) {
+        expect(amounts(events, uid)[0]).toBeCloseTo(damage * shares[rank]!, 1);
+      }
+    },
+  );
+});
+
+describe("manual aim", () => {
+  it("keeps arrows on the aimed line after the hero passes the point", () => {
+    const arena = arenaFor("hoaTienLienChau");
+    const aim = { autoAim: false, aimX: 1, aimZ: 0, moveX: 1 };
+    arena.spawn(0, 20);
+    const headings: number[] = [];
+    for (let tick = 0; tick < seconds(0.4); tick += 1) {
+      arena.run(1, aim);
+      arena.rt.skillBar.active[0]!.cooldownSeconds = 999;
+      const { count, buffer } = arena.rt.projectiles;
+      for (let slot = 0; slot < count; slot += 1) {
+        headings.push(Math.abs(buffer.facingRadians[slot]!));
+      }
+    }
+
+    expect(arena.rt.snapshot.hero.x).toBeGreaterThan(20);
+    expect(headings.length).toBeGreaterThan(0);
+    expect(Math.max(...headings)).toBeLessThanOrEqual(0.04 + 1e-6);
   });
 });
 

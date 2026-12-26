@@ -161,6 +161,7 @@ export function createGearArena(loadout: GearLoadout = {}) {
   const maxHp = loadout.maxHp ?? 1000;
   const hero = {
     ...FIXTURE_HERO,
+    sectId: loadout.school ?? FIXTURE_HERO.sectId,
     hp: maxHp,
     activeSkills: (loadout.actives ?? []).map((active) =>
       typeof active === "string"

@@ -65,7 +65,10 @@ function nearestUnhit(ctx: SimContext, slot: number, found: number): number {
       continue;
     }
     const distance = (x[enemy]! - originX) ** 2 + (z[enemy]! - originZ) ** 2;
-    if (distance >= bestDistance) continue;
+    const closer =
+      distance < bestDistance ||
+      (distance === bestDistance && uid[enemy]! < uid[best]!);
+    if (!closer) continue;
     best = enemy;
     bestDistance = distance;
   }
@@ -123,7 +126,7 @@ function fallBack(ctx: SimContext, slot: number, form: BoomerangForm): void {
   const { x, z, radius } = ctx.projectiles.buffer;
   const dx = ctx.hero.x - x[slot]!;
   const dz = ctx.hero.z - z[slot]!;
-  const distance = Math.hypot(dx, dz);
+  const distance = Math.sqrt(dx * dx + dz * dz);
   if (distance <= radius[slot]! + ARRIVAL_SLACK_SU) {
     halt(ctx, slot);
     ctx.projectiles.lifeSeconds[slot] = 0;

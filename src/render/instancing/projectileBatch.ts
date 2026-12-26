@@ -34,7 +34,14 @@ export class ProjectileBatch {
 
   update(projectiles: ProjectileBuffer, alpha: number): void {
     const count = Math.min(projectiles.count, this.batch.capacity);
+    let drawn = 0;
     for (let index = 0; index < count; index += 1) {
+      if (
+        projectiles.passive[index] !== 0 &&
+        projectiles.radius[index] === 0
+      ) {
+        continue;
+      }
       const x = interpolate(
         projectiles.previousX[index]!,
         projectiles.x[index]!,
@@ -56,16 +63,17 @@ export class ProjectileBatch {
       );
       this.batch.scale.set(size * STREAK_STRETCH, size, size);
       this.batch.yaw = yawFromFacing(projectiles.facingRadians[index]!);
-      this.batch.write(index);
+      this.batch.write(drawn);
       const element = projectiles.elementIndex[index]!;
       const hostile = projectiles.hostile[index] !== 0;
-      this.outlines[index] = !hostile && element === FIRE_INDEX ? 1 : 0;
+      this.outlines[drawn] = !hostile && element === FIRE_INDEX ? 1 : 0;
       this.batch.tint(
-        index,
+        drawn,
         this.palette,
         allegiancePaletteIndex(element, hostile),
       );
+      drawn += 1;
     }
-    this.batch.commit(count);
+    this.batch.commit(drawn);
   }
 }
