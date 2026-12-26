@@ -27,6 +27,11 @@ export {
   type SimContent,
   type SkillRegistry,
 } from "./registries.ts";
+export { castChain } from "./skills/delivery/chain.ts";
+export {
+  createSkillFromSpec,
+  registerHuyenLoiSkills,
+} from "./skills/register.ts";
 export { SpatialGrid } from "./spatialGrid.ts";
 export { createSim, createSimFactory, type WorldSim } from "./world.ts";
 export type { SimStatus } from "./state.ts";

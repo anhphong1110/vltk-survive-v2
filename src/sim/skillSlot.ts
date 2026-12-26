@@ -18,7 +18,7 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   readonly skillId: SkillId;
   readonly element: ElementId;
   readonly tags: readonly SkillTag[];
-  readonly memory = new Float32Array(CAST_MEMORY_SIZE);
+  readonly memory = new Float64Array(CAST_MEMORY_SIZE);
   level = 1;
   variantId: SkillVariantId | null = null;
   damage = 0;
