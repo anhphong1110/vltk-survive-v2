@@ -41,6 +41,8 @@ export interface HeroState {
   readonly buffSkills: readonly LearnedBuffSkill[];
 }
 
+export type HeroBuildState = Omit<HeroState, "hp" | "xp">;
+
 export const HEAL_AFTER_WAVE = 0.35;
 export const HEAL_AFTER_BOSS = 1;
 export const HEAL_AT_REST = 0.25;

@@ -6,6 +6,7 @@ import {
   MAX_ACTIVE_TELEGRAPHS,
 } from "./constants.ts";
 import type { HostileKindId } from "./enemies.ts";
+import type { LegendaryEffectId } from "./gear.ts";
 import { MAX_ACTIVE_SKILL_SLOTS, MAX_BUFF_SKILL_SLOTS } from "./skills.ts";
 import type { SkillId } from "./skills.ts";
 
@@ -22,7 +23,17 @@ export const ENTITY_FLAGS = {
 } as const;
 export type EntityFlag = keyof typeof ENTITY_FLAGS;
 
-export type EffectKindId = SkillId | HostileKindId;
+export type HazardKindId =
+  | "hazard:stake"
+  | "hazard:fire"
+  | "hazard:ice"
+  | `hazard:${string}`;
+
+export type EffectKindId =
+  | SkillId
+  | HostileKindId
+  | LegendaryEffectId
+  | HazardKindId;
 
 export interface EntityBuffer {
   count: number;

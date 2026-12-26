@@ -1,5 +1,17 @@
-import type { HeroComputedStats, HeroState } from "./hero.ts";
-import type { LegendaryEffectId, ManualId, RelicId, SetBonusId } from "./gear.ts";
+import type { ElementId } from "./elements.ts";
+import type {
+  HeroBuildState,
+  HeroComputedStats,
+  HeroState,
+} from "./hero.ts";
+import type {
+  LegendaryEffectId,
+  ManualId,
+  RelicId,
+  RingBonusId,
+  SetBonusId,
+  TagBonus,
+} from "./gear.ts";
 import type { RngState } from "./rng.ts";
 import type { SimEventQueue } from "./simEvents.ts";
 import type { WorldSnapshot } from "./snapshot.ts";
@@ -25,7 +37,13 @@ export interface WaveSpec {
   readonly goldBudget: number;
 }
 
-export interface SimSetup {
+export interface SimCombatModifiers {
+  readonly ringBonus: RingBonusId | null;
+  readonly tagBonuses: readonly TagBonus[];
+  readonly weaponElement: ElementId | null;
+}
+
+export interface SimSetup extends SimCombatModifiers {
   readonly wave: WaveSpec;
   readonly hero: HeroState;
   readonly stats: HeroComputedStats;
@@ -40,6 +58,11 @@ export interface Sim {
   readonly snapshot: Readonly<WorldSnapshot>;
   readonly events: SimEventQueue;
   step(input: Readonly<SimInput>): void;
+  updateHero(
+    hero: HeroBuildState,
+    stats: HeroComputedStats,
+    modifiers?: SimCombatModifiers,
+  ): void;
   combatRng(): RngState;
 }
 
