@@ -5,17 +5,9 @@ import {
   type HeroState,
   type PowerProfile,
 } from "../../src/contracts/index.ts";
-import {
-  Run,
-  type LoadoutProvider,
-  type SimContent,
-} from "../../src/sim/index.ts";
+import { Run, type SimContent } from "../../src/sim/index.ts";
 import { createAutopilot } from "./autopilot.ts";
-import {
-  createRealGearTrack,
-  createSimulatedGearTrack,
-  type GearTrack,
-} from "./gearTracks.ts";
+import { createGearTrack, type GearTrack } from "./gearTracks.ts";
 import type {
   BalanceOptions,
   CampaignRun,
@@ -29,7 +21,6 @@ export interface CampaignPlan {
   readonly hero: HeroState;
   readonly seed: number;
   readonly profile: PowerProfile;
-  readonly loadout: LoadoutProvider;
 }
 
 function unreached(wave: number): WaveOutcome {
@@ -49,7 +40,6 @@ function playStages(
   stages: readonly number[],
   track: GearTrack,
 ): WaveOutcome[] {
-  if (stages.length === 0) return [];
   const { options, content, hero, seed, profile } = plan;
   const { pickupRate } = BOT_PROFILE_SPECS[profile];
   const autopilot = createAutopilot(profile, seed);
@@ -100,23 +90,12 @@ function playStages(
 
 export function runCampaign(plan: CampaignPlan): CampaignRun {
   const { options, hero, seed, profile } = plan;
-  const { realGearLastWave } = options.pack;
-  const realGear = createRealGearTrack(plan);
-  const realStages = playStages(
-    plan,
-    options.waves.filter((wave) => wave <= realGearLastWave),
-    realGear,
-  );
-  const simulatedStages = playStages(
-    plan,
-    options.waves.filter((wave) => wave > realGearLastWave),
-    createSimulatedGearTrack(plan),
-  );
+  const track = createGearTrack(plan);
   return {
     seed,
     sectId: hero.sectId,
     profile,
-    waves: [...realStages, ...simulatedStages],
-    realLoadouts: realGear.startedWith,
+    waves: playStages(plan, options.waves, track),
+    loadouts: track.startedWith,
   };
 }

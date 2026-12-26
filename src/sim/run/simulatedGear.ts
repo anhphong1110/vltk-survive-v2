@@ -13,16 +13,6 @@ import { RUN_BASE_STATS, startingHero } from "./heroStart.ts";
 import { referenceBuild } from "./referenceBuild.ts";
 
 const PROBE_SEED = 1;
-const LATE_GEAR_HP_START_WAVE = 10;
-const LATE_GEAR_HP_FULL_WAVE = 30;
-const LATE_GEAR_DAMAGE_START_WAVE = 13;
-const LATE_GEAR_DAMAGE_FULL_WAVE = 25;
-const LATE_GEAR_MAX_HP_BONUS = 2.4;
-const LATE_GEAR_DAMAGE_BONUS: Readonly<Record<PowerProfile, number>> = {
-  p25: 1.2,
-  p50: 1.2,
-  p90: 0.9,
-};
 
 export interface LoadoutContext {
   readonly inventory: RunInventory;
@@ -68,39 +58,11 @@ export function createSimulatedGear(
   };
   return (wave) => {
     const level = P50_START_LEVELS_01_30[wave - 1] ?? hero.level;
-    const loadout = simulatedGearLoadout(
+    return simulatedGearLoadout(
       wave,
       profile,
       baseStats,
       referenceDps(level),
     );
-    return withLateGear(loadout, wave, profile);
-  };
-}
-
-function lateRamp(wave: number, start: number, full: number): number {
-  const progress = (wave - start) / (full - start);
-  return Math.min(1, Math.max(0, progress));
-}
-
-function withLateGear(
-  loadout: Loadout,
-  wave: number,
-  profile: PowerProfile,
-): Loadout {
-  const { stats } = loadout;
-  const hpBonus =
-    LATE_GEAR_MAX_HP_BONUS *
-    lateRamp(wave, LATE_GEAR_HP_START_WAVE, LATE_GEAR_HP_FULL_WAVE);
-  const damageBonus =
-    LATE_GEAR_DAMAGE_BONUS[profile] *
-    lateRamp(wave, LATE_GEAR_DAMAGE_START_WAVE, LATE_GEAR_DAMAGE_FULL_WAVE);
-  return {
-    ...loadout,
-    stats: {
-      ...stats,
-      maxHp: Math.round(stats.maxHp * (1 + hpBonus)),
-      damageMultiplier: stats.damageMultiplier * (1 + damageBonus),
-    },
   };
 }

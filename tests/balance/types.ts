@@ -29,7 +29,7 @@ export interface ContentPack {
   readonly fullWaves: readonly number[];
   readonly waveTables: readonly WaveTableSpec[];
   morphologyFor(wave: number): WaveMorphology;
-  readonly createGear: GearFactory;
+  readonly createGear?: GearFactory;
   readonly realGearLastWave: number;
 }
 
@@ -60,7 +60,7 @@ export interface CampaignRun {
   readonly sectId: SectId;
   readonly profile: PowerProfile;
   readonly waves: readonly WaveOutcome[];
-  readonly realLoadouts: readonly Loadout[];
+  readonly loadouts: readonly Loadout[];
 }
 
 export interface DpsSample {

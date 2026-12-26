@@ -9,7 +9,6 @@ import {
 import {
   dpsRatio,
   goldRatio,
-  isDeferredFastClear,
   isOutOfBounds,
   median,
   medianRunSeconds,
@@ -74,12 +73,8 @@ function table(rows: readonly (readonly string[])[]): string[] {
 }
 
 function gearSourceLine(realGearLastWave: number): string {
-  const simulated = "simulated gear (purchases do not change hero stats)";
-  if (realGearLastWave === 0) return `Gear: ${simulated}.`;
-  return (
-    `Gear: waves 1-${realGearLastWave} real shop/forge purchases; ` +
-    `later waves ${simulated}.`
-  );
+  if (realGearLastWave === 0) return "Gear: injected by the content pack.";
+  return `Gear: waves 1-${realGearLastWave} real shop/forge purchases.`;
 }
 
 function header(result: BalanceResult): string[] {
@@ -138,32 +133,11 @@ function rawDpsLines(result: BalanceResult): string[] {
   return lines;
 }
 
-function deferredNote(result: BalanceResult): string[] {
-  const deferred = result.runs.flatMap((run) =>
-    run.waves
-      .filter((outcome) => isDeferredFastClear(result, outcome))
-      .map(
-        (outcome) =>
-          `  - ${run.sectId} wave ${outcome.wave} ${run.profile} ` +
-          `seed ${run.seed}: ${outcome.clearSeconds.toFixed(1)}s`,
-      ),
-  );
-  if (deferred.length === 0) return [];
-  return [
-    `NOTE (deferred to T25): ${deferred.length} real-gear clear(s) under ` +
-      `${MIN_WAVE_SECONDS}s`,
-    ...deferred,
-  ];
-}
 function footer(
   result: BalanceResult,
   violations: readonly string[],
 ): string[] {
-  const lines = [
-    ...rawDpsLines(result),
-    ...sectGapLines(result),
-    ...deferredNote(result),
-  ];
+  const lines = [...rawDpsLines(result), ...sectGapLines(result)];
   if (violations.length === 0) return [...lines, "PASS"];
   return [
     ...lines,

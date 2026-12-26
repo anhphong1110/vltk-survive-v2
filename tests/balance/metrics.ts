@@ -10,13 +10,12 @@ import {
 import type { BalanceResult, CampaignRun, WaveOutcome } from "./types.ts";
 
 export const NORMAL_P50_TARGET = {
-  firstWave: 11,
+  firstWave: 1,
   lastWave: 29,
   minSeconds: 71,
   maxSeconds: 136,
 } as const;
 export const MAX_P25_CLEAR_SECONDS = 168;
-export const T25_DEFERRED_LAST_WAVE = 10;
 const RATIO_TOLERANCE = 1e-6;
 
 export function median(values: readonly number[]): number {
@@ -81,22 +80,10 @@ function waveViolation(outcome: WaveOutcome): string | null {
   );
 }
 
-export function isDeferredFastClear(
-  result: BalanceResult,
-  outcome: WaveOutcome,
-): boolean {
-  const lastWave = Math.min(result.realGearLastWave, T25_DEFERRED_LAST_WAVE);
-  return (
-    outcome.status === "cleared" &&
-    outcome.wave <= lastWave &&
-    outcome.clearSeconds < MIN_WAVE_SECONDS
-  );
-}
-
-function runViolations(result: BalanceResult, run: CampaignRun): string[] {
+function runViolations(run: CampaignRun): string[] {
   return run.waves.flatMap((outcome) => {
     const violation = waveViolation(outcome);
-    if (violation === null || isDeferredFastClear(result, outcome)) return [];
+    if (violation === null) return [];
     const where = `${run.sectId} wave ${outcome.wave} ${run.profile}`;
     return [`${where} seed ${run.seed}: ${violation}`];
   });
@@ -197,7 +184,7 @@ export function findViolations(result: BalanceResult): string[] {
       ? [`sect median clear time gap ${(gap * 100).toFixed(1)}% is too wide`]
       : [];
   return [
-    ...result.runs.flatMap((run) => runViolations(result, run)),
+    ...result.runs.flatMap(runViolations),
     ...dpsViolations(result),
     ...clearTargetViolations(result),
     ...gapViolation,

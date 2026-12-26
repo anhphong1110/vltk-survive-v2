@@ -18,14 +18,12 @@ import type {
   CampaignRun,
   DpsSample,
   RawDpsSample,
-  WaveLoadout,
 } from "./types.ts";
 
 interface SectBench {
   readonly options: BalanceOptions;
   readonly content: SimContent;
   readonly hero: HeroState;
-  readonly gear: Readonly<Record<PowerProfile, WaveLoadout>>;
 }
 
 function createSectBench(
@@ -33,23 +31,14 @@ function createSectBench(
   content: SimContent,
   sectId: SectId,
 ): SectBench {
-  const { baseStats, createGear } = options.pack;
-  const hero = options.pack.heroes[sectId]!;
-  const gearFor = (profile: PowerProfile): WaveLoadout =>
-    createGear({ content, profile, baseStats, hero });
-  return {
-    options,
-    content,
-    hero,
-    gear: { p25: gearFor("p25"), p50: gearFor("p50"), p90: gearFor("p90") },
-  };
+  return { options, content, hero: options.pack.heroes[sectId]! };
 }
 
 function sampleDps(
   bench: SectBench,
   runs: readonly CampaignRun[],
 ): DpsSample[] {
-  const { options, content, hero, gear } = bench;
+  const { options, content, hero } = bench;
   const measured = new Map<string, number>();
   const measure = (loadout: Loadout): number => {
     const key = JSON.stringify(loadout);
@@ -59,17 +48,13 @@ function sampleDps(
     measured.set(key, dps);
     return dps;
   };
-  const loadoutsAt = (wave: number, profile: PowerProfile) => {
-    if (wave > options.pack.realGearLastWave) {
-      return [{ seed: options.seeds[0]!, loadout: gear[profile](wave) }];
-    }
-    return runs
+  const loadoutsAt = (wave: number, profile: PowerProfile) =>
+    runs
       .filter((run) => run.profile === profile)
-      .flatMap(({ seed, realLoadouts }) => {
-        const loadout = realLoadouts[wave - 1];
+      .flatMap(({ seed, loadouts }) => {
+        const loadout = loadouts[wave - 1];
         return loadout ? [{ seed, loadout }] : [];
       });
-  };
   return options.waves.flatMap((wave) =>
     POWER_PROFILES.flatMap((profile) =>
       loadoutsAt(wave, profile).map(({ seed, loadout }) => ({
@@ -103,17 +88,10 @@ function sampleRawDps(bench: SectBench): RawDpsSample[] {
 }
 
 function runSect(bench: SectBench): CampaignRun[] {
-  const { options, content, hero, gear } = bench;
+  const { options, content, hero } = bench;
   return options.seeds.flatMap((seed) =>
     POWER_PROFILES.map((profile) =>
-      runCampaign({
-        options,
-        content,
-        hero,
-        seed,
-        profile,
-        loadout: gear[profile],
-      }),
+      runCampaign({ options, content, hero, seed, profile }),
     ),
   );
 }
