@@ -1,7 +1,9 @@
 import { clampX, clampZ } from "../../combat/spawns.ts";
 import type { SimContext, SkillCast } from "../../definitions.ts";
+import { firePatch, flatTickDamage, igniteGround } from "../burning.ts";
 import {
   carrier,
+  carrierAnchorRadians,
   effectLifeSeconds,
   isCarrierExpiring,
   spawnCarrier,
@@ -41,8 +43,12 @@ function placeZone(ctx: SimContext, cast: SkillCast, form: ZoneForm): void {
   carrier.formCode = form.code;
   carrier.member = 0;
   carrier.blades = 0;
-  carrier.anchorRadians = 0;
-  carrier.rangeScale = 1;
+  storeGroundFire(
+    form.groundFire === null
+      ? 0
+      : flatTickDamage(form, cast, form.groundFire.tickDamage),
+    1 + cast.params.durationPct,
+  );
   carrier.radiusScale = cast.radiusScale;
   spawnCarrier(ctx, source);
   const ticks = Math.ceil(durationSeconds / tickSeconds - 1e-6);
@@ -77,6 +83,32 @@ function pullInside(
   }
 }
 
+function storeGroundFire(damage: number, durationScale: number): void {
+  carrier.anchorRadians = damage;
+  carrier.rangeScale = durationScale;
+}
+
+function storedFireDamage(ctx: SimContext, slot: number): number {
+  return carrierAnchorRadians(ctx, slot);
+}
+
+function storedDurationScale(ctx: SimContext, slot: number): number {
+  return ctx.projectiles.rangeScale[slot]!;
+}
+
+function scorch(ctx: SimContext, slot: number, form: ZoneForm): void {
+  const { groundFire } = form;
+  if (groundFire === null) return;
+  const { x, z } = ctx.projectiles.buffer;
+  firePatch.x = x[slot]!;
+  firePatch.z = z[slot]!;
+  firePatch.radius = groundFire.radius * ctx.projectiles.radiusScale[slot]!;
+  firePatch.seconds = groundFire.seconds * storedDurationScale(ctx, slot);
+  firePatch.tickSeconds = groundFire.tickSeconds;
+  firePatch.damage = storedFireDamage(ctx, slot);
+  igniteGround(ctx, form);
+}
+
 function sustainZone(ctx: SimContext, slot: number, form: ZoneForm): void {
   const { tickSeconds } = form.delivery;
   const radius = form.delivery.radius * ctx.projectiles.radiusScale[slot]!;
@@ -86,7 +118,9 @@ function sustainZone(ctx: SimContext, slot: number, form: ZoneForm): void {
   if (takeDueTick(ctx, slot, tickSeconds) >= 0) {
     afflictAll(ctx, areaTargets, count, form);
   }
-  if (isCarrierExpiring(ctx, slot)) detonate(ctx, slot, form);
+  if (!isCarrierExpiring(ctx, slot)) return;
+  detonate(ctx, slot, form);
+  scorch(ctx, slot, form);
 }
 
 export const zoneDelivery: DeliveryExecutor<"zone"> = {

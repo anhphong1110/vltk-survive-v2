@@ -30,20 +30,16 @@ export interface SkillForm<Delivery extends SkillDelivery = SkillDelivery> {
   readonly delivery: Delivery;
   readonly range: number;
   readonly activeSeconds: number;
+  readonly baseDamage: number;
+  readonly damagePerLevel: number;
   readonly stun: EffectOf<"stun"> | null;
   readonly slow: EffectOf<"slow"> | null;
   readonly pull: EffectOf<"pull"> | null;
   readonly execute: EffectOf<"execute"> | null;
   readonly explosion: EffectOf<"explosion"> | null;
+  readonly groundFire: EffectOf<"groundFire"> | null;
+  readonly healOnKill: EffectOf<"healOnKill"> | null;
 }
-
-const SUPPORTED_EFFECTS: readonly SkillEffect["kind"][] = [
-  "stun",
-  "slow",
-  "pull",
-  "execute",
-  "explosion",
-];
 
 function effectOf<Kind extends SkillEffect["kind"]>(
   effects: readonly SkillEffect[],
@@ -53,15 +49,31 @@ function effectOf<Kind extends SkillEffect["kind"]>(
   return (found as EffectOf<Kind> | undefined) ?? null;
 }
 
+function isSupported(
+  effect: SkillEffect,
+  delivery: SkillDelivery["kind"],
+): boolean {
+  switch (effect.kind) {
+    case "explosion":
+      return effect.trigger === "kill"
+        ? delivery === "strike"
+        : delivery === "zone" || delivery === "orbit";
+    case "groundFire":
+      return delivery === "strike" || delivery === "zone";
+    case "healOnKill":
+      return delivery === "strike";
+    default:
+      return true;
+  }
+}
+
 function assertSupported(
   skillId: ActiveSkillId,
+  delivery: SkillDelivery["kind"],
   effects: readonly SkillEffect[],
 ): void {
   for (const effect of effects) {
-    const supported =
-      SUPPORTED_EFFECTS.includes(effect.kind) &&
-      !(effect.kind === "explosion" && effect.trigger === "kill");
-    if (!supported) {
+    if (!isSupported(effect, delivery)) {
       throw new Error(`Unsupported effect on ${skillId}: ${effect.kind}`);
     }
   }
@@ -80,7 +92,7 @@ export function createSkillForms(spec: ActiveSkillSpec): readonly SkillForm[] {
     variantId: variant.id,
   }));
   return [base, ...variants].map((source, code): SkillForm => {
-    assertSupported(spec.id, source.effects);
+    assertSupported(spec.id, source.delivery.kind, source.effects);
     return {
       code,
       skillId: spec.id,
@@ -91,11 +103,15 @@ export function createSkillForms(spec: ActiveSkillSpec): readonly SkillForm[] {
       delivery: source.delivery,
       range: spec.range,
       activeSeconds: spec.phases.active,
+      baseDamage: spec.baseDamage,
+      damagePerLevel: spec.damagePerLevel,
       stun: effectOf(source.effects, "stun"),
       slow: effectOf(source.effects, "slow"),
       pull: effectOf(source.effects, "pull"),
       execute: effectOf(source.effects, "execute"),
       explosion: effectOf(source.effects, "explosion"),
+      groundFire: effectOf(source.effects, "groundFire"),
+      healOnKill: effectOf(source.effects, "healOnKill"),
     };
   });
 }

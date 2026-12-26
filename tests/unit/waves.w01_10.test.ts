@@ -5,7 +5,7 @@ import {
   WAVE_TABLES_01_10,
 } from "../../src/data/index.ts";
 import { waveBudget } from "../../src/rules/waveBudget.ts";
-import { createHuyenLoiContent } from "../../src/sim/index.ts";
+import { createGameContent } from "../../src/sim/index.ts";
 import { runWaveSpec } from "../../src/sim/run/waveSetup.ts";
 
 describe("waves 1-10 data", () => {
@@ -42,7 +42,7 @@ describe("waves 1-10 data", () => {
   });
 
   test("only names hostiles that the Huyen Loi run registers", () => {
-    const { enemies, bosses } = createHuyenLoiContent();
+    const { enemies, bosses } = createGameContent();
     for (const { roster, bossId } of WAVE_TABLES_01_10) {
       for (const enemyId of roster) expect(enemies.has(enemyId)).toBe(true);
       if (bossId !== null) expect(bosses.has(bossId)).toBe(true);

@@ -1,8 +1,14 @@
-import { ShaderLib, ShaderMaterial } from "three";
+import { Color, ShaderLib, ShaderMaterial } from "three";
 import { describe, expect, test } from "vitest";
-import { PERFORMANCE_TARGETS } from "../../src/contracts/index.ts";
+import {
+  createWorldSnapshot,
+  ELEMENTS,
+  PERFORMANCE_TARGETS,
+} from "../../src/contracts/index.ts";
 import { InstancedMobs, PerfMonitor } from "../../src/render/index.ts";
+import { ProjectileBatch } from "../../src/render/instancing/projectileBatch.ts";
 import { injectMobAnimation } from "../../src/render/shaders/mobAnimation.ts";
+import { injectProjectileOutline } from "../../src/render/shaders/projectileOutline.ts";
 
 function declaredAttributes(vertexShader: string): string[] {
   return [...vertexShader.matchAll(/^attribute \w+ (\w+);/gm)].map(
@@ -52,6 +58,42 @@ describe("shaders", () => {
       expect(source).not.toContain("undefined");
       expect(source).not.toContain("== -1");
     }
+  });
+});
+
+describe("projectile outline", () => {
+  test("injects a hull outline whose attributes the batch provides", () => {
+    const shader = {
+      vertexShader: ShaderLib.basic.vertexShader,
+      fragmentShader: ShaderLib.basic.fragmentShader,
+      uniforms: {},
+    };
+    injectProjectileOutline(shader);
+    const { geometry } = new ProjectileBatch().batch.mesh;
+
+    expect(shader.uniforms).toHaveProperty("uOutlineColor");
+    expect(shader.vertexShader).toContain("transformed *= mix(1.0,");
+    expect(shader.fragmentShader).toContain("uOutlineColor, vHull");
+    for (const name of declaredAttributes(shader.vertexShader)) {
+      expect(geometry.getAttribute(name)).toBeDefined();
+    }
+  });
+
+  test("outlines only Hỏa ally projectiles around a light core", () => {
+    const { projectiles } = createWorldSnapshot();
+    const fire = ELEMENTS.indexOf("hoa");
+    projectiles.count = 3;
+    projectiles.elementIndex.set([fire, fire, ELEMENTS.indexOf("tho")]);
+    projectiles.hostile.set([0, 1, 0]);
+    const projectileBatch = new ProjectileBatch();
+    projectileBatch.update(projectiles, 1);
+    const { mesh } = projectileBatch.batch;
+    const outline = mesh.geometry.getAttribute("instanceOutline").array;
+    const core = new Color();
+    mesh.getColorAt(0, core);
+
+    expect([...outline.slice(0, 3)]).toEqual([1, 0, 0]);
+    expect(core.getHex()).toBe(0xffe4a3);
   });
 });
 

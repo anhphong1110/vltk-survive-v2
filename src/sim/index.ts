@@ -44,6 +44,7 @@ export { castChain } from "./skills/delivery/chain.ts";
 export {
   createSkillFromSpec,
   registerHuyenLoiSkills,
+  registerLietHoaSkills,
 } from "./skills/register.ts";
 export { SpatialGrid } from "./spatialGrid.ts";
 export { createSim, createSimFactory, type WorldSim } from "./world.ts";
@@ -60,7 +61,7 @@ export { probeSingleTargetDps } from "./dpsProbe.ts";
 export { Run, type RunOptions } from "./run.ts";
 export { RUN_BASE_STATS, startingHero } from "./run/heroStart.ts";
 export { referenceBuild } from "./run/referenceBuild.ts";
-export { createHuyenLoiContent } from "./run/content.ts";
+export { createGameContent } from "./run/content.ts";
 export {
   applyLevelUp,
   levelUpCandidates,

@@ -5,7 +5,7 @@ import {
   type HeroState,
 } from "../../src/contracts/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   cumulativeFloor,
   grantProgressionFloor,
@@ -18,7 +18,7 @@ import { createAutopilot } from "../balance/autopilot.ts";
 import { playWave } from "../balance/waveRun.ts";
 
 function createRun(seed: number): Run {
-  const content = createHuyenLoiContent();
+  const content = createGameContent();
   const loadout = createSimulatedGear(content);
   return new Run({ seed, content, loadout });
 }
@@ -49,7 +49,7 @@ describe("intermission", () => {
 
 describe("simulated gear", () => {
   test("keeps the damage gained from levelling up on the same wave", () => {
-    const content = createHuyenLoiContent();
+    const content = createGameContent();
     const loadout = createSimulatedGear(content)(6);
     const fresh = startingHero("huyenLoi");
     const [skill] = fresh.activeSkills;

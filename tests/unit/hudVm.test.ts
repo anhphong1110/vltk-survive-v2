@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
@@ -19,7 +19,7 @@ const TIMER_NAMES = /elapsed|timer|countdown|waveSeconds|clearSeconds/i;
 const HUD_SOURCES = ["src/ui/hud", "src/ui/screens/AppRoot.tsx"];
 
 function createRun(): Run {
-  const content = createHuyenLoiContent();
+  const content = createGameContent();
   const loadout = createSimulatedGear(content);
   return new Run({ seed: 3, content, loadout });
 }
@@ -144,7 +144,7 @@ describe("hud view model", () => {
 
 describe("twin boss hp bars", () => {
   test("tracks the health of both brothers", () => {
-    const content = createHuyenLoiContent();
+    const content = createGameContent();
     const loadout = createSimulatedGear(content);
     const run = new Run({ seed: 3, content, loadout, firstWave: 15 });
     play(run, 1);

@@ -24,7 +24,7 @@ import {
   type SessionPhase,
 } from "./screenFlow.ts";
 import {
-  PLAYABLE_SECTS,
+  canPlaySect,
   sectSelectVm,
   type SectCardVm,
 } from "./sectSelectVm.ts";
@@ -33,7 +33,7 @@ export interface RunSessionPort {
   readonly run: Run;
   readonly phase: SessionPhase;
   readonly sandboxMode: boolean;
-  start(seed: number): void;
+  start(seed: number, sectId: SectId): void;
   resume(state: RunState): void;
   load(run: Run): void;
   chooseLevelUp(index: number): void;
@@ -263,11 +263,11 @@ export class AppModel {
 
   private chooseSect(sectId: SectId): void {
     if (this.flow.screen !== "sectSelect") return;
-    if (PLAYABLE_SECTS.includes(sectId)) this.startRun();
+    if (canPlaySect(sectId, this.saves.loadMeta())) this.startRun(sectId);
   }
 
-  private startRun(): void {
-    this.options.session.start(this.options.nextSeed());
+  private startRun(sectId = this.options.session.run.hero.sectId): void {
+    this.options.session.start(this.options.nextSeed(), sectId);
     this.enterRun();
   }
 

@@ -13,7 +13,7 @@ import {
   WAVE_TABLES_01_30,
   ZONE34_ENEMIES,
 } from "../../src/data/index.ts";
-import { createHuyenLoiContent } from "../../src/sim/index.ts";
+import { createGameContent } from "../../src/sim/index.ts";
 import { runWaveSpec } from "../../src/sim/run/waveSetup.ts";
 
 const ENEMY_IDS = [
@@ -49,7 +49,7 @@ describe("zone 3-4 data", () => {
     expect(ALL_ENEMIES).toHaveLength(12);
     expect(ALL_BOSSES.map(({ wave }) => wave)).toEqual([5, 10, 15, 20, 25, 30]);
 
-    const { enemies, bosses } = createHuyenLoiContent();
+    const { enemies, bosses } = createGameContent();
     expect(enemies.all()).toHaveLength(12);
     expect(bosses.all()).toHaveLength(6);
   });

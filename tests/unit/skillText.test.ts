@@ -62,7 +62,7 @@ const fireDash: ActiveSkillSpec = {
     passIntervalSeconds: 0,
     trailSeconds: 2,
     trailTickSeconds: 0.5,
-    trailDamagePct: 0.2,
+    trailTickDamage: [20, 22, 24],
   },
   effects: [
     {
@@ -70,7 +70,7 @@ const fireDash: ActiveSkillSpec = {
       radius: 60,
       seconds: 3,
       tickSeconds: 0.5,
-      damagePct: 0.25,
+      tickDamage: [25, 28, 31],
     },
     { kind: "explosion", trigger: "kill", radius: 80, damagePct: 0.5 },
     { kind: "healOnKill", maxHpPct: 0.02, maxKillsPerCast: 5 },

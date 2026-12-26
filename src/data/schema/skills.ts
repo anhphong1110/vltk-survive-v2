@@ -44,7 +44,9 @@ import {
   deliveryAoeRadius,
   inspectDelivery,
   skillDeliveryRule,
+  variantLevelValuesRule,
   type SkillDelivery,
+  type VariantLevelValues,
 } from "./skillDelivery.ts";
 
 export type SkillEffect =
@@ -65,7 +67,7 @@ export type SkillEffect =
       readonly radius: number;
       readonly seconds: number;
       readonly tickSeconds: number;
-      readonly damagePct: number;
+      readonly tickDamage: VariantLevelValues;
     }
   | {
       readonly kind: "explosion";
@@ -143,7 +145,7 @@ export const skillEffectRule = refine(
       radius: distance,
       seconds: positive,
       tickSeconds: positive,
-      damagePct: fraction,
+      tickDamage: variantLevelValuesRule,
     },
     explosion: {
       trigger: oneOf(["expire", "kill"]),

@@ -4,8 +4,12 @@ import type { SimInput } from "../../contracts/sim.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
 import type { SectId } from "../../contracts/skills.ts";
 import { Run } from "../../sim/run.ts";
-import { createHuyenLoiContent } from "../../sim/run/content.ts";
-import { createSimulatedGear } from "../../sim/run/simulatedGear.ts";
+import { createGameContent } from "../../sim/run/content.ts";
+import { startingHero } from "../../sim/run/heroStart.ts";
+import {
+  createSimulatedGear,
+  type LoadoutProvider,
+} from "../../sim/run/simulatedGear.ts";
 import type { WorldSim } from "../../sim/world.ts";
 import type { RunSessionPort } from "../../view-models/appModel.ts";
 import type { SessionPhase } from "../../view-models/screenFlow.ts";
@@ -22,9 +26,10 @@ function sessionPhaseOf(phase: RunPhase): SessionPhase {
 }
 
 export class WaveSession implements RunSessionPort {
-  readonly content = createHuyenLoiContent();
+  readonly content = createGameContent();
   run!: Run;
-  private readonly loadout = createSimulatedGear(this.content);
+  private readonly loadouts = new Map<SectId, LoadoutProvider>();
+  private school: SectId = "huyenLoi";
   private spawned = 0;
   private intermissionTicks = INTERMISSION_TICKS;
   private visitor: SimEventVisitor | null = null;
@@ -68,8 +73,9 @@ export class WaveSession implements RunSessionPort {
     this.sandboxed = true;
   }
 
-  start(seed: number): void {
+  start(seed: number, sectId: SectId = this.school): void {
     this.seed = seed;
+    this.school = sectId;
     this.restart();
   }
 
@@ -115,14 +121,27 @@ export class WaveSession implements RunSessionPort {
   }
 
   private boot(restore?: RunState): void {
-    const { content, loadout } = this;
+    const { content } = this;
     const seed = restore?.seed ?? this.seed;
-    this.begin(new Run({ seed, content, loadout, restore }));
+    const sectId = restore?.hero.sectId ?? this.school;
+    const loadout = this.loadoutFor(sectId);
+    this.begin(new Run({ seed, content, loadout, sectId, restore }));
     this.sandboxed = false;
+  }
+
+  private loadoutFor(sectId: SectId): LoadoutProvider {
+    let loadout = this.loadouts.get(sectId);
+    if (loadout === undefined) {
+      const hero = startingHero(sectId);
+      loadout = createSimulatedGear(this.content, { hero });
+      this.loadouts.set(sectId, loadout);
+    }
+    return loadout;
   }
 
   private begin(run: Run): void {
     this.run = run;
+    this.school = run.hero.sectId;
     this.spawned = 0;
     this.intermissionTicks = INTERMISSION_TICKS;
   }

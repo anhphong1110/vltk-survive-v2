@@ -13,7 +13,7 @@ import type {
   SkillParams,
 } from "./definitions.ts";
 
-const CAST_MEMORY_SIZE = 8;
+const CAST_MEMORY_SIZE = 9;
 export const IDLE_PHASE = -1;
 
 function emptySkillParams(): SkillParams {

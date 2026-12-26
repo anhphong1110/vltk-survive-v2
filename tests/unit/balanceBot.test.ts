@@ -40,12 +40,15 @@ describe("headless balance bot", () => {
     }
   });
 
-  it("clears all thirty Huyen Loi stages within the time targets", () => {
+  it("clears all thirty stages with both sects within the time targets", () => {
     const result = runBalance(smokeOptions());
 
     expect(result.waves).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(new Set(result.runs.map((run) => run.sectId))).toEqual(
+      new Set(["huyenLoi", "lietHoa"]),
+    );
     expect(findViolations(result)).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 
   it("reports violations for gear injected through the pack hook", () => {
     const feeble: ContentPack = {
@@ -72,5 +75,5 @@ describe("headless balance bot", () => {
     const result = runBalance({ ...fullOptions(swarmPack), seeds: [1, 2, 3] });
 
     expect(findViolations(result)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });

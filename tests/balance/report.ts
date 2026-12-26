@@ -1,5 +1,6 @@
 import {
   MAX_DPS_P90_TO_P25_RATIO,
+  MAX_SECT_MEDIAN_CLEAR_TIME_GAP,
   MAX_WAVE_SECONDS,
   MIN_WAVE_SECONDS,
   POWER_PROFILES,
@@ -10,6 +11,7 @@ import {
   goldRatio,
   isOutOfBounds,
   median,
+  medianRunSeconds,
   outcomesFor,
   sectGap,
 } from "./metrics.ts";
@@ -86,12 +88,24 @@ function header(result: BalanceResult): string[] {
   return lines;
 }
 
+function sectGapLines(result: BalanceResult): string[] {
+  const gap = sectGap(result);
+  if (gap === null) return [];
+  const medians = result.sects.map(
+    (sectId) => `${sectId} ${medianRunSeconds(result, sectId).toFixed(1)}s`,
+  );
+  return [
+    `Whole-run median clear (p50): ${medians.join(" | ")}`,
+    `Sect median clear gap: ${(gap * 100).toFixed(1)}% ` +
+      `(limit ${percent(MAX_SECT_MEDIAN_CLEAR_TIME_GAP)})`,
+  ];
+}
+
 function footer(
   result: BalanceResult,
   violations: readonly string[],
 ): string[] {
-  const gap = sectGap(result);
-  const lines = gap === null ? [] : [`Sect median clear gap: ${percent(gap)}`];
+  const lines = sectGapLines(result);
   if (violations.length === 0) return [...lines, "PASS"];
   return [
     ...lines,

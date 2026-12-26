@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from "vitest";
 import {
   createWorldSnapshot,
   MAX_ACTIVE_ENEMIES,
+  SECT_SPECS,
   SU_PER_WORLD_UNIT,
   TELEGRAPH_KINDS,
 } from "../../src/contracts/index.ts";
@@ -392,18 +393,20 @@ describe("mounting", () => {
 });
 
 describe("sect switching", () => {
-  test("swaps between both sects on the same wave without crashing", () => {
+  test("swaps between both sects on the same wave with their own skills", () => {
     const { shell, sandbox, run } = createSandbox();
     sandbox.jumpToWave(5);
     sandbox.switchSect("lietHoa");
     run(120);
     expect(sandbox.sectId).toBe("lietHoa");
     expect(sandbox.wave).toBe(5);
-    expect(sandbox.usesFallbackSkills).toBe(true);
+    const { activeSkills } = shell.session.run.hero;
+    expect(SECT_SPECS.lietHoa.activeSkills).toEqual(
+      expect.arrayContaining(activeSkills.map((skill) => skill.skillId)),
+    );
     expect(shell.session.sim.snapshot.tick).toBeGreaterThan(0);
     sandbox.switchSect("huyenLoi");
     run(3);
     expect(sandbox.sectId).toBe("huyenLoi");
-    expect(sandbox.usesFallbackSkills).toBe(false);
   });
 });

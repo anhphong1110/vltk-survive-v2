@@ -3,7 +3,7 @@ import type { SectId } from "../contracts/skills.ts";
 import type { RenderEngine } from "../render/engine.ts";
 import type { FrameProbe, GameShell } from "../render/shell.ts";
 import { OverlayLayer } from "./overlay/overlayLayer.ts";
-import { hasSectSkills, SandboxRunFactory } from "./sandboxRun.ts";
+import { SandboxRunFactory } from "./sandboxRun.ts";
 import { formatTelemetry, type TelemetryRow } from "./telemetry.ts";
 
 export const TELEMETRY_INTERVAL_MS = 250;
@@ -61,10 +61,6 @@ export class SandboxController implements FrameProbe {
 
   get sectId(): SectId {
     return this.shell.session.sectId;
-  }
-
-  get usesFallbackSkills(): boolean {
-    return !hasSectSkills(this.shell.session.content, this.sectId);
   }
 
   telemetry(): TelemetryRow[] {

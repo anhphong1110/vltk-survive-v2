@@ -151,6 +151,7 @@ export interface SimContext {
   stunEnemy(slot: number, seconds: number): void;
   damageHero(amount: number, sourceSlot: number): boolean;
   healHero(amount: number): void;
+  payHealthShare(share: number): void;
   addShield(amount: number): void;
   readonly bloodShield: number;
   noteImpact(x: number, z: number, source: HitSource): void;

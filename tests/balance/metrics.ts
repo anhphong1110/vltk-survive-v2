@@ -138,17 +138,22 @@ function p25Violations(
   ];
 }
 
+export function medianRunSeconds(
+  result: BalanceResult,
+  sectId: SectId,
+): number {
+  return median(
+    result.runs
+      .filter((run) => run.sectId === sectId && run.profile === "p50")
+      .map((run) =>
+        run.waves.reduce((total, wave) => total + wave.clearSeconds, 0),
+      ),
+  );
+}
+
 export function sectGap(result: BalanceResult): number | null {
   if (result.sects.length < 2) return null;
-  const totals = result.sects.map((sectId) =>
-    median(
-      result.runs
-        .filter((run) => run.sectId === sectId && run.profile === "p50")
-        .map((run) =>
-          run.waves.reduce((total, wave) => total + wave.clearSeconds, 0),
-        ),
-    ),
-  );
+  const totals = result.sects.map((sectId) => medianRunSeconds(result, sectId));
   return Math.max(...totals) / Math.min(...totals) - 1;
 }
 

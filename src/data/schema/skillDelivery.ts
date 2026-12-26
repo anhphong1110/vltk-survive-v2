@@ -1,21 +1,50 @@
 import {
   ARENA_HALF_WIDTH_SU,
+  MAX_SKILL_LEVEL,
+  SKILL_VARIANT_LEVEL,
   type SkillPhaseDurations,
   type SkillTag,
 } from "../../contracts/index.ts";
 import { childPath, type Report } from "./issues.ts";
 import {
+  arrayOf,
   between,
   byKind,
   integerBetween,
   nonNegative,
+  nullable,
   positive,
   positiveUpTo,
+  refine,
+  type Rule,
 } from "./rules.ts";
 
 export const MAX_PROJECTILE_PIERCE = 7;
 const MAX_REPEATS = 12;
 const TIMING_EPSILON = 1e-9;
+const VARIANT_LEVELS = MAX_SKILL_LEVEL - SKILL_VARIANT_LEVEL + 1;
+
+export type VariantLevelValues = readonly [number, number, number];
+
+export const variantLevelValuesRule = refine(
+  arrayOf(positive),
+  (values, path, report) => {
+    if (values.length !== VARIANT_LEVELS) {
+      report(path, "outOfRange", `expected ${VARIANT_LEVELS} level values`);
+    }
+  },
+) as Rule<VariantLevelValues>;
+
+export function variantLevelValue(
+  values: VariantLevelValues,
+  level: number,
+): number {
+  const index = Math.min(
+    values.length - 1,
+    Math.max(0, level - SKILL_VARIANT_LEVEL),
+  );
+  return values[index]!;
+}
 
 export type SkillDelivery =
   | {
@@ -88,7 +117,7 @@ export type SkillDelivery =
       readonly passIntervalSeconds: number;
       readonly trailSeconds: number;
       readonly trailTickSeconds: number;
-      readonly trailDamagePct: number;
+      readonly trailTickDamage: VariantLevelValues | null;
     };
 
 const distance = positiveUpTo(ARENA_HALF_WIDTH_SU);
@@ -150,7 +179,7 @@ export const skillDeliveryRule = byKind<SkillDelivery>({
     passIntervalSeconds: nonNegative,
     trailSeconds: nonNegative,
     trailTickSeconds: nonNegative,
-    trailDamagePct: between(0, 1),
+    trailTickDamage: nullable(variantLevelValuesRule),
   },
 });
 
@@ -235,7 +264,7 @@ function hasInvalidTick(delivery: SkillDelivery): boolean {
         delivery.trailSeconds > 0 &&
         (delivery.trailTickSeconds <= 0 ||
           delivery.trailTickSeconds > delivery.trailSeconds ||
-          delivery.trailDamagePct <= 0)
+          delivery.trailTickDamage === null)
       );
     default:
       return false;

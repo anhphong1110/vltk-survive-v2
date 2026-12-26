@@ -6,7 +6,7 @@ import {
   WAVE_TABLES_01_30,
   WAVE_TABLES_11_30,
 } from "../../src/data/index.ts";
-import { createHuyenLoiContent } from "../../src/sim/index.ts";
+import { createGameContent } from "../../src/sim/index.ts";
 import {
   defaultMorphology,
   runWaveSpec,
@@ -48,7 +48,7 @@ describe("waves 11-30 data", () => {
   });
 
   test("builds a registered run spec for every stage", () => {
-    const { enemies, bosses } = createHuyenLoiContent();
+    const { enemies, bosses } = createGameContent();
     for (const table of WAVE_TABLES_01_30) {
       const spec = runWaveSpec(table, defaultMorphology(table));
       expect(spec.totalHp).toBeGreaterThan(0);

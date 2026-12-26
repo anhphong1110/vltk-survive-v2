@@ -85,24 +85,16 @@ function WaveControls({ sandbox }: { sandbox: SandboxController }) {
 
 function SectControls({ sandbox }: { sandbox: SandboxController }) {
   return (
-    <>
-      <div class="debug-row">
-        {SECTS.map((sectId) => (
-          <Action
-            key={sectId}
-            label={SECT_LABELS[sectId]}
-            pressed={sectId === sandbox.sectId}
-            onClick={() => sandbox.switchSect(sectId)}
-          />
-        ))}
-      </div>
-      {sandbox.usesFallbackSkills && (
-        <div class="debug-note" role="status">
-          {SECT_LABELS[sandbox.sectId]} chưa có chiêu: đang dùng tạm chiêu Huyền
-          Lôi.
-        </div>
-      )}
-    </>
+    <div class="debug-row">
+      {SECTS.map((sectId) => (
+        <Action
+          key={sectId}
+          label={SECT_LABELS[sectId]}
+          pressed={sectId === sandbox.sectId}
+          onClick={() => sandbox.switchSect(sectId)}
+        />
+      ))}
+    </div>
   );
 }
 

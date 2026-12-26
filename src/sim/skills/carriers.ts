@@ -37,7 +37,7 @@ export const carrier: Carrier = {
 };
 
 // Passive projectiles never collide, so their collision columns hold effect state.
-export function spawnCarrier(ctx: SimContext, source: HitSource): void {
+export function spawnCarrier(ctx: SimContext, source: HitSource): number {
   const request = ctx.projectileRequest;
   request.x = clampX(carrier.x);
   request.z = clampZ(carrier.z);
@@ -49,7 +49,7 @@ export function spawnCarrier(ctx: SimContext, source: HitSource): void {
   request.splashRadius = 0;
   request.pierce = 0;
   const slot = ctx.spawnProjectile(source);
-  if (slot < 0) return;
+  if (slot < 0) return slot;
   const { projectiles } = ctx;
   projectiles.passive[slot] = 1;
   projectiles.sourceKind[slot] = carrier.formCode;
@@ -59,6 +59,7 @@ export function spawnCarrier(ctx: SimContext, source: HitSource): void {
   projectiles.radiusScale[slot] = carrier.radiusScale;
   projectiles.durationSeconds[slot] = carrier.durationSeconds;
   projectiles.bladeCount[slot] = carrier.blades;
+  return slot;
 }
 
 export function carrierFormCode(ctx: SimContext, slot: number): number {
