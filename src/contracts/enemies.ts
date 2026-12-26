@@ -46,16 +46,47 @@ export type BossId = (typeof BOSSES)[number];
 export interface BossSpec {
   readonly wave: BossWave;
   readonly element: ElementId | "shifting";
+  readonly partnerElement: ElementId | null;
   readonly bodyCount: 1 | 2;
 }
 
 export const BOSS_SPECS: Readonly<Record<BossId, BossSpec>> = {
-  traiChuHacLam: { wave: 5, element: "tho", bodyCount: 1 },
-  hongDangNuongTu: { wave: 10, element: "hoa", bodyCount: 1 },
-  songDaoHuynhDe: { wave: 15, element: "moc", bodyCount: 2 },
-  hanBangTruongLao: { wave: 20, element: "thuy", bodyCount: 1 },
-  huyetMaTuongQuan: { wave: 25, element: "hoa", bodyCount: 1 },
-  voDienTongSu: { wave: 30, element: "shifting", bodyCount: 1 },
+  traiChuHacLam: {
+    wave: 5,
+    element: "tho",
+    partnerElement: null,
+    bodyCount: 1,
+  },
+  hongDangNuongTu: {
+    wave: 10,
+    element: "hoa",
+    partnerElement: null,
+    bodyCount: 1,
+  },
+  songDaoHuynhDe: {
+    wave: 15,
+    element: "kim",
+    partnerElement: "thuy",
+    bodyCount: 2,
+  },
+  hanBangTruongLao: {
+    wave: 20,
+    element: "thuy",
+    partnerElement: null,
+    bodyCount: 1,
+  },
+  huyetMaTuongQuan: {
+    wave: 25,
+    element: "hoa",
+    partnerElement: null,
+    bodyCount: 1,
+  },
+  voDienTongSu: {
+    wave: 30,
+    element: "shifting",
+    partnerElement: null,
+    bodyCount: 1,
+  },
 };
 
 export type HostileKindId = EnemyId | BossId;

@@ -27,7 +27,11 @@ import {
 import { MORPHOLOGY_SPECS } from "../contracts/waves.ts";
 import { elementMultipliers } from "../rules/elements.ts";
 import { createFalloffScratch } from "../rules/falloff.ts";
-import { damageHeroFrom, healHero } from "./combat/heroDamage.ts";
+import {
+  capHeroDamage,
+  damageHeroFrom,
+  healHero,
+} from "./combat/heroDamage.ts";
 import * as spawns from "./combat/spawns.ts";
 import * as strikes from "./combat/strikes.ts";
 import type {
@@ -390,8 +394,13 @@ export class RuntimeContext implements SimRuntime {
     strikes.destroyEnemy(this, slot);
   }
 
-  cancelTelegraphs(sourceSlot: number): void {
-    spawns.removeTelegraphsFrom(this, this.enemies.buffer.uid[sourceSlot]!);
+  cancelTelegraphs(sourceSlot: number, keepAffixes = false): void {
+    const uid = this.enemies.buffer.uid[sourceSlot]!;
+    spawns.removeTelegraphsFrom(this, uid, keepAffixes);
+  }
+
+  capHeroDamage(amount: number, seconds: number): void {
+    capHeroDamage(this, amount, seconds);
   }
 
   private kindIndexOf(kindId: HostileKindId): number {

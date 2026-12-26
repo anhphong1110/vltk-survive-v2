@@ -31,9 +31,13 @@ export {
   createBossFromSpec,
   createEnemyFromSpec,
   registerBossesB12,
+  registerBossesB34,
   registerZone12Content,
   registerZone12Enemies,
+  registerZone34Content,
+  registerZone34Enemies,
 } from "./enemies/register.ts";
+export { BOSS_BODY_TELEGRAPH_GAP_SECONDS } from "./enemies/bodies.ts";
 export { HOSTILE_PROJECTILE_BUDGET } from "./enemies/delivery.ts";
 export { MAX_LIVING_SUMMONS } from "./enemies/summons.ts";
 export { castChain } from "./skills/delivery/chain.ts";

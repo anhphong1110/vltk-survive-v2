@@ -51,7 +51,7 @@ describe("hud view model", () => {
     const vm = read(run);
     expect(vm).toMatchObject({
       stage: 1,
-      stageCount: 10,
+      stageCount: 30,
       zone: "Trúc Lâm Hắc Phong",
       level: 1,
       gold: 0,

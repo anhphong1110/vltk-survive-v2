@@ -1,4 +1,5 @@
 import type {
+  GroundFieldSpec,
   HostileAttackSpec,
   HostileDelivery,
 } from "../../data/schema.ts";
@@ -11,7 +12,6 @@ import { finishWindupIfSpent } from "./windup.ts";
 export const HOSTILE_PROJECTILE_BUDGET = 40;
 
 type FanDelivery = Extract<HostileDelivery, { kind: "projectiles" }>;
-type FieldDelivery = Extract<HostileDelivery, { kind: "field" }>;
 
 function liveHostileProjectiles(ctx: SimContext): number {
   const { hostile } = ctx.projectiles.buffer;
@@ -55,17 +55,17 @@ function fireFan(
 function dropField(
   ctx: SimContext,
   slot: number,
-  delivery: FieldDelivery,
+  field: GroundFieldSpec,
   x: number,
   z: number,
 ): void {
   const request = ctx.fieldRequest;
   request.x = x;
   request.z = z;
-  request.radius = delivery.radius;
-  request.durationSeconds = delivery.durationSeconds;
-  request.tickSeconds = delivery.tickSeconds;
-  request.damage = ctx.enemies.damage[slot]! * delivery.tickDamageMultiplier;
+  request.radius = field.radius;
+  request.durationSeconds = field.durationSeconds;
+  request.tickSeconds = field.tickSeconds;
+  request.damage = ctx.enemies.damage[slot]! * field.tickDamageMultiplier;
   request.followHero = false;
   ctx.spawnHostileField(slot);
 }
@@ -98,6 +98,7 @@ function deliver(
       summonMinions(ctx, slot, delivery, x, z);
       return;
     case "selfDestruct":
+      if (delivery.residue) dropField(ctx, slot, delivery.residue, x, z);
       enemies.xpReward[slot] = 0;
       ctx.destroyEnemy(slot);
       return;

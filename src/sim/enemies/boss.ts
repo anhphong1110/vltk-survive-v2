@@ -1,5 +1,21 @@
-import type { SimContext } from "../definitions.ts";
+import type { EnemyBehavior, SimContext } from "../definitions.ts";
+import { createHostileBehavior } from "./behavior.ts";
+import { assignBody, enragePartners } from "./bodies.ts";
 import { ACTION, type HostileProfile } from "./profile.ts";
+
+export function createBossBehavior(profile: HostileProfile): EnemyBehavior {
+  return {
+    ...createHostileBehavior(profile),
+    onSpawn(ctx, slot) {
+      assignBody(ctx, slot, profile);
+    },
+    onDeath(ctx, slot) {
+      if (profile.partnerEnrage !== null) {
+        enragePartners(ctx, slot, profile.partnerEnrage);
+      }
+    },
+  };
+}
 
 export function enterBossPhase(
   ctx: SimContext,
@@ -9,9 +25,14 @@ export function enterBossPhase(
   previousPhaseIndex: number,
 ): void {
   const { enemies } = ctx;
-  const next = profile.phases[phaseIndex]!;
-  const previous = profile.phases[previousPhaseIndex]!;
+  const phases = profile.bodies[enemies.bodyIndex[slot]!]!;
+  const next = phases[phaseIndex]!;
+  const previous = phases[previousPhaseIndex]!;
   ctx.cancelTelegraphs(slot);
+  if (next.transitionDamageCapPct > 0) {
+    const cap = ctx.hero.maxHp * next.transitionDamageCapPct;
+    ctx.capHeroDamage(cap, next.transitionSeconds);
+  }
   enemies.windupSeconds[slot] = 0;
   enemies.marksPlaced[slot] = 0;
   enemies.marksPending[slot] = 0;

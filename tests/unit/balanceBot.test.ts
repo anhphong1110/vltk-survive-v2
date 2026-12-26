@@ -40,12 +40,12 @@ describe("headless balance bot", () => {
     }
   });
 
-  it("clears all ten Huyen Loi stages within the time bounds", () => {
+  it("clears all thirty Huyen Loi stages within the time targets", () => {
     const result = runBalance(smokeOptions());
 
-    expect(result.waves).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(result.waves).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
     expect(findViolations(result)).toEqual([]);
-  }, 20_000);
+  }, 60_000);
 
   it("reports violations for gear injected through the pack hook", () => {
     const feeble: ContentPack = {

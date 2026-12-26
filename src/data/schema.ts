@@ -23,6 +23,7 @@ export {
   type SkillVariantSpec,
 } from "./schema/skills.ts";
 export type {
+  GroundFieldSpec,
   HostileAttackSpec,
   HostileDelivery,
   TelegraphSpec,
@@ -31,6 +32,7 @@ export {
   validateEnemySpec,
   validateEnemySpecs,
   type EnemySpec,
+  type HitAndRunSpec,
 } from "./schema/enemies.ts";
 export {
   validateEliteAffixSpec,

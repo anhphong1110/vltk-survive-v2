@@ -15,12 +15,14 @@ import {
   arrayOf,
   between,
   both,
+  fraction,
   integerBetween,
   nonEmpty,
   nonNegative,
   nullable,
   object,
   oneOf,
+  optional,
   positive,
   refine,
   text,
@@ -41,6 +43,7 @@ export interface BossPhaseSpec {
   readonly moveSpeedMultiplier: number;
   readonly cooldownMultiplier: number;
   readonly transitionSeconds: number;
+  readonly transitionDamageCapPct?: number;
 }
 
 export interface PartnerEnrageSpec {
@@ -75,6 +78,7 @@ const phaseRule = object<BossPhaseSpec>({
   moveSpeedMultiplier: between(0.5, 2),
   cooldownMultiplier: between(0.5, 1.5),
   transitionSeconds: nonNegative,
+  transitionDamageCapPct: optional(fraction),
 });
 
 const attackRule: Rule<BossAttackSpec> = both(

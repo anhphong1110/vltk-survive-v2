@@ -134,14 +134,17 @@ const DEFENSIVE_BUFF_IDS: ReadonlySet<SkillId> = new Set(
     (spec) => spec.kind === "buff" && spec.role === "defense",
   ).map((spec) => spec.id),
 );
+const ACTIVE_UPGRADE_PRIORITY = 10;
 
 function priorityOf(hero: HeroState, option: LevelUpOption): number {
   if (option.kind === "variant") return option.variantId.endsWith("-a") ? 1 : 0;
-  if (option.kind === "upgrade") return option.toLevel;
-  if (DEFENSIVE_BUFF_IDS.has(option.skillId)) return 110;
   const isActive = SECT_SPECS[hero.sectId].activeSkills.some(
     (id) => id === option.skillId,
   );
+  if (option.kind === "upgrade") {
+    return option.toLevel + (isActive ? ACTIVE_UPGRADE_PRIORITY : 0);
+  }
+  if (DEFENSIVE_BUFF_IDS.has(option.skillId)) return 110;
   return isActive ? 100 : 50;
 }
 

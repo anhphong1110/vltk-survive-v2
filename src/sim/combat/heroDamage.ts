@@ -13,9 +13,15 @@ export function damageHeroFrom(
 ): boolean {
   const { hero } = rt.snapshot;
   if (rt.status !== "running" || hero.invulnerable) return false;
-  if (rt.heroMotion.hitGraceSeconds > 0) return false;
-  rt.heroMotion.hitGraceSeconds = HIT_GRACE_SECONDS;
-  const total = mitigatedHeroDamage(rt, amount, ELEMENTS[elementIndex]!);
+  const motion = rt.heroMotion;
+  if (motion.hitGraceSeconds > 0) return false;
+  let total = mitigatedHeroDamage(rt, amount, ELEMENTS[elementIndex]!);
+  if (motion.damageCapSeconds > 0) {
+    total = Math.min(total, motion.damageCapRemaining);
+    if (total <= 0) return false;
+    motion.damageCapRemaining -= total;
+  }
+  motion.hitGraceSeconds = HIT_GRACE_SECONDS;
   const absorbed = Math.min(hero.shield, total);
   hero.shield -= absorbed;
   hero.hp = Math.max(0, hero.hp - (total - absorbed));
@@ -30,6 +36,19 @@ export function damageHeroFrom(
       rt.hostileKinds[sourceKind] ?? null;
   }
   return true;
+}
+
+export function capHeroDamage(
+  rt: SimRuntime,
+  amount: number,
+  seconds: number,
+): void {
+  const motion = rt.heroMotion;
+  motion.damageCapRemaining =
+    motion.damageCapSeconds > 0
+      ? Math.min(motion.damageCapRemaining, amount)
+      : amount;
+  motion.damageCapSeconds = Math.max(motion.damageCapSeconds, seconds);
 }
 
 export function healHero(rt: SimRuntime, amount: number): void {

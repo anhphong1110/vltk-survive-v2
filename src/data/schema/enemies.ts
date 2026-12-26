@@ -21,6 +21,7 @@ import {
   nonNegative,
   object,
   oneOf,
+  optional,
   positive,
   refine,
   reportDuplicates,
@@ -47,6 +48,13 @@ export interface EnemySpec {
   readonly preferredDistance: number;
   readonly attacks: readonly HostileAttackSpec[];
   readonly behavior: string;
+  readonly hitAndRun?: HitAndRunSpec;
+  readonly stunBreaksCharge?: boolean;
+}
+
+export interface HitAndRunSpec {
+  readonly flankRadians: number;
+  readonly retreatSeconds: number;
 }
 
 export function inspectAttackIds(
@@ -119,6 +127,13 @@ export const enemyRule = refine(
     preferredDistance: nonNegative,
     attacks: nonEmpty(hostileAttackRule),
     behavior: text,
+    hitAndRun: optional(
+      object<HitAndRunSpec>({
+        flankRadians: between(0, Math.PI / 3),
+        retreatSeconds: positive,
+      }),
+    ),
+    stunBreaksCharge: optional(oneOf([true, false])),
   }),
   inspectZone,
   inspectAttacks,

@@ -261,7 +261,7 @@ describe("telemetry", () => {
     expect(rows["Draw calls"]).toMatch(/^[1-9]\d* \(\+0 dbg\)$/);
     expect(rows["Quái"]).toMatch(new RegExp(`^\\d+/${MAX_ACTIVE_ENEMIES}$`));
     expect(rows["Phái"]).toBe("Huyền Lôi Tông");
-    expect(rows["Màn"]).toBe("1/10 (fighting)");
+    expect(rows["Màn"]).toBe("1/30 (fighting)");
   });
 });
 
@@ -272,7 +272,7 @@ describe("wave controls", () => {
       [5, 5],
       [10, 10],
       [1, 1],
-      [99, 10],
+      [99, 30],
       [-3, 1],
     ] as const) {
       shell.togglePause();
@@ -295,7 +295,7 @@ describe("wave controls", () => {
     run(3);
     expect(shell.session.phase).toBe("intermission");
     expect(shell.session.enemiesRemaining).toBe(0);
-    sandbox.jumpToWave(10);
+    sandbox.jumpToWave(30);
     sandbox.clearWave();
     run(3);
     expect(shell.session.phase).toBe("victory");
@@ -351,7 +351,7 @@ describe("wave controls", () => {
     const saved = store.load("runInProgress").data;
     const meta = store.load("meta").data;
     expect(saved).not.toBeNull();
-    sandbox.jumpToWave(10);
+    sandbox.jumpToWave(30);
     sandbox.clearWave();
     run(3);
     expect(shell.model.flow.screen).toBe("results");
