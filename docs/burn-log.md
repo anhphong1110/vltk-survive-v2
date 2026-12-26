@@ -3,6 +3,7 @@
 Combined stop cap: ~20,000 AI Credits across Worker A and Worker B.
 
 ## Milestones
+T02 merged into develop: bed25ea
 
 ## Worker A
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
