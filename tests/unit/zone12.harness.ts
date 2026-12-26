@@ -1,5 +1,6 @@
 import {
   seedRngState,
+  type AffixId,
   type HostileKindId,
   type SimEvent,
 } from "../../src/contracts/index.ts";
@@ -19,12 +20,13 @@ export const HERO_HP = 1e7;
 
 export interface ArenaOptions {
   readonly wave?: number;
-  readonly morphology?: "standard" | "boss";
+  readonly morphology?: "standard" | "boss" | "elite";
   readonly seed?: number;
+  readonly affixPool?: readonly AffixId[];
 }
 
 export function createArena(options: ArenaOptions = {}) {
-  const { wave = 1, morphology = "standard", seed = 1 } = options;
+  const { wave = 1, morphology = "standard", seed = 1, affixPool } = options;
   const hero = {
     ...FIXTURE_HERO,
     hp: HERO_HP,
@@ -35,7 +37,7 @@ export function createArena(options: ArenaOptions = {}) {
   const sim = createSim(
     {
       ...base,
-      wave: { ...waveBudget(wave, morphology), totalHp: 4e6 },
+      wave: { ...waveBudget(wave, morphology), totalHp: 4e6, affixPool },
       stats: {
         ...FIXTURE_STATS,
         maxHp: HERO_HP,
@@ -47,7 +49,8 @@ export function createArena(options: ArenaOptions = {}) {
     registerZone12Content(createFixtureContent()),
   );
   const rt = (sim as unknown as { runtime: RuntimeContext }).runtime;
-  rt.spawnPlan.spawned = rt.spawnPlan.kinds.length;
+  rt.spawnPlan.spawned =
+    affixPool === undefined ? rt.spawnPlan.kinds.length : 0;
   const input = createIdleInput();
 
   const spawn = (kind: HostileKindId, x: number, z = 0) =>

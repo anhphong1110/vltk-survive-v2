@@ -1,4 +1,5 @@
 import { ARENA_BOUNDS } from "../../contracts/constants.ts";
+import { rollEliteAffixes } from "../affixes.ts";
 import { placeEnemy } from "../combat/spawns.ts";
 import { accrueSpawns } from "../spawner.ts";
 import type { SimRuntime } from "../state.ts";
@@ -21,7 +22,7 @@ function spawnNext(rt: SimRuntime): void {
     hero.x + dx >= ARENA_BOUNDS.minX && hero.x + dx <= ARENA_BOUNDS.maxX;
   const insideZ =
     hero.z + dz >= ARENA_BOUNDS.minZ && hero.z + dz <= ARENA_BOUNDS.maxZ;
-  placeEnemy(
+  const slot = placeEnemy(
     rt,
     plan.kinds[plan.spawned]!,
     insideX ? hero.x + dx : hero.x - dx,
@@ -29,6 +30,7 @@ function spawnNext(rt: SimRuntime): void {
     plan.hp[plan.spawned]!,
     true,
   );
+  rollEliteAffixes(rt, slot);
   plan.spawned += 1;
 }
 

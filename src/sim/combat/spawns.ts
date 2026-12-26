@@ -2,12 +2,13 @@ import {
   EARLY_TELEGRAPH_LAST_WAVE,
   MIN_EARLY_TELEGRAPH_SECONDS,
   TELEGRAPH_KINDS,
+  type TelegraphShape,
 } from "../../contracts/combat.ts";
 import { ARENA_BOUNDS } from "../../contracts/constants.ts";
 import { ELEMENTS } from "../../contracts/elements.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import type { SimRuntime } from "../state.ts";
-import type { HitSource } from "../definitions.ts";
+import type { HitSource, TelegraphRequest } from "../definitions.ts";
 import { MAX_PIERCE_HITS } from "../pools/projectilePool.ts";
 
 const MIN_FIELD_TICK_SECONDS = 0.05;
@@ -171,6 +172,30 @@ export function addHostileField(rt: SimRuntime, sourceSlot: number): number {
   return slot;
 }
 
+export function writeTelegraphShape(
+  request: TelegraphRequest,
+  shape: TelegraphShape,
+): void {
+  request.shape = shape.kind;
+  switch (shape.kind) {
+    case "circle":
+      request.extentA = shape.radius;
+      request.extentB = 0;
+      return;
+    case "ring":
+      request.extentA = shape.innerRadius;
+      request.extentB = shape.outerRadius;
+      return;
+    case "cone":
+      request.extentA = shape.radius;
+      request.extentB = shape.halfAngleRadians;
+      return;
+    case "line":
+      request.extentA = shape.length;
+      request.extentB = shape.halfWidth;
+  }
+}
+
 export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
   const { telegraphs, telegraphRequest: request } = rt;
   const requiresSource = request.requiresSource;
@@ -211,6 +236,7 @@ export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
 export function removeTelegraphsFrom(rt: SimRuntime, sourceUid: number): void {
   const { telegraphs } = rt;
   for (let slot = telegraphs.count - 1; slot >= 0; slot -= 1) {
-    if (telegraphs.sourceUid[slot] === sourceUid) telegraphs.removeAt(slot);
+    if (telegraphs.sourceUid[slot] !== sourceUid) continue;
+    if (telegraphs.affixTag[slot] === 0) telegraphs.removeAt(slot);
   }
 }

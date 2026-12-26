@@ -1,5 +1,10 @@
 export * from "./schema.ts";
 export { B12_BOSSES } from "./bosses/b12.ts";
+export {
+  ELITE_AFFIX_CATALOG,
+  ELITE_AFFIX_SPECS,
+  type EliteAffixOf,
+} from "./enemies/affixes.ts";
 export { ZONE12_ENEMIES } from "./enemies/zone12.ts";
 export { HUYEN_LOI_SKILL_SPECS } from "./skills/huyenLoi.ts";
 export {

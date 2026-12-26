@@ -91,6 +91,7 @@ export class TelegraphPool extends AreaPool {
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_TELEGRAPHS);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_TELEGRAPHS);
   readonly requiresSource = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
+  readonly affixTag = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
 
   constructor(readonly buffer: TelegraphBuffer) {
     super(buffer);
@@ -112,6 +113,7 @@ export class TelegraphPool extends AreaPool {
       this.sourceUid,
       this.sourceKind,
       this.requiresSource,
+      this.affixTag,
     ];
   }
 }

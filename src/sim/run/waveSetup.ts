@@ -23,5 +23,7 @@ export function runWaveSpec(
     waveBudget(table.wave, morphology),
     WAVE_TUNINGS_01_10,
   );
-  return table.bossId === null ? { ...budget, roster: table.roster } : budget;
+  return table.bossId === null
+    ? { ...budget, roster: table.roster, affixPool: table.affixPool }
+    : budget;
 }
