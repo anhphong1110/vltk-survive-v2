@@ -1,4 +1,4 @@
-import type { EnhanceLevel, GearRarity, GemTier } from "./gear.ts";
+import type { EnhanceLevel, GearRarity, GearSlot, GemTier } from "./gear.ts";
 import type { StatLine } from "./stats.ts";
 import type { ZoneId } from "./waves.ts";
 
@@ -20,16 +20,23 @@ export interface EnhanceStep {
 }
 
 export const ENHANCE_STEPS: readonly EnhanceStep[] = [
-  { level: 1, cost: 80, bonusPct: 0.1, minZone: 1 },
-  { level: 2, cost: 150, bonusPct: 0.08, minZone: 1 },
-  { level: 3, cost: 260, bonusPct: 0.06, minZone: 1 },
-  { level: 4, cost: 400, bonusPct: 0.05, minZone: 1 },
-  { level: 5, cost: 600, bonusPct: 0.04, minZone: 1 },
-  { level: 6, cost: 750, bonusPct: 0.04, minZone: 3 },
-  { level: 7, cost: 950, bonusPct: 0.04, minZone: 3 },
-  { level: 8, cost: 1200, bonusPct: 0.05, minZone: 3 },
+  { level: 1, cost: 60, bonusPct: 0.1, minZone: 1 },
+  { level: 2, cost: 110, bonusPct: 0.08, minZone: 1 },
+  { level: 3, cost: 180, bonusPct: 0.07, minZone: 1 },
+  { level: 4, cost: 260, bonusPct: 0.06, minZone: 1 },
+  { level: 5, cost: 360, bonusPct: 0.05, minZone: 1 },
+  { level: 6, cost: 480, bonusPct: 0.05, minZone: 3 },
+  { level: 7, cost: 620, bonusPct: 0.05, minZone: 3 },
+  { level: 8, cost: 780, bonusPct: 0.06, minZone: 3 },
 ];
-export const MAX_ENHANCE_TAG_RESONANCE = 0.1;
+
+export const MAX_ENHANCE_RESONANCE = {
+  weapon: { mainTagDamagePct: 0.15 },
+  robe: { maxHpPct: 0.15, shieldPct: 0.15 },
+  hat: { critChance: 0.06, critDamagePct: 0.15 },
+  boots: { dashCooldownPct: -0.15, attackSpeedPct: 0.1 },
+  charm: { buffCooldownPct: -0.12, radiusPct: 0.1 },
+} as const satisfies Readonly<Record<GearSlot, object>>;
 
 export interface GemTierSpec {
   readonly cost: number;
@@ -46,6 +53,8 @@ export const GEM_REMOVE_COST = 60;
 export const ELEMENT_CHANGE_COSTS = [120, 200, 280] as const;
 export const REFORGE_BASE_COST = 100;
 export const REFORGE_COST_STEP = 40;
+export const MAX_ELEMENT_CHANGES_PER_ITEM = 3;
+export const MAX_REFORGES_PER_ITEM = 5;
 
 export const POTIONS = [
   "lucDan",
@@ -63,8 +72,8 @@ export interface PotionSpec {
 }
 
 export const POTION_SPECS: Readonly<Record<PotionId, PotionSpec>> = {
-  lucDan: { bonus: { stat: "damagePct", value: 0.05 }, baseCost: 100 },
-  tocDan: { bonus: { stat: "attackSpeedPct", value: 0.05 }, baseCost: 100 },
+  lucDan: { bonus: { stat: "damagePct", value: 0.05 }, baseCost: 120 },
+  tocDan: { bonus: { stat: "attackSpeedPct", value: 0.05 }, baseCost: 120 },
   tamDan: { bonus: { stat: "critChance", value: 0.03 }, baseCost: 110 },
   huyetDan: { bonus: { stat: "maxHp", value: 30 }, baseCost: 90 },
   thietDan: { bonus: { stat: "armor", value: 2 }, baseCost: 90 },

@@ -42,6 +42,9 @@ T02 merged into develop: bed25ea
 | 2026-12-26 20:49:00 | T15 | code | claude-sonnet-5.6 (high) | 297.39 | Preact UI M2 + View Models (Title, Sect Select, 12Hz HUD no-timer, Level-Up, Pause, Settings, Game Over, 360px responsive, 10-stage shell) |
 | 2026-12-26 20:54:24 | T15 | review | claude-opus-5.6 (high) | 168.74 | Read-only Opus review of T15 (1 Critical T16 merge/API conflict, 3 Major, Minor items) |
 | 2026-12-26 21:04:45 | T15 | fix | claude-sonnet-5.6 (high) | 215.61 | Merge T16 develop, wire sandboxMode/loadRun/probe, fix variant upgrade dmg, execute text, settings, focus/input guards & tests (576 pass) |
+| 2026-12-26 21:28:18 | T14b | code | claude-sonnet-5.6 (medium) | 220.49 | Stage tuning (M1/M8/M9/M10), T17/T18 economy/gear constants, GDD v1.3 & content-spec v2.1 (T17/T18 + T21–T23) |
+| 2026-12-26 21:28:18 | T14b | review | claude-opus-5.6 (high) | 148.68 | Read-only Opus review of T14b (1 Critical M15 GDD, 7 Major, 6 Minor) |
+| 2026-12-26 21:28:18 | T14b | fix | claude-sonnet-5.6 (medium) | 46.64 | Rebase onto develop (T22), fix GDD M15/tanKhi, doanHonDao validator, content-spec T21–T23 cleanup & tests (627 pass) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |

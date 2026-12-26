@@ -144,7 +144,7 @@ export const B12_BOSSES: readonly BossSpec[] = [
         id: "quatLua",
         name: "Quạt Lửa",
         range: 340,
-        cooldownSeconds: 3.4,
+        cooldownSeconds: 3.4 / 1.12,
         recoverySeconds: 0.5,
         damageMultiplier: 0.25,
         telegraph: selfTelegraph(
@@ -155,7 +155,7 @@ export const B12_BOSSES: readonly BossSpec[] = [
           kind: "projectiles",
           count: 5,
           spreadRadians: 0.9,
-          speed: 360,
+          speed: 360 * 1.12,
           radius: 10,
           maxDistance: 480,
         },

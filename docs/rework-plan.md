@@ -1,6 +1,6 @@
 # VLTK-Survive v2 — Kế Hoạch Triển Khai Chi Tiết (Rework Implementation Plan)
 
-- **Tài liệu nguồn:** `docs/GDD-source-of-truth.md` (v1.2 — đã qua rà soát `claude-opus-5.6`)
+- **Tài liệu nguồn:** `docs/GDD-source-of-truth.md` (v1.3 — T14b; v1.2 đã qua rà soát `claude-opus-5.6`)
 - **Ngày cập nhật:** 26/12/2026 (UTC+7)
 - **Phạm vi:** M0–M6, bootstrap repo `anhphong1110/vltk-survive-v2`, **33 tickets** (`T01`–`T32` + `T09b`) với đồ thị phụ thuộc (DAG) sạch không xung đột nhóm song song, đợt đốt credit an toàn trước **01/01/2027 07:00 VN**, và Review Gate 3 lớp.
 
