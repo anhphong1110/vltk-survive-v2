@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { Screen } from "../components/Screen.tsx";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { AppAction } from "../../view-models/appModel.ts";
@@ -10,19 +10,35 @@ function change(dispatch: Dispatch, patch: Partial<SettingsSave>): void {
   dispatch({ type: "changeSettings", patch });
 }
 
+const SLIDER_KEYS: ReadonlySet<string> = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
+
 function Volume({
   label,
   value,
+  muted,
   onChange,
+  onRelease,
 }: {
   label: string;
   value: number;
+  muted: boolean;
   onChange: (value: number) => void;
+  onRelease?: () => void;
 }) {
   const [draft, setDraft] = useState<number | null>(null);
+  const keyHeld = useRef(false);
   const percent = draft ?? Math.round(value * 100);
   return (
-    <label class="setting slider">
+    <label class={muted ? "setting slider muted" : "setting slider"}>
       <span>
         {label} <output>{percent}%</output>
       </span>
@@ -36,6 +52,18 @@ function Volume({
         onChange={(event) => {
           onChange(Number(event.currentTarget.value) / 100);
           setDraft(null);
+          if (!keyHeld.current) onRelease?.();
+        }}
+        onKeyDown={(event) => {
+          if (SLIDER_KEYS.has(event.key)) keyHeld.current = true;
+        }}
+        onKeyUp={(event) => {
+          if (!keyHeld.current || !SLIDER_KEYS.has(event.key)) return;
+          keyHeld.current = false;
+          onRelease?.();
+        }}
+        onBlur={() => {
+          keyHeld.current = false;
         }}
       />
     </label>
@@ -58,30 +86,49 @@ function Toggle({
         type="checkbox"
         checked={checked}
         onChange={(event) => onChange(event.currentTarget.checked)}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || event.repeat) return;
+          event.preventDefault();
+          onChange(!checked);
+        }}
       />
     </label>
   );
 }
 
-export function SettingsScreen({ vm, dispatch }: ScreenViewProps) {
+export function SettingsScreen({
+  vm,
+  dispatch,
+  onTestSfx,
+}: ScreenViewProps & { onTestSfx: () => void }) {
   const { settings } = vm;
+  const muted = settings.muted ?? false;
   return (
     <Screen label="Cài đặt" variant="settings">
       <h1>Cài đặt</h1>
+      <Toggle
+        label="Tắt tiếng (Mute)"
+        checked={muted}
+        onChange={(muted) => change(dispatch, { muted })}
+      />
       <Volume
         label="Âm lượng tổng"
         value={settings.masterVolume}
+        muted={muted}
         onChange={(masterVolume) => change(dispatch, { masterVolume })}
       />
       <Volume
         label="Nhạc"
         value={settings.musicVolume}
+        muted={muted}
         onChange={(musicVolume) => change(dispatch, { musicVolume })}
       />
       <Volume
         label="Hiệu ứng âm thanh"
         value={settings.sfxVolume}
+        muted={muted}
         onChange={(sfxVolume) => change(dispatch, { sfxVolume })}
+        onRelease={onTestSfx}
       />
       <label class="setting">
         <span>Chất lượng đồ họa</span>
@@ -121,6 +168,12 @@ export function SettingsScreen({ vm, dispatch }: ScreenViewProps) {
       />
       {vm.error && <p role="alert">{vm.error}</p>}
       <div class="actions">
+        <button type="button" onClick={() => dispatch({ type: "resetAudio" })}>
+          Mặc định âm thanh
+        </button>
+        <button type="button" onClick={() => dispatch({ type: "openCredits" })}>
+          Ghi công
+        </button>
         <button
           type="button"
           data-primary

@@ -43,6 +43,7 @@ export interface SettingsSave {
   readonly screenShake: boolean;
   readonly reducedMotion?: boolean;
   readonly showPerf?: boolean;
+  readonly muted?: boolean;
 }
 
 export interface CodexSave {

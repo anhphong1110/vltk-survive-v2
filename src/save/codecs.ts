@@ -65,6 +65,7 @@ export function defaultSettings(): SettingsSave {
     graphicsQuality: "medium",
     autoAim: true,
     screenShake: true,
+    muted: false,
   };
 }
 
@@ -94,6 +95,7 @@ const settingsFields: Shape<SettingsSave> = {
   screenShake: isBoolean,
   reducedMotion: optional(isBoolean),
   showPerf: optional(isBoolean),
+  muted: optional(isBoolean),
 };
 
 const codexFields: Shape<CodexSave> = {
@@ -140,7 +142,7 @@ function repairFields<T extends object>(
   for (const [key, guard] of Object.entries<Guard<unknown>>(fields)) {
     const raw = value[key];
     const candidate = guard(raw) ? raw : salvageList(guard, raw);
-    if (guard(candidate)) repaired[key] = candidate;
+    if (candidate !== undefined && guard(candidate)) repaired[key] = candidate;
   }
   return repaired as T;
 }

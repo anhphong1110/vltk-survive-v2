@@ -1,3 +1,4 @@
+import { WebAudioEngine } from "./audio/engine.ts";
 import type { StorageAdapter } from "./contracts/storage.ts";
 import { mountDebugSandbox } from "./debug/mountDebugSandbox.tsx";
 import { createCanvasRenderEngine } from "./render/platform/canvasEngine.ts";
@@ -26,6 +27,7 @@ function bootGame(root: HTMLElement): () => void {
   const touch = window.matchMedia("(pointer: coarse)").matches;
   const engine = createCanvasRenderEngine(canvas);
   const joystick = createJoystickView(root);
+  const audio = new WebAudioEngine({ gestures: window, page: document });
   const controls = new Controls({
     keyTarget: window,
     surface: canvas,
@@ -35,6 +37,7 @@ function bootGame(root: HTMLElement): () => void {
     onPause: () => shell.togglePause(),
     onRestart: () => shell.dispatch({ type: "restart" }),
     onInventory: () => shell.dispatch({ type: "toggleInventory" }),
+    onMute: () => shell.dispatch({ type: "toggleMute" }),
     onChoice: (index) => shell.dispatch({ type: "chooseLevelUp", index }),
     onJoystick: joystick.render,
     joystickAnchor: joystick.anchor,
@@ -47,6 +50,7 @@ function bootGame(root: HTMLElement): () => void {
     },
     dash: () => controls.pressDash(),
     buff: (slot) => controls.pressBuff(slot),
+    testSfx: () => audio.play("uiTest"),
   });
   const shell = new GameShell({
     engine,
@@ -55,6 +59,7 @@ function bootGame(root: HTMLElement): () => void {
     store: createSaveStore(browserStorage()),
     touch,
     nextSeed: randomSeed,
+    audio,
   });
   const disposeDebug = mountDebugSandbox(root, shell, engine);
   const visibility = new AbortController();

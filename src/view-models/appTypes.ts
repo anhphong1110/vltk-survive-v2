@@ -36,6 +36,9 @@ export type AppAction =
   | { readonly type: "newRun" }
   | { readonly type: "continue" }
   | { readonly type: "openSettings" }
+  | { readonly type: "openCredits" }
+  | { readonly type: "toggleMute" }
+  | { readonly type: "resetAudio" }
   | { readonly type: "openInventory" }
   | { readonly type: "toggleInventory" }
   | { readonly type: "equipGear"; readonly instanceId: number }
@@ -66,6 +69,7 @@ export interface AppVm extends JourneyVm {
   readonly screen: Screen;
   readonly overlay: Overlay | null;
   readonly confirm: ConfirmKind | null;
+  readonly credits: boolean;
   readonly touch: boolean;
   readonly savedStage: number | null;
   readonly sects: readonly SectCardVm[] | null;

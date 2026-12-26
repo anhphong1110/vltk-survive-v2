@@ -1,0 +1,21 @@
+.setting.slider.muted {
+  opacity: 0.45;
+}
+
+.screen-credits {
+  z-index: 4;
+}
+
+.screen-credits .panel {
+  max-width: 560px;
+}
+
+.screen-credits .build-detail {
+  overflow-wrap: anywhere;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen-credits .panel {
+    margin: auto auto 0;
+  }
+}

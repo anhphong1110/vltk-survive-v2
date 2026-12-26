@@ -81,6 +81,39 @@ function setup(
   };
 }
 
+describe("mute shortcut", () => {
+  test("M toggles mute except while typing in a field", () => {
+    const keyTarget = new EventTarget();
+    const onMute = vi.fn();
+    const controls = new Controls({
+      keyTarget,
+      surface: new FakeSurface(),
+      projector,
+      touch: false,
+      onBack: vi.fn(),
+      onPause: vi.fn(),
+      onRestart: vi.fn(),
+      onMute,
+    });
+    emit(keyTarget, "keydown", { code: "KeyM" });
+    emit(keyTarget, "keydown", { code: "KeyM", repeat: true });
+    expect(onMute).toHaveBeenCalledTimes(1);
+    const typed = new Event("keydown");
+    Object.defineProperties(typed, {
+      code: { value: "KeyM" },
+      target: {
+        value: {
+          closest: (selector: string) =>
+            selector === "input, select, textarea" ? {} : null,
+        },
+      },
+    });
+    keyTarget.dispatchEvent(typed);
+    expect(onMute).toHaveBeenCalledTimes(1);
+    controls.dispose();
+  });
+});
+
 describe("input vector math", () => {
   test("keyboard diagonals are normalized and opposites cancel", () => {
     const out = { right: 0, up: 0 };
