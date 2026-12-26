@@ -54,6 +54,10 @@ T02 merged into develop: bed25ea
 | 2026-12-26 22:34:53 | T18 | code | claude-sonnet-5.6 (high) | 135.91 | Shop rules (gear/gem offers, reroll, 40% resale, zone-capped potions, shop RNG) & Forge rules (+1..+8 enhance/+8 resonance, socketing, element swap <=3, Keep-Old/Take-New reforge <=5, forge RNG) + 46 unit tests (800 pass) |
 | 2026-12-26 22:34:53 | T18 | review | claude-opus-5.6 (high) | 140.60 | Read-only Opus review of T18 (0 Critical, 5 Major M1–M5, 12 Minor) |
 | 2026-12-26 22:34:53 | T18 | fix | claude-sonnet-5.6 (high) | 69.02 | Fix M1–M5 + minors (sellGear gold-only, idempotent openShop, unequipped ringIfEquipped previews, socketLockInfo rarityLimit/fixedAtDrop, RunPhase guards, lostGems, reforgeInfo, dedup legendary stock) + 25 unit tests (825 pass) |
+| 2026-12-26 23:17:48 | T19 | code | claude-sonnet-5.6 (high) | 417.32 | Shared Tooltip (4 rarity tiers, legendary block, long-press/swipe), Inventory + Five Elements ring, Total Stats breakdown, swap warnings, pickup toast, HUD/LevelUp legendary seals |
+| 2026-12-26 23:17:48 | T19 | tests | claude-sonnet-5.6 (high) | 73.18 | Add inventoryVm.test.ts, itemVm.test.ts, inventory.fixtures.ts, update appFlow.test.ts for HUD/intermission inventory access, fix forge-phase swap guard (857 pass) |
+| 2026-12-26 23:17:48 | T19 | review | claude-opus-5.6 (high) | 266.74 | Read-only Opus review of T19 against review-ui-m2 part 1 items 1-5 & 12-13 (0 Critical, 8 Major M1-M8, 13 Minor) |
+| 2026-12-26 23:17:48 | T19 | fix | claude-sonnet-5.6 (high) | 204.78 | Fix M1-M6, M8 & m2-m11 (results rarity sort, Huyet Tam Y + Robe +8 stats, HUD seal unclipped, sticky tooltip + sheet breakpoints, focus/Escape, sticky swipe header, shared rule helpers, headless Chrome check; M7 deferred to T20; 898 pass after T23 rebase) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
