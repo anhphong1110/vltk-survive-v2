@@ -1,5 +1,5 @@
 import { useMemo } from "preact/hooks";
-import { moveArrowFocus } from "../components/arrowNav.ts";
+import { moveChoiceFocus } from "../components/arrowNav.ts";
 import { LegendarySeal } from "../components/gearIcons.tsx";
 import "../styles/gear.css";
 import { Screen } from "../components/Screen.tsx";
@@ -50,14 +50,6 @@ function Card({
 const OPEN_GUARD_MS = 250;
 const MAX_CARD_COLUMNS = 3;
 
-function onCardKeyDown(event: KeyboardEvent): void {
-  if (event.repeat && (event.code === "Space" || event.code === "Enter")) {
-    event.preventDefault();
-    return;
-  }
-  moveArrowFocus(event, ".level-card");
-}
-
 export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
   const offer = vm.levelUp;
   const offerKey = offer?.cards.map((card) => card.key + card.levels).join();
@@ -76,7 +68,7 @@ export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
       <div
         class="level-cards"
         style={{ "--columns": columns }}
-        onKeyDown={onCardKeyDown}
+        onKeyDown={(event) => moveChoiceFocus(event, ".level-card")}
       >
         {offer.cards.map((card, index) => (
           <Card

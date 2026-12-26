@@ -275,22 +275,24 @@ M1 luôn `swarm`, M2 luôn `standard`; các màn thường khác theo nhánh đ�
 4. Biến cố nếu nhánh có `event`, rồi Nghỉ dưỡng nếu nhánh có `rest` (để hồi lại phần HP vừa trả).
 5. Shop, Lò Rèn, Túi đồ theo thứ tự tùy ý, rồi vào màn kế.
 
-Nút `rest` hồi thêm **25%** Max HP. Hồi máu không vượt Max HP, phần dư mất.
+Nút `rest` cho chọn một trong hai:
+- **Hồi phục:** hồi thêm **25%** Max HP. Hồi máu không vượt Max HP, phần dư mất. Khóa khi đã đầy máu.
+- **Tĩnh tọa:** **+5% Max HP** vĩnh viễn trong ván (HP hiện tại tăng cùng lượng), dùng được cả khi đầy máu.
 
 ### 5.2. Sáu ngã rẽ
 | Sau màn | Áp cho | Nhánh | Hình thái | `nodeTypes` | Thưởng |
 | --- | --- | --- | --- | --- | --- |
 | M2 | M3–4 → M5 | 0: Trúc Kính | `swarm` | `gold` `forge` | +25% `goldBudget` (35g); +1 cường hóa ô thấp nhất |
-|  |  | 1: Sơn Trại Tiền Đồn | `elite` | `event` `rest` | hồi 25% Max HP |
-| M5 | M6–9 → M10 | 0: Quan Đạo | `standard` | `gold` `rest` | +25% `goldBudget` (43g); hồi 25% Max HP |
+|  |  | 1: Sơn Trại Tiền Đồn | `elite` | `event` `rest` | Nghỉ dưỡng |
+| M5 | M6–9 → M10 | 0: Quan Đạo | `standard` | `gold` `rest` | +50% `goldBudget` (85g); Nghỉ dưỡng |
 |  |  | 1: Hẻm Đèn Tắt | `elite` | `gem` `event` | 1 ngọc bậc 1 |
 | M10 | M11–14 → M15 | 0: Chợ Đêm | `swarm` | `gold` `event` | +25% `goldBudget` (64g) |
-|  |  | 1: Võ Quán Cũ | `elite` | `forge` `rest` | +1 cường hóa ô thấp nhất; hồi 25% Max HP |
+|  |  | 1: Võ Quán Cũ | `elite` | `forge` `rest` | +1 cường hóa ô thấp nhất; Nghỉ dưỡng |
 | M15 | M16–19 → M20 | 0: Đèo Tuyết | `standard` | `forge` `event` | +1 cường hóa ô thấp nhất |
-|  |  | 1: Hang Băng | `elite` | `gem` `rest` | 1 ngọc bậc 2; hồi 25% Max HP |
+|  |  | 1: Hang Băng | `elite` | `gem` `rest` | 1 ngọc bậc 2; Nghỉ dưỡng |
 | M20 | M21–24 → M25 | 0: Bãi Lang | `swarm` | `gold` `forge` | +25% `goldBudget` (106g); +1 cường hóa ô thấp nhất |
 |  |  | 1: Cổng Ma Điện | `elite` | `gem` `event` | 1 ngọc bậc 2 |
-| M25 | M26–29 → M30 | 0: Hành Lang Dung Nham | `standard` | `event` `rest` | hồi 25% Max HP |
+| M25 | M26–29 → M30 | 0: Hành Lang Dung Nham | `standard` | `event` `rest` | Nghỉ dưỡng |
 |  |  | 1: Điện Vô Diện | `elite` | `gem` `gold` | 1 ngọc bậc 3; +25% `goldBudget` (128g) |
 
 - `elite` luôn đi cùng thưởng khó mua bằng vàng (ngọc, Biến cố) hoặc hồi phục; `swarm`/`standard` thiên về vàng và cường hóa.
@@ -302,15 +304,15 @@ Chọn bằng RNG stream `event` từ các Biến cố đã đủ điều kiện
 
 | ID | Tên | Từ ngã rẽ | Lựa chọn 1: Mất → Được | Lựa chọn 2: Mất → Được | Từ chối |
 | --- | --- | --- | --- | --- | --- |
-| `thuongNhanHacThi` | Thương Nhân Hắc Thị | M10 | `muaDo` Mua món đồ giấu dưới sạp: 85% `goldBudget` và 10% Max HP → **1 món `rare`** | `muaNgoc` Mua viên ngọc không rõ nguồn: 60% `goldBudget` → **1 ngọc bậc 2** | `tuChoi` Từ chối |
+| `thuongNhanHacThi` | Thương Nhân Hắc Thị | M10 | `muaDo` Mua món đồ giấu dưới sạp: 70% `goldBudget` (tối đa 340g) và 10% Max HP → **1 món `rare`** | `muaNgoc` Mua viên ngọc không rõ nguồn: 50% `goldBudget` (tối đa 220g) → **1 ngọc bậc 2** | `tuChoi` Từ chối |
 | `tanQuyenCamThuat` | Tàn Quyển Cấm Thuật | M2 | `luyen` Luyện theo tàn quyển: 35% Max HP → **+1 cấp** | `banQuyen` Bán lại tàn quyển: không mất gì → **+20% `goldBudget`** | `tuChoi` Từ chối |
 | `hoTongTieuCuc` | Hộ Tống Tiêu Cục | M2 | `duongHiem` Nhận đường hiểm: 30% Max HP → **+70% `goldBudget`** | `duongVong` Đi đường vòng: 10% Max HP → **+30% `goldBudget`** | `tuChoi` Từ chối |
-| `tyThiCaoNhan` | Tỷ Thí Cao Nhân | M2 | `tyVo` Tỷ thí toàn lực: 35% Max HP → **1 món `uncommon` ô `weapon`** | `xinChiDiem` Xin chỉ điểm: 20% Max HP → **+1 cường hóa ô thấp nhất** | `tuChoi` Từ chối |
+| `tyThiCaoNhan` | Tỷ Thí Cao Nhân | M2 | `tyVo` Tỷ thí toàn lực: 35% Max HP → **1 món ô `weapon`** (`uncommon` ở màn 1–15, `rare` ở màn 16–30) | `xinChiDiem` Xin chỉ điểm: 20% Max HP → **+1 cường hóa ô thấp nhất** | `tuChoi` Từ chối |
 | `batQuaiTran` | Bát Quái Trận | M2 | `sinhMon` Đi cửa Sinh: 20% Max HP → **1 `huyetDan`** | `kinhMon` Đi cửa Kinh: 35% Max HP → **1 ngọc bậc 1** | `tuChoi` Từ chối |
-| `suoiLinhDuoc` | Suối Linh Dược | M2 | `uongNuoc` Uống nước suối: không mất gì → **hồi 30% Max HP** | `luyenDan` Thuê luyện đan: 30% `goldBudget` → **1 `thietDan`** | `tuChoi` Từ chối |
+| `suoiLinhDuoc` | Suối Linh Dược | M2 | `uongNuoc` Uống nước suối: không mất gì → **hồi 30% Max HP** (đã đầy máu thì **+30 Max HP** vĩnh viễn) | `luyenDan` Thuê luyện đan: 20% `goldBudget` → **1 `thietDan`** | `tuChoi` Từ chối |
 | `homDoBiNguyen` | Hòm Đồ Bị Nguyền | M10 | `phaAn` Phá ấn mở hòm: 45% Max HP → **1 món `rare`** | `thaoDai` Tháo đai sắt quanh hòm: 25% Max HP → **+1 cường hóa ô thấp nhất** | `tuChoi` Từ chối |
-| `anSiTruyenCong` | Ẩn Sĩ Truyền Công | M10 | `baiSu` Dâng lễ bái sư: 70% `goldBudget` → **+1 cấp** | `thienDinh` Nhập định cùng ẩn sĩ: 50% Max HP → **1 Bí Kíp ngẫu nhiên** | `tuChoi` Từ chối |
-| `khoBauHoangPhe` | Kho Báu Hoang Phế | M15 | `xongVao` Xông vào mật thất: 55% Max HP → **1 món `legendary`** | `nhatNgoai` Nhặt vàng ngoài sảnh: 15% Max HP → **+40% `goldBudget`** | `tuChoi` Từ chối |
+| `anSiTruyenCong` | Ẩn Sĩ Truyền Công | M10 | `baiSu` Dâng lễ bái sư: 55% `goldBudget` (tối đa 240g) → **+1 cấp** | `thienDinh` Nhập định cùng ẩn sĩ: 50% Max HP → **1 Bí Kíp ngẫu nhiên** | `tuChoi` Từ chối |
+| `khoBauHoangPhe` | Kho Báu Hoang Phế | M15 | `xongVao` Xông vào mật thất: 50% Max HP và 35% `goldBudget` → **1 món `legendary`** | `nhatNgoai` Nhặt vàng ngoài sảnh: 15% Max HP → **+55% `goldBudget`** | `tuChoi` Từ chối |
 
 Luật áp dụng:
 
@@ -326,12 +328,12 @@ Luật áp dụng:
 | `goldBudget` | 140g | 170g | 255g | 340g | 425g | 510g |
 | 20% | 28g | 34g | 51g | 68g | 85g | 102g |
 | 30% | 42g | 51g | 77g | 102g | 128g | 153g |
-| 40% | 56g | 68g | 102g | 136g | 170g | 204g |
-| 60% | 84g | 102g | 153g | 204g | 255g | 306g |
+| 35% | 49g | 59g | 89g | 119g | 149g | 179g |
+| 50% | 70g | 85g | 128g | 170g | 213g | 255g |
+| 55% | 77g | 94g | 140g | 187g | 234g | 281g |
 | 70% | 98g | 119g | 179g | 238g | 298g | 357g |
-| 85% | 119g | 145g | 217g | 289g | 361g | 434g |
 
-Đối chiếu với giá Shop: đồ Hiếm 480g, ngọc B2 320g. `thuongNhanHacThi` rẻ hơn hẳn ở M10 và gần ngang giá ở M25, bù lại không được chọn món. Mức trả HP cao nhất là 55%: đủ đau vì chỉ hồi 35% sau màn thường, nhưng không giết hero.
+Đối chiếu với giá Shop: đồ Hiếm 480g, ngọc B2 320g. Trần 340g và 220g giữ `thuongNhanHacThi` rẻ hơn Shop đến cuối ván, bù lại không được chọn món. Mức trả HP cao nhất là 50%: đủ đau vì chỉ hồi 35% sau màn thường, nhưng không giết hero.
 
 ## 6. Trang bị (T17, T18)
 ### 6.1. Bậc độ hiếm

@@ -16,6 +16,11 @@ import {
   type IntermissionAction,
 } from "./intermissionCommands.ts";
 import { inventoryVm, type InventoryVm } from "./inventoryVm.ts";
+import {
+  JourneyFlow,
+  NO_JOURNEY,
+  type JourneyAction,
+} from "./journey/journeyFlow.ts";
 import { levelUpVm } from "./levelUpVm.ts";
 import { pauseVm, resultVm } from "./resultVm.ts";
 import {
@@ -58,6 +63,7 @@ export class AppModel {
   private readonly toasts = new GearToasts();
   private readonly synced = { serial: 0, wave: 0, phase: "", pending: 0 };
   private forgeSelection = DEFAULT_FORGE_SELECTION;
+  private readonly journey = new JourneyFlow();
 
   constructor(private readonly options: AppModelOptions) {
     this.saves = new GameSaves(options.store);
@@ -119,6 +125,13 @@ export class AppModel {
         break;
       case "chooseLevelUp":
         this.chooseLevelUp(action.index);
+        break;
+      case "chooseRoute":
+      case "chooseEvent":
+      case "declineEvent":
+      case "continueEvent":
+      case "takeRest":
+        this.travel(action);
         break;
       case "changeSettings":
         this.changeSettings(action.patch);
@@ -190,6 +203,8 @@ export class AppModel {
     const { run } = this.options.session;
     const inRun = screen === "run";
     const offer = inRun && overlay === null ? run.levelUpOffer : null;
+    const journey = inRun ? this.journey.compose(run) : NO_JOURNEY;
+    const camp = inRun && journey.event === null ? run.phase : null;
     return {
       screen,
       overlay,
@@ -201,11 +216,10 @@ export class AppModel {
       levelUp: offer
         ? levelUpVm(run.hero, offer.options, run.inventory)
         : null,
-      shop: inRun && run.phase === "shop" ? shopVm(run.state()) : null,
+      ...journey,
+      shop: camp === "shop" ? shopVm(run.state()) : null,
       forge:
-        inRun && run.phase === "forge"
-          ? forgeVm(run.state(), this.forgeSelection)
-          : null,
+        camp === "forge" ? forgeVm(run.state(), this.forgeSelection) : null,
       pause: overlay !== null && !this.flow.direct ? pauseVm(run) : null,
       inventory: overlay === "inventory" ? this.composeInventory(run) : null,
       toast: inRun ? this.toasts.current : null,
@@ -216,8 +230,9 @@ export class AppModel {
     };
   }
 
-  private composeInventory({ inventory, hero, wave, phase }: Run): InventoryVm {
-    return inventoryVm({ inventory, hero, wave, phase });
+  private composeInventory(run: Run): InventoryVm {
+    const { inventory, hero, wave, phase, journey } = run;
+    return inventoryVm({ inventory, hero, wave, phase, journey });
   }
 
   private changeGear(change: (run: Run) => ActionResult): void {
@@ -233,6 +248,13 @@ export class AppModel {
     if (!isFlowLive(this.flow) || !applyIntermissionAction(run, action)) return;
     this.selectForge({});
     this.persist(run);
+  }
+
+  private travel(action: JourneyAction): void {
+    const { run } = this.options.session;
+    if (!isFlowLive(this.flow) || !this.journey.apply(run, action)) return;
+    this.selectForge({});
+    if (!this.syncRun()) this.persist(run);
   }
 
   private selectForge(patch: Partial<ForgeSelection>): void {
@@ -324,6 +346,7 @@ export class AppModel {
   private enterRun(): void {
     this.runSerial += 1;
     this.forgeSelection = DEFAULT_FORGE_SELECTION;
+    this.journey.reset();
     this.options.applyAutoAim(this.settings.autoAim);
     this.move({ type: "goTo", screen: "run" });
     this.syncRun();

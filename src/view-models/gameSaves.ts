@@ -1,6 +1,6 @@
 import { isBossWave } from "../contracts/waves.ts";
 import { SECTS, SECT_SPECS } from "../contracts/skills.ts";
-import type { RunState } from "../contracts/run.ts";
+import type { RunPhase, RunState } from "../contracts/run.ts";
 import type { MetaSave, SettingsSave } from "../contracts/storage.ts";
 import { INTERMISSION_PHASES } from "../rules/actions.ts";
 import type { SaveResult, SaveStore } from "../save/store.ts";
@@ -12,8 +12,15 @@ export const SAVE_ERROR_TEXT =
 export const UNUSABLE_SAVE_TEXT =
   "Ván đã lưu bị hỏng hoặc không còn dùng được nên không thể chơi tiếp.";
 
+const CLEARED_PHASES: readonly RunPhase[] = [
+  ...INTERMISSION_PHASES,
+  "pathMap",
+  "event",
+  "rest",
+];
+
 function stageToPlay(state: RunState): number {
-  const cleared = INTERMISSION_PHASES.includes(
+  const cleared = CLEARED_PHASES.includes(
     state.levelUpOffer?.resumePhase ?? state.phase,
   );
   return cleared ? state.wave + 1 : state.wave;

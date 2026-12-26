@@ -1,0 +1,243 @@
+.screen-path .panel,
+.screen-event .panel,
+.screen-rest .panel {
+  max-width: 360px;
+}
+
+.screen-event .panel,
+.screen-rest .panel {
+  text-align: left;
+}
+
+.panel .vitals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 4px 0 8px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vitals-gold {
+  color: var(--gold);
+}
+
+.node-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  vertical-align: middle;
+}
+
+.node-gold {
+  color: var(--gold);
+}
+
+.node-forge,
+.node-standard {
+  color: var(--text);
+}
+
+.node-gem {
+  color: #73b9ff;
+}
+
+.node-event {
+  color: #e0a0ff;
+}
+
+.node-rest {
+  color: #76e2b0;
+}
+
+.node-swarm {
+  color: var(--text-2);
+}
+
+.node-elite {
+  color: #ffd05b;
+}
+
+.node-boss {
+  color: var(--danger);
+}
+
+.path-branches,
+.path-rewards,
+.choice-list,
+.result-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-branch,
+.choice-card,
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.path-branch h2,
+.panel .choice-card h2 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.path-rewards {
+  gap: 4px;
+  margin-bottom: auto;
+}
+
+.path-rewards li,
+.panel .path-density,
+.panel .path-destination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.path-rewards li {
+  justify-content: flex-start;
+}
+
+.app-ui .path-choose,
+.app-ui .choice-button {
+  width: 100%;
+  min-height: 48px;
+}
+
+.panel .path-destination {
+  margin-top: 8px;
+  padding: 8px;
+  border-top: 2px solid var(--danger);
+  font-weight: 700;
+}
+
+.panel .event-story {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.event-story span {
+  display: block;
+}
+
+.panel .trade,
+.panel .hp-preview,
+.panel .choice-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.trade span {
+  display: inline-block;
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade.loss span {
+  color: #ff948e;
+}
+
+.trade.gain span {
+  color: #76e2b0;
+}
+
+.panel .hp-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hp-bar {
+  width: 96px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.hp-bar span {
+  display: block;
+  height: 100%;
+  background: var(--hp);
+}
+
+.hp-warning {
+  color: #ff948e;
+}
+
+.panel .choice-blocked {
+  color: var(--gold);
+}
+
+.app-ui .choice-button.decline {
+  margin-top: 8px;
+}
+
+.result-list {
+  margin-bottom: 8px;
+}
+
+.result-card span:not(.gear-tile, .element-disc, .enhance-badge) {
+  font-size: 14px;
+}
+
+.result-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.result-head > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.app-ui .path-choose:focus-visible,
+.app-ui .choice-button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen-event .panel,
+  .screen-rest .panel {
+    margin: auto auto 0;
+  }
+}
+
+@media (min-width: 560px) {
+  .screen-path .panel {
+    max-width: 840px;
+  }
+
+  .path-branches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .screen-event .panel,
+  .screen-rest .panel {
+    max-width: 480px;
+  }
+}

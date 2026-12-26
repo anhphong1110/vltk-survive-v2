@@ -18,7 +18,12 @@ import { previousRingSlot, ringDamageMultiplier } from "../rules/gearRing.ts";
 import { percentText, SLOT_LABELS } from "./gearLabels.ts";
 import { itemDetail, type GearContext, type ItemDetailVm } from "./itemVm.ts";
 import { REJECTION_TEXT } from "./priceVm.ts";
-import { RING_BONUS_NAMES, statsVm, type StatsVm } from "./statsVm.ts";
+import {
+  RING_BONUS_NAMES,
+  statsVm,
+  type StatsJourney,
+  type StatsVm,
+} from "./statsVm.ts";
 import { swapPreview, type SwapVm } from "./swapVm.ts";
 
 export * from "./gearLabels.ts";
@@ -67,6 +72,7 @@ export interface InventorySource extends GearContext {
   readonly inventory: RunInventory;
   readonly wave: number;
   readonly phase: RunPhase;
+  readonly journey?: StatsJourney;
 }
 
 const EDGE_STATE_TEXT: Readonly<Record<RingState, string>> = {
@@ -162,19 +168,21 @@ function bagEntry(source: InventorySource, item: GearInstance): BagEntryVm {
 }
 
 export function inventoryVm(source: InventorySource): InventoryVm {
-  const { inventory, phase } = source;
+  const inventory = { ...source.inventory, ...source.journey };
+  const worn = { ...source, inventory };
+  const { phase } = source;
   const resting = INTERMISSION_PHASES.includes(phase);
   return {
     lockReason: resting ? null : REJECTION_TEXT.wrongPhase,
     forgeBlocked: resting
       ? null
       : "Chỉ đưa vào Lò Rèn khi nghỉ giữa đợt (Tiệm hoặc Lò Rèn)",
-    slots: GEAR_SLOTS.map((slot) => ringSlot(source, slot)),
+    slots: GEAR_SLOTS.map((slot) => ringSlot(worn, slot)),
     edges: ringEdges(inventory),
     ringSummary: ringSummary(inventory),
     bag: inventory.gear
       .filter((item) => !isEquipped(inventory, item.instanceId))
-      .map((item) => bagEntry(source, item)),
+      .map((item) => bagEntry(worn, item)),
     stats: statsVm(inventory),
   };
 }

@@ -59,7 +59,7 @@ function useSwipeClose(onClose: () => void) {
   };
 }
 
-function Stats({ item }: { item: ItemDetailVm }) {
+export function Stats({ item }: { item: ItemDetailVm }) {
   return (
     <ul class="tip-list">
       {item.stats.map((row) => (
@@ -86,7 +86,7 @@ function Stats({ item }: { item: ItemDetailVm }) {
   );
 }
 
-function Sockets({ item }: { item: ItemDetailVm }) {
+export function Sockets({ item }: { item: ItemDetailVm }) {
   return (
     <section>
       <h4>Ngọc khảm</h4>
@@ -101,7 +101,7 @@ function Sockets({ item }: { item: ItemDetailVm }) {
   );
 }
 
-function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
+export function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
   return (
     <section>
       <h4>

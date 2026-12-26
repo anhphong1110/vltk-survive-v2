@@ -7,6 +7,7 @@ import type { Run } from "../sim/run.ts";
 import type { HudVm } from "./hudVm.ts";
 import type { IntermissionAction } from "./intermissionCommands.ts";
 import type { InventoryVm } from "./inventoryVm.ts";
+import type { JourneyAction, JourneyVm } from "./journey/journeyFlow.ts";
 import type { LevelUpVm } from "./levelUpVm.ts";
 import type { PauseVm, ResultVm } from "./resultVm.ts";
 import type {
@@ -55,12 +56,13 @@ export type AppAction =
   | { readonly type: "toTitle" }
   | { readonly type: "confirm" }
   | { readonly type: "chooseLevelUp"; readonly index: number }
+  | JourneyAction
   | {
       readonly type: "changeSettings";
       readonly patch: Partial<SettingsSave>;
     };
 
-export interface AppVm {
+export interface AppVm extends JourneyVm {
   readonly screen: Screen;
   readonly overlay: Overlay | null;
   readonly confirm: ConfirmKind | null;

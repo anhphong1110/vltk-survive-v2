@@ -11,6 +11,7 @@ import type {
   PendingReforge,
   RunInventory,
   RunJourney,
+  RunBoons,
   RunPhase,
   RunState,
   ShopState,
@@ -163,11 +164,19 @@ export class Run extends JourneyCommands {
     this.openShopIfNeeded();
   }
 
-  private loadoutFor(wave: number): Loadout {
+  maxHpWith(boons: RunBoons): number {
+    return boostedMaxHp(this.gearLoadout(this.wave).stats.maxHp, boons);
+  }
+
+  private gearLoadout(wave: number): Loadout {
     const { inventory, hero } = this;
-    const { manualIds, boons } = this.journey;
-    const loadout = this.options.loadout(wave, { inventory, hero, manualIds });
-    const maxHp = boostedMaxHp(loadout.stats.maxHp, boons);
+    const { manualIds } = this.journey;
+    return this.options.loadout(wave, { inventory, hero, manualIds });
+  }
+
+  private loadoutFor(wave: number): Loadout {
+    const loadout = this.gearLoadout(wave);
+    const maxHp = boostedMaxHp(loadout.stats.maxHp, this.journey.boons);
     return { ...loadout, stats: { ...loadout.stats, maxHp } };
   }
 
