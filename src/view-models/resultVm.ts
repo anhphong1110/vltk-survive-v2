@@ -1,3 +1,4 @@
+import { GEAR_RARITIES } from "../contracts/gear.ts";
 import type {
   LearnedActiveSkill,
   LearnedBuffSkill,
@@ -5,6 +6,7 @@ import type {
   SkillId,
 } from "../contracts/skills.ts";
 import type { Run } from "../sim/run.ts";
+import { itemTile, type ItemTileVm } from "./itemVm.ts";
 import {
   SECT_NAMES,
   hostileName,
@@ -38,6 +40,7 @@ export interface DamageLineVm {
 }
 
 export interface ResultVm extends PauseVm {
+  readonly gear: readonly ItemTileVm[];
   readonly victory: boolean;
   readonly level: number;
   readonly gold: number;
@@ -99,9 +102,24 @@ function damageLines(run: Run): DamageLineVm[] {
     }));
 }
 
+function rarityRank({ rarity }: ItemTileVm): number {
+  return GEAR_RARITIES.indexOf(rarity.id);
+}
+
+function gearList(run: Run): ItemTileVm[] {
+  return run.inventory.gear
+    .map((item) => itemTile(item, run.inventory))
+    .sort(
+      (a, b) =>
+        rarityRank(b) - rarityRank(a) ||
+        Number(b.equipped) - Number(a.equipped),
+    );
+}
+
 export function resultVm(run: Run): ResultVm {
   return {
     ...pauseVm(run),
+    gear: gearList(run),
     victory: run.phase === "victory",
     level: run.hero.level,
     gold: Math.floor(run.goldHeld),

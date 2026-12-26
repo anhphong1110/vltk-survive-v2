@@ -170,5 +170,27 @@ export const LEGENDARY_SPECS_BY_ID: {
   ),
 };
 
+export type LegendarySkillScope =
+  | "triggerTags"
+  | "allActives"
+  | "firstActiveAndBuffs"
+  | "strongestActiveAndDefense"
+  | "character";
+
+export const LEGENDARY_SKILL_SCOPES: Readonly<
+  Record<LegendaryEffectId, LegendarySkillScope>
+> = {
+  canLongVan: "triggerTags",
+  doanHonDao: "triggerTags",
+  giapVayDong: "strongestActiveAndDefense",
+  huyetTamY: "character",
+  muLongHac: "allActives",
+  voAnhQuan: "triggerTags",
+  ungCuoiGio: "character",
+  hanBangLy: "character",
+  ngocBoiSongNgu: "firstActiveAndBuffs",
+  amDuongBoi: "allActives",
+};
+
 export const LEGENDARY_EFFECT_SPECS: readonly LegendaryEffectSpec[] =
   LEGENDARY_EFFECTS.map((id) => LEGENDARY_SPECS_BY_ID[id]);

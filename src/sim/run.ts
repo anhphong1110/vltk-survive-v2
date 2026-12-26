@@ -1,7 +1,9 @@
 import type { HeroState } from "../contracts/hero.ts";
 import { createRng, seedRngState, type RngState } from "../contracts/rng.ts";
+import type { GearInstanceId, GearSlot } from "../contracts/gear.ts";
 import type {
   LevelUpOffer,
+  RunInventory,
   RunPhase,
   RunState,
   WaveResult,
@@ -13,6 +15,8 @@ import type { HostileKindId } from "../contracts/enemies.ts";
 import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
+import type { ActionResult } from "../rules/actions.ts";
+import { equipGear, unequipGear } from "../rules/equip.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
 import {
@@ -21,6 +25,7 @@ import {
   type RunProgress,
 } from "./run/checkpoint.ts";
 import { grantProgressionFloor, intermissionHp } from "./run/intermission.ts";
+import { emptyInventory, inventoryOf } from "./run/inventory.ts";
 import {
   applyLevelUp,
   preferredLevelUp,
@@ -57,6 +62,7 @@ export class Run {
   pendingLevelUps = 0;
   levelUpOffer: LevelUpOffer | null = null;
   defeatedBy: HostileKindId | null = null;
+  inventory: RunInventory = emptyInventory();
   readonly waveResults: WaveResult[] = [];
   private loadout!: Loadout;
   private combatRng: RngState;
@@ -100,6 +106,28 @@ export class Run {
     return (
       this.phase === "combat" || this.levelUpOffer?.resumePhase === "combat"
     );
+  }
+
+  equipGear(instanceId: GearInstanceId): ActionResult {
+    return this.commit(equipGear(this.liveState(), instanceId));
+  }
+
+  unequipGear(slot: GearSlot): ActionResult {
+    return this.commit(unequipGear(this.liveState(), slot));
+  }
+
+  private liveState(): RunState {
+    return toRunState(
+      this.options.seed,
+      this.waveSpec.morphology,
+      this.combatRng,
+      this.progress(),
+    );
+  }
+
+  private commit(result: ActionResult): ActionResult {
+    if (result.ok) this.inventory = inventoryOf(result.state);
+    return result;
   }
 
   step(input: Readonly<SimInput>, visit?: (event: SimEvent) => void): void {
@@ -200,6 +228,7 @@ export class Run {
       levelUpOffer: this.levelUpOffer,
       waveResults: [...this.waveResults],
       lootRng: this.levelRng.snapshot(),
+      inventory: this.inventory,
     };
   }
 
@@ -212,6 +241,7 @@ export class Run {
     this.waveResults.push(...state.waveResults);
     this.combatRng = state.rng.combat;
     this.levelRng.restore(state.rng.loot);
+    this.inventory = inventoryOf(state);
     this.loadout = this.options.loadout(state.wave);
     this.startWave(state.wave);
     this.levelUpOffer = state.levelUpOffer;

@@ -5,10 +5,10 @@ import {
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
+import { HudChangeDetector } from "../../src/view-models/hudChanges.ts";
 import {
   buffActiveRatio,
   createHudVm,
-  HudChangeDetector,
   updateHudVm,
   type HudVm,
 } from "../../src/view-models/hudVm.ts";

@@ -1,0 +1,253 @@
+.gear-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--rarity);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 28px;
+}
+
+.gear-tile.rarity-legendary,
+.rarity-badge.rarity-legendary,
+.gear-toast.rarity-legendary,
+.item-sheet.rarity-legendary {
+  box-shadow: inset 0 0 0 2px var(--rarity-inner);
+}
+
+.gear-tile.empty {
+  border: 2px dashed var(--line);
+  color: var(--text-2);
+}
+
+.element-disc {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #f0e7d366;
+  border-radius: 50%;
+  background: #070b0f;
+  color: var(--element);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.enhance-badge {
+  position: absolute;
+  right: -5px;
+  bottom: -7px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16px;
+}
+
+.rarity-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: 1px solid var(--rarity);
+  border-radius: 6px;
+  background: #070b0f;
+  color: var(--rarity);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.rarity-shape {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.app-ui .gear-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 56px;
+  padding: 8px 2px 2px;
+  border-color: transparent;
+  background: transparent;
+  touch-action: pan-y;
+}
+
+.app-ui .gear-button.selected {
+  border-color: var(--focus);
+  background: var(--card);
+}
+
+.legend-seal {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #ffd05b;
+  border-radius: 50%;
+  background: #e5484d;
+  color: #fff6da;
+  vertical-align: middle;
+}
+
+.legend-seal .rarity-shape {
+  width: 10px;
+  height: 10px;
+}
+
+.hud-skill .legend-seal,
+.hud-buff .legend-seal {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+}
+
+.hud-skill.legendary,
+.app-ui .hud-buff.legendary {
+  box-shadow:
+    0 0 0 2px #ffd05b,
+    inset 0 0 0 1px #e5484d;
+}
+
+.level-legendary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #ffd05b;
+  font-size: 14px;
+}
+
+.hud-gear {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.app-ui .hud-inventory {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #101820cc;
+  font-size: 22px;
+}
+
+.hud-inventory kbd {
+  position: absolute;
+  right: 2px;
+  bottom: 0;
+  font-size: 10px;
+}
+
+.hud-legendaries {
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.hud-legendaries li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border: 1px solid #ffd05b;
+  border-radius: 6px;
+  background: #101820e6;
+  color: #ffd05b;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hud-legendaries li {
+    pointer-events: auto;
+  }
+}
+
+.hud-legendaries .rarity-shape {
+  width: 16px;
+  height: 16px;
+}
+
+.gear-toast {
+  position: absolute;
+  top: var(--safe-top);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 10px;
+  border: 2px solid var(--rarity);
+  border-radius: 8px;
+  background: var(--panel);
+  transform: translateX(-50%);
+  animation: toast-in 160ms ease-out;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.gear-toast .rarity-badge {
+  flex: none;
+  white-space: nowrap;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+
+.banner button {
+  display: block;
+  margin: 8px auto 0;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+
+.result-gear {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 6px 8px 0 0;
+  list-style: none;
+}
+
+.result-gear li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.result-gear li > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-gear small {
+  display: block;
+  color: var(--text-2);
+  font-size: 14px;
+}

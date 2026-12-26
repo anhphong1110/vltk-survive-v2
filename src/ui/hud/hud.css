@@ -235,7 +235,6 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: #101820dd;

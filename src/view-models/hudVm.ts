@@ -18,6 +18,9 @@ import {
   variantLetter,
   zoneName,
 } from "./labels.ts";
+import { LegendaryMemo, type LegendaryBadgeVm } from "./legendaryVm.ts";
+
+export type { LegendaryBadgeVm };
 
 export const HUD_INTERVAL_MS = 1000 / 12;
 export const MAX_HUD_BOSSES = 2;
@@ -35,6 +38,7 @@ export interface SkillSlotVm extends CooldownVm {
   glyph: string;
   level: number;
   variant: "A" | "B" | null;
+  seal: string;
 }
 
 export interface BuffSlotVm extends SkillSlotVm {
@@ -68,6 +72,8 @@ export interface HudVm {
   showPerf: boolean;
   fps: number;
   drawCalls: number;
+  legendaries: readonly LegendaryBadgeVm[];
+  readonly legendaryMemo: LegendaryMemo;
   readonly bosses: BossVm[];
   readonly bossPool: readonly BossVm[];
   readonly skills: readonly SkillSlotVm[];
@@ -96,6 +102,7 @@ function createSlot(): SkillSlotVm {
     glyph: "",
     level: 0,
     variant: null,
+    seal: "",
   };
 }
 
@@ -128,6 +135,8 @@ export function createHudVm(): HudVm {
     showPerf: false,
     fps: 0,
     drawCalls: 0,
+    legendaries: [],
+    legendaryMemo: new LegendaryMemo(),
     bosses: [],
     bossPool: Array.from({ length: MAX_HUD_BOSSES }, createBoss),
     skills: Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, createSlot),
@@ -178,6 +187,19 @@ export function buffActiveRatio(
   const spec = skillSpec(skillId);
   if (spec?.kind !== "buff") return 1;
   return Math.min(1, remainingSeconds / spec.durationSeconds);
+}
+
+function sealOf(vm: HudVm, slot: SkillSlotVm): string {
+  return slot.skillId === null
+    ? ""
+    : (vm.legendaryMemo.seals.get(slot.skillId) ?? "");
+}
+
+function updateLegendaries(vm: HudVm, { run }: HudSource): void {
+  vm.legendaryMemo.update(run.hero, run.inventory);
+  vm.legendaries = vm.legendaryMemo.badges;
+  for (const slot of vm.skills) slot.seal = sealOf(vm, slot);
+  for (const slot of vm.buffs) slot.seal = sealOf(vm, slot);
 }
 
 function updateSkills(vm: HudVm, { run }: HudSource): void {
@@ -280,102 +302,6 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
   vm.drawCalls = source.showPerf ? source.drawCalls : 0;
   updateBosses(vm, world);
   updateSkills(vm, source);
+  updateLegendaries(vm, source);
   updateCooldown(vm.dash, world.hero.dashCooldownSeconds);
-}
-
-const HUD_FIELDS = [
-  "hp",
-  "maxHp",
-  "shield",
-  "level",
-  "xp",
-  "xpNeeded",
-  "stage",
-  "stageCount",
-  "zone",
-  "elementId",
-  "waveRatio",
-  "gold",
-  "autoAim",
-  "showPerf",
-  "fps",
-  "drawCalls",
-] as const;
-const COOLDOWN_FIELDS = ["seconds", "ratio", "peakSeconds"] as const;
-const SKILL_FIELDS = [
-  ...COOLDOWN_FIELDS,
-  "skillId",
-  "elementId",
-  "name",
-  "glyph",
-  "level",
-  "variant",
-] as const;
-const BUFF_FIELDS = [
-  ...SKILL_FIELDS,
-  "activeSeconds",
-  "activeRatio",
-] as const;
-const BOSS_FIELDS = [
-  "name",
-  "phaseName",
-  "phase",
-  "phaseCount",
-  "hpRatio",
-] as const;
-
-function copyFields<T>(
-  target: T,
-  source: Readonly<T>,
-  fields: readonly (keyof T)[],
-): boolean {
-  let changed = false;
-  for (let index = 0; index < fields.length; index += 1) {
-    const field = fields[index]!;
-    if (Object.is(target[field], source[field])) continue;
-    target[field] = source[field];
-    changed = true;
-  }
-  return changed;
-}
-
-function sameNumbers(a: readonly number[], b: readonly number[]): boolean {
-  if (a.length !== b.length) return false;
-  for (let index = 0; index < a.length; index += 1) {
-    if (a[index] !== b[index]) return false;
-  }
-  return true;
-}
-
-function copyBoss(target: BossVm, source: Readonly<BossVm>): boolean {
-  const changed = copyFields(target, source, BOSS_FIELDS);
-  if (sameNumbers(target.thresholds, source.thresholds)) return changed;
-  target.thresholds = source.thresholds;
-  return true;
-}
-
-export class HudChangeDetector {
-  private readonly previous = createHudVm();
-  private bossCount = -1;
-
-  changed(hud: Readonly<HudVm>): boolean {
-    const { previous } = this;
-    let changed = this.bossCount !== hud.bosses.length;
-    this.bossCount = hud.bosses.length;
-    if (copyFields(previous, hud, HUD_FIELDS)) changed = true;
-    if (copyFields(previous.dash, hud.dash, COOLDOWN_FIELDS)) changed = true;
-    for (let index = 0; index < hud.skills.length; index += 1) {
-      const slot = previous.skills[index]!;
-      if (copyFields(slot, hud.skills[index]!, SKILL_FIELDS)) changed = true;
-    }
-    for (let index = 0; index < hud.buffs.length; index += 1) {
-      const slot = previous.buffs[index]!;
-      if (copyFields(slot, hud.buffs[index]!, BUFF_FIELDS)) changed = true;
-    }
-    for (let index = 0; index < hud.bosses.length; index += 1) {
-      const boss = previous.bossPool[index]!;
-      if (copyBoss(boss, hud.bosses[index]!)) changed = true;
-    }
-    return changed;
-  }
 }

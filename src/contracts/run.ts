@@ -148,6 +148,17 @@ export interface RunState {
   readonly rng: RngStreamStates;
 }
 
+export type RunInventory = Pick<
+  RunState,
+  | "gear"
+  | "nextGearInstanceId"
+  | "equipped"
+  | "slotEnhance"
+  | "gems"
+  | "potions"
+  | "forgeCounters"
+>;
+
 export interface RunSetup {
   readonly seed: number;
   readonly sectId: SectId;

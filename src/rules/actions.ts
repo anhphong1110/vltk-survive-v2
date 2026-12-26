@@ -43,7 +43,7 @@ export const INTERMISSION_PHASES: readonly RunPhase[] = [
 ];
 
 export function phaseRefusal(
-  state: RunState,
+  state: Pick<RunState, "phase">,
   allowed: readonly RunPhase[],
 ): Refused | null {
   return allowed.includes(state.phase) ? null : refuse("wrongPhase");

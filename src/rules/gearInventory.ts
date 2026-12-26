@@ -27,13 +27,15 @@ export const DROPPABLE_TEMPLATES: readonly GearTemplateSpec[] = [
   ...LEGENDARY_TEMPLATE_SPECS,
 ];
 
+export type GearHolder = Pick<RunState, "gear" | "equipped">;
+
 export function legendaryEffectOf(defId: GearDefId): LegendaryEffectId | null {
   const template = DROPPABLE_TEMPLATES.find((gear) => gear.defId === defId);
   return template?.legendaryEffectId ?? null;
 }
 
 export function findGear(
-  state: RunState,
+  state: Pick<RunState, "gear">,
   instanceId: GearInstanceId,
 ): GearInstance | undefined {
   return state.gear.find((item) => item.instanceId === instanceId);
@@ -49,14 +51,14 @@ export function replaceGear(state: RunState, next: GearInstance): RunState {
 }
 
 export function isEquipped(
-  state: RunState,
+  state: Pick<RunState, "equipped">,
   instanceId: GearInstanceId,
 ): boolean {
   return GEAR_SLOTS.some((slot) => state.equipped[slot] === instanceId);
 }
 
 export function equippedLegendaryEffects(
-  state: RunState,
+  state: GearHolder,
 ): ReadonlySet<LegendaryEffectId> {
   const effects = new Set<LegendaryEffectId>();
   for (const item of state.gear) {
@@ -77,7 +79,7 @@ export function forgeCountersOf(
 }
 
 export function ringWearing(
-  state: RunState,
+  state: GearHolder,
   worn?: GearInstance,
 ): RingEvaluation {
   const elements = {} as Record<GearSlot, ElementId | null>;
@@ -98,7 +100,7 @@ export interface RingPreview {
 }
 
 export function ringPreview(
-  state: RunState,
+  state: GearHolder,
   changed?: GearInstance,
 ): RingPreview {
   const worn =
@@ -120,7 +122,7 @@ export interface SlotResonanceInfo {
 }
 
 export function slotResonanceInfo(
-  state: RunState,
+  state: Pick<RunState, "slotEnhance">,
   slot: GearSlot,
 ): SlotResonanceInfo {
   return {
