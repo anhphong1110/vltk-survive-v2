@@ -51,6 +51,10 @@ const GEMS_BY_ID: ReadonlyMap<GemId, StatLine> = new Map(
   ),
 );
 
+export function gemStat(id: GemId): StatLine | undefined {
+  return GEMS_BY_ID.get(id);
+}
+
 export function gearTemplate(defId: GearDefId): GearTemplateSpec {
   const template = TEMPLATES_BY_ID.get(defId);
   if (template === undefined) throw new Error(`Unknown gear ${defId}`);

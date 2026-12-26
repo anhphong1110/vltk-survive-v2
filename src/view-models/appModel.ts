@@ -1,6 +1,8 @@
+import type { GearSlot } from "../contracts/gear.ts";
 import type { RunState } from "../contracts/run.ts";
 import type { SectId } from "../contracts/skills.ts";
 import type { SettingsSave } from "../contracts/storage.ts";
+import type { ActionResult } from "../rules/actions.ts";
 import type { SaveStore } from "../save/store.ts";
 import type { Run } from "../sim/run.ts";
 import { GameSaves } from "./gameSaves.ts";
@@ -10,6 +12,7 @@ import {
   updateHudVm,
   type HudVm,
 } from "./hudVm.ts";
+import { inventoryVm, type InventoryVm } from "./inventoryVm.ts";
 import { levelUpVm, type LevelUpVm } from "./levelUpVm.ts";
 import { pauseVm, resultVm, type PauseVm, type ResultVm } from "./resultVm.ts";
 import {
@@ -28,6 +31,7 @@ import {
   sectSelectVm,
   type SectCardVm,
 } from "./sectSelectVm.ts";
+import { GearToasts, type GearToastVm } from "./toastVm.ts";
 
 export interface RunSessionPort {
   readonly run: Run;
@@ -44,6 +48,10 @@ export type AppAction =
   | { readonly type: "continue" }
   | { readonly type: "openSettings" }
   | { readonly type: "openInventory" }
+  | { readonly type: "toggleInventory" }
+  | { readonly type: "equipGear"; readonly instanceId: number }
+  | { readonly type: "unequipGear"; readonly slot: GearSlot }
+  | { readonly type: "dismissToast"; readonly id: number }
   | { readonly type: "chooseSect"; readonly sectId: SectId }
   | { readonly type: "pause" }
   | { readonly type: "togglePause" }
@@ -68,6 +76,8 @@ export interface AppVm {
   readonly levelUp: LevelUpVm | null;
   readonly intermission: boolean;
   readonly pause: PauseVm | null;
+  readonly inventory: InventoryVm | null;
+  readonly toast: GearToastVm | null;
   readonly result: ResultVm | null;
   readonly settings: SettingsSave;
   readonly error: string | null;
@@ -95,6 +105,7 @@ export class AppModel {
   private readonly saves: GameSaves;
   private readonly hud = createHudVm();
   private readonly hudChanges = new HudChangeDetector();
+  private readonly toasts = new GearToasts();
   private readonly synced = { serial: 0, wave: 0, phase: "", pending: 0 };
 
   constructor(private readonly options: AppModelOptions) {
@@ -123,10 +134,20 @@ export class AppModel {
         break;
       case "openSettings":
       case "openInventory":
+      case "toggleInventory":
       case "pause":
       case "togglePause":
       case "back":
         this.move({ type: action.type });
+        break;
+      case "equipGear":
+        this.changeGear((run) => run.equipGear(action.instanceId));
+        break;
+      case "unequipGear":
+        this.changeGear((run) => run.unequipGear(action.slot));
+        break;
+      case "dismissToast":
+        this.toasts.dismiss(action.id);
         break;
       case "restart":
         this.restart();
@@ -180,12 +201,17 @@ export class AppModel {
   }
 
   view(stats: FrameStats): AppVm {
-    if (this.flow.screen === "run") this.refreshHud(stats);
+    if (this.flow.screen === "run") {
+      this.refreshHud(stats);
+      this.toasts.observe(this.options.session.run);
+    }
     return this.compose();
   }
 
   changedView(stats: FrameStats): AppVm | null {
-    if (!this.simulating || !this.refreshHud(stats)) return null;
+    if (!this.simulating) return null;
+    const toasted = this.toasts.observe(this.options.session.run);
+    if (!this.refreshHud(stats) && !toasted) return null;
     return this.compose();
   }
 
@@ -213,12 +239,24 @@ export class AppModel {
       hud: inRun ? this.hud : null,
       levelUp: offer ? levelUpVm(run.hero, offer.options) : null,
       intermission: inRun && phase === "intermission",
-      pause: overlay !== null ? pauseVm(run) : null,
+      pause: overlay !== null && !this.flow.direct ? pauseVm(run) : null,
+      inventory: overlay === "inventory" ? this.composeInventory(run) : null,
+      toast: inRun ? this.toasts.current : null,
       result: screen === "results" ? resultVm(run) : null,
       settings: this.settings,
       error:
         this.saves.error ?? (screen === "title" ? this.saves.notice : null),
     };
+  }
+
+  private composeInventory({ inventory, hero, wave, phase }: Run): InventoryVm {
+    return inventoryVm({ inventory, hero, wave, phase });
+  }
+
+  private changeGear(change: (run: Run) => ActionResult): void {
+    const { run } = this.options.session;
+    if (this.flow.overlay !== "inventory" || this.flow.confirm !== null) return;
+    if (change(run).ok) this.persist(run);
   }
 
   private move(event: FlowEvent): void {

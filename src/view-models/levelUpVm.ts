@@ -1,6 +1,6 @@
 import type { ElementId } from "../contracts/elements.ts";
 import type { HeroState } from "../contracts/hero.ts";
-import type { LevelUpOption } from "../contracts/run.ts";
+import type { LevelUpOption, RunInventory } from "../contracts/run.ts";
 import {
   SECT_SPECS,
   SKILL_VARIANT_LEVEL,
@@ -9,6 +9,7 @@ import {
   type SkillVariantId,
 } from "../contracts/skills.ts";
 import type { SkillSpec } from "../data/schema/skills.ts";
+import { applyLevelUp } from "../sim/run/levelUp.ts";
 import {
   SKILL_CATALOG,
   TAG_NAMES,
@@ -17,6 +18,7 @@ import {
   variantLetter,
   type SkillCatalog,
 } from "./labels.ts";
+import { legendarySeals } from "./legendaryVm.ts";
 import {
   activeForm,
   buffUpgradeDetails,
@@ -35,6 +37,7 @@ export interface LevelUpCardVm {
   readonly badge: string | null;
   readonly tags: readonly string[];
   readonly details: readonly string[];
+  readonly legendary: string | null;
 }
 
 export interface LevelUpVm {
@@ -74,7 +77,7 @@ function variantCard(
   hero: HeroState,
   option: Extract<LevelUpOption, { kind: "variant" }>,
   catalog: SkillCatalog,
-): LevelUpCardVm {
+): Omit<LevelUpCardVm, "legendary"> {
   const found = catalog.variant(option.variantId);
   const letter = variantLetter(option.variantId);
   const name = found?.variant.name ?? option.variantId;
@@ -98,7 +101,37 @@ export function levelUpCard(
   hero: HeroState,
   option: LevelUpOption,
   catalog: SkillCatalog = SKILL_CATALOG,
+  inventory?: RunInventory,
 ): LevelUpCardVm {
+  return {
+    ...cardFor(hero, option, catalog),
+    legendary: inventory
+      ? legendaryNote(hero, option, catalog, inventory)
+      : null,
+  };
+}
+
+function legendaryNote(
+  hero: HeroState,
+  option: LevelUpOption,
+  catalog: SkillCatalog,
+  inventory: RunInventory,
+): string | null {
+  const skillId =
+    option.kind === "variant"
+      ? catalog.variant(option.variantId)?.spec.id
+      : option.skillId;
+  if (skillId === undefined) return null;
+  const next = option.kind === "upgrade" ? hero : applyLevelUp(hero, option);
+  const names = legendarySeals(next, inventory).get(skillId);
+  return names === undefined ? null : `Bị đổi bởi ${names}`;
+}
+
+function cardFor(
+  hero: HeroState,
+  option: LevelUpOption,
+  catalog: SkillCatalog,
+): Omit<LevelUpCardVm, "legendary"> {
   if (option.kind === "variant") return variantCard(hero, option, catalog);
   const { skillId } = option;
   const spec = catalog.spec(skillId);
@@ -138,11 +171,14 @@ export function levelUpCard(
 export function levelUpVm(
   hero: HeroState,
   options: readonly LevelUpOption[],
+  inventory?: RunInventory,
 ): LevelUpVm {
   const choosingVariant = options.every((option) => option.kind === "variant");
   return {
     level: hero.level,
     title: choosingVariant ? "Chọn biến thể Lv4" : "Thăng cấp!",
-    cards: options.map((option) => levelUpCard(hero, option)),
+    cards: options.map((option) =>
+      levelUpCard(hero, option, SKILL_CATALOG, inventory),
+    ),
   };
 }

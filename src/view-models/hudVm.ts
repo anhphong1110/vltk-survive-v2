@@ -18,6 +18,9 @@ import {
   variantLetter,
   zoneName,
 } from "./labels.ts";
+import { LegendaryMemo, type LegendaryBadgeVm } from "./legendaryVm.ts";
+
+export type { LegendaryBadgeVm };
 
 export const HUD_INTERVAL_MS = 1000 / 12;
 export const MAX_HUD_BOSSES = 2;
@@ -35,6 +38,7 @@ export interface SkillSlotVm extends CooldownVm {
   glyph: string;
   level: number;
   variant: "A" | "B" | null;
+  seal: string;
 }
 
 export interface BuffSlotVm extends SkillSlotVm {
@@ -68,6 +72,8 @@ export interface HudVm {
   showPerf: boolean;
   fps: number;
   drawCalls: number;
+  legendaries: readonly LegendaryBadgeVm[];
+  readonly legendaryMemo: LegendaryMemo;
   readonly bosses: BossVm[];
   readonly bossPool: readonly BossVm[];
   readonly skills: readonly SkillSlotVm[];
@@ -96,6 +102,7 @@ function createSlot(): SkillSlotVm {
     glyph: "",
     level: 0,
     variant: null,
+    seal: "",
   };
 }
 
@@ -128,6 +135,8 @@ export function createHudVm(): HudVm {
     showPerf: false,
     fps: 0,
     drawCalls: 0,
+    legendaries: [],
+    legendaryMemo: new LegendaryMemo(),
     bosses: [],
     bossPool: Array.from({ length: MAX_HUD_BOSSES }, createBoss),
     skills: Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, createSlot),
@@ -178,6 +187,19 @@ export function buffActiveRatio(
   const spec = skillSpec(skillId);
   if (spec?.kind !== "buff") return 1;
   return Math.min(1, remainingSeconds / spec.durationSeconds);
+}
+
+function sealOf(vm: HudVm, slot: SkillSlotVm): string {
+  return slot.skillId === null
+    ? ""
+    : (vm.legendaryMemo.seals.get(slot.skillId) ?? "");
+}
+
+function updateLegendaries(vm: HudVm, { run }: HudSource): void {
+  vm.legendaryMemo.update(run.hero, run.inventory);
+  vm.legendaries = vm.legendaryMemo.badges;
+  for (const slot of vm.skills) slot.seal = sealOf(vm, slot);
+  for (const slot of vm.buffs) slot.seal = sealOf(vm, slot);
 }
 
 function updateSkills(vm: HudVm, { run }: HudSource): void {
@@ -280,6 +302,7 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
   vm.drawCalls = source.showPerf ? source.drawCalls : 0;
   updateBosses(vm, world);
   updateSkills(vm, source);
+  updateLegendaries(vm, source);
   updateCooldown(vm.dash, world.hero.dashCooldownSeconds);
 }
 
@@ -300,6 +323,7 @@ const HUD_FIELDS = [
   "showPerf",
   "fps",
   "drawCalls",
+  "legendaries",
 ] as const;
 const COOLDOWN_FIELDS = ["seconds", "ratio", "peakSeconds"] as const;
 const SKILL_FIELDS = [
@@ -310,6 +334,7 @@ const SKILL_FIELDS = [
   "glyph",
   "level",
   "variant",
+  "seal",
 ] as const;
 const BUFF_FIELDS = [
   ...SKILL_FIELDS,

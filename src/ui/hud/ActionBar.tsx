@@ -4,6 +4,7 @@ import type {
   HudVm,
   SkillSlotVm,
 } from "../../view-models/hudVm.ts";
+import { LegendarySeal } from "../components/gearIcons.tsx";
 import { AutoAimButton } from "./AutoAimButton.tsx";
 import { pointerAction } from "./keepFocus.ts";
 
@@ -27,16 +28,21 @@ function SkillIndicator({ slot }: { slot: Readonly<SkillSlotVm> }) {
   }
   return (
     <li
-      class={`hud-skill element-${slot.elementId}`}
-      title={slot.name}
-      aria-label={slot.name}
+      class={`hud-skill element-${slot.elementId}${slot.seal ? " legendary" : ""}`}
+      title={slotLabel(slot)}
+      aria-label={slotLabel(slot)}
     >
       <span>{slot.glyph}</span>
       <small class="skill-level">{slot.level}</small>
       {slot.variant && <small class="skill-variant">{slot.variant}</small>}
+      {slot.seal && <LegendarySeal />}
       <Cooldown cooldown={slot} />
     </li>
   );
+}
+
+function slotLabel({ name, seal }: Readonly<SkillSlotVm>): string {
+  return seal ? `${name}, bị đổi bởi ${seal}` : name;
 }
 
 function BuffButton({
@@ -51,9 +57,9 @@ function BuffButton({
   return (
     <button
       type="button"
-      class={`hud-buff element-${slot.elementId}`}
+      class={`hud-buff element-${slot.elementId}${slot.seal ? " legendary" : ""}`}
       disabled={slot.skillId === null}
-      aria-label={slot.name || "Buff trống"}
+      aria-label={slotLabel(slot) || "Buff trống"}
       {...pointerAction(onPress)}
     >
       {slot.activeSeconds > 0 && (
@@ -61,6 +67,7 @@ function BuffButton({
       )}
       <span>{slot.glyph || "—"}</span>
       {keyName && <kbd>{keyName}</kbd>}
+      {slot.seal && <LegendarySeal />}
       <Cooldown cooldown={slot} />
     </button>
   );

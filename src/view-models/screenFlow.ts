@@ -13,12 +13,14 @@ export interface FlowState {
   readonly screen: Screen;
   readonly overlay: Overlay | null;
   readonly confirm: ConfirmKind | null;
+  readonly direct?: true;
 }
 
 export type FlowEvent =
   | { readonly type: "goTo"; readonly screen: Screen }
   | { readonly type: "openSettings" }
   | { readonly type: "openInventory" }
+  | { readonly type: "toggleInventory" }
   | { readonly type: "pause" }
   | { readonly type: "togglePause" }
   | { readonly type: "back" }
@@ -28,9 +30,21 @@ export function flowAt(screen: Screen): FlowState {
   return { screen, overlay: null, confirm: null };
 }
 
+function closeInventory({ direct, ...state }: FlowState): FlowState {
+  return { ...state, overlay: direct ? null : "pause" };
+}
+
+function openInventory(state: FlowState): FlowState {
+  if (state.confirm !== null) return state;
+  if (state.overlay === "pause") return { ...state, overlay: "inventory" };
+  if (state.screen !== "run" || state.overlay !== null) return state;
+  return { ...state, overlay: "inventory", direct: true };
+}
+
 function back(state: FlowState): FlowState {
   if (state.confirm !== null) return { ...state, confirm: null };
   if (state.overlay === "pause") return { ...state, overlay: null };
+  if (state.overlay === "inventory") return closeInventory(state);
   if (state.overlay !== null) return { ...state, overlay: "pause" };
   if (state.screen === "run") return { ...state, overlay: "pause" };
   if (state.screen === "settings" || state.screen === "sectSelect") {
@@ -55,9 +69,9 @@ export function nextFlow(state: FlowState, event: FlowEvent): FlowState {
         ? { ...state, overlay: "settings" }
         : state;
     case "openInventory":
-      return state.overlay === "pause"
-        ? { ...state, overlay: "inventory" }
-        : state;
+      return openInventory(state);
+    case "toggleInventory":
+      return state.overlay === "inventory" ? back(state) : openInventory(state);
     case "pause":
       return state.screen === "run" && state.overlay === null
         ? { ...state, overlay: "pause" }

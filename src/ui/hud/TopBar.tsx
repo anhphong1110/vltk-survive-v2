@@ -1,6 +1,7 @@
 import type { BossVm, HudVm } from "../../view-models/hudVm.ts";
 import { CoinIcon, ScrollIcon, ShieldIcon } from "../components/icons.tsx";
 import { AutoAimButton } from "./AutoAimButton.tsx";
+import { GearShortcut } from "./GearShortcut.tsx";
 import { keepFocus } from "./keepFocus.ts";
 
 function percentOf(value: number, max: number): string {
@@ -97,11 +98,13 @@ export function TopBar({
   touch,
   onPause,
   onToggleAutoAim,
+  onInventory,
 }: {
   hud: Readonly<HudVm>;
   touch: boolean;
   onPause: () => void;
   onToggleAutoAim: () => void;
+  onInventory: () => void;
 }) {
   return (
     <div class="hud-head">
@@ -133,7 +136,11 @@ export function TopBar({
         />
       </div>
       <div class="hud-subrow">
-        <ul class="hud-legendaries" aria-label="Đồ truyền thuyết" />
+        <GearShortcut
+          legendaries={hud.legendaries}
+          touch={touch}
+          onInventory={onInventory}
+        />
         <div class="hud-bosses">
           {hud.bosses.map((boss, index) => (
             <BossBar key={index} boss={boss} />

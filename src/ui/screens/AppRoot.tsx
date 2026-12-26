@@ -1,5 +1,6 @@
 import { render } from "preact";
 import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import { GearToast } from "../components/GearToast.tsx";
 import { createLeaveAnimator } from "../components/leaveAnimator.ts";
 import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
@@ -45,12 +46,25 @@ export function AppRoot({
           onToggleAutoAim={actions.toggleAutoAim}
           onDash={actions.dash}
           onBuff={actions.buff}
+          onInventory={() => dispatch({ type: "openInventory" })}
         />
       )}
       {vm.intermission && vm.overlay === null && vm.hud && (
         <div class="banner" role="status">
           Đã dọn sạch ải {vm.hud.stage}!
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "openInventory" })}
+          >
+            Xem trang bị
+          </button>
         </div>
+      )}
+      {vm.toast && (
+        <GearToast
+          toast={vm.toast}
+          onDone={(id) => dispatch({ type: "dismissToast", id })}
+        />
       )}
       <div inert={vm.confirm !== null}>
         <div inert={settingsOpen || inventoryOpen}>

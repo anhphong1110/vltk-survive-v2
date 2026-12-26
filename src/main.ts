@@ -34,6 +34,7 @@ function bootGame(root: HTMLElement): () => void {
     onBack: () => shell.dispatch({ type: "back" }),
     onPause: () => shell.togglePause(),
     onRestart: () => shell.dispatch({ type: "restart" }),
+    onInventory: () => shell.dispatch({ type: "toggleInventory" }),
     onChoice: (index) => shell.dispatch({ type: "chooseLevelUp", index }),
     onJoystick: joystick.render,
     joystickAnchor: joystick.anchor,
