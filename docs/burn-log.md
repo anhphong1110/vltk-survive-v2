@@ -35,6 +35,9 @@ T02 merged into develop: bed25ea
 | 2026-12-26 11:43:14 | T13 | code | claude-sonnet-5.6 (high) | 256.72 | Zone 1-2 enemy AI, telegraphs, M5/M10 bosses, T07 registry & tests (resumed) |
 | 2026-12-26 11:43:14 | T13 | review | claude-opus-5.6 (high) | 151.04 | Read-only Opus review of T13 (3 Major, 2 Minor) |
 | 2026-12-26 11:43:14 | T13 | fix | claude-sonnet-5.6 (high) | 55.56 | Fix bomber self-destruct XP, spec attackIds order, charger anchor/reach, same-tick boss phase cancel |
+| 2026-12-26 19:17:00 | T14 | code | claude-sonnet-5.6 (high) | 370.82 | 10-stage loop, adaptive spawner (35%/1.6x), level-up + Lv4 variants, intermission regen, progression floor (cumulative w/ resumed session) |
+| 2026-12-26 19:26:00 | T14 | review | claude-opus-5.6 (high) | 145.95 | Read-only Opus review of T14 (found 4 balance/gear blockers) |
+| 2026-12-26 20:02:00 | T14 | fix | claude-sonnet-5.6 (high) | 341.80 | Fixed ref-build DPS, removed undocumented 1.25x HP/5% lifesteal, tuned swarm & M9-M10 (10/10 seeds pass --full; cumulative w/ resumed session) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
