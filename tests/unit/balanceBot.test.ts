@@ -10,11 +10,11 @@ import { smokeOptions } from "../balance/options.ts";
 import { runBalance } from "../balance/runner.ts";
 
 describe("headless balance bot", () => {
-  it("runs the 3-wave smoke deterministically in under 5s", () => {
+  it("runs the 3-wave fixture smoke deterministically in under 5s", () => {
     const start = performance.now();
-    const result = runBalance(smokeOptions());
+    const result = runBalance(smokeOptions(fixturePack));
     expect(performance.now() - start).toBeLessThan(5000);
-    expect(runBalance(smokeOptions())).toStrictEqual(result);
+    expect(runBalance(smokeOptions(fixturePack))).toStrictEqual(result);
 
     expect(findViolations(result)).toEqual([]);
     expect(result.runs.map((run) => run.profile)).toEqual([
@@ -38,6 +38,13 @@ describe("headless balance bot", () => {
       expect(ratio).toBeLessThanOrEqual(MAX_DPS_P90_TO_P25_RATIO + 1e-6);
     }
   });
+
+  it("clears all ten Huyen Loi stages within the time bounds", () => {
+    const result = runBalance(smokeOptions());
+
+    expect(result.waves).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(findViolations(result)).toEqual([]);
+  }, 20_000);
 
   it("reports violations for gear injected through the pack hook", () => {
     const feeble = {

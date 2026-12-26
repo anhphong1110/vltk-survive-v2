@@ -1,16 +1,11 @@
 import {
   BOT_PROFILE_SPECS,
   goldBudget,
-  HEAL_AFTER_BOSS,
-  HEAL_AFTER_WAVE,
-  isBossWave,
-  seedRngState,
   TOTAL_WAVES,
   type HeroState,
   type PowerProfile,
 } from "../../src/contracts/index.ts";
-import { waveBudget } from "../../src/rules/waveBudget.ts";
-import type { SimContent } from "../../src/sim/index.ts";
+import { Run, type SimContent } from "../../src/sim/index.ts";
 import { createAutopilot } from "./autopilot.ts";
 import { createShopper } from "./shopper.ts";
 import type {
@@ -27,38 +22,42 @@ export interface CampaignPlan {
   readonly hero: HeroState;
   readonly seed: number;
   readonly profile: PowerProfile;
-  loadoutFor(wave: number): Loadout;
+  loadoutFor(wave: number, hero: HeroState): Loadout;
+}
+
+function unreached(wave: number): WaveOutcome {
+  return {
+    wave,
+    status: "unreached",
+    clearSeconds: 0,
+    hpRatio: 0,
+    goldCollected: 0,
+    goldSpent: 0,
+    goldUsable: 0,
+  };
 }
 
 export function runCampaign(plan: CampaignPlan): CampaignRun {
-  const { options, content, seed, profile } = plan;
+  const { options, content, hero, seed, profile } = plan;
   const { pickupRate } = BOT_PROFILE_SPECS[profile];
   const autopilot = createAutopilot(profile, seed);
   const shopper = createShopper(profile);
+  const run = new Run({
+    seed,
+    content,
+    hero,
+    waveTables: options.pack.waveTables,
+    morphologyFor: (wave) => options.pack.morphologyFor(wave),
+    loadout: (wave, current) => plan.loadoutFor(wave, current),
+  });
   const waves: WaveOutcome[] = [];
-  let hero = plan.hero;
-  let combatRng = seedRngState(seed, "combat");
-  let hpRatio = 1;
+  const lastWave = Math.max(...options.waves);
   let wallet = 0;
   let spent = 0;
   let usable = 0;
-  for (const wave of options.waves) {
-    const { stats, modifiers } = plan.loadoutFor(wave);
-    const play = playWave(
-      {
-        wave: waveBudget(wave, options.pack.morphologyFor(wave)),
-        hero: { ...hero, hp: stats.maxHp * hpRatio },
-        stats,
-        ...modifiers,
-        legendaryEffectIds: [],
-        setBonusIds: [],
-        manualIds: [],
-        relicId: null,
-        combatRng,
-      },
-      content,
-      autopilot,
-    );
+  for (;;) {
+    const { wave } = run;
+    const play = playWave(run, autopilot);
     const collected = Math.round(play.goldDropped * pickupRate);
     if (wave < TOTAL_WAVES) {
       usable += Math.round(goldBudget(wave) * pickupRate);
@@ -67,22 +66,26 @@ export function runCampaign(plan: CampaignPlan): CampaignRun {
       wallet -= cost;
       spent += cost;
     }
-    waves.push({
-      wave,
-      status: play.status,
-      clearSeconds: play.clearSeconds,
-      hpRatio: play.hp / stats.maxHp,
-      goldCollected: collected,
-      goldSpent: spent,
-      goldUsable: usable,
-    });
-    const heal = isBossWave(wave) ? HEAL_AFTER_BOSS : HEAL_AFTER_WAVE;
-    hpRatio =
-      play.status === "cleared"
-        ? Math.min(1, play.hp / stats.maxHp + heal)
-        : 1;
-    combatRng = play.combatRng;
-    hero = { ...hero, level: play.level, xp: play.xp };
+    if (options.waves.includes(wave)) {
+      waves.push({
+        wave,
+        status: play.status,
+        clearSeconds: play.clearSeconds,
+        hpRatio: play.hpRatio,
+        goldCollected: collected,
+        goldSpent: spent,
+        goldUsable: usable,
+      });
+    }
+    if (play.status !== "cleared" || wave >= lastWave) break;
+    run.startNextWave();
   }
-  return { seed, sectId: hero.sectId, profile, waves };
+  const reached = new Set(waves.map((outcome) => outcome.wave));
+  const missing = options.waves.filter((wave) => !reached.has(wave));
+  return {
+    seed,
+    sectId: hero.sectId,
+    profile,
+    waves: [...waves, ...missing.map(unreached)],
+  };
 }

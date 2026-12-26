@@ -85,9 +85,9 @@ export function waveMorphology(
   };
 }
 
-function spawnPacing(
+export function spawnPacing(
   wave: number,
-  definition: MorphologyDefinition,
+  definition: Pick<MorphologyDefinition, "enemyCount" | "targetAlive">,
 ): SpawnPacing {
   const scheduleSeconds =
     ADAPTIVE_SPAWN.scheduleFraction * targetSeconds(wave);

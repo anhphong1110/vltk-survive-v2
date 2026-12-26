@@ -1,4 +1,5 @@
 import type { ElementId } from "./elements.ts";
+import type { HostileKindId } from "./enemies.ts";
 import type {
   HeroBuildState,
   HeroComputedStats,
@@ -35,6 +36,7 @@ export interface WaveSpec {
   readonly enemyCount: number;
   readonly targetAlive: number;
   readonly goldBudget: number;
+  readonly roster?: readonly HostileKindId[];
 }
 
 export interface SimCombatModifiers {

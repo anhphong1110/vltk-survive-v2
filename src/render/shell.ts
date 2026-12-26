@@ -9,7 +9,7 @@ import {
 import type { RenderEngine } from "./engine.ts";
 import { showCombatEffect } from "./loop/combatEffects.ts";
 import { FixedStepClock } from "./loop/fixedStep.ts";
-import { SESSION_WAVE_COUNT, WaveSession } from "./loop/waveSession.ts";
+import { WaveSession } from "./loop/waveSession.ts";
 
 export const HUD_INTERVAL_MS = 1000 / 12;
 
@@ -135,7 +135,7 @@ export class GameShell {
     const perf = this.options.engine.perf.sample();
     this.lastHudMs = this.nowMs;
     hudState.wave = session.wave;
-    hudState.waveCount = SESSION_WAVE_COUNT;
+    hudState.waveCount = session.waveCount;
     hudState.phase = session.phase;
     hudState.paused = this.paused;
     hudState.autoAim = this.options.controls.autoAim;

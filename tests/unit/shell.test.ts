@@ -13,8 +13,8 @@ import {
   WaveSession,
 } from "../../src/render/loop/waveSession.ts";
 import { GameShell } from "../../src/render/shell.ts";
-import { createIdleInput, fixtureAutopilot } from "../../src/sim/fixture.ts";
 import type { ShellHudState } from "../../src/view-models/shellHudVm.ts";
+import { createAutopilot } from "../balance/autopilot.ts";
 
 const STEP_MS = FIXED_DT_SECONDS * 1000;
 
@@ -40,22 +40,23 @@ describe("FixedStepClock", () => {
 });
 
 describe("WaveSession", () => {
-  test("chains the three fixture waves to victory and restarts", () => {
+  test("chains the ten Huyen Loi stages to victory and restarts", () => {
     const session = new WaveSession();
     const total = session.enemiesRemaining;
     expect(total).toBeGreaterThan(0);
-    const input = createIdleInput();
+    expect(session.waveCount).toBe(10);
+    const autopilot = createAutopilot("p50", 1);
     const waves = new Set<number>();
     let intermissionTicks = 0;
-    for (let tick = 0; tick < 40000; tick += 1) {
+    for (let tick = 0; tick < 120_000; tick += 1) {
       if (session.phase === "victory" || session.phase === "defeat") break;
       if (session.phase === "intermission") intermissionTicks += 1;
       waves.add(session.wave);
-      session.step(fixtureAutopilot(input, tick), () => {});
+      session.step(autopilot(session.sim.snapshot), () => {});
     }
     expect(session.phase).toBe("victory");
-    expect([...waves]).toEqual([1, 2, 3]);
-    expect(intermissionTicks).toBe(2 * INTERMISSION_TICKS);
+    expect([...waves]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(intermissionTicks).toBe(9 * INTERMISSION_TICKS);
     expect(session.enemiesRemaining).toBe(0);
     session.restart();
     expect(session.wave).toBe(1);
@@ -140,7 +141,8 @@ describe("GameShell", () => {
     expect(tick()).toBe(running + 1);
     shell.restart();
     expect(tick()).toBe(0);
-    expect(state()).toMatchObject({ wave: 1, paused: false, hp: 400 });
+    const { maxHp } = shell.session.sim.snapshot.hero;
+    expect(state()).toMatchObject({ wave: 1, paused: false, hp: maxHp });
   });
 
   test("dispose cancels the frame and releases input and HUD", () => {

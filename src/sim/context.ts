@@ -42,15 +42,16 @@ import { ProjectilePool } from "./pools/projectilePool.ts";
 import type { SimContent } from "./registries.ts";
 import type { SkillBar } from "./skillSlot.ts";
 import { SpatialGrid } from "./spatialGrid.ts";
-import type {
-  SimRuntime,
-  SimStatus,
-  SpawnPlan,
-  Writable,
-} from "./state.ts";
+import {
+  createSpawnPlan,
+  createXpLedger,
+  takeXp,
+  type SpawnPlan,
+  type XpLedger,
+} from "./spawner.ts";
+import type { SimRuntime, SimStatus, Writable } from "./state.ts";
 import { createHeroMotion } from "./systems/heroSystem.ts";
 import { buildSkillBar } from "./systems/skillSystem.ts";
-import { createSpawnPlan } from "./systems/spawnSystem.ts";
 
 const MIN_ADD_HP_SHARE = 40;
 const HAZARD_KINDS = ["hazard:stake", "hazard:fire", "hazard:ice"] as const;
@@ -130,6 +131,7 @@ export class RuntimeContext implements SimRuntime {
   private readonly skillIndices: ReadonlyMap<string, number>;
   private readonly source: Writable<HitSource>;
   private countedDrops = 0;
+  private readonly xpLedger: XpLedger;
   stats: HeroComputedStats;
   modifiers: SimCombatModifiers;
   heroElement: ElementId;
@@ -176,6 +178,7 @@ export class RuntimeContext implements SimRuntime {
       aoeRadius: null,
     };
     this.spawnPlan = createSpawnPlan(setup.wave, this.hostiles, this.rng);
+    this.xpLedger = createXpLedger(morphology);
     this.initializeSnapshot(setup);
   }
 
@@ -243,6 +246,10 @@ export class RuntimeContext implements SimRuntime {
       Math.floor((goldBudget * (index + 1)) / enemyCount) -
       Math.floor((goldBudget * index) / enemyCount)
     );
+  }
+
+  takeXpShare(xpReward: number): number {
+    return takeXp(this.xpLedger, xpReward);
   }
 
   enemyElement(slot: number): ElementId {
