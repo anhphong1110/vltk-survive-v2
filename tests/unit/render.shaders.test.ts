@@ -1,0 +1,109 @@
+import { ShaderLib, ShaderMaterial } from "three";
+import { describe, expect, test } from "vitest";
+import { PERFORMANCE_TARGETS } from "../../src/contracts/index.ts";
+import { InstancedMobs, PerfMonitor } from "../../src/render/index.ts";
+import { injectMobAnimation } from "../../src/render/shaders/mobAnimation.ts";
+
+function declaredAttributes(vertexShader: string): string[] {
+  return [...vertexShader.matchAll(/^attribute \w+ (\w+);/gm)].map(
+    (match) => match[1]!,
+  );
+}
+
+function compileMobShader() {
+  const shader = {
+    vertexShader: ShaderLib.lambert.vertexShader,
+    fragmentShader: ShaderLib.lambert.fragmentShader,
+    uniforms: {},
+  };
+  const time = { value: 0 };
+  injectMobAnimation(shader, time);
+  return { shader, time };
+}
+
+describe("shaders", () => {
+  test("injects mob animation into the Lambert program", () => {
+    const { shader, time } = compileMobShader();
+    const geometry = new InstancedMobs().enemies.batch.mesh.geometry;
+    const attributes = declaredAttributes(shader.vertexShader);
+
+    expect(shader.uniforms).toHaveProperty("uTime", time);
+    expect(shader.vertexShader).toContain("transformed.y *= squash");
+    expect(shader.fragmentShader).toContain("varying vec3 vGlow;");
+    expect(shader.fragmentShader).toContain("totalEmissiveRadiance += vGlow;");
+    expect(attributes).toHaveLength(2);
+    for (const name of attributes) {
+      expect(geometry.getAttribute(name)).toBeDefined();
+    }
+  });
+
+  test("declares only uniforms and attributes that are provided", () => {
+    const mobs = new InstancedMobs();
+    for (const batch of [mobs.shadows.batch, mobs.groundMarkers.batch]) {
+      const material = batch.mesh.material as ShaderMaterial;
+      expect(material).toBeInstanceOf(ShaderMaterial);
+      const source = material.vertexShader + material.fragmentShader;
+      for (const [, name] of source.matchAll(/^uniform \w+ (\w+);/gm)) {
+        expect(material.uniforms).toHaveProperty(name!);
+      }
+      for (const name of declaredAttributes(material.vertexShader)) {
+        expect(batch.mesh.geometry.getAttribute(name)).toBeDefined();
+      }
+      expect(source).not.toContain("undefined");
+      expect(source).not.toContain("== -1");
+    }
+  });
+});
+
+function monitorWithFrames(durations: number[], drawCalls = 10): PerfMonitor {
+  const monitor = new PerfMonitor(100);
+  let now = 0;
+  monitor.recordFrame(now, drawCalls, 0, 0);
+  for (const duration of durations) {
+    now += duration;
+    monitor.recordFrame(now, drawCalls, 0, 0);
+  }
+  return monitor;
+}
+
+describe("PerfMonitor", () => {
+  test("reports current, average and p95 frame rates", () => {
+    const durations = [...Array<number>(94).fill(10), ...Array(6).fill(40)];
+    const stats = monitorWithFrames(durations).sample();
+
+    expect(stats.sampledFrames).toBe(100);
+    expect(stats.currentFps).toBeCloseTo(25);
+    expect(stats.averageFps).toBeCloseTo(100000 / 1180);
+    expect(stats.p95FrameMs).toBeCloseTo(40);
+    expect(stats.p95Fps).toBeCloseTo(25);
+    expect(stats.meetsDesktopFps).toBe(false);
+    expect(stats.meetsMobileFps).toBe(false);
+  });
+
+  test("separates desktop and mobile frame budgets", () => {
+    const smooth = monitorWithFrames(Array(30).fill(1000 / 60)).sample();
+    const slower = monitorWithFrames(Array(30).fill(25)).sample();
+
+    expect(smooth.meetsDesktopFps).toBe(true);
+    expect(slower.meetsDesktopFps).toBe(false);
+    expect(slower.meetsMobileFps).toBe(true);
+  });
+
+  test("keeps a rolling window and ignores suspended gaps", () => {
+    const durations = [...Array(50).fill(50), 5000, ...Array(100).fill(10)];
+    const stats = monitorWithFrames(durations).sample();
+
+    expect(stats.sampledFrames).toBe(100);
+    expect(stats.averageFps).toBeCloseTo(100);
+  });
+
+  test("flags draw calls over budget and handles an empty window", () => {
+    const overBudget = PERFORMANCE_TARGETS.maxDrawCalls + 1;
+    const monitor = monitorWithFrames([], overBudget);
+    const stats = monitor.sample();
+
+    expect(stats.drawCallsWithinBudget).toBe(false);
+    expect(stats.averageFps).toBe(0);
+    expect(stats.meetsMobileFps).toBe(false);
+  });
+});
