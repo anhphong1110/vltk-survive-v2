@@ -24,6 +24,9 @@ T02 merged into develop: bed25ea
 | 2026-12-26 17:02:17 | T05 | review | claude-opus-5.6 (high) | 54.42 | Read-only Opus review |
 | 2026-12-26 17:02:17 | T06 | review | claude-opus-5.6 (high) | 69.42 | Read-only Opus review |
 | 2026-12-26 17:03:02 | T04 | fix | claude-sonnet-5.6 (medium) | 7.20 | Remove artificial MIN_DAMAGE=1 floor |
+| 2026-12-26 17:16:33 | T07 | code | claude-sonnet-5.6 (high) | 246.03 | Core Sim 60Hz, SpatialGrid, Pools, Registries, 3-wave fixture |
+| 2026-12-26 17:19:27 | T07 | review | claude-opus-5.6 (high) | 125.38 | Read-only Opus review of T07 |
+| 2026-12-26 17:21:53 | T07 | fix | claude-sonnet-5.6 (high) | 45.30 | Fix pulseField radius/tags/element & strikeCircle/Cone falloff ordering |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
