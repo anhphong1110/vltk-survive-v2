@@ -1,6 +1,6 @@
 import {
   BOSSES, BOSS_SPECS, ELEMENTS, ELITE_AFFIXES, EVENTS, GEAR_SETS, GEAR_SLOTS, HEAL_AT_REST,
-  LEGENDARY_EFFECTS, LEGENDARY_EFFECT_SLOTS, POTIONS, POTION_SPECS, ROUTE_FORKS, SECTS,
+  DOAN_HON_DAO_TRIGGER_TAGS, LEGENDARY_EFFECTS, LEGENDARY_EFFECT_SLOTS, POTIONS, POTION_SPECS, ROUTE_FORKS, SECTS,
   SECT_SPECS, TOTAL_WAVES, ZONES, ZONE_SPECS, potionPurchaseCap, skillVariantId,
   type ActiveSkillId, type BossId, type SectId,
 } from "../../src/contracts/index.ts";
@@ -283,7 +283,7 @@ export const catalog: ContentCatalog = {
         name: id,
         slot: LEGENDARY_EFFECT_SLOTS[id],
         trigger: "skillHit",
-        triggerTags: id === "doanHonDao" ? ["element", "nova"] : ["element"],
+        triggerTags: id === "doanHonDao" ? DOAN_HON_DAO_TRIGGER_TAGS : ["element"],
         cooldownSeconds: id === "canLongVan" ? 2.5 : id === "ungCuoiGio" ? 5 : 1,
         mechanic: id,
         params: legendaryParams[id],

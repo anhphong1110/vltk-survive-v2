@@ -1,5 +1,6 @@
 import {
   CAN_LONG_VAN_LIMITS,
+  DOAN_HON_DAO_TRIGGER_TAGS,
   LEGENDARY_EFFECTS,
   LEGENDARY_EFFECT_SLOTS,
   UNG_CUOI_GIO_COOLDOWN_SECONDS,
@@ -230,6 +231,16 @@ function inspectDamageOverTime(
   }
 }
 
+function sameTags(
+  actual: readonly SkillTag[],
+  expected: readonly SkillTag[],
+): boolean {
+  return (
+    actual.length === expected.length &&
+    expected.every((tag) => actual.includes(tag))
+  );
+}
+
 function inspectLockedValues(
   effect: LegendaryEffectSpec,
   path: string,
@@ -257,11 +268,14 @@ function inspectLockedValues(
       UNG_CUOI_GIO_COOLDOWN_SECONDS,
     );
   }
-  if (effect.id === "doanHonDao" && !effect.triggerTags.includes("nova")) {
+  if (
+    effect.id === "doanHonDao" &&
+    !sameTags(effect.triggerTags, DOAN_HON_DAO_TRIGGER_TAGS)
+  ) {
     report(
       childPath(path, "triggerTags"),
       "contractMismatch",
-      "doanHonDao must trigger on nova",
+      `doanHonDao must trigger on ${DOAN_HON_DAO_TRIGGER_TAGS.join(", ")}`,
     );
   }
 }

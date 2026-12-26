@@ -82,7 +82,7 @@ const itemCases: readonly InvalidCase[] = [
   ["canLongVan off its locked damage", validateLegendaryEffectSpec, legendaryWith("canLongVan", { damagePct: 0.45 }), "params.damagePct", "contractMismatch"],
   ["canLongVan without its cooldown", validateLegendaryEffectSpec, { ...legendaryWith("canLongVan", {}), cooldownSeconds: 0 }, "cooldownSeconds", "contractMismatch"],
   ["ungCuoiGio without its cooldown", validateLegendaryEffectSpec, { ...legendaryWith("ungCuoiGio", {}), cooldownSeconds: 0 }, "cooldownSeconds", "contractMismatch"],
-  ["doanHonDao without nova", validateLegendaryEffectSpec, { ...legendaryWith("doanHonDao", {}), triggerTags: ["strike"] }, "triggerTags", "contractMismatch"],
+  ["doanHonDao missing a required tag", validateLegendaryEffectSpec, { ...legendaryWith("doanHonDao", {}), triggerTags: ["projectile", "strike", "nova"] }, "triggerTags", "contractMismatch"],
   ["unknown tome tag", validateTomeSpec, { ...tome, requiredTags: ["laser"] }, "requiredTags[0]", "unknownTag"],
   ["tome without effects", validateTomeSpec, { ...tome, effects: [] }, "effects", "emptyPool"],
   ["skill parameter on the wrong tag", validateTomeSpec, { ...tome, effects: [{ kind: "tagParam", tag: "nova", param: "chainTargets", value: 1 }] }, "effects[0].param", "contractMismatch"],

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import type { WaveMorphology } from "../../src/contracts/index.ts";
 import {
   validateWaveTableSpecs,
   WAVE_TABLES_01_10,
@@ -17,10 +18,10 @@ describe("waves 1-10 data", () => {
 
   test("applies the locked stage tuning", () => {
     const table = (wave: number) => WAVE_TABLES_01_10[wave - 1]!;
-    const hpRatio = (wave: number, morphology: "swarm" | "standard") =>
+    const hpRatio = (wave: number, morphology: WaveMorphology) =>
       runWaveSpec(table(wave), morphology).totalHp /
       waveBudget(wave, morphology).totalHp;
-    const damageScale = (wave: number, morphology: "swarm" | "standard") =>
+    const damageScale = (wave: number, morphology: WaveMorphology) =>
       runWaveSpec(table(wave), morphology).damageScale;
     expect(hpRatio(9, "swarm")).toBeCloseTo(0.6 * 0.78, 3);
     expect(hpRatio(9, "standard")).toBeCloseTo(0.78, 3);
@@ -28,6 +29,16 @@ describe("waves 1-10 data", () => {
     expect(damageScale(8, "swarm")).toBeCloseTo(0.65 * 1.15, 10);
     expect(damageScale(8, "standard")).toBeCloseTo(1.15, 10);
     expect(damageScale(7, "swarm")).toBeCloseTo(0.65, 10);
+    expect(hpRatio(8, "elite")).toBeCloseTo(1, 3);
+    expect(damageScale(8, "elite")).toBeCloseTo(1.15, 10);
+    expect(hpRatio(9, "elite")).toBeCloseTo(0.78, 3);
+    expect(damageScale(9, "elite")).toBeCloseTo(1, 10);
+  });
+
+  test("keeps the M10 boss below 0.88 HP so the p25 bot survives", () => {
+    const boss = runWaveSpec(WAVE_TABLES_01_10[9]!, "boss");
+    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(0.85, 3);
+    expect(boss.damageScale).toBeCloseTo(0.85, 10);
   });
 
   test("only names hostiles that the Huyen Loi run registers", () => {

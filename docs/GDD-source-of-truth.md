@@ -68,7 +68,7 @@
 | Vùng (Zone) | Màn | Hành chủ đạo | Địa hình & Môi trường | Sát thương gốc quái `[Đề xuất]` | Trùm (Boss) |
 | --- | --- | --- | --- | --- | --- |
 | **1. Trúc Lâm Hắc Phong** | 1 – 7 | **Thổ / Kim** | Rừng trúc sương sớm, bẫy cọc tĩnh | 12 | M5: **Trại Chủ Hắc Lâm** (Thổ) |
-| **2. Cổ Trấn Đèn Đỏ** | 8 – 15 | **Hỏa / Mộc** | Phố cổ đêm, đèn lồng, bẫy hỏa | 20 | M10: **Hồng Đăng Nương Tử** (Hỏa); M15: **Song Đao Huynh Đệ** (Mộc, 2 Trùm) |
+| **2. Cổ Trấn Đèn Đỏ** | 8 – 15 | **Hỏa / Mộc** | Phố cổ đêm, đèn lồng, bẫy hỏa | 20 | M10: **Hồng Đăng Nương Tử** (Hỏa); M15: **Song Đao Huynh Đệ** (anh Kim / em Thủy, 2 Trùm) |
 | **3. Tuyết Sơn Hàn Cốc** | 16 – 23 | **Thủy / Kim** | Đỉnh tuyết, vùng băng chậm | 32 | M20: **Hàn Băng Trưởng Lão** (Thủy) |
 | **4. Ma Điện Vô Diện** | 24 – 30 | **Hỗn Hợp / Đổi Hành** | Cổ điện dung nham & thạch trụ | 48 | M25: **Huyết Ma Tướng Quân** (Hỏa); M30: **Vô Diện Tông Sư** (Đổi hành theo pha) |
 
@@ -114,7 +114,7 @@
 | **Standard** | 80 – 110 con | 36 con | `1.00` | `1.00×` |
 | **Elite Pack** | 18 – 28 con (1–2 affix/con) | 12 con | `4.50` | `1.35×` |
 
-- **Ngưỡng bán kính (`AOE_WIDE_RADIUS = 90 su`):** `< 60 su` (Đơn/Hẹp: không falloff, `+20%` phá giáp); `60–90 su` (AOE Vừa: có falloff); `> 90 su` (AOE Rộng: có falloff + bị giảm `30%` sát thương **chỉ trên quái mang affix `Tản Khí`**).
+- **Ngưỡng bán kính (`AOE_WIDE_RADIUS = 90 su`):** `< 60 su` (Đơn/Hẹp: không falloff, `+20%` phá giáp); `60–90 su` (AOE Vừa: có falloff); `> 90 su` (AOE Rộng: có falloff + bị giảm `22%` sát thương **chỉ trên quái mang affix `Tản Khí`**).
 - **Công thức AOE Target Falloff tất định:** Sắp xếp mục tiêu theo `(distanceSq asc, enemyId asc)`; riêng `chain` và `pierce` (không dùng bán kính) tính theo **thứ tự nảy/xuyên** của lần thi triển. `k ≤ 3` nhận `100%`; `k ≥ 4` nhận `max(0.35, 1 / (1 + 0.25 * (k - 3)))` `[Đề xuất]`. `zone/field/orbit` tính theo từng tick.
 
 ### 4.4. Chủng loại Quái & 8 Affix Tinh Anh `[Đề xuất]`
@@ -134,9 +134,9 @@
   2. **Cường hóa theo ô (`slotEnhance`, giữ cấp khi thay đồ):**
      - Bậc cơ bản `+1..+5` (Vùng 1+): `60 / 110 / 180 / 260 / 360g` → `+10 / +8 / +7 / +6 / +5%` (+36% max, tổng 970g).
      - Bậc Tinh Luyện `+6..+8` (Vùng 3–4): `480 / 620 / 780g` → `+5 / +5 / +6%` (**+52% max**, tổng 2.850g/ô) **kèm cộng hưởng `+8` theo ô** (giúp +6..+8 cạnh tranh xứng đáng với Đan Dược):
-       - `weapon`: +15% sát thương cho tag của chiêu ô 1.
+       - `weapon`: +15% sát thương cho tag kiểu ra đòn (delivery) của chiêu ô 1.
        - `robe`: +15% Max HP và khiên.
-       - `hat`: +6% chí mạng, +15% sát thương chí mạng.
+       - `hat`: +6% chí mạng, +0,15 sát thương chí mạng (cộng thẳng: 1,50 → 1,65).
        - `boots`: -15% hồi lướt, +10% tốc đánh.
        - `charm`: -12% hồi buff, +10% bán kính.
      - Dự kiến chi: ~4.000–5.500g.
@@ -149,7 +149,7 @@
 | --- | --- | --- | --- |
 | **Thường** (`common`) | Xám đá · Khung đơn · `[THƯỜNG]` | 70% → 10% | Chỉ số gốc + 1 dòng ẩn Ngũ Hành |
 | **Quý** (`uncommon`) | Xanh `#4F8DFF` · Viền kép + 2 chấm góc · `[QUÝ]` | 25% → 35% | Chỉ số ×1.25 + 1 lỗ ngọc + 1 dòng phụ tái luyện |
-| **Hiếm** (`rare`) | Vàng kim · Khung vát góc + sao · `[HIẾM]` | 5% → 38% | Chỉ số ×1.50 + lỗ ngọc (V1–2: 1, V3–4: 2) + 1 nội tại tăng cường theo tag |
+| **Hiếm** (`rare`) | Vàng kim · Khung vát góc + sao · `[HIẾM]` | 5% → 38% | Chỉ số ×1.50 + lỗ ngọc (cố định theo vùng rơi đồ; V1–2: 1, V3–4: 2) + 1 nội tại tăng cường theo tag |
 | **Truyền Thuyết** (`legendary`) | Khung hai tông (ngoài vàng, trong `#E5484D`) · Khung long văn + ấn triện · `[TRUYỀN THUYẾT]` | 0% (<M10) → 17% | Chỉ số ×1.75 + 2 lỗ ngọc + **1 hiệu ứng đổi cơ chế** (duy nhất 1 bản trên người) |
 
 - **Bộ trang bị (Gear Sets):** 2 bộ 2/4 món cộng hưởng theo tag (*Thiên Lôi* hỗ trợ `chain/zone`, *Huyền Vũ* hỗ trợ phòng thủ/khiên — giữ nguyên khi đổi hành). Choáng khi vỡ khiên (`shieldBreak`, gồm cả *Chuông Ngọc Nứt*) không cộng dồn: lấy thời lượng dài nhất, trần `0,8s`.
@@ -258,4 +258,4 @@ M0 (Chốt SoT & Plan) → M1 (Bootstrap, Contracts, Core Sim/Rules/Save, Balanc
 ## Nhật Ký Rà Soát (Review Log)
 - **26/12/2026 (v1.0 → v1.1):** Opus (`claude-opus-5.5`, `high`) tốn **87.04 credits (~$0.87)** — xử lý 10 Critical + Major/Minor.
 - **26/12/2026 (v1.1 → v1.2):** Khóa D1–D5 từ Phong; chạy Opus (`claude-opus-5.6`, `high`) trên cả GDD v1.2 & `rework-plan.md` tốn **92.19 credits (~$0.92)** — đã áp dụng toàn bộ 7 Critical + 12 Major + 8 Minor (nội suy Power Curve, thông số hero/EXP, 6 ngã rẽ khớp Trùm, sát thương gốc theo vùng, cộng hưởng +8 & trần Đan theo vùng, cấm mọi gói Suno/ElevenLabs, `≤ 3 SkinnedMesh`, `StorageAdapter` cho `save`, và bổ sung `T09b` Playable Shell).
-- **26/12/2026 (v1.2 → v1.3) — T14b:** Khóa trị số T17/T18: *Cán Long Văn* (2 đòn @30%, CD 2,5s), *Ủng Cưỡi Gió* CD 5s, *Đoạn Hồn Đao* thêm tag `nova`, giá và mức cường hóa mới (2.850g, +52%/ô), cộng hưởng +8 theo ô, *Lực Đan*/*Tốc Đan* 120g, đồ Hiếm 1/2 lỗ theo vùng, đổi hành ≤ 3 và tái luyện ≤ 5 lần/món, choáng `shieldBreak` trần 0,8s, màu độ hiếm mới. Tuning màn M1, M8, M9, M10.
+- **26/12/2026 (v1.2 → v1.3) — T14b:** Khóa trị số T17/T18: *Cán Long Văn* (2 đòn @30%, CD 2,5s), *Ủng Cưỡi Gió* CD 5s, *Đoạn Hồn Đao* thêm tag `nova`, giá và mức cường hóa mới (2.850g, +52%/ô), cộng hưởng +8 theo ô, *Lực Đan*/*Tốc Đan* 120g, đồ Hiếm 1/2 lỗ theo vùng, đổi hành ≤ 3 và tái luyện ≤ 5 lần/món, choáng `shieldBreak` trần 0,8s, màu độ hiếm mới. Tuning màn M1, M8, M9, M10. HP Trùm M10 chỉnh hệ số 0,88 → 0,85: ở 0,88, `npm run test:balance -- --full` trượt vì hero chết ở M10 (p25, seed 1).
