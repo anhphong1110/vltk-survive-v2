@@ -6,6 +6,7 @@ import {
 } from "../contracts/gear.ts";
 import type { HeroState } from "../contracts/hero.ts";
 import type { RunInventory, RunPhase } from "../contracts/run.ts";
+import { INTERMISSION_PHASES } from "../rules/actions.ts";
 import { canEquipGear, canUnequipGear } from "../rules/equip.ts";
 import {
   findGear,
@@ -135,7 +136,9 @@ function bagEntry(source: InventorySource, item: GearInstance): BagEntryVm {
 export function inventoryVm(source: InventorySource): InventoryVm {
   const { inventory, phase } = source;
   return {
-    lockReason: phase === "shop" ? null : REJECTION_TEXT.wrongPhase!,
+    lockReason: INTERMISSION_PHASES.includes(phase)
+      ? null
+      : REJECTION_TEXT.wrongPhase!,
     slots: GEAR_SLOTS.map((slot) => ringSlot(source, slot)),
     edges: ringEdges(inventory),
     ringSummary: ringSummary(inventory),

@@ -3,7 +3,10 @@ import { SAVE_KEYS } from "../../src/contracts/index.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import { AppModel } from "../../src/view-models/appModel.ts";
-import { UNUSABLE_SAVE_TEXT } from "../../src/view-models/gameSaves.ts";
+import {
+  GameSaves,
+  UNUSABLE_SAVE_TEXT,
+} from "../../src/view-models/gameSaves.ts";
 import { levelUpCard, levelUpVm } from "../../src/view-models/levelUpVm.ts";
 import {
   flowAt,
@@ -12,9 +15,11 @@ import {
 } from "../../src/view-models/screenFlow.ts";
 import { sectSelectVm } from "../../src/view-models/sectSelectVm.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
+import { gear, inventoryWith } from "./inventory.fixtures.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
 const LIMIT = 500_000;
+const BAG_SWORD = gear(0, "gear:thietKiem", "kim", "rare");
 
 function createApp(storage = new MemoryStorageAdapter(), touch = false) {
   const session = new WaveSession();
@@ -89,8 +94,6 @@ describe("screen flow", () => {
   test("goes from pause to the inventory and back without resuming", () => {
     const app = createApp();
     startRun(app);
-    app.model.dispatch({ type: "openInventory" });
-    expect(app.model.flow.overlay).toBeNull();
     app.model.dispatch({ type: "pause" });
     app.model.dispatch({ type: "openInventory" });
     expect(app.vm().overlay).toBe("inventory");
@@ -101,6 +104,48 @@ describe("screen flow", () => {
     expect(app.vm().overlay).toBe("pause");
     expect(app.model.simulating).toBe(false);
     app.model.dispatch({ type: "back" });
+    expect(app.model.simulating).toBe(true);
+  });
+
+  test("opens the inventory from the HUD and returns to the run", () => {
+    const app = createApp();
+    startRun(app);
+    app.session.run.inventory = inventoryWith([], [BAG_SWORD]);
+    app.model.dispatch({ type: "openInventory" });
+    expect(app.vm()).toMatchObject({ overlay: "inventory", pause: null });
+    expect(app.vm().inventory?.lockReason).not.toBeNull();
+    expect(app.model.simulating).toBe(false);
+    app.model.dispatch({ type: "equipGear", instanceId: 0 });
+    expect(app.session.run.inventory.equipped.weapon).toBeNull();
+    app.model.dispatch({ type: "togglePause" });
+    expect(app.vm().overlay).toBe("inventory");
+    app.model.dispatch({ type: "back" });
+    expect(app.vm().overlay).toBeNull();
+    expect(app.model.simulating).toBe(true);
+    app.model.dispatch({ type: "toggleInventory" });
+    app.model.dispatch({ type: "toggleInventory" });
+    expect(app.vm().overlay).toBeNull();
+  });
+
+  test("swaps and saves gear from the intermission inventory", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.session.phase === "intermission");
+    app.vm();
+    app.session.run.inventory = inventoryWith([], [BAG_SWORD]);
+    expect(app.vm().toast?.text).toBe("Nhận [HIẾM] Thiết Kiếm");
+    app.model.dispatch({ type: "openInventory" });
+    expect(app.model.simulating).toBe(false);
+    expect(app.vm().inventory?.lockReason).toBeNull();
+    app.model.dispatch({ type: "equipGear", instanceId: 0 });
+    expect(app.vm().inventory?.slots[0]?.item?.instanceId).toBe(0);
+    expect(
+      new GameSaves(createSaveStore(app.storage)).loadRun()?.equipped.weapon,
+    ).toBe(0);
+    app.model.dispatch({ type: "unequipGear", slot: "weapon" });
+    expect(app.vm().inventory?.bag).toHaveLength(1);
+    app.model.dispatch({ type: "back" });
+    expect(app.vm()).toMatchObject({ overlay: null, intermission: true });
     expect(app.model.simulating).toBe(true);
   });
 
@@ -287,10 +332,7 @@ describe("continue", () => {
   test("resumes with the same pending level-up and saves the pick", () => {
     const app = createApp();
     startRun(app);
-    playUntil(
-      app,
-      () => app.session.run.levelUpOffer?.resumePhase === "shop",
-    );
+    playUntil(app, () => app.session.run.levelUpOffer?.resumePhase === "shop");
     const offer = app.vm().levelUp;
 
     const next = createApp(app.storage);

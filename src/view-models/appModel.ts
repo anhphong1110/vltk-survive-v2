@@ -6,12 +6,8 @@ import type { ActionResult } from "../rules/actions.ts";
 import type { SaveStore } from "../save/store.ts";
 import type { Run } from "../sim/run.ts";
 import { GameSaves } from "./gameSaves.ts";
-import {
-  createHudVm,
-  HudChangeDetector,
-  updateHudVm,
-  type HudVm,
-} from "./hudVm.ts";
+import { HudChangeDetector } from "./hudChanges.ts";
+import { createHudVm, updateHudVm, type HudVm } from "./hudVm.ts";
 import { inventoryVm, type InventoryVm } from "./inventoryVm.ts";
 import { levelUpVm, type LevelUpVm } from "./levelUpVm.ts";
 import { pauseVm, resultVm, type PauseVm, type ResultVm } from "./resultVm.ts";
@@ -237,7 +233,9 @@ export class AppModel {
       savedStage: this.saves.savedStage,
       sects: screen === "sectSelect" ? this.sects : null,
       hud: inRun ? this.hud : null,
-      levelUp: offer ? levelUpVm(run.hero, offer.options) : null,
+      levelUp: offer
+        ? levelUpVm(run.hero, offer.options, run.inventory)
+        : null,
       intermission: inRun && phase === "intermission",
       pause: overlay !== null && !this.flow.direct ? pauseVm(run) : null,
       inventory: overlay === "inventory" ? this.composeInventory(run) : null,
