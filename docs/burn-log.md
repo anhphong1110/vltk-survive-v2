@@ -45,3 +45,6 @@ T02 merged into develop: bed25ea
 | 2026-12-26 18:04:40 | T11 | code-aborted-dup | claude-opus-5.6 (high) | 150.00 | Estimate: duplicate pass terminated after discovering original run still active |
 | 2026-12-26 18:04:40 | T11 | review | claude-opus-5.6 (high) | 188.68 | Read-only Opus review of T11 |
 | 2026-12-26 18:04:40 | T11 | fix | claude-sonnet-5.6 (high) | 74.67 | Enforce 2-3 boss phases, multi-body attacks, randomManual event reward, tick<=duration, split tests |
+| 2026-12-26 18:26:15 | T12 | code | claude-sonnet-5.6 (high) | 257.49 | 3-phase skill system, 8 Huyen Loi Tong skills + 12 Lv4 variants, castChain Uint16Array stamp |
+| 2026-12-26 18:26:15 | T12 | review | claude-opus-5.6 (high) | 171.38 | Read-only Opus review of T12 |
+| 2026-12-26 18:26:15 | T12 | fix | claude-sonnet-5.6 (high) | 35.29 | Deal chain hit before picking next link; track actual buff shield delta & expiry drain |
