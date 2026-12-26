@@ -1,6 +1,7 @@
 import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import { PICKUP_KINDS } from "../../contracts/simEvents.ts";
+import { removeAndSplit, updateAffixes } from "../affixes.ts";
 import { clampX, clampZ } from "../combat/spawns.ts";
 import { isAnchored } from "../enemies/lunge.ts";
 import { MAX_HOSTILE_ATTACKS } from "../pools/enemyPool.ts";
@@ -71,6 +72,7 @@ export function advanceBossPhases(rt: SimRuntime): void {
 
 function separate(rt: SimRuntime, slot: number): void {
   if (isAnchored(rt.enemies, slot)) return;
+  if (rt.enemies.affixWindupSeconds[slot]! > 0) return;
   const { x, z, radius, uid } = rt.enemies.buffer;
   const found = rt.queryCircle(x[slot]!, z[slot]!, radius[slot]!, rt.neighbors);
   for (let index = 0; index < found; index += 1) {
@@ -117,6 +119,7 @@ export function updateEnemies(rt: SimRuntime): void {
       definition.behavior.update(rt, slot);
     }
     separate(rt, slot);
+    updateAffixes(rt, slot);
   }
   for (let slot = 0; slot < enemies.count; slot += 1) {
     enemies.buffer.flags[slot] = composeFlags(rt, slot);
@@ -159,6 +162,6 @@ export function removeDeadEnemies(rt: SimRuntime): void {
   const { enemies } = rt;
   reapDeaths(rt);
   for (let slot = enemies.count - 1; slot >= 0; slot -= 1) {
-    if (enemies.hp[slot]! <= 0) enemies.removeAt(slot);
+    if (enemies.hp[slot]! <= 0) removeAndSplit(rt, slot);
   }
 }

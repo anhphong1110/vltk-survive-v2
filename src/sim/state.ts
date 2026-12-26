@@ -2,6 +2,7 @@ import type { DamagePacket } from "../contracts/combat.ts";
 import type { ElementId } from "../contracts/elements.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import type { HeroComputedStats } from "../contracts/hero.ts";
+import type { EliteAffixRange } from "../contracts/powerCurve.ts";
 import type { SimCombatModifiers, WaveSpec } from "../contracts/sim.ts";
 import type { SkillTag } from "../contracts/skills.ts";
 import type { WorldSnapshot } from "../contracts/snapshot.ts";
@@ -73,6 +74,7 @@ export interface SimRuntime extends SimContext {
   readonly hostileKinds: readonly HostileKindId[];
   readonly spawnPlan: SpawnPlan;
   readonly eliteWave: boolean;
+  readonly affixRange: EliteAffixRange;
   readonly speedScale: number;
   readonly enemyDamage: number;
   readonly waveSpec: WaveSpec;

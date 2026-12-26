@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
 import {
+  ELITE_AFFIXES,
   MAX_ACTIVE_ENEMIES,
   seedRngState,
   type HeroState,
   type SimSetup,
+  type WaveSpec,
 } from "../../src/contracts/index.ts";
 import {
   createFixtureContent,
@@ -117,7 +119,7 @@ function stressContent(): SimContent {
   return content;
 }
 
-function stressSetup(): SimSetup {
+function stressSetup(waveOverride: Partial<WaveSpec>): SimSetup {
   const base = createFixtureSetup(1, seedRngState(1, "combat"));
   const hero: HeroState = {
     ...FIXTURE_HERO,
@@ -137,12 +139,22 @@ function stressSetup(): SimSetup {
       enemyCount: 20_000,
       targetAlive: MAX_ACTIVE_ENEMIES,
       totalHp: 20_000 * 300,
+      ...waveOverride,
     },
   };
 }
 
-test("averages under 4ms per step at the active enemy cap", () => {
-  const sim = createSim(stressSetup(), stressContent());
+const AFFIXED: Partial<WaveSpec> = {
+  wave: 30,
+  morphology: "elite",
+  affixPool: ELITE_AFFIXES,
+};
+
+test.each([
+  ["without affixes", {}],
+  ["with elite affixes", AFFIXED],
+])("averages under 4ms per step at the enemy cap %s", (_, waveOverride) => {
+  const sim = createSim(stressSetup(waveOverride), stressContent());
   const input = createIdleInput();
   for (let tick = 0; tick < WARMUP_TICKS; tick += 1) {
     sim.step(fixtureAutopilot(input, tick));
@@ -153,6 +165,7 @@ test("averages under 4ms per step at the active enemy cap", () => {
   let projectileSum = 0;
   let fieldSum = 0;
   let kills = 0;
+  let affixTriggers = 0;
   for (let tick = 0; tick < MEASURED_TICKS; tick += 1) {
     fixtureAutopilot(input, WARMUP_TICKS + tick);
     const start = performance.now();
@@ -163,9 +176,11 @@ test("averages under 4ms per step at the active enemy cap", () => {
     fieldSum += fields.count;
     sim.drainEvents((event) => {
       if (event.type === "enemyKilled") kills += 1;
+      if (event.type === "affixTriggered") affixTriggers += 1;
     });
   }
   expect(sim.status).toBe("running");
+  expect(affixTriggers > 0).toBe(waveOverride === AFFIXED);
   expect(enemySum / MEASURED_TICKS).toBeGreaterThan(MAX_ACTIVE_ENEMIES - 5);
   expect(projectileSum / MEASURED_TICKS).toBeGreaterThan(60);
   expect(fieldSum / MEASURED_TICKS).toBeGreaterThan(8);

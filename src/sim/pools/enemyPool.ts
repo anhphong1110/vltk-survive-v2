@@ -1,8 +1,16 @@
-import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
+import {
+  FIXED_DT_SECONDS,
+  MAX_ACTIVE_ENEMIES,
+} from "../../contracts/constants.ts";
 import type { EnemyBuffer } from "../../contracts/snapshot.ts";
+import { ELITE_AFFIX_CATALOG } from "../../data/enemies/affixes.ts";
 import { clearRow, moveRow, type Column } from "./columns.ts";
 
 export const MAX_HOSTILE_ATTACKS = 8;
+export const DAMAGE_WINDOW_TICKS =
+  Math.round(
+    ELITE_AFFIX_CATALOG.phanChan.params.windowSeconds / FIXED_DT_SECONDS,
+  ) + 1;
 
 export class EnemyPool {
   readonly hp = new Float64Array(MAX_ACTIVE_ENEMIES);
@@ -37,8 +45,17 @@ export class EnemyPool {
   readonly guardSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly guardReduction = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly summonerUid = new Uint32Array(MAX_ACTIVE_ENEMIES);
+  readonly hoaHoanCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly hanSuongCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly phanChanCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly phanChanCharged = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly affixWindupSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly linkPartnerUid = new Uint32Array(MAX_ACTIVE_ENEMIES);
   readonly cooldownsByAttack = new Float32Array(
     MAX_ACTIVE_ENEMIES * MAX_HOSTILE_ATTACKS,
+  );
+  readonly damageWindow = new Float64Array(
+    MAX_ACTIVE_ENEMIES * DAMAGE_WINDOW_TICKS,
   );
   private readonly columns: readonly Column[];
   private nextUid = 1;
@@ -89,6 +106,12 @@ export class EnemyPool {
       this.guardSeconds,
       this.guardReduction,
       this.summonerUid,
+      this.hoaHoanCooldown,
+      this.hanSuongCooldown,
+      this.phanChanCooldown,
+      this.phanChanCharged,
+      this.affixWindupSeconds,
+      this.linkPartnerUid,
     ];
   }
 
@@ -114,6 +137,7 @@ export class EnemyPool {
       slot * MAX_HOSTILE_ATTACKS,
       (slot + 1) * MAX_HOSTILE_ATTACKS,
     );
+    this.clearDamageWindow(slot);
     this.buffer.uid[slot] = this.nextUid;
     this.nextUid += 1;
     return slot;
@@ -128,8 +152,21 @@ export class EnemyPool {
         last * MAX_HOSTILE_ATTACKS,
         (last + 1) * MAX_HOSTILE_ATTACKS,
       );
+      this.damageWindow.copyWithin(
+        slot * DAMAGE_WINDOW_TICKS,
+        last * DAMAGE_WINDOW_TICKS,
+        (last + 1) * DAMAGE_WINDOW_TICKS,
+      );
     }
     this.buffer.count = last;
+  }
+
+  clearDamageWindow(slot: number): void {
+    this.damageWindow.fill(
+      0,
+      slot * DAMAGE_WINDOW_TICKS,
+      (slot + 1) * DAMAGE_WINDOW_TICKS,
+    );
   }
 
   slotOfUid(uid: number): number {

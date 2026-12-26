@@ -2,12 +2,13 @@ import {
   EARLY_TELEGRAPH_LAST_WAVE,
   MIN_EARLY_TELEGRAPH_SECONDS,
   TELEGRAPH_KINDS,
+  type TelegraphShape,
 } from "../../contracts/combat.ts";
 import { ARENA_BOUNDS } from "../../contracts/constants.ts";
 import { ELEMENTS } from "../../contracts/elements.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import type { SimRuntime } from "../state.ts";
-import type { HitSource } from "../definitions.ts";
+import type { HitSource, TelegraphRequest } from "../definitions.ts";
 import { MAX_PIERCE_HITS } from "../pools/projectilePool.ts";
 
 const MIN_FIELD_TICK_SECONDS = 0.05;
@@ -169,6 +170,30 @@ export function addHostileField(rt: SimRuntime, sourceSlot: number): number {
   rt.fields.sourceUid[slot] = buffer.uid[sourceSlot]!;
   rt.fields.sourceKind[slot] = kindIndex;
   return slot;
+}
+
+export function writeTelegraphShape(
+  request: TelegraphRequest,
+  shape: TelegraphShape,
+): void {
+  request.shape = shape.kind;
+  switch (shape.kind) {
+    case "circle":
+      request.extentA = shape.radius;
+      request.extentB = 0;
+      return;
+    case "ring":
+      request.extentA = shape.innerRadius;
+      request.extentB = shape.outerRadius;
+      return;
+    case "cone":
+      request.extentA = shape.radius;
+      request.extentB = shape.halfAngleRadians;
+      return;
+    case "line":
+      request.extentA = shape.length;
+      request.extentB = shape.halfWidth;
+  }
 }
 
 export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {

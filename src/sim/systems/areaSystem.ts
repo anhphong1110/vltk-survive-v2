@@ -1,4 +1,5 @@
 import { TELEGRAPH_KINDS } from "../../contracts/combat.ts";
+import { resolveAffixTelegraph } from "../affixes.ts";
 import { damageHeroFrom } from "../combat/heroDamage.ts";
 import { isInsideCone, isInsideLine } from "../combat/shapes.ts";
 import { strikeCircle } from "../combat/strikes.ts";
@@ -106,14 +107,20 @@ function resolveTelegraph(rt: SimRuntime, slot: number): void {
 
 function finishTelegraph(rt: SimRuntime, slot: number): void {
   const { telegraphs } = rt;
-  const { x, z, facingRadians } = telegraphs.buffer;
+  const { x, z, facingRadians, extentA } = telegraphs.buffer;
   resolveTelegraph(rt, slot);
   const source = livingSourceSlot(rt, slot);
   const originX = x[slot]!;
   const originZ = z[slot]!;
   const facing = facingRadians[slot]!;
+  const radius = extentA[slot]!;
+  const affixTag = telegraphs.affixTag[slot]!;
   telegraphs.removeAt(slot);
   if (source < 0) return;
+  if (affixTag !== 0) {
+    resolveAffixTelegraph(rt, source, affixTag, originX, originZ, radius);
+    return;
+  }
   const { behavior } = rt.hostiles[rt.enemies.buffer.kindIndex[source]!]!;
   behavior.onTelegraphResolved?.(rt, source, originX, originZ, facing);
 }

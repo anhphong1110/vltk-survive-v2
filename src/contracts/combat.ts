@@ -7,7 +7,7 @@ export const ARMOR_MITIGATION_BASE = 100;
 export const AOE_NARROW_RADIUS = 60;
 export const AOE_WIDE_RADIUS = 90;
 export const AOE_NARROW_ARMOR_PEN_BONUS = 0.2;
-export const AOE_WIDE_TAN_KHI_MULTIPLIER = 0.7;
+export const AOE_WIDE_TAN_KHI_MULTIPLIER = 0.78;
 
 export const FALLOFF_FULL_DAMAGE_TARGETS = 3;
 export const FALLOFF_SLOPE = 0.25;

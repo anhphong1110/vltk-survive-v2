@@ -1,6 +1,7 @@
-import type { TelegraphShape } from "../../contracts/combat.ts";
 import type { HostileAttackSpec } from "../../data/schema.ts";
-import type { SimContext, TelegraphRequest } from "../definitions.ts";
+import { attackCooldownScale } from "../affixes.ts";
+import { writeTelegraphShape } from "../combat/spawns.ts";
+import type { SimContext } from "../definitions.ts";
 import { MAX_HOSTILE_ATTACKS } from "../pools/enemyPool.ts";
 import { faceHero } from "./movement.ts";
 import {
@@ -21,6 +22,8 @@ function isReady(
   const cooldown =
     ctx.enemies.cooldownsByAttack[slot * MAX_HOSTILE_ATTACKS + index]!;
   if (cooldown > 0 || distance > attack.range) return false;
+  const lunges = attack.delivery.kind === "lunge";
+  if (lunges && ctx.enemies.affixWindupSeconds[slot]! > 0) return false;
   return (
     attack.delivery.kind !== "summon" ||
     livingSummons(ctx, slot) < MAX_LIVING_SUMMONS
@@ -42,27 +45,6 @@ export function selectAttack(
     }
   }
   return -1;
-}
-
-function writeShape(request: TelegraphRequest, shape: TelegraphShape): void {
-  request.shape = shape.kind;
-  switch (shape.kind) {
-    case "circle":
-      request.extentA = shape.radius;
-      request.extentB = 0;
-      return;
-    case "ring":
-      request.extentA = shape.innerRadius;
-      request.extentB = shape.outerRadius;
-      return;
-    case "cone":
-      request.extentA = shape.radius;
-      request.extentB = shape.halfAngleRadians;
-      return;
-    case "line":
-      request.extentA = shape.length;
-      request.extentB = shape.halfWidth;
-  }
 }
 
 function strikeDamage(base: number, attack: HostileAttackSpec): number {
@@ -90,7 +72,7 @@ function placeMark(
   request.x = targeted ? ctx.hero.x : x[slot]!;
   request.z = targeted ? ctx.hero.z : z[slot]!;
   request.facingRadians = facingRadians[slot]!;
-  writeShape(request, attack.telegraph.shape);
+  writeTelegraphShape(request, attack.telegraph.shape);
   request.durationSeconds = attack.telegraph.durationSeconds;
   request.damage = strikeDamage(ctx.enemies.damage[slot]!, attack);
   request.requiresSource = true;
@@ -115,7 +97,8 @@ export function startAttack(
   enemies.actionSeconds[slot] = attack.telegraph.staggerSeconds;
   enemies.cooldownsByAttack[slot * MAX_HOSTILE_ATTACKS + index] =
     attack.cooldownSeconds *
-    phaseOf(ctx, profile, slot).cooldownMultiplier;
+    phaseOf(ctx, profile, slot).cooldownMultiplier *
+    attackCooldownScale(enemies, slot);
   return true;
 }
 

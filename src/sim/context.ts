@@ -6,7 +6,12 @@ import { ELEMENTS, type ElementId } from "../contracts/elements.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import { LEGENDARY_EFFECTS } from "../contracts/gear.ts";
 import type { HeroComputedStats } from "../contracts/hero.ts";
-import { enemyBaseDamage, speedScale } from "../contracts/powerCurve.ts";
+import {
+  eliteAffixRange,
+  enemyBaseDamage,
+  speedScale,
+  type EliteAffixRange,
+} from "../contracts/powerCurve.ts";
 import { createRng, type Rng } from "../contracts/rng.ts";
 import type {
   SimCombatModifiers,
@@ -125,6 +130,7 @@ export class RuntimeContext implements SimRuntime {
   readonly hostileKinds: readonly HostileKindId[];
   readonly spawnPlan: SpawnPlan;
   readonly eliteWave: boolean;
+  readonly affixRange: EliteAffixRange;
   readonly speedScale: number;
   readonly enemyDamage: number;
   readonly waveSpec: WaveSpec;
@@ -163,6 +169,7 @@ export class RuntimeContext implements SimRuntime {
     this.skillBar = buildSkillBar(content.skills, setup.hero);
     const { morphology } = setup.wave;
     this.eliteWave = morphology === "elite";
+    this.affixRange = eliteAffixRange(this.wave);
     this.speedScale = speedScale(this.wave);
     this.enemyDamage =
       enemyBaseDamage(this.wave) *
@@ -400,6 +407,7 @@ export class RuntimeContext implements SimRuntime {
     const dz = z - buffer.z[slot]!;
     const distance = Math.sqrt(dx * dx + dz * dz);
     if (distance === 0) return;
+    if (enemies.affixWindupSeconds[slot]! > 0) return;
     const slow = enemies.slowSeconds[slot]! > 0 ? enemies.slowFactor[slot]! : 1;
     const step = Math.min(distance, enemies.speed[slot]! * slow * this.dt);
     buffer.x[slot] = spawns.clampX(buffer.x[slot]! + (dx / distance) * step);

@@ -120,8 +120,8 @@ function bossSpec(id: BossId): BossSpec {
 }
 
 const affixParams: EliteAffixParams = {
-  tanKhi: { minAoeRadius: 90, damageTakenMultiplier: 0.7 },
-  hoGiap: { armorBonus: 40 },
+  tanKhi: { minAoeRadius: 90, damageTakenMultiplier: 0.78 },
+  hoGiap: { armorBonus: 30 },
   tocHanh: { moveSpeedMultiplier: 1.35, attackCooldownMultiplier: 0.8 },
   phanTach: { childCount: 2, childHpRatio: 0.2, childRadiusMultiplier: 0.75, childDamageMultiplier: 0.6 },
   hoaHoan: { telegraph, cooldownSeconds: 6, damageMultiplier: 0.8 },

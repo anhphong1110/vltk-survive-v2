@@ -16,6 +16,11 @@ import {
   type TargetingShape,
 } from "../../rules/falloff.ts";
 import { ringDamageMultiplier } from "../../rules/gearRing.ts";
+import {
+  LINK_DAMAGE_SHARE,
+  linkedPartnerSlot,
+  recordDamageTaken,
+} from "../affixes.ts";
 import type { HitSource } from "../definitions.ts";
 import type { DamageScratch, SimRuntime } from "../state.ts";
 import { isInsideCone } from "./shapes.ts";
@@ -84,13 +89,32 @@ export function hitEnemy(
   shapeTags: readonly SkillTag[] = source.tags,
 ): void {
   const { enemies } = rt;
-  const hp = enemies.hp[slot]!;
-  if (hp <= 0) return;
+  if (enemies.hp[slot]! <= 0) return;
   const outcome = rollDamage(rt, slot, source, falloff, shapeTags);
   const reduction =
     enemies.guardSeconds[slot]! > 0 ? enemies.guardReduction[slot]! : 0;
-  const dealt = Math.min(hp, outcome.amount * (1 - reduction));
+  const amount = outcome.amount * (1 - reduction);
+  const partner = linkedPartnerSlot(enemies, slot);
+  const shared =
+    partner < 0
+      ? 0
+      : Math.min(enemies.hp[slot]!, amount) * LINK_DAMAGE_SHARE;
+  loseHp(rt, slot, amount - shared, outcome.critical, source);
+  if (partner >= 0) loseHp(rt, partner, shared, false, source);
+}
+
+function loseHp(
+  rt: SimRuntime,
+  slot: number,
+  amount: number,
+  critical: boolean,
+  source: HitSource,
+): void {
+  const { enemies } = rt;
+  const hp = enemies.hp[slot]!;
+  const dealt = Math.min(hp, amount);
   enemies.hp[slot] = hp - dealt;
+  recordDamageTaken(enemies, slot, dealt, rt.snapshot.tick);
   if (enemies.countsTowardWave[slot] === 1) rt.remainingHp -= dealt;
   enemies.hitSeconds[slot] = HIT_FLASH_SECONDS;
   enemies.buffer.hpRatio[slot] =
@@ -99,7 +123,7 @@ export function hitEnemy(
   const event = rt.events.emit("enemyDamaged");
   event.enemyUid = enemies.buffer.uid[slot]!;
   event.amount = dealt;
-  event.critical = outcome.critical;
+  event.critical = critical;
   event.element = source.element;
   event.skillId = source.skillId;
   event.x = enemies.buffer.x[slot]!;
