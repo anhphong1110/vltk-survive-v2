@@ -41,3 +41,7 @@ T02 merged into develop: bed25ea
 | 2026-12-26 17:25:24 | T10 | code | gpt-6.3-astra (high) | 210.08 | Visual Style Guide, UI/HUD spec, 2D/3D asset prompts for 2 sects, 12 mobs, 6 bosses, 4 zones |
 | 2026-12-26 17:25:24 | T10 | review | claude-opus-5.6 (high) | 100.46 | Read-only Opus review of T10 |
 | 2026-12-26 17:25:24 | T10 | fix | claude-sonnet-5.6 (high) | 45.06 | Align camera/axis with T09, fit Tripo prompt limits, fix suffix/status/contrast |
+| 2026-12-26 18:04:40 | T11 | code | claude-opus-5.6 (high) | 876.50 | Full v2.0 content-spec.md (2 sects, 16 skills, 24 variants, 12 mobs, 6 bosses, 9 events, gear/sets/legendaries) + src/data/schema/* |
+| 2026-12-26 18:04:40 | T11 | code-aborted-dup | claude-opus-5.6 (high) | 150.00 | Estimate: duplicate pass terminated after discovering original run still active |
+| 2026-12-26 18:04:40 | T11 | review | claude-opus-5.6 (high) | 188.68 | Read-only Opus review of T11 |
+| 2026-12-26 18:04:40 | T11 | fix | claude-sonnet-5.6 (high) | 74.67 | Enforce 2-3 boss phases, multi-body attacks, randomManual event reward, tick<=duration, split tests |
