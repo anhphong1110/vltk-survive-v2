@@ -34,3 +34,6 @@ T02 merged into develop: bed25ea
 | 2026-12-26 17:10:52 | T09 | code | claude-sonnet-5.6 (high) | 119.73 | Three.js 3D core, instanced batches, shaders, perf monitor (8 draw calls worst-case) |
 | 2026-12-26 17:10:52 | T09 | review | claude-opus-5.6 (high) | 96.91 | Read-only Opus review of T09 |
 | 2026-12-26 17:10:52 | T09 | fix | claude-sonnet-5.6 (high) | 23.71 | Priority-sort ground markers/bursts, fwidth before discard, drop stencil comment |
+| 2026-12-26 17:25:24 | T10 | code | gpt-6.3-astra (high) | 210.08 | Visual Style Guide, UI/HUD spec, 2D/3D asset prompts for 2 sects, 12 mobs, 6 bosses, 4 zones |
+| 2026-12-26 17:25:24 | T10 | review | claude-opus-5.6 (high) | 100.46 | Read-only Opus review of T10 |
+| 2026-12-26 17:25:24 | T10 | fix | claude-sonnet-5.6 (high) | 45.06 | Align camera/axis with T09, fit Tripo prompt limits, fix suffix/status/contrast |
