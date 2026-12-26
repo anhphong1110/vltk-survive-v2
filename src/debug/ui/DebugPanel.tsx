@@ -34,12 +34,12 @@ function Toggles({ sandbox }: { sandbox: SandboxController }) {
     <div class="debug-row">
       <Action
         label="Hitbox"
-        pressed={sandbox.overlays.showHitboxes}
+        pressed={sandbox.showHitboxes}
         onClick={() => sandbox.toggleHitboxes()}
       />
       <Action
         label="Telegraph"
-        pressed={sandbox.overlays.showTelegraphs}
+        pressed={sandbox.showTelegraphs}
         onClick={() => sandbox.toggleTelegraphs()}
       />
       <Action
@@ -47,7 +47,7 @@ function Toggles({ sandbox }: { sandbox: SandboxController }) {
         pressed={sandbox.godMode}
         onClick={() => sandbox.toggleGodMode()}
       />
-      <Action label="Hồi máu" onClick={() => sandbox.heal()} />
+      <Action label="Hồi máu" onClick={() => sandbox.healHero()} />
     </div>
   );
 }

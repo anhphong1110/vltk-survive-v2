@@ -23,6 +23,7 @@ export class SegmentBatch {
   private readonly positionAttribute: BufferAttribute;
   private readonly colorAttribute: BufferAttribute;
   private vertices = 0;
+  private active = false;
 
   constructor(
     name: string,
@@ -47,6 +48,16 @@ export class SegmentBatch {
     this.lines.name = name;
     this.lines.frustumCulled = false;
     this.lines.renderOrder = OVERLAY_RENDER_ORDER;
+    this.lines.visible = false;
+  }
+
+  get enabled(): boolean {
+    return this.active;
+  }
+
+  set enabled(enabled: boolean) {
+    this.active = enabled;
+    this.syncVisibility();
   }
 
   get segmentCount(): number {
@@ -102,14 +113,26 @@ export class SegmentBatch {
 
   commit(): void {
     this.lines.geometry.setDrawRange(0, this.vertices);
-    this.positionAttribute.needsUpdate = true;
-    this.colorAttribute.needsUpdate = true;
+    this.upload(this.positionAttribute);
+    this.upload(this.colorAttribute);
+    this.syncVisibility();
   }
 
   dispose(): void {
     this.lines.removeFromParent();
     this.lines.geometry.dispose();
     this.lines.material.dispose();
+  }
+
+  private upload(attribute: BufferAttribute): void {
+    attribute.clearUpdateRanges();
+    if (this.vertices === 0) return;
+    attribute.addUpdateRange(0, this.vertices * 3);
+    attribute.needsUpdate = true;
+  }
+
+  private syncVisibility(): void {
+    this.lines.visible = this.active && this.vertices > 0;
   }
 
   private vertex(x: number, z: number, color: Color): void {

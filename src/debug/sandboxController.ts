@@ -1,4 +1,4 @@
-import type { RenderSnapshot } from "../contracts/index.ts";
+import type { HeroSnapshot, RenderSnapshot } from "../contracts/index.ts";
 import type { SectId } from "../contracts/skills.ts";
 import type { RenderEngine } from "../render/engine.ts";
 import type { FrameProbe, GameShell } from "../render/shell.ts";
@@ -12,8 +12,12 @@ const GOD_MODE_SHIELD = 1e9;
 export class SandboxController implements FrameProbe {
   open = false;
   godMode = false;
+  badgePinned = false;
   onChange: () => void = () => {};
-  readonly overlays = new OverlayLayer();
+  private layer: OverlayLayer | null = null;
+  private overlayDrawCalls = 0;
+  private shieldedHero: HeroSnapshot | null = null;
+  private savedShield = 0;
   private readonly runs: SandboxRunFactory;
   private lastRefreshMs = Number.NEGATIVE_INFINITY;
 
@@ -22,13 +26,29 @@ export class SandboxController implements FrameProbe {
     private readonly engine: RenderEngine,
   ) {
     this.runs = new SandboxRunFactory(shell.session.content);
-    engine.scene.add(this.overlays.group);
     shell.probe = this;
   }
 
   get active(): boolean {
-    const { showHitboxes, showTelegraphs } = this.overlays;
-    return this.open || this.godMode || showHitboxes || showTelegraphs;
+    return (
+      this.badgePinned ||
+      this.open ||
+      this.godMode ||
+      this.showHitboxes ||
+      this.showTelegraphs
+    );
+  }
+
+  get overlays(): OverlayLayer | null {
+    return this.layer;
+  }
+
+  get showHitboxes(): boolean {
+    return this.layer?.showHitboxes ?? false;
+  }
+
+  get showTelegraphs(): boolean {
+    return this.layer?.showTelegraphs ?? false;
   }
 
   get wave(): number {
@@ -48,7 +68,11 @@ export class SandboxController implements FrameProbe {
   }
 
   telemetry(): TelemetryRow[] {
-    return formatTelemetry(this.shell.session, this.engine.perf.sample());
+    return formatTelemetry(
+      this.shell.session,
+      this.engine.perf.sample(),
+      this.overlayDrawCalls,
+    );
   }
 
   toggle(): void {
@@ -57,24 +81,34 @@ export class SandboxController implements FrameProbe {
   }
 
   toggleHitboxes(): void {
-    this.overlays.showHitboxes = !this.overlays.showHitboxes;
+    this.ensureLayer().showHitboxes = !this.showHitboxes;
     this.onChange();
   }
 
   toggleTelegraphs(): void {
-    this.overlays.showTelegraphs = !this.overlays.showTelegraphs;
+    this.ensureLayer().showTelegraphs = !this.showTelegraphs;
     this.onChange();
   }
 
   toggleGodMode(): void {
-    this.godMode = !this.godMode;
-    if (!this.godMode) this.shell.session.sim.snapshot.hero.shield = 0;
+    this.setGodMode(!this.godMode);
+  }
+
+  setGodMode(enabled: boolean): void {
+    if (enabled === this.godMode) return;
+    if (enabled && this.shell.session.phase !== "fighting") return;
+    this.godMode = enabled;
+    if (enabled) this.shieldHero();
+    else this.unshieldHero();
     this.onChange();
   }
 
-  heal(): void {
-    const { hero } = this.shell.session.sim.snapshot;
-    if (hero.hp > 0) hero.hp = hero.maxHp;
+  healHero(): void {
+    const { session } = this.shell;
+    if (session.phase !== "fighting") return;
+    session.markSandbox();
+    const { hero } = session.sim.snapshot;
+    hero.hp = hero.maxHp;
     this.onChange();
   }
 
@@ -93,22 +127,53 @@ export class SandboxController implements FrameProbe {
   }
 
   beforeStep(): void {
-    if (!this.godMode) return;
-    const { hero } = this.shell.session.sim.snapshot;
-    hero.hp = hero.maxHp;
-    hero.shield = GOD_MODE_SHIELD;
+    if (this.godMode) this.shieldHero();
   }
 
   beforeRender(snapshot: RenderSnapshot, nowMs: number): void {
-    this.overlays.update(snapshot);
+    this.refreshPanel(nowMs);
+    this.layer?.update(snapshot);
+    this.overlayDrawCalls = this.layer?.drawCalls ?? 0;
+  }
+
+  dispose(): void {
+    if (this.shell.probe === this) this.shell.probe = null;
+    this.layer?.dispose();
+    this.layer = null;
+  }
+
+  private refreshPanel(nowMs: number): void {
     if (!this.open || nowMs - this.lastRefreshMs < TELEMETRY_INTERVAL_MS) return;
     this.lastRefreshMs = nowMs;
     this.onChange();
   }
 
-  dispose(): void {
-    if (this.shell.probe === this) this.shell.probe = null;
-    this.overlays.dispose();
+  private ensureLayer(): OverlayLayer {
+    if (this.layer === null) {
+      this.layer = new OverlayLayer();
+      this.engine.scene.add(this.layer.group);
+    }
+    return this.layer;
+  }
+
+  private shieldHero(): void {
+    const { session } = this.shell;
+    session.markSandbox();
+    const { hero } = session.sim.snapshot;
+    if (this.shieldedHero !== hero) {
+      this.shieldedHero = hero;
+      this.savedShield = hero.shield;
+    }
+    hero.hp = hero.maxHp;
+    hero.shield = GOD_MODE_SHIELD;
+  }
+
+  private unshieldHero(): void {
+    const { hero } = this.shell.session.sim.snapshot;
+    if (this.shieldedHero === hero) {
+      hero.shield = Math.min(this.savedShield, hero.maxHp);
+    }
+    this.shieldedHero = null;
   }
 
   private load(sectId: SectId, wave: number): void {

@@ -17,6 +17,10 @@ export function mountDebugSandbox(
   sandbox.onChange = () =>
     render(<DebugView sandbox={sandbox} />, container);
   const unlisten = listenForToggle(window, () => sandbox.toggle());
+  if (new URLSearchParams(window.location.search).has("debug")) {
+    sandbox.badgePinned = true;
+    sandbox.onChange();
+  }
   return () => {
     unlisten();
     sandbox.dispose();

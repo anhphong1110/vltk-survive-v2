@@ -194,6 +194,7 @@ export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
   buffer.extentB[slot] = request.extentB;
   telegraphs.durationSeconds[slot] = duration;
   telegraphs.damage[slot] = request.damage;
+  buffer.strikes[slot] = request.damage > 0 ? 1 : 0;
   telegraphs.sourceUid[slot] = enemy.uid[sourceSlot]!;
   telegraphs.sourceKind[slot] = kindIndex;
   telegraphs.requiresSource[slot] = requiresSource ? 1 : 0;

@@ -1,3 +1,4 @@
+import { render } from "preact";
 import type { BufferAttribute } from "three";
 import { describe, expect, test, vi } from "vitest";
 import {
@@ -7,12 +8,20 @@ import {
   TELEGRAPH_KINDS,
 } from "../../src/contracts/index.ts";
 import { listenForToggle } from "../../src/debug/hotkey.ts";
+import { mountDebugSandbox } from "../../src/debug/mountDebugSandbox.tsx";
 import { OverlayLayer } from "../../src/debug/overlay/overlayLayer.ts";
 import { SandboxController } from "../../src/debug/sandboxController.ts";
 import { RenderEngine } from "../../src/render/index.ts";
 import { GameShell } from "../../src/render/shell.ts";
 import { HERO_RADIUS_SU } from "../../src/sim/systems/heroSystem.ts";
 import { createWorstCaseWorld, renderSnapshot } from "./render.fixtures.ts";
+
+vi.mock("preact", async (original) => ({
+  ...(await original<typeof import("preact")>()),
+  render: vi.fn(),
+}));
+
+type TelegraphShapeName = (typeof TELEGRAPH_KINDS)[number];
 
 const STEP_MS = 1000 / 60;
 
@@ -68,6 +77,7 @@ describe("hotkey and panel state", () => {
     keys.dispatchEvent(key("F9", { closest: () => ({}) }));
     keys.dispatchEvent(key("F9", undefined, { repeat: true }));
     keys.dispatchEvent(key("F9", undefined, { ctrlKey: true }));
+    keys.dispatchEvent(key("Backquote", undefined, { shiftKey: true }));
     expect(toggle).toHaveBeenCalledTimes(2);
     unlisten();
     keys.dispatchEvent(key("F9"));
@@ -88,7 +98,78 @@ describe("hotkey and panel state", () => {
   });
 });
 
+function telegraphSegments(shape: TelegraphShapeName, strikes: number) {
+  const layer = new OverlayLayer();
+  layer.showTelegraphs = true;
+  const world = createWorldSnapshot();
+  world.telegraphs.count = 1;
+  world.telegraphs.shapeIndex[0] = TELEGRAPH_KINDS.indexOf(shape);
+  world.telegraphs.strikes[0] = strikes;
+  world.telegraphs.extentA[0] = 100;
+  world.telegraphs.extentB[0] = 1;
+  layer.update(renderSnapshot(world));
+  return layer.telegraphs.batch.segmentCount;
+}
+
 describe("overlays", () => {
+  test.each([
+    ["circle", 32 * 2, 32],
+    ["ring", 32 * 3, 32 * 2],
+    ["cone", 34 * 2, 34],
+    ["line", 4 * 2, 4],
+  ] as const)(
+    "draws %s hit reach only for striking telegraphs",
+    (shape, silent, reach) => {
+      expect(telegraphSegments(shape, 0)).toBe(silent);
+      expect(telegraphSegments(shape, 1)).toBe(silent + reach);
+    },
+  );
+
+  test("skips passive carriers in the hitbox overlay", () => {
+    const layer = new OverlayLayer();
+    layer.showHitboxes = true;
+    const world = createWorldSnapshot();
+    layer.update(renderSnapshot(world));
+    const bare = layer.hitboxes.batch.segmentCount;
+    world.projectiles.count = 2;
+    world.projectiles.passive[0] = 1;
+    layer.update(renderSnapshot(world));
+    expect(layer.hitboxes.batch.segmentCount).toBe(bare + 24);
+  });
+
+  test("costs no draw call while empty and uploads only what it drew", () => {
+    const layer = new OverlayLayer();
+    layer.showTelegraphs = true;
+    const { lines } = layer.telegraphs.batch;
+    const positions = lines.geometry.getAttribute(
+      "position",
+    ) as BufferAttribute;
+    const world = createWorldSnapshot();
+    layer.update(renderSnapshot(world));
+    expect(lines.visible).toBe(false);
+    expect(positions.updateRanges).toEqual([]);
+    world.telegraphs.count = 1;
+    world.telegraphs.extentA[0] = 100;
+    layer.update(renderSnapshot(world));
+    layer.update(renderSnapshot(world));
+    expect(lines.visible).toBe(true);
+    expect(positions.updateRanges).toEqual([
+      { start: 0, count: lines.geometry.drawRange.count * 3 },
+    ]);
+  });
+
+  test("are allocated on first toggle only", () => {
+    const { engine, sandbox, run } = createSandbox();
+    run(3);
+    expect(sandbox.overlays).toBeNull();
+    expect(engine.scene.getObjectByName("debugOverlays")).toBeUndefined();
+    sandbox.toggleHitboxes();
+    const layer = sandbox.overlays;
+    sandbox.toggleTelegraphs();
+    expect(sandbox.overlays).toBe(layer);
+    expect(engine.scene.getObjectByName("debugOverlays")).toBe(layer?.group);
+  });
+
   test("stay hidden and untouched until enabled", () => {
     const layer = new OverlayLayer();
     layer.update(renderSnapshot(createWorstCaseWorld()));
@@ -124,6 +205,7 @@ describe("overlays", () => {
     const world = createWorldSnapshot();
     world.telegraphs.count = 1;
     world.telegraphs.shapeIndex[0] = TELEGRAPH_KINDS.indexOf("circle");
+    world.telegraphs.strikes[0] = 1;
     world.telegraphs.extentA[0] = 100;
     world.telegraphs.progress[0] = 0.5;
     layer.update(renderSnapshot(world));
@@ -140,7 +222,8 @@ describe("overlays", () => {
   test("dispose releases geometry and leaves the scene", () => {
     const { engine, sandbox } = createSandbox();
     const released = vi.fn();
-    const { batch } = sandbox.overlays.hitboxes;
+    sandbox.toggleHitboxes();
+    const { batch } = sandbox.overlays!.hitboxes;
     batch.lines.geometry.addEventListener("dispose", released);
     sandbox.dispose();
     expect(released).toHaveBeenCalled();
@@ -155,7 +238,7 @@ describe("telemetry", () => {
     const rows = Object.fromEntries(sandbox.telemetry());
     expect(rows["FPS (TB)"]).toBe("60.0");
     expect(rows["Frame p95"]).toBe("16.7 ms");
-    expect(Number(rows["Draw calls"])).toBeGreaterThan(0);
+    expect(rows["Draw calls"]).toMatch(/^[1-9]\d* \(\+0 dbg\)$/);
     expect(rows["Quái"]).toMatch(new RegExp(`^\\d+/${MAX_ACTIVE_ENEMIES}$`));
     expect(rows["Phái"]).toBe("Huyền Lôi Tông");
     expect(rows["Màn"]).toBe("1/10 (fighting)");
@@ -198,17 +281,78 @@ describe("wave controls", () => {
     expect(shell.session.phase).toBe("victory");
   });
 
-  test("god mode survives lethal hits and drops its shield when off", () => {
+  test("god mode survives lethal hits and restores the shield when off", () => {
     const { shell, sandbox, run } = createSandbox();
     sandbox.jumpToWave(10);
-    sandbox.toggleGodMode();
     const { hero } = shell.session.sim.snapshot;
+    hero.shield = 25;
+    sandbox.toggleGodMode();
     hero.hp = 1;
     run(600);
     expect(shell.session.phase).not.toBe("defeat");
     expect(hero.hp).toBe(hero.maxHp);
     sandbox.toggleGodMode();
-    expect(hero.shield).toBe(0);
+    expect(hero.shield).toBe(25);
+  });
+
+  test("god mode and healing do nothing after defeat", () => {
+    const { shell, sandbox, run } = createSandbox();
+    const { hero } = shell.session.sim.snapshot;
+    for (let frame = 0; frame < 7200; frame += 60) {
+      if (shell.session.phase === "defeat") break;
+      hero.hp = Math.min(hero.hp, 1);
+      run(60);
+    }
+    expect(shell.session.phase).toBe("defeat");
+    const { hp, shield } = hero;
+    sandbox.setGodMode(true);
+    sandbox.healHero();
+    expect(sandbox.godMode).toBe(false);
+    expect([hero.hp, hero.shield]).toEqual([hp, shield]);
+    expect(shell.session.sandboxMode).toBe(false);
+  });
+
+  test.each([
+    ["wave jump", (sandbox: SandboxController) => sandbox.jumpToWave(2)],
+    ["god mode", (sandbox: SandboxController) => sandbox.setGodMode(true)],
+    ["heal", (sandbox: SandboxController) => sandbox.healHero()],
+    ["clear wave", (sandbox: SandboxController) => sandbox.clearWave()],
+  ])("%s marks the session as sandbox until restart", (_name, cheat) => {
+    const { shell, sandbox } = createSandbox();
+    expect(shell.session.sandboxMode).toBe(false);
+    cheat(sandbox);
+    expect(shell.session.sandboxMode).toBe(true);
+    shell.restart();
+    expect(shell.session.sandboxMode).toBe(false);
+  });
+});
+
+describe("mounting", () => {
+  test("shows the badge for ?debug and cleans up on unmount", () => {
+    const container = { className: "", remove: vi.fn() };
+    const parent = { append: vi.fn() };
+    const keys = Object.assign(new EventTarget(), {
+      location: { search: "?debug=1" },
+    });
+    const removed = vi.spyOn(keys, "removeEventListener");
+    vi.stubGlobal("window", keys);
+    vi.stubGlobal("document", { createElement: () => container });
+    const { engine, shell } = createSandbox();
+
+    const unmount = mountDebugSandbox(
+      parent as unknown as HTMLElement,
+      shell,
+      engine,
+    );
+    expect(parent.append).toHaveBeenCalledWith(container);
+    expect(render).toHaveBeenCalledTimes(1);
+    unmount();
+
+    expect(removed).toHaveBeenCalledWith("keydown", expect.any(Function));
+    expect(render).toHaveBeenLastCalledWith(null, container);
+    expect(container.remove).toHaveBeenCalled();
+    expect(shell.probe).toBeNull();
+    vi.unstubAllGlobals();
   });
 });
 

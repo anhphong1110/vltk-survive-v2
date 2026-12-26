@@ -13,13 +13,15 @@ export type TelemetryRow = readonly [label: string, value: string];
 export function formatTelemetry(
   session: WaveSession,
   perf: Readonly<PerfStats>,
+  overlayDrawCalls: number,
 ): TelemetryRow[] {
   const world = session.sim.snapshot;
   const { hero } = world;
+  const gameDrawCalls = Math.max(0, perf.drawCalls - overlayDrawCalls);
   return [
     ["FPS (TB)", perf.averageFps.toFixed(1)],
     ["Frame p95", `${perf.p95FrameMs.toFixed(1)} ms`],
-    ["Draw calls", `${perf.drawCalls}`],
+    ["Draw calls", `${gameDrawCalls} (+${overlayDrawCalls} dbg)`],
     ["Tam giác", `${perf.triangles}`],
     ["Quái", `${world.enemies.count}/${MAX_ACTIVE_ENEMIES}`],
     ["Đạn", `${world.projectiles.count}`],

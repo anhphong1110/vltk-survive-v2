@@ -12,24 +12,29 @@ export class OverlayLayer {
   constructor() {
     this.group.name = "debugOverlays";
     this.group.add(this.hitboxes.batch.lines, this.telegraphs.batch.lines);
-    this.showHitboxes = false;
-    this.showTelegraphs = false;
   }
 
   get showHitboxes(): boolean {
-    return this.hitboxes.batch.lines.visible;
+    return this.hitboxes.batch.enabled;
   }
 
-  set showHitboxes(visible: boolean) {
-    this.hitboxes.batch.lines.visible = visible;
+  set showHitboxes(enabled: boolean) {
+    this.hitboxes.batch.enabled = enabled;
   }
 
   get showTelegraphs(): boolean {
-    return this.telegraphs.batch.lines.visible;
+    return this.telegraphs.batch.enabled;
   }
 
-  set showTelegraphs(visible: boolean) {
-    this.telegraphs.batch.lines.visible = visible;
+  set showTelegraphs(enabled: boolean) {
+    this.telegraphs.batch.enabled = enabled;
+  }
+
+  get drawCalls(): number {
+    return (
+      Number(this.hitboxes.batch.lines.visible) +
+      Number(this.telegraphs.batch.lines.visible)
+    );
   }
 
   update(snapshot: RenderSnapshot): void {

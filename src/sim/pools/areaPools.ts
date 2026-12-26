@@ -105,6 +105,7 @@ export class TelegraphPool extends AreaPool {
       buffer.extentA,
       buffer.extentB,
       buffer.progress,
+      buffer.strikes,
       this.elapsedSeconds,
       this.durationSeconds,
       this.damage,

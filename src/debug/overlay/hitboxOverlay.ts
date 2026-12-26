@@ -3,7 +3,6 @@ import {
   ENTITY_FLAGS,
   MAX_ACTIVE_ENEMIES,
   MAX_ACTIVE_FIELDS,
-  MAX_ACTIVE_PICKUPS,
   MAX_ACTIVE_PROJECTILES,
 } from "../../contracts/index.ts";
 import type { WorldSnapshot } from "../../contracts/index.ts";
@@ -14,13 +13,12 @@ import { COLLECT_DISTANCE_SU } from "../../sim/systems/pickupSystem.ts";
 import { overlayColor, SegmentBatch } from "./segmentBatch.ts";
 
 const STEPS = 24;
-const HERO_CIRCLES = 2;
+const HERO_CIRCLES = 3;
 const CIRCLE_CAPACITY =
   HERO_CIRCLES +
   MAX_ACTIVE_ENEMIES +
   MAX_ACTIVE_PROJECTILES +
-  MAX_ACTIVE_FIELDS +
-  MAX_ACTIVE_PICKUPS;
+  MAX_ACTIVE_FIELDS;
 
 export const HITBOX_COLORS = {
   hero: overlayColor(0x00ffff),
@@ -50,7 +48,6 @@ export class HitboxOverlay {
     this.addEnemies(world, alpha);
     this.addProjectiles(world, alpha);
     this.addFields(world);
-    this.addPickups(world);
     this.batch.commit();
   }
 
@@ -61,6 +58,7 @@ export class HitboxOverlay {
     this.batch.circle(x, z, HERO_RADIUS_SU, STEPS, HITBOX_COLORS.hero);
     const magnet = RUN_BASE_STATS.pickupRadius;
     this.batch.circle(x, z, magnet, STEPS, HITBOX_COLORS.magnet);
+    this.batch.circle(x, z, COLLECT_DISTANCE_SU, STEPS, HITBOX_COLORS.pickup);
   }
 
   private addEnemies(world: Readonly<WorldSnapshot>, alpha: number): void {
@@ -79,6 +77,7 @@ export class HitboxOverlay {
   private addProjectiles(world: Readonly<WorldSnapshot>, alpha: number): void {
     const { projectiles: shots } = world;
     for (let slot = 0; slot < shots.count; slot += 1) {
+      if (shots.passive[slot]) continue;
       this.batch.circle(
         interpolate(shots.previousX[slot]!, shots.x[slot]!, alpha),
         interpolate(shots.previousZ[slot]!, shots.z[slot]!, alpha),
@@ -102,19 +101,6 @@ export class HitboxOverlay {
         fields.hostile[slot]
           ? HITBOX_COLORS.hostileField
           : HITBOX_COLORS.friendlyField,
-      );
-    }
-  }
-
-  private addPickups(world: Readonly<WorldSnapshot>): void {
-    const { pickups } = world;
-    for (let slot = 0; slot < pickups.count; slot += 1) {
-      this.batch.circle(
-        pickups.x[slot]!,
-        pickups.z[slot]!,
-        COLLECT_DISTANCE_SU,
-        STEPS,
-        HITBOX_COLORS.pickup,
       );
     }
   }

@@ -7,7 +7,8 @@ interface ClosestTarget {
 
 export function isToggleKey(event: KeyboardEvent): boolean {
   if (!TOGGLE_CODES.has(event.code) || event.repeat) return false;
-  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  const { ctrlKey, metaKey, altKey, shiftKey } = event;
+  if (ctrlKey || metaKey || altKey || shiftKey) return false;
   const target = event.target as ClosestTarget | null;
   return !target?.closest?.(TEXT_ENTRY_SELECTOR);
 }

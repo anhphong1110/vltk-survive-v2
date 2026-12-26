@@ -13,7 +13,7 @@ import { overlayColor, SegmentBatch } from "./segmentBatch.ts";
 const STEPS = 32;
 const WINDUP_STEPS = 12;
 const WINDUP_GAP_SU = 6;
-const SEGMENTS_PER_TELEGRAPH = STEPS * 6;
+const SEGMENTS_PER_TELEGRAPH = STEPS * 5;
 const CIRCLE = TELEGRAPH_KINDS.indexOf("circle");
 const RING = TELEGRAPH_KINDS.indexOf("ring");
 const CONE = TELEGRAPH_KINDS.indexOf("cone");
@@ -51,24 +51,27 @@ export class TelegraphOverlay {
     const facing = marks.facingRadians[slot]!;
     const progress = clampUnit(marks.progress[slot]!);
     const { shape: outline, hitReach, progress: fill } = TELEGRAPH_COLORS;
+    const strikes = marks.strikes[slot] !== 0;
     const reach = HERO_RADIUS_SU;
     if (shape === CIRCLE) {
       this.batch.circle(x, z, a, STEPS, outline);
-      this.batch.circle(x, z, a + reach, STEPS, hitReach);
+      if (strikes) this.batch.circle(x, z, a + reach, STEPS, hitReach);
       this.batch.circle(x, z, a * progress, STEPS, fill);
     } else if (shape === RING) {
       this.batch.circle(x, z, a, STEPS, outline);
       this.batch.circle(x, z, b, STEPS, outline);
-      this.batch.circle(x, z, Math.max(0, a - reach), STEPS, hitReach);
-      this.batch.circle(x, z, b + reach, STEPS, hitReach);
+      if (strikes) {
+        this.batch.circle(x, z, Math.max(0, a - reach), STEPS, hitReach);
+        this.batch.circle(x, z, b + reach, STEPS, hitReach);
+      }
       this.batch.circle(x, z, a + (b - a) * progress, STEPS, fill);
     } else if (shape === CONE) {
       this.addCone(x, z, a, facing, b, outline);
-      this.addCone(x, z, a + reach, facing, b, hitReach);
+      if (strikes) this.addCone(x, z, a + reach, facing, b, hitReach);
       this.addCone(x, z, a * progress, facing, b, fill);
     } else {
       this.addLine(x, z, a, b, facing, outline);
-      this.addLine(x, z, a, b + reach, facing, hitReach);
+      if (strikes) this.addLine(x, z, a, b + reach, facing, hitReach);
       this.addLine(x, z, a * progress, b, facing, fill);
     }
   }
