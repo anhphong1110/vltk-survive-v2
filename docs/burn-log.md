@@ -90,3 +90,6 @@ T02 merged into develop: bed25ea
 | 2026-12-26 22:40:22 | T23 | code | claude-sonnet-5.6 (high) | 464.02 | Zone 3-4 mobs (6, incl. hoaBinh bomber + oil pool), 4 bosses (M15 Kim/Thuy, M20, M25, M30), waves M11-30 & 30-stage balance bot |
 | 2026-12-26 22:40:22 | T23 | review | claude-opus-5.6 (high) | 190.06 | Read-only Opus review of T23 (3 Critical, 4 Major, 5 Minor; caught M30 boss-cap inversion, transition contact dmg & dmgScale tuning) |
 | 2026-12-26 22:40:22 | T23 | fix | claude-sonnet-5.6 (high) | 426.73 | Fix M30 9% boss-taken transition cap, 0 transition contact dmg, revert levelUp, locked boss damageScale=1, monotonic zone dmg, upgraded balance bot (30/30 PASS) |
+| 2026-12-27 00:52:15 | T21 | code | claude-sonnet-5.6 (high) | 921.43 | Liệt Hỏa Đường (8 skills, 12 variants), projectile/boomerang/dash executors, M5 unlock, Hỏa projectile outline #481D21/#FFE4A3, 10/10 legendaries, 2-sect balance bot |
+| 2026-12-27 00:52:15 | T21 | review | claude-opus-5.6 (high) | 268.94 | Read-only Opus review of T21 (2 Critical: wide-strike falloff & T19 content rename; 5 Major, 5 Minor) |
+| 2026-12-27 00:52:15 | T21 | fix | claude-sonnet-5.6 (high) | 232.02 | Apply Opus fixes (C1 wide-strike falloff, C2 T19 rename, M2 raw DPS ratio, M4/M5 proofs & manual aim, 5 minors) + T20 real-gear merge (1014 pass, 2.8% gap) |
