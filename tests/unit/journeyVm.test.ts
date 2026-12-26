@@ -16,7 +16,7 @@ import { routeOfferAfter } from "../../src/rules/routes.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
@@ -25,7 +25,7 @@ import { statsVm } from "../../src/view-models/statsVm.ts";
 import { runState, SEED } from "./runState.fixtures.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
-const content = createHuyenLoiContent();
+const content = createGameContent();
 const loadout = createSimulatedGear(content);
 
 function createApp(overrides: Partial<RunState>) {

@@ -5,7 +5,7 @@ import { offerEvent } from "../../src/rules/events.ts";
 import { routeOfferAfter } from "../../src/rules/routes.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   grantProgressionFloor,
   Run,
@@ -14,7 +14,7 @@ import { createAutopilot } from "../balance/autopilot.ts";
 import { playWave } from "../balance/waveRun.ts";
 import { runState, SEED } from "./runState.fixtures.ts";
 
-const content = createHuyenLoiContent();
+const content = createGameContent();
 const loadout = createSimulatedGear(content);
 
 function resume(restore: RunState): Run {
