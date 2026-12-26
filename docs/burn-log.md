@@ -31,6 +31,10 @@ T02 merged into develop: bed25ea
 | 2026-12-26 17:28:31 | T09b | code | claude-sonnet-5.6 (high) | 112.29 | Playable Shell: main.ts, sim<->render loop, WASD/mouse/touch controls |
 | 2026-12-26 17:30:33 | T08 | review | claude-opus-5.6 (high) | 48.89 | Read-only Opus review of T08 |
 | 2026-12-26 17:30:33 | T09b | review | claude-opus-5.6 (high) | 75.63 | Read-only Opus review of T09b |
+| 2026-12-26 11:43:14 | T13 | code | claude-sonnet-5.6 (high) | 109.94 | Zone 1-2 enemy & M5/M10 boss data (part 1 before T12 rebase) |
+| 2026-12-26 11:43:14 | T13 | code | claude-sonnet-5.6 (high) | 256.72 | Zone 1-2 enemy AI, telegraphs, M5/M10 bosses, T07 registry & tests (resumed) |
+| 2026-12-26 11:43:14 | T13 | review | claude-opus-5.6 (high) | 151.04 | Read-only Opus review of T13 (3 Major, 2 Minor) |
+| 2026-12-26 11:43:14 | T13 | fix | claude-sonnet-5.6 (high) | 55.56 | Fix bomber self-destruct XP, spec attackIds order, charger anchor/reach, same-tick boss phase cancel |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
