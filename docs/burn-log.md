@@ -100,3 +100,5 @@ T02 merged into develop: bed25ea
 | 2026-12-27 01:21:07 | T20b | review | claude-opus-5.6 (medium) | 89.42 | Read-only Opus review of T20b diff (verified ring layout, legendary pulse & UI specs) |
 | 2026-12-27 01:33:09 | T24b | code | direct (no Copilot CLI) | 0.00 | Worker A: review part 6 fixes (queue levelUp behind event result + unit test, ResultRow gem-mark, EventModal/RestModal aria-disabled, 250ms Tiếp tục guard, .node-boss var(--hp)) |
 | 2026-12-27 01:46:14 | T25a | code | claude-sonnet-5.6 (high) | 264.00 | Worker A: 30-stage real-gear balance for Huyen Loi (0 deaths, 0 violations across 10 seeds; 6.4% school gap; final tuning without Copilot CLI) |
+| 2026-12-27 02:35:00 | T25b | code | direct (no Copilot CLI) | 0.00 | Worker B (Game Coder): converge 2-sect 30-stage real-gear balance (POWER_ANCHORS [28,112,218,313,441,601,700], non-locked LH early-game tuning, per-stage hpScale & M20 damageScale, unit tests, content-spec.md) |
+| 2026-12-27 02:35:00 | T25b | review | claude-opus-5.6 (medium) | 32.67 | Worker B (Game Coder): focused read-only Opus review of T25b diff (APPROVE; 0 Critical, 0 Major, 2 doc-wording Minors fixed directly) |
