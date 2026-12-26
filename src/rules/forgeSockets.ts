@@ -4,13 +4,15 @@ import {
   type CommandRejection,
   type GearInstance,
   type GearInstanceId,
+  type GearRarity,
   type GemId,
-  type RingEvaluation,
   type RunState,
   type ZoneId,
 } from "../contracts/index.ts";
 import {
+  FORGE_PHASES,
   perform,
+  phaseRefusal,
   refuse,
   spendGold,
   type ActionCheck,
@@ -20,10 +22,13 @@ import { isSocketEmpty, quoteGemRemoval, socketCount } from "./economy.ts";
 import {
   findGear,
   replaceGear,
-  ringWearing,
+  ringPreview,
   slotResonanceInfo,
+  type RingPreview,
   type SlotResonanceInfo,
 } from "./gearInventory.ts";
+
+export const MAX_GEAR_SOCKETS = 2;
 
 function withSocket(
   gear: GearInstance,
@@ -42,6 +47,8 @@ export function canSocketGem(
   socketIndex: number,
   gemId: GemId,
 ): ActionCheck<{ gear: GearInstance }> {
+  const blocked = phaseRefusal(state, FORGE_PHASES);
+  if (blocked) return blocked;
   const gear = findGear(state, instanceId);
   if (
     gear === undefined ||
@@ -80,6 +87,8 @@ export function canRemoveGem(
   instanceId: GearInstanceId,
   socketIndex: number,
 ): ActionCheck<{ gear: GearInstance; gemId: GemId }> {
+  const blocked = phaseRefusal(state, FORGE_PHASES);
+  if (blocked) return blocked;
   const gear = findGear(state, instanceId);
   if (gear === undefined) return refuse("invalidTarget");
   const gemId = gear.sockets[socketIndex];
@@ -113,9 +122,8 @@ export function removeGem(
   });
 }
 
-export interface SocketPreview {
+export interface SocketPreview extends RingPreview {
   readonly gear: GearInstance | null;
-  readonly ring: RingEvaluation;
   readonly resonance: SlotResonanceInfo | null;
   readonly cost: number;
   readonly canAfford: boolean;
@@ -133,8 +141,8 @@ function socketPreview(
   const validTarget = reason === null || reason === "notEnoughGold";
   const previewed = gear && validTarget ? change(gear) : gear;
   return {
+    ...ringPreview(state, previewed),
     gear: previewed ?? null,
-    ring: ringWearing(state, previewed),
     resonance: previewed ? slotResonanceInfo(state, previewed.slot) : null,
     cost,
     canAfford: state.gold >= cost,
@@ -171,12 +179,24 @@ export function previewRemoveGem(
   );
 }
 
+export type SocketLockReason = "rarityLimit" | "fixedAtDrop";
+
 export interface SocketLockInfo {
   readonly openSockets: number;
   readonly maxSockets: number;
   readonly lockedSockets: number;
   readonly zoneDropSockets: number;
-  readonly reason: CommandRejection | null;
+  readonly reason: SocketLockReason | null;
+}
+
+function socketLockReason(
+  rarity: GearRarity,
+  lockedSockets: number,
+): SocketLockReason | null {
+  if (lockedSockets === 0) return null;
+  return RARITY_SPECS[rarity].maxSockets < MAX_GEAR_SOCKETS
+    ? "rarityLimit"
+    : "fixedAtDrop";
 }
 
 export function socketLockInfo(
@@ -184,13 +204,12 @@ export function socketLockInfo(
   zone: ZoneId,
 ): SocketLockInfo {
   const openSockets = gear.sockets.length;
-  const { maxSockets } = RARITY_SPECS[gear.rarity];
-  const lockedSockets = Math.max(0, maxSockets - openSockets);
+  const lockedSockets = Math.max(0, MAX_GEAR_SOCKETS - openSockets);
   return {
     openSockets,
-    maxSockets,
+    maxSockets: MAX_GEAR_SOCKETS,
     lockedSockets,
     zoneDropSockets: socketCount(gear.rarity, zone),
-    reason: lockedSockets > 0 ? "zoneLocked" : null,
+    reason: socketLockReason(gear.rarity, lockedSockets),
   };
 }

@@ -3,6 +3,7 @@ import type {
   GoldReason,
   RunCommandType,
   RunEvent,
+  RunPhase,
   RunState,
 } from "../contracts/index.ts";
 
@@ -32,6 +33,20 @@ export type ActionResult =
 
 export function refuse(reason: CommandRejection, cost?: number): Refused {
   return cost === undefined ? { ok: false, reason } : { ok: false, reason, cost };
+}
+
+export const SHOP_PHASES: readonly RunPhase[] = ["shop"];
+export const FORGE_PHASES: readonly RunPhase[] = ["forge"];
+export const INTERMISSION_PHASES: readonly RunPhase[] = [
+  ...SHOP_PHASES,
+  ...FORGE_PHASES,
+];
+
+export function phaseRefusal(
+  state: RunState,
+  allowed: readonly RunPhase[],
+): Refused | null {
+  return allowed.includes(state.phase) ? null : refuse("wrongPhase");
 }
 
 export function charge(cost: number, gold: number): ActionCheck {

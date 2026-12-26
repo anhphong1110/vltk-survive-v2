@@ -11,6 +11,7 @@ import {
   ZONES,
   zoneOfWave,
   type CommandRejection,
+  type GearDefId,
   type GearInstanceId,
   type GearRarity,
   type LegendaryEffectId,
@@ -98,7 +99,10 @@ function pickUniform<T>(rng: Rng, items: readonly T[]): T {
   return items[rng.nextInt(0, items.length)]!;
 }
 
-function gearPools(request: ShopStockRequest): readonly GearPool[] {
+function gearPools(
+  request: ShopStockRequest,
+  stockedLegendaries: ReadonlySet<GearDefId>,
+): readonly GearPool[] {
   const rates = rarityDropRates(zoneOfWave(request.wave));
   const { locked } = legendaryShopLock(request.wave);
   return GEAR_RARITIES.filter(
@@ -110,6 +114,7 @@ function gearPools(request: ShopStockRequest): readonly GearPool[] {
       templates: DROPPABLE_TEMPLATES.filter(
         (template) =>
           template.rarities.includes(rarity) &&
+          !stockedLegendaries.has(template.defId) &&
           (template.legendaryEffectId === null ||
             !request.equippedLegendaries.has(template.legendaryEffectId)),
       ),
@@ -120,15 +125,19 @@ function gearPools(request: ShopStockRequest): readonly GearPool[] {
 export function generateShopOffers(request: ShopStockRequest): ShopStock {
   const zone = zoneOfWave(request.wave);
   const rng = createRng(request.rng);
-  const pools = gearPools(request);
+  const stockedLegendaries = new Set<GearDefId>();
   const price = (base: number) =>
     relicPrice(base, request.relicId, "shopPricePct");
   const offers: ShopOffer[] = [];
   let instanceId = request.nextGearInstanceId;
 
   for (let index = 0; index < SHOP_GEAR_OFFER_COUNT; index += 1) {
+    const pools = gearPools(request, stockedLegendaries);
     const { rarity, templates } = pickWeighted(rng, pools, (p) => p.weight);
     const template = pickWeighted(rng, templates, (t) => t.dropWeight);
+    if (template.legendaryEffectId !== null) {
+      stockedLegendaries.add(template.defId);
+    }
     offers.push({
       kind: "gear",
       gear: {
@@ -177,4 +186,8 @@ export function createShopState(state: RunState, rerollCount = 0): RunState {
     nextGearInstanceId: stock.nextGearInstanceId,
     rng: { ...state.rng, shop: stock.rng },
   };
+}
+
+export function openShop(state: RunState): RunState {
+  return state.shop === null ? createShopState(state) : state;
 }

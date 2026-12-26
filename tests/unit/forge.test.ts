@@ -28,6 +28,9 @@ import {
   sellGear,
   socketGem,
   socketLockInfo,
+  socketCount,
+  evaluateGearRing,
+  reforgeInfo,
 } from "../../src/rules/index.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import {
@@ -37,15 +40,19 @@ import {
   runState,
 } from "./runState.fixtures.ts";
 
+function forgeState(overrides: Partial<RunState> = {}): RunState {
+  return runState({ phase: "forge", ...overrides });
+}
+
 function atLevel(slot: GearSlot, level: EnhanceLevel): RunState {
-  return runState({
+  return forgeState({
     wave: 16,
     slotEnhance: { ...runState().slotEnhance, [slot]: level },
   });
 }
 
 function armed(overrides: Partial<RunState> = {}): RunState {
-  return runState({
+  return forgeState({
     gear: [
       gearItem(0, { element: "kim" }),
       gearItem(1, { slot: "robe", element: "thuy" }),
@@ -58,7 +65,7 @@ function armed(overrides: Partial<RunState> = {}): RunState {
 
 describe("enhancing", () => {
   test.each(GEAR_SLOTS)("takes %s to +8 and activates resonance", (slot) => {
-    let state = runState({ wave: 16 });
+    let state = forgeState({ wave: 16 });
     const costs: number[] = [];
     for (const step of ENHANCE_STEPS) {
       const preview = previewEnhanceSlot(state, slot);
@@ -107,7 +114,7 @@ describe("enhancing", () => {
   });
 
   test("previews without enough gold", () => {
-    const state = runState({ gold: 59 });
+    const state = forgeState({ gold: 59 });
     expect(previewEnhanceSlot(state, "boots")).toMatchObject({
       cost: 60,
       canAfford: false,
@@ -122,7 +129,8 @@ describe("socketing", () => {
     const preview = previewSocketGem(state, 0, 1, "kim-1");
     expect(preview).toMatchObject({ cost: 0, canAfford: true, reason: null });
     expect(preview.gear!.sockets).toEqual([null, "kim-1"]);
-    expect(preview.ring.openCount).toBeGreaterThan(0);
+    expect(preview.isEquipped).toBe(true);
+    expect(preview.nextRing.openCount).toBeGreaterThan(0);
     expect(preview.resonance).toMatchObject({ level: 0, active: false });
 
     const socketed = socketGem(state, 0, 1, "kim-1").state;
@@ -165,19 +173,73 @@ describe("socketing", () => {
     });
   });
 
-  test("explains locked rare sockets", () => {
-    const single = gearItem(0, { sockets: [null] });
-    expect(socketLockInfo(single, 1)).toEqual({
-      openSockets: 1,
-      maxSockets: 2,
-      lockedSockets: 1,
-      zoneDropSockets: 1,
-      reason: "zoneLocked",
-    });
-    expect(socketLockInfo(gearItem(1), 3)).toMatchObject({
-      lockedSockets: 0,
-      reason: null,
-    });
+  test.each([
+    ["common", [], 2, "rarityLimit"],
+    ["uncommon", [null], 1, "rarityLimit"],
+    ["rare", [null], 1, "fixedAtDrop"],
+    ["rare", [null, null], 0, null],
+    ["legendary", [null, null], 0, null],
+  ] as const)(
+    "explains the locked sockets of a %s item with sockets %j",
+    (rarity, sockets, lockedSockets, reason) => {
+      expect(socketLockInfo(gearItem(0, { rarity, sockets }), 1)).toEqual({
+        openSockets: sockets.length,
+        maxSockets: 2,
+        lockedSockets,
+        zoneDropSockets: socketCount(rarity, 1),
+        reason,
+      });
+    },
+  );
+});
+
+describe("previewing gear", () => {
+  const bare = { hat: null, boots: null, charm: null };
+  const worn = evaluateGearRing({ weapon: "kim", robe: "thuy", ...bare });
+
+  function withSpare(sockets: readonly ("kim-1" | null)[]): RunState {
+    return deepFreeze(
+      armed({
+        gear: [
+          gearItem(0, { element: "kim" }),
+          gearItem(1, { slot: "robe", element: "thuy" }),
+          gearItem(2, { element: "tho", sockets }),
+        ],
+        gems: ["kim-1"],
+      }),
+    );
+  }
+
+  test("applies an element change to the ring of equipped gear", () => {
+    const preview = previewElementChange(armed(), 0, "moc");
+    const next = evaluateGearRing({ weapon: "moc", robe: "thuy", ...bare });
+    expect(preview.isEquipped).toBe(true);
+    expect(preview.currentRing).toEqual(worn);
+    expect(preview.nextRing).toEqual(next);
+    expect(preview.ringIfEquipped).toEqual(next);
+  });
+
+  test("keeps the worn ring when changing unequipped gear", () => {
+    const preview = previewElementChange(withSpare([null]), 2, "moc");
+    expect(preview.isEquipped).toBe(false);
+    expect(preview.currentRing).toEqual(worn);
+    expect(preview.nextRing).toEqual(worn);
+    expect(preview.ringIfEquipped).toEqual(
+      evaluateGearRing({ weapon: "moc", robe: "thuy", ...bare }),
+    );
+  });
+
+  test("keeps the worn ring when socketing unequipped gear", () => {
+    const ifWorn = evaluateGearRing({ weapon: "tho", robe: "thuy", ...bare });
+    for (const preview of [
+      previewSocketGem(withSpare([null]), 2, 0, "kim-1"),
+      previewRemoveGem(withSpare(["kim-1"]), 2, 0),
+    ]) {
+      expect(preview.isEquipped).toBe(false);
+      expect(preview.currentRing).toEqual(worn);
+      expect(preview.nextRing).toEqual(worn);
+      expect(preview.ringIfEquipped).toEqual(ifWorn);
+    }
   });
 });
 
@@ -316,6 +378,65 @@ describe("reforging", () => {
       reason: "invalidTarget",
     });
     expect(resolveReforge(armed(), "offered").ok).toBe(false);
+  });
+
+  test("reports uses and next cost while a reforge is pending", () => {
+    expect(reforgeInfo(armed(), 0)).toEqual({
+      used: 0,
+      max: 5,
+      nextCost: 100,
+      hasPending: false,
+      canReforge: true,
+      reason: null,
+    });
+    const pending = reforgeGear(armed(), 0).state;
+    expect(reforgeInfo(pending, 0)).toEqual({
+      used: 1,
+      max: 5,
+      nextCost: 140,
+      hasPending: true,
+      canReforge: false,
+      reason: "reforgePending",
+    });
+    expect(reforgeInfo(pending, 1)).toMatchObject({
+      used: 0,
+      nextCost: 100,
+      hasPending: false,
+      reason: "reforgePending",
+    });
+  });
+
+  test("reports no next cost when an item cannot be reforged again", () => {
+    const capped = armed({
+      forgeCounters: { 0: { elementChanges: 0, reforges: 5 } },
+    });
+    expect(reforgeInfo(capped, 0)).toMatchObject({
+      used: 5,
+      nextCost: null,
+      reason: "capReached",
+    });
+    const common = armed({
+      gear: [gearItem(0, { rarity: "common", sockets: [] })],
+    });
+    for (const info of [reforgeInfo(common, 0), reforgeInfo(armed(), 9)]) {
+      expect(info).toMatchObject({
+        nextCost: null,
+        canReforge: false,
+        reason: "invalidTarget",
+      });
+    }
+  });
+
+  test("clears a pending reforge whose item is gone", () => {
+    const pending = reforgeGear(armed(), 0).state;
+    const orphaned = deepFreeze({ ...pending, gear: [] });
+    for (const keep of ["current", "offered"] as const) {
+      const result = resolveReforge(orphaned, keep);
+      expect(result.state.pendingReforge).toBeNull();
+      expect(result.events).toEqual([
+        { type: "reforgeResolved", instanceId: 0, stat: null },
+      ]);
+    }
   });
 
   test("survives a save and reload before resolving", () => {

@@ -90,6 +90,29 @@ export function ringWearing(
   return evaluateGearRing(elements satisfies RingElements);
 }
 
+export interface RingPreview {
+  readonly isEquipped: boolean;
+  readonly currentRing: RingEvaluation;
+  readonly nextRing: RingEvaluation;
+  readonly ringIfEquipped: RingEvaluation;
+}
+
+export function ringPreview(
+  state: RunState,
+  changed?: GearInstance,
+): RingPreview {
+  const worn =
+    changed !== undefined && isEquipped(state, changed.instanceId);
+  const currentRing = ringWearing(state);
+  const ringIfEquipped = ringWearing(state, changed);
+  return {
+    isEquipped: worn,
+    currentRing,
+    nextRing: worn ? ringIfEquipped : currentRing,
+    ringIfEquipped,
+  };
+}
+
 export interface SlotResonanceInfo {
   readonly level: EnhanceLevel;
   readonly active: boolean;

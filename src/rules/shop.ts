@@ -17,8 +17,11 @@ import {
 } from "../contracts/index.ts";
 import {
   charge,
+  INTERMISSION_PHASES,
   perform,
+  phaseRefusal,
   refuse,
+  SHOP_PHASES,
   spendGold,
   type ActionCheck,
   type ActionResult,
@@ -43,12 +46,14 @@ export * from "./shopStock.ts";
 
 export function nextRerollPrice(
   shop: ShopState,
-  relicId: RelicId | null = null,
+  relicId: RelicId | null,
 ): number {
   return relicPrice(rerollCost(shop.rerollCount), relicId, "rerollCostPct");
 }
 
 export function canRerollShop(state: RunState): ActionCheck {
+  const blocked = phaseRefusal(state, SHOP_PHASES);
+  if (blocked) return blocked;
   if (state.shop === null) return refuse("invalidTarget");
   return charge(nextRerollPrice(state.shop, state.relicId), state.gold);
 }
@@ -84,6 +89,8 @@ export function canBuyShopOffer(
   state: RunState,
   offerIndex: number,
 ): ActionCheck<{ offer: ShopOffer }> {
+  const blocked = phaseRefusal(state, SHOP_PHASES);
+  if (blocked) return blocked;
   const offer = state.shop?.offers[offerIndex];
   if (offer === undefined) return refuse("invalidTarget");
   if (offer.sold) return refuse("alreadySold", offer.price);
@@ -134,7 +141,9 @@ export function gearResaleValue(gear: GearInstance | GearRarity): number {
 export function canSellGear(
   state: RunState,
   instanceId: GearInstanceId,
-): ActionCheck<{ refund: number }> {
+): ActionCheck<{ refund: number; lostGems: readonly GemId[] }> {
+  const blocked = phaseRefusal(state, INTERMISSION_PHASES);
+  if (blocked) return blocked;
   const gear = findGear(state, instanceId);
   if (gear === undefined || isEquipped(state, instanceId)) {
     return refuse("invalidTarget");
@@ -142,7 +151,8 @@ export function canSellGear(
   if (state.pendingReforge?.instanceId === instanceId) {
     return refuse("reforgePending");
   }
-  return { ok: true, cost: 0, refund: gearResaleValue(gear) };
+  const lostGems = gear.sockets.filter((socketed) => socketed !== null);
+  return { ok: true, cost: 0, refund: gearResaleValue(gear), lostGems };
 }
 
 export function sellGear(
@@ -157,7 +167,6 @@ export function sellGear(
       state: {
         ...state,
         gold: state.gold + refund,
-        goldEarned: state.goldEarned + refund,
         gear: state.gear.filter((item) => item.instanceId !== instanceId),
         forgeCounters,
       },
@@ -178,6 +187,8 @@ export function canBuyPotion(
   state: RunState,
   potionId: PotionId,
 ): ActionCheck {
+  const blocked = phaseRefusal(state, SHOP_PHASES);
+  if (blocked) return blocked;
   const price = potionPrice(state, potionId);
   const limit = quotePotion(
     potionId,
@@ -193,7 +204,7 @@ export interface PotionShopInfo {
   readonly owned: number;
   readonly zoneCap: number;
   readonly hardCap: number;
-  readonly nextPrice: number;
+  readonly nextPrice: number | null;
   readonly canBuy: boolean;
   readonly reason: CommandRejection | null;
 }
@@ -203,12 +214,14 @@ export function potionShopInfo(
   potionId: PotionId,
 ): PotionShopInfo {
   const check = canBuyPotion(state, potionId);
+  const owned = state.potions[potionId];
+  const hardCap = STAT_SHOP_CAPS[potionId];
   return {
     potionId,
-    owned: state.potions[potionId],
+    owned,
     zoneCap: potionPurchaseCap(potionId, zoneOfWave(state.wave)),
-    hardCap: STAT_SHOP_CAPS[potionId],
-    nextPrice: potionPrice(state, potionId),
+    hardCap,
+    nextPrice: owned < hardCap ? potionPrice(state, potionId) : null,
     canBuy: check.ok,
     reason: check.ok ? null : check.reason,
   };

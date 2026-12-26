@@ -21,6 +21,7 @@ import {
   gearResaleValue,
   legendaryShopLock,
   nextRerollPrice,
+  openShop,
   potionShopInfo,
   rarityDropRates,
   rerollShop,
@@ -152,6 +153,19 @@ describe("shop offers", () => {
     expect(offered.some((id) => legendaryIds.includes(id))).toBe(true);
   });
 
+  test("never stocks the same legendary twice in one roll", () => {
+    let multiLegendaryStocks = 0;
+    for (let seed = 0; seed < 1000; seed += 1) {
+      const state = runState({ wave: 30, rng: seedRngStreamStates(seed) });
+      const defIds = gearOffers(offersOf(createShopState(state)))
+        .filter((offer) => offer.gear.rarity === "legendary")
+        .map((offer) => offer.gear.defId);
+      expect(new Set(defIds).size).toBe(defIds.length);
+      if (defIds.length > 1) multiLegendaryStocks += 1;
+    }
+    expect(multiLegendaryStocks).toBeGreaterThan(0);
+  });
+
   test("shows the legendary lock before wave 10", () => {
     expect(legendaryShopLock(9)).toEqual({
       locked: true,
@@ -163,6 +177,25 @@ describe("shop offers", () => {
       minWave: 10,
       reason: null,
     });
+  });
+});
+
+describe("opening the shop", () => {
+  test("stocks once and keeps it across a forge visit", () => {
+    const fresh = deepFreeze(runState({ nextGearInstanceId: 5 }));
+    const opened = openShop(fresh);
+    expect(opened).toEqual(createShopState(fresh));
+    expect(changedStreams(fresh, opened)).toEqual(["shop"]);
+
+    const rerolled = rerollShop(opened).state;
+    const bought = buyShopOffer(rerolled, 0).state;
+    const forge = deepFreeze<RunState>({ ...bought, phase: "forge" });
+    expect(openShop(forge)).toBe(forge);
+    const back = openShop({ ...forge, phase: "shop" });
+    expect(back.shop!.offers).toEqual(bought.shop!.offers);
+    expect(back.shop!.rerollCount).toBe(1);
+    expect(back.rng.shop).toEqual(rerolled.rng.shop);
+    expect(back.nextGearInstanceId).toBe(rerolled.nextGearInstanceId);
   });
 });
 
@@ -210,10 +243,15 @@ describe("rerolling", () => {
     expect(canRerollShop(cheap)).toEqual({ ok: true, cost: 20 });
     const pricey = runState({ relicId: "relic:hoLoGom" });
     expect(potionShopInfo(pricey, "lucDan").nextPrice).toBe(127);
-    for (const offer of gearOffers(offersOf(createShopState(pricey)))) {
-      expect(offer.price).toBe(
-        Math.round(GEAR_PRICES[offer.gear.rarity] * 1.06),
-      );
+    const potion = buyPotion(pricey, "lucDan").state;
+    expect(potion.gold).toBe(pricey.gold - 127);
+    expect(potion.goldSpent).toBe(127);
+    for (const offer of offersOf(createShopState(pricey))) {
+      const base =
+        offer.kind === "gear"
+          ? GEAR_PRICES[offer.gear.rarity]
+          : GEM_TIER_SPECS[Number(offer.gemId.split("-")[1]) as 1 | 2 | 3].cost;
+      expect(offer.price).toBe(Math.round(base * 1.06));
     }
   });
 });
@@ -278,15 +316,31 @@ describe("selling gear", () => {
       });
       expect(gearResaleValue(item)).toBe(refund);
       expect(gearResaleValue(rarity)).toBe(refund);
-      expect(canSellGear(state, 1)).toEqual({ ok: true, cost: 0, refund });
+      expect(canSellGear(state, 1)).toEqual({
+        ok: true,
+        cost: 0,
+        refund,
+        lostGems: ["kim-1"],
+      });
       const sold = sellGear(deepFreeze(state), 1);
       expect(sold.state.gold).toBe(state.gold + refund);
-      expect(sold.state.goldEarned).toBe(state.goldEarned + refund);
+      expect(sold.state.goldEarned).toBe(state.goldEarned);
       expect(sold.state.gear).toEqual([]);
       expect(sold.state.gems).toEqual([]);
       expect(sold.state.forgeCounters).toEqual({});
     },
   );
+
+  test("lists only the socketed gems that selling would destroy", () => {
+    const state = runState({
+      gear: [
+        gearItem(1, { sockets: [null, "moc-2"] }),
+        gearItem(2, { rarity: "common", sockets: [] }),
+      ],
+    });
+    expect(canSellGear(state, 1)).toMatchObject({ lostGems: ["moc-2"] });
+    expect(canSellGear(state, 2)).toMatchObject({ lostGems: [] });
+  });
 
   test("refuses missing, equipped and pending reforge items", () => {
     const state = runState({
@@ -342,6 +396,11 @@ describe("potions", () => {
     expect(canBuyPotion(maxed, "lucDan")).toMatchObject({
       ok: false,
       reason: "capReached",
+    });
+    expect(potionShopInfo(maxed, "lucDan")).toMatchObject({
+      owned: 6,
+      nextPrice: null,
+      canBuy: false,
     });
     expect(canBuyPotion(runState({ gold: 119 }), "lucDan")).toEqual({
       ok: false,
