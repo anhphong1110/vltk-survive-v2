@@ -33,6 +33,7 @@ export interface ControlsOptions {
   readonly touch: boolean;
   readonly onPause: () => void;
   readonly onRestart: () => void;
+  readonly onChoice?: (index: number) => void;
   readonly onJoystick?: (state: Readonly<JoystickState>) => void;
 }
 
@@ -47,6 +48,17 @@ const MOVE_CODES: ReadonlySet<string> = new Set([
   ...MOVE_RIGHT,
 ]);
 const BUTTON_CODES: ReadonlySet<string> = new Set(["Space", "Enter", "Tab"]);
+const CHOICE_CODES = [
+  ["Digit1", "Numpad1"],
+  ["Digit2", "Numpad2"],
+  ["Digit3", "Numpad3"],
+] as const;
+const MENU_CODES: ReadonlySet<string> = new Set([
+  "Escape",
+  "KeyP",
+  "KeyR",
+  ...CHOICE_CODES.flat(),
+]);
 
 function targetsButton(event: KeyboardEvent): boolean {
   const target = event.target as { closest?(selector: string): unknown } | null;
@@ -67,6 +79,7 @@ export class Controls {
   private dashQueued = false;
   private buff0Queued = false;
   private buff1Queued = false;
+  private active = true;
 
   constructor(private readonly options: ControlsOptions) {
     this.autoAim = options.touch;
@@ -74,13 +87,30 @@ export class Controls {
     this.actions = new Map<string, () => void>([
       ["Tab", () => this.toggleAutoAim()],
       ["Space", () => this.pressDash()],
-      ["KeyQ", () => (this.buff0Queued = true)],
-      ["KeyE", () => (this.buff1Queued = true)],
+      ["KeyQ", () => this.pressBuff(0)],
+      ["KeyE", () => this.pressBuff(1)],
       ["Escape", options.onPause],
       ["KeyP", options.onPause],
       ["KeyR", options.onRestart],
+      ...CHOICE_CODES.flatMap((codes, index) =>
+        codes.map((code): [string, () => void] => [
+          code,
+          () => options.onChoice?.(index),
+        ]),
+      ),
     ]);
     this.listen(options.keyTarget, options.surface);
+  }
+
+  setActive(active: boolean): void {
+    if (this.active === active) return;
+    this.active = active;
+    if (!active) this.releaseAll();
+  }
+
+  pressBuff(slot: 0 | 1): void {
+    if (slot === 0) this.buff0Queued = true;
+    else this.buff1Queued = true;
   }
 
   toggleAutoAim(): void {
@@ -173,6 +203,7 @@ export class Controls {
   private keyDown(event: KeyboardEvent): void {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (targetsButton(event)) return;
+    if (!this.active && !MENU_CODES.has(event.code)) return;
     if (event.code === "Tab" && event.shiftKey) return;
     if (MOVE_CODES.has(event.code)) {
       event.preventDefault();
@@ -187,6 +218,7 @@ export class Controls {
 
   private pointerDown(event: PointerEvent): void {
     event.preventDefault();
+    if (!this.active) return;
     const { surface } = this.options;
     const rect = surface.getBoundingClientRect();
     if (event.pointerType !== "mouse") {

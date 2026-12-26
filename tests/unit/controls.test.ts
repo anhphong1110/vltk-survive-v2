@@ -35,6 +35,7 @@ function setup(touch = false) {
   const surface = new FakeSurface();
   const onPause = vi.fn();
   const onRestart = vi.fn();
+  const onChoice = vi.fn();
   const controls = new Controls({
     keyTarget,
     surface,
@@ -42,6 +43,7 @@ function setup(touch = false) {
     touch,
     onPause,
     onRestart,
+    onChoice,
   });
   const sample = (heroX = 0, heroZ = 0): SimInput => {
     const input = createIdleInput();
@@ -57,7 +59,16 @@ function setup(touch = false) {
     clientX: number,
     clientY: number,
   ) => emit(surface, type, { pointerType, pointerId, clientX, clientY });
-  return { controls, keyTarget, sample, key, pointer, onPause, onRestart };
+  return {
+    controls,
+    keyTarget,
+    sample,
+    key,
+    pointer,
+    onPause,
+    onRestart,
+    onChoice,
+  };
 }
 
 describe("input vector math", () => {
@@ -120,6 +131,25 @@ describe("keyboard controls", () => {
     expect(sample().dash).toBe(true);
     controls.consumeActions();
     expect(sample().dash).toBe(false);
+  });
+
+  test("menus release held input but keep pause and level-up keys", () => {
+    const { controls, sample, key, onPause, onChoice } = setup();
+    key("KeyD");
+    key("Space");
+    controls.setActive(false);
+    expect(sample()).toMatchObject({ moveX: 0, dash: false });
+    key("KeyD");
+    expect(key("Tab").defaultPrevented).toBe(false);
+    expect(sample()).toMatchObject({ moveX: 0, autoAim: false });
+    key("Digit2");
+    key("Numpad3");
+    key("Escape");
+    expect(onChoice.mock.calls).toEqual([[1], [2]]);
+    expect(onPause).toHaveBeenCalled();
+    controls.setActive(true);
+    key("KeyD");
+    expect(sample().moveX).toBe(1);
   });
 });
 

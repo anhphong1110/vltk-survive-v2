@@ -1,0 +1,128 @@
+:root {
+  --panel: #101820;
+  --card: #1d2934;
+  --text: #f0e7d3;
+  --text-2: #b7c4cc;
+  --focus: #fff6da;
+  --line: #f0e7d340;
+  --hp: #ff948e;
+  --shield: #80dcff;
+  --xp: #4de3c1;
+  --danger: #ff1f5a;
+  --tho: #d4b0ff;
+  --hoa: #ff946f;
+  --gold: #f2c45a;
+  --title-font: Georgia, "Times New Roman", serif;
+  --safe-top: max(8px, env(safe-area-inset-top));
+  --safe-right: max(8px, env(safe-area-inset-right));
+  --safe-bottom: max(8px, env(safe-area-inset-bottom));
+  --safe-left: max(8px, env(safe-area-inset-left));
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--panel);
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  font: 14px/1.35 system-ui, sans-serif;
+  color: var(--text);
+}
+
+#app canvas {
+  touch-action: none;
+}
+
+.app-ui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.app-ui *,
+.app-ui *::before,
+.app-ui *::after {
+  box-sizing: border-box;
+}
+
+.app-ui button {
+  pointer-events: auto;
+  touch-action: manipulation;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 80ms;
+}
+
+.app-ui button:active:not(:disabled) {
+  background: #2e4052;
+}
+
+.app-ui button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.app-ui button[data-primary] {
+  border-color: var(--focus);
+  background: var(--focus);
+  color: var(--panel);
+  font-weight: 700;
+}
+
+.app-ui :focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.app-ui.reduced-motion *,
+.app-ui.reduced-motion *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ui *,
+  .app-ui *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.joystick-base,
+.joystick-knob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.joystick-base {
+  width: 112px;
+  height: 112px;
+  border: 2px solid #f0e7d366;
+  background: #10182055;
+}
+
+.joystick-knob {
+  width: 48px;
+  height: 48px;
+  background: #f0e7d3aa;
+}

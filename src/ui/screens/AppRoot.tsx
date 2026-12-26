@@ -1,0 +1,80 @@
+import { render } from "preact";
+import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import { focusTopScreen } from "../components/Screen.tsx";
+import { Hud } from "../hud/Hud.tsx";
+import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { LevelUpScreen } from "./LevelUpScreen.tsx";
+import { PauseScreen } from "./PauseScreen.tsx";
+import { ResultScreen } from "./ResultScreen.tsx";
+import { SectSelectScreen } from "./SectSelectScreen.tsx";
+import { SettingsScreen } from "./SettingsScreen.tsx";
+import { TitleScreen } from "./TitleScreen.tsx";
+import "../styles/theme.css";
+import "./screens.css";
+
+export interface AppActions {
+  readonly dispatch: (action: AppAction) => void;
+  readonly toggleAutoAim: () => void;
+  readonly dash: () => void;
+  readonly buff: (slot: 0 | 1) => void;
+}
+
+export function AppRoot({
+  vm,
+  actions,
+}: {
+  vm: Readonly<AppVm>;
+  actions: AppActions;
+}) {
+  const { dispatch } = actions;
+  const props = { vm, dispatch };
+  const settingsOpen = vm.screen === "settings" || vm.overlay === "settings";
+  return (
+    <>
+      {vm.hud && (
+        <Hud
+          hud={vm.hud}
+          touch={vm.touch}
+          blocked={
+            vm.overlay !== null || vm.confirm !== null || vm.levelUp !== null
+          }
+          onPause={() => dispatch({ type: "pause" })}
+          onToggleAutoAim={actions.toggleAutoAim}
+          onDash={actions.dash}
+          onBuff={actions.buff}
+        />
+      )}
+      {vm.intermission && vm.overlay === null && vm.hud && (
+        <div class="banner" role="status">
+          Đã dọn sạch ải {vm.hud.stage}!
+        </div>
+      )}
+      <div inert={vm.confirm !== null}>
+        {vm.screen === "title" && <TitleScreen {...props} />}
+        {vm.screen === "sectSelect" && <SectSelectScreen {...props} />}
+        {vm.levelUp && <LevelUpScreen {...props} />}
+        {vm.overlay === "pause" && <PauseScreen {...props} />}
+        {settingsOpen && <SettingsScreen {...props} />}
+        {vm.screen === "results" && <ResultScreen {...props} />}
+      </div>
+      {vm.confirm && <ConfirmDialog {...props} />}
+    </>
+  );
+}
+
+export function mountApp(parent: HTMLElement, actions: AppActions) {
+  const container = document.createElement("div");
+  container.className = "app-ui";
+  parent.append(container);
+  return {
+    update(vm: Readonly<AppVm>): void {
+      container.classList.toggle("reduced-motion", !vm.settings.screenShake);
+      render(<AppRoot vm={vm} actions={actions} />, container);
+      focusTopScreen(container);
+    },
+    dispose(): void {
+      render(null, container);
+      container.remove();
+    },
+  };
+}

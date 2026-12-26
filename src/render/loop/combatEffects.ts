@@ -1,6 +1,7 @@
 import { ELEMENTS, type ElementId } from "../../contracts/elements.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
 import type { HeroSnapshot } from "../../contracts/snapshot.ts";
+import type { SettingsSave } from "../../contracts/storage.ts";
 import type { SkillRegistry } from "../../sim/registries.ts";
 import type { RenderEngine } from "../engine.ts";
 
@@ -35,7 +36,14 @@ export function showCombatEffect(
   hero: Readonly<HeroSnapshot>,
   event: SimEvent,
   nowMs: number,
+  quality: SettingsSave["graphicsQuality"] = "medium",
 ): void {
+  if (
+    quality === "low" &&
+    (event.type === "enemyDamaged" || event.type === "enemyKilled")
+  ) {
+    return;
+  }
   switch (event.type) {
     case "enemyDamaged":
       spawnElementBurst(

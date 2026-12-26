@@ -13,7 +13,8 @@ import {
   WaveSession,
 } from "../../src/render/loop/waveSession.ts";
 import { GameShell } from "../../src/render/shell.ts";
-import type { ShellHudState } from "../../src/view-models/shellHudVm.ts";
+import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
+import type { AppVm } from "../../src/view-models/appModel.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 
 const STEP_MS = FIXED_DT_SECONDS * 1000;
@@ -50,6 +51,7 @@ describe("WaveSession", () => {
     let intermissionTicks = 0;
     for (let tick = 0; tick < 120_000; tick += 1) {
       if (session.phase === "victory" || session.phase === "defeat") break;
+      if (session.phase === "levelUp") session.autoResolveLevelUps();
       if (session.phase === "intermission") intermissionTicks += 1;
       waves.add(session.wave);
       session.step(autopilot(session.sim.snapshot), () => {});
@@ -67,9 +69,10 @@ describe("WaveSession", () => {
 
 function createShell() {
   let pending: ((nowMs: number) => void) | null = null;
-  let hudState: Readonly<ShellHudState> | null = null;
+  let latest: Readonly<AppVm> | null = null;
   const dashes: boolean[] = [];
   let dashQueued = false;
+  let active = true;
   const controls = {
     autoAim: true,
     sample(input: SimInput) {
@@ -79,20 +82,25 @@ function createShell() {
     consumeActions: () => {
       dashQueued = false;
     },
+    setActive: (next: boolean) => {
+      active = next;
+    },
     dispose: vi.fn(),
   };
-  const hud = {
-    update: (state: Readonly<ShellHudState>) => {
-      hudState = state;
+  const ui = {
+    update: (vm: Readonly<AppVm>) => {
+      latest = vm;
     },
     dispose: vi.fn(),
   };
   const cancel = vi.fn();
-  const engine = new RenderEngine();
   const shell = new GameShell({
-    engine,
+    engine: new RenderEngine(),
     controls,
-    hud,
+    ui,
+    store: createSaveStore(new MemoryStorageAdapter()),
+    touch: false,
+    nextSeed: () => 7,
     scheduler: {
       request: (frame) => {
         pending = frame;
@@ -105,19 +113,38 @@ function createShell() {
   return {
     shell,
     controls,
-    hud,
+    ui,
     cancel,
     dashes,
     frame: (nowMs: number) => pending?.(nowMs),
     pressDash: () => (dashQueued = true),
     tick: () => shell.session.sim.snapshot.tick,
-    state: () => hudState!,
+    active: () => active,
+    vm: () => latest!,
   };
 }
 
+function startStage(shell: GameShell): void {
+  shell.dispatch({ type: "newRun" });
+  shell.dispatch({ type: "chooseSect", sectId: "huyenLoi" });
+}
+
 describe("GameShell", () => {
+  test("stays frozen on the title and school screens", () => {
+    const { shell, frame, tick, active, vm } = createShell();
+    frame(0);
+    frame(500);
+    expect(vm().screen).toBe("title");
+    expect(active()).toBe(false);
+    shell.dispatch({ type: "newRun" });
+    frame(1000);
+    expect(vm().screen).toBe("sectSelect");
+    expect(tick()).toBe(0);
+  });
+
   test("keeps a queued dash until a frame actually steps the sim", () => {
-    const { frame, pressDash, dashes, tick } = createShell();
+    const { shell, frame, pressDash, dashes, tick } = createShell();
+    startStage(shell);
     frame(0);
     pressDash();
     frame(STEP_MS / 2);
@@ -127,29 +154,42 @@ describe("GameShell", () => {
     expect(tick()).toBe(2);
   });
 
-  test("freezes the sim while paused and resets on restart", () => {
-    const { shell, frame, tick, state } = createShell();
+  test("freezes the sim while paused and resets on a confirmed restart", () => {
+    const { shell, frame, tick, active, vm } = createShell();
+    startStage(shell);
     frame(0);
     frame(50);
     const running = tick();
-    shell.togglePause();
-    expect(state().paused).toBe(true);
+    shell.dispatch({ type: "back" });
+    expect(vm().overlay).toBe("pause");
+    expect(active()).toBe(false);
     frame(1000);
     expect(tick()).toBe(running);
-    shell.togglePause();
-    frame(1000 + STEP_MS);
+    shell.dispatch({ type: "openSettings" });
+    frame(1500);
+    expect(vm().overlay).toBe("settings");
+    expect(tick()).toBe(running);
+    shell.dispatch({ type: "back" });
+    shell.dispatch({ type: "back" });
+    expect(active()).toBe(true);
+    frame(1500 + STEP_MS);
     expect(tick()).toBe(running + 1);
-    shell.restart();
+    shell.dispatch({ type: "restart" });
+    expect(vm().confirm).toBe("restart");
+    frame(3000);
+    expect(tick()).toBe(running + 1);
+    shell.dispatch({ type: "confirm" });
     expect(tick()).toBe(0);
     const { maxHp } = shell.session.sim.snapshot.hero;
-    expect(state()).toMatchObject({ wave: 1, paused: false, hp: maxHp });
+    expect(vm()).toMatchObject({ overlay: null, confirm: null });
+    expect(vm().hud).toMatchObject({ stage: 1, hp: maxHp });
   });
 
-  test("dispose cancels the frame and releases input and HUD", () => {
-    const { shell, controls, hud, cancel } = createShell();
+  test("dispose cancels the frame and releases input and UI", () => {
+    const { shell, controls, ui, cancel } = createShell();
     shell.dispose();
     expect(cancel).toHaveBeenCalledWith(1);
     expect(controls.dispose).toHaveBeenCalled();
-    expect(hud.dispose).toHaveBeenCalled();
+    expect(ui.dispose).toHaveBeenCalled();
   });
 });

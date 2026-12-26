@@ -1,0 +1,30 @@
+import type { HudVm } from "../../view-models/hudVm.ts";
+import { ActionBar, type ActionHandlers } from "./ActionBar.tsx";
+import { TopBar } from "./TopBar.tsx";
+import "./hud.css";
+
+export interface HudProps extends ActionHandlers {
+  readonly hud: Readonly<HudVm>;
+  readonly touch: boolean;
+  readonly blocked: boolean;
+  readonly onPause: () => void;
+  readonly onToggleAutoAim: () => void;
+}
+
+export function Hud(props: HudProps) {
+  return (
+    <div class="hud" inert={props.blocked}>
+      <TopBar
+        hud={props.hud}
+        onPause={props.onPause}
+        onToggleAutoAim={props.onToggleAutoAim}
+      />
+      <ActionBar
+        hud={props.hud}
+        touch={props.touch}
+        onDash={props.onDash}
+        onBuff={props.onBuff}
+      />
+    </div>
+  );
+}
