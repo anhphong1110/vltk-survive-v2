@@ -527,8 +527,8 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 
 ## 10. Nhật ký thay đổi
 - **27/12/2026 — T25b (Hội tụ hai phái 30 màn với đồ thật, 10 seeds):**
-  - Hạ sát thương đầu ván không khóa của Liệt Hỏa và giữ sức mạnh từ Lv4: `hoaTienLienChau` CD 0.95s → 1s, gốc 12 → 9.8 (+2.6/cấp); `phiDaoHoiToan` 31 → 25 (+7.6/cấp); `viemBocTram` 28 → 23 (+7.8/cấp); `xichViemXung` 96 → 82 (+12.8/cấp). Không đụng trang bị, `ENHANCE_STEPS` hay trị số đã khóa.
-  - Hội tụ `POWER_ANCHORS.dpsSingleP50` = `round(0.5 × (HL_p50 + LH_p50))` → `[28, 112, 218, 313, 441, 601, 700]`, cập nhật `hpScale` tương ứng ở `w01_10.ts` và `w11_30.ts` (M15 Trùm 0.89, M20 Trùm 0.58 / `damageScale` 0.22, M25 Trùm 0.45, M30 Trùm 0.60).
+  - Hạ sát thương đầu ván không khóa của Liệt Hỏa, giữ sức mạnh ở Lv4 và tăng nhẹ ở Lv5–6: `hoaTienLienChau` CD 0.95s → 1s, gốc 12 → 9.8 (+2.6/cấp); `phiDaoHoiToan` 31 → 25 (+7.6/cấp); `viemBocTram` 28 → 23 (+7.8/cấp); `xichViemXung` 96 → 82 (+12.8/cấp). Không đụng trang bị, `ENHANCE_STEPS` hay trị số đã khóa.
+  - Hội tụ `POWER_ANCHORS.dpsSingleP50` = `round(0.5 × (HL_p50 + LH_p50))` → `[28, 112, 218, 313, 441, 601, 700]` (HL/LH p50: W1 26.4/29.9, W5 97.3/125.7, W10 195.2/239.9, W15 302.3/322.8, W20 423.7/458.6, W25 576.9/624.9, W30 654.2/745.3), cập nhật `hpScale` tương ứng ở `w01_10.ts` và `w11_30.ts` (M15 Trùm 0.89, M20 Trùm 0.58 / `damageScale` 0.22, M25 Trùm 0.45, M30 Trùm 0.60).
   - Kết quả `test:balance --full` (10 seeds × 3 hồ sơ × 2 phái): 0 chết, 0 vi phạm; trung vị p50 cả ván Huyền Lôi 3000.4s, Liệt Hỏa 2862.8s (lệch 4.8% ≤ 15%); trần DPS `p90/p25` Huyền Lôi 1.66, Liệt Hỏa 1.64 (≤ 1.70).
 - **26/12/2026 — T21 (Liệt Hỏa, chỉnh theo bot hai phái):**
   - Cân bằng mục 1.2: cấp 1–3 mạnh hơn và đường cong phẳng hơn (`hoaTienLienChau`, `phiDaoHoiToan`, `viemBocTram`, `hoaVuManThien`, `xichViemXung`); `hoaTienLienChau` gốc xuyên 1 và thêm tag `pierce` (vì vậy không còn +20% xuyên giáp của đòn hẹp); phi đao 560 su/s, `-a` tỏa 1.6 rad; `viemBocTram` tầm 180 (bán kính giữ 55); `hoaVuManThien` gốc r120; `phanThanQuyet` 12s / 6s, hào quang r120.
