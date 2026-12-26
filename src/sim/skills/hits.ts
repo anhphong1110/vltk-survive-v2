@@ -2,6 +2,7 @@ import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import { clampX, clampZ } from "../combat/spawns.ts";
 import type { HitSource, SimContext } from "../definitions.ts";
+import { isAnchored } from "../enemies/lunge.ts";
 import type { Writable } from "../state.ts";
 import type { SkillForm } from "./forms.ts";
 
@@ -95,7 +96,7 @@ export function pullToward(
   z: number,
   suPerSecond: number,
 ): void {
-  if (isBoss(ctx, slot)) return;
+  if (isBoss(ctx, slot) || isAnchored(ctx.enemies, slot)) return;
   const { buffer } = ctx.enemies;
   const dx = x - buffer.x[slot]!;
   const dz = z - buffer.z[slot]!;

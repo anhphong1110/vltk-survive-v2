@@ -20,6 +20,7 @@ import {
   updateTelegraphs,
 } from "./systems/areaSystem.ts";
 import {
+  advanceBossPhases,
   rebuildEnemyGrid,
   removeDeadEnemies,
   updateEnemies,
@@ -137,6 +138,7 @@ class World implements WorldSim {
     updateActiveSkills(rt, input);
     updateProjectiles(rt);
     updateFields(rt);
+    advanceBossPhases(rt);
     updateTelegraphs(rt);
     removeDeadEnemies(rt);
     updatePickups(rt);

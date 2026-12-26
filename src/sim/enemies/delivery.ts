@@ -98,6 +98,7 @@ function deliver(
       summonMinions(ctx, slot, delivery, x, z);
       return;
     case "selfDestruct":
+      enemies.xpReward[slot] = 0;
       ctx.destroyEnemy(slot);
       return;
     case "guard":

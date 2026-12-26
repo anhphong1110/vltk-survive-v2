@@ -31,6 +31,9 @@ export class EnemyPool {
   readonly marksPending = new Uint8Array(MAX_ACTIVE_ENEMIES);
   readonly lungeRemaining = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly lungeConnected = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeWindup = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeOriginX = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly lungeOriginZ = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly guardSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly guardReduction = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly summonerUid = new Uint32Array(MAX_ACTIVE_ENEMIES);
@@ -80,6 +83,9 @@ export class EnemyPool {
       this.marksPending,
       this.lungeRemaining,
       this.lungeConnected,
+      this.lungeWindup,
+      this.lungeOriginX,
+      this.lungeOriginZ,
       this.guardSeconds,
       this.guardReduction,
       this.summonerUid,

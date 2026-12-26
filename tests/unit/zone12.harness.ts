@@ -6,10 +6,10 @@ import {
 import { waveBudget } from "../../src/rules/waveBudget.ts";
 import type { RuntimeContext } from "../../src/sim/context.ts";
 import {
+  createFixtureContent,
   createFixtureSetup,
   createIdleInput,
   createSim,
-  createSimContent,
   FIXTURE_HERO,
   FIXTURE_STATS,
   registerZone12Content,
@@ -44,7 +44,7 @@ export function createArena(options: ArenaOptions = {}) {
         lifeSteal: 0,
       },
     },
-    registerZone12Content(createSimContent()),
+    registerZone12Content(createFixtureContent()),
   );
   const rt = (sim as unknown as { runtime: RuntimeContext }).runtime;
   rt.spawnPlan.spawned = rt.spawnPlan.kinds.length;

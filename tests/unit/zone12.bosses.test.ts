@@ -79,12 +79,47 @@ function freezeMinions(arena: Arena): void {
 }
 
 describe("traiChuHacLam", () => {
-  test("opens with its fissure and fills the cooldown with sweeps", () => {
+  test("picks in attackIds order among attacks in range", () => {
     expect(recordMarks(createLancer(400).arena, 0.1)).toMatchObject([
       { extents: FISSURE, x: 400 },
     ]);
     const marks = recordMarks(createLancer(120).arena, 3);
-    expect(marks.map(({ extents }) => extents)).toEqual([FISSURE, SWEEP]);
+    expect(marks.map(({ extents }) => extents)).toEqual([SWEEP, FISSURE]);
+  });
+
+  test("cancels a telegraph expiring on the tick a skill ends the phase", () => {
+    const probe = createLancer(150).arena;
+    let resolveTick = 1;
+    while (ofType(probe.run(1), "telegraphResolved").length === 0) {
+      resolveTick += 1;
+    }
+    const { arena, uid } = createLancer(150);
+    arena.run(resolveTick - 1);
+    woundTo(arena, uid, 0.501);
+    const { rt } = arena;
+    Object.assign(rt.fieldRequest, {
+      x: arena.xOf(uid),
+      z: arena.zOf(uid),
+      radius: 10,
+      durationSeconds: 1,
+      tickSeconds: 1,
+      damage: rt.enemies.maxHp[arena.slotOf(uid)]! * 0.05,
+      followHero: false,
+    });
+    rt.spawnField({
+      skillId: "lienLoi",
+      element: "tho",
+      tags: [],
+      damage: 0,
+      aoeRadius: null,
+    });
+
+    const events = arena.run(1);
+
+    expect(ofType(events, "bossPhaseChanged")).toHaveLength(1);
+    expect(ofType(events, "telegraphResolved")).toEqual([]);
+    expect(countsAsHit(events)).toBe(0);
+    expect(rt.telegraphs.count).toBe(0);
   });
 
   test("keeps the ground slam for the second phase", () => {

@@ -1,9 +1,34 @@
+import { isInsideLine } from "../combat/shapes.ts";
 import { clampX, clampZ } from "../combat/spawns.ts";
 import type { SimContext } from "../definitions.ts";
+import type { EnemyPool } from "../pools/enemyPool.ts";
+import { HERO_RADIUS_SU } from "../systems/heroSystem.ts";
 import { isTouchingHero } from "./movement.ts";
 import { ACTION, activeAttack, type HostileProfile } from "./profile.ts";
 
 export const CONTACT_COOLDOWN_SECONDS = 1;
+
+export function isAnchored(enemies: EnemyPool, slot: number): boolean {
+  const state = enemies.behaviorState[slot];
+  if (state === ACTION.lunge) return true;
+  return state === ACTION.windup && enemies.lungeWindup[slot] === 1;
+}
+
+function isHeroInLungeLine(
+  ctx: SimContext,
+  slot: number,
+  length: number,
+): boolean {
+  const { enemies, hero } = ctx;
+  const { radius, facingRadians } = enemies.buffer;
+  return isInsideLine(
+    hero.x - enemies.lungeOriginX[slot]!,
+    hero.z - enemies.lungeOriginZ[slot]!,
+    facingRadians[slot]!,
+    length,
+    radius[slot]! + HERO_RADIUS_SU,
+  );
+}
 
 export function startLunge(
   ctx: SimContext,
@@ -16,6 +41,8 @@ export function startLunge(
   enemies.behaviorState[slot] = ACTION.lunge;
   enemies.lungeRemaining[slot] = distance;
   enemies.lungeConnected[slot] = 0;
+  enemies.lungeOriginX[slot] = enemies.buffer.x[slot]!;
+  enemies.lungeOriginZ[slot] = enemies.buffer.z[slot]!;
   enemies.buffer.facingRadians[slot] = facingRadians;
 }
 
@@ -38,6 +65,7 @@ export function advanceLunge(
   if (
     enemies.lungeConnected[slot] === 0 &&
     isTouchingHero(ctx, slot) &&
+    isHeroInLungeLine(ctx, slot, attack.delivery.distance) &&
     ctx.damageHero(enemies.damage[slot]! * attack.damageMultiplier, slot)
   ) {
     enemies.lungeConnected[slot] = 1;

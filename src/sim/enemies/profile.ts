@@ -48,10 +48,6 @@ function createPhase(
     if (index < 0) throw new Error(`Unknown hostile attack: ${id}`);
     return index;
   });
-  attackIndices.sort(
-    (left, right) =>
-      attacks[right]!.cooldownSeconds - attacks[left]!.cooldownSeconds,
-  );
   return {
     attackIndices,
     moveSpeedMultiplier: input.moveSpeedMultiplier,

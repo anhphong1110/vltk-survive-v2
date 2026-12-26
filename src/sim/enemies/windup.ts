@@ -109,6 +109,7 @@ export function startAttack(
   if (!placeMark(ctx, slot, attack)) return false;
   enemies.behaviorState[slot] = ACTION.windup;
   enemies.actionAttack[slot] = index;
+  enemies.lungeWindup[slot] = attack.delivery.kind === "lunge" ? 1 : 0;
   enemies.marksPlaced[slot] = 1;
   enemies.marksPending[slot] = 1;
   enemies.actionSeconds[slot] = attack.telegraph.staggerSeconds;

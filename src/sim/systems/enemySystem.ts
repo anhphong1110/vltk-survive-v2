@@ -2,9 +2,9 @@ import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import { PICKUP_KINDS } from "../../contracts/simEvents.ts";
 import { clampX, clampZ } from "../combat/spawns.ts";
+import { isAnchored } from "../enemies/lunge.ts";
 import { MAX_HOSTILE_ATTACKS } from "../pools/enemyPool.ts";
 import type { SimRuntime } from "../state.ts";
-import type { BossDefinition } from "../definitions.ts";
 
 const SEPARATION_STRENGTH = 0.25;
 const XP_PICKUP_OFFSET_SU = 8;
@@ -40,12 +40,10 @@ function tickTimers(rt: SimRuntime, slot: number): void {
   }
 }
 
-function advanceBossPhase(
-  rt: SimRuntime,
-  slot: number,
-  boss: BossDefinition,
-): void {
+function advanceBossPhase(rt: SimRuntime, slot: number): void {
   const { enemies } = rt;
+  const boss = rt.hostiles[enemies.buffer.kindIndex[slot]!]!;
+  if (!("phaseThresholds" in boss)) return;
   const previous = enemies.bossPhase[slot]!;
   let phase = previous;
   while (
@@ -64,7 +62,15 @@ function advanceBossPhase(
   event.element = rt.enemyElement(slot);
 }
 
+export function advanceBossPhases(rt: SimRuntime): void {
+  const { enemies } = rt;
+  for (let slot = 0; slot < enemies.count; slot += 1) {
+    if (enemies.hp[slot]! > 0) advanceBossPhase(rt, slot);
+  }
+}
+
 function separate(rt: SimRuntime, slot: number): void {
+  if (isAnchored(rt.enemies, slot)) return;
   const { x, z, radius, uid } = rt.enemies.buffer;
   const found = rt.queryCircle(x[slot]!, z[slot]!, radius[slot]!, rt.neighbors);
   for (let index = 0; index < found; index += 1) {
@@ -103,10 +109,8 @@ export function updateEnemies(rt: SimRuntime): void {
   for (let slot = 0; slot < count; slot += 1) {
     if (enemies.hp[slot]! <= 0) continue;
     tickTimers(rt, slot);
+    advanceBossPhase(rt, slot);
     const definition = rt.hostiles[enemies.buffer.kindIndex[slot]!]!;
-    if ("phaseThresholds" in definition) {
-      advanceBossPhase(rt, slot, definition);
-    }
     if (enemies.stunSeconds[slot]! > 0) {
       definition.behavior.onStunned?.(rt, slot);
     } else {
