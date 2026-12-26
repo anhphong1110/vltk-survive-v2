@@ -134,7 +134,6 @@ export interface SimContext {
   ): number;
   destroyEnemy(slot: number): void;
   cancelTelegraphs(sourceSlot: number, keepAffixes?: boolean): void;
-  capHeroDamage(amount: number, seconds: number): void;
   moveEnemyToward(slot: number, x: number, z: number): void;
   slowEnemy(slot: number, factor: number, seconds: number): void;
   stunEnemy(slot: number, seconds: number): void;

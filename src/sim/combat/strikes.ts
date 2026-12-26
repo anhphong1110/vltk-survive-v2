@@ -112,7 +112,11 @@ function loseHp(
 ): void {
   const { enemies } = rt;
   const hp = enemies.hp[slot]!;
-  const dealt = Math.min(hp, amount);
+  let dealt = Math.min(hp, amount);
+  if (enemies.transitionCapSeconds[slot]! > 0) {
+    dealt = Math.min(dealt, enemies.transitionCapRemaining[slot]!);
+    enemies.transitionCapRemaining[slot]! -= dealt;
+  }
   enemies.hp[slot] = hp - dealt;
   recordDamageTaken(enemies, slot, dealt, rt.snapshot.tick);
   if (enemies.countsTowardWave[slot] === 1) rt.remainingHp -= dealt;

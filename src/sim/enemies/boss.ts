@@ -30,8 +30,9 @@ export function enterBossPhase(
   const previous = phases[previousPhaseIndex]!;
   ctx.cancelTelegraphs(slot);
   if (next.transitionDamageCapPct > 0) {
-    const cap = ctx.hero.maxHp * next.transitionDamageCapPct;
-    ctx.capHeroDamage(cap, next.transitionSeconds);
+    enemies.transitionCapRemaining[slot] =
+      enemies.maxHp[slot]! * next.transitionDamageCapPct;
+    enemies.transitionCapSeconds[slot] = next.transitionSeconds;
   }
   enemies.windupSeconds[slot] = 0;
   enemies.marksPlaced[slot] = 0;

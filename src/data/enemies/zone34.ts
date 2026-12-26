@@ -1,18 +1,5 @@
-import type { TelegraphShape } from "../../contracts/combat.ts";
-import type { EnemySpec, TelegraphSpec } from "../schema.ts";
-
-function selfTelegraph(
-  shape: TelegraphShape,
-  durationSeconds: number,
-): TelegraphSpec {
-  return {
-    shape,
-    durationSeconds,
-    anchor: "self",
-    count: 1,
-    staggerSeconds: 0,
-  };
-}
+import type { EnemySpec } from "../schema.ts";
+import { selfTelegraph } from "../telegraphParts.ts";
 
 export const ZONE34_ENEMIES: readonly EnemySpec[] = [
   {
@@ -159,7 +146,7 @@ export const ZONE34_ENEMIES: readonly EnemySpec[] = [
       },
     ],
     behavior:
-      "Chạy nhanh tới chặn đường rút, nổ rộng 105 su rồi để lại vũng dầu cháy 85 su trong 2.5s.",
+      "Chạy nhanh áp sát, nổ rộng 105 su rồi để lại vũng dầu cháy 85 su trong 2.5s.",
   },
   {
     id: "enemy:thachMon",

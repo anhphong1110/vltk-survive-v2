@@ -85,6 +85,21 @@ describe("hud view model", () => {
   });
 });
 
+describe("twin boss hp bar", () => {
+  test("combines the health of both brothers", () => {
+    const content = createHuyenLoiContent();
+    const loadout = createSimulatedGear(content);
+    const run = new Run({ seed: 3, content, loadout, firstWave: 15 });
+    play(run, 1);
+    const { enemies } = run.sim.snapshot;
+    expect(read(run).boss.hpRatio).toBeCloseTo(1, 5);
+
+    enemies.hpRatio[1] = 0.5;
+
+    expect(read(run).boss.hpRatio).toBeCloseTo(0.75, 5);
+  });
+});
+
 describe("no wave timer", () => {
   test("has no time field on the hud view model", () => {
     const keys = JSON.stringify(read(createRun()), (key, value) => {

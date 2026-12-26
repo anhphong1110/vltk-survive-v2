@@ -1,10 +1,6 @@
 import type { BossSpec } from "../schema.ts";
-import {
-  attack,
-  lingeringField,
-  selfTelegraph,
-  targetCircles,
-} from "./bossParts.ts";
+import { selfTelegraph } from "../telegraphParts.ts";
+import { attack, lingeringField, targetCircles } from "./bossParts.ts";
 
 const M30_TRANSITION_DAMAGE_CAP_PCT = 0.09;
 
@@ -199,7 +195,7 @@ const HUYET_MA: BossSpec = {
     {
       name: "Huyết Nộ",
       element: "hoa",
-      attackIds: ["luyenNguc", "hoanhKich", "phaTran", "huyetAn"],
+      attackIds: ["hoanhKich", "phaTran", "huyetAn", "luyenNguc"],
       moveSpeedMultiplier: 1.2,
       cooldownMultiplier: 0.8,
       transitionSeconds: 1.4,

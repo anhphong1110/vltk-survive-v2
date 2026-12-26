@@ -124,7 +124,7 @@ HP không ghi cứng: sim chia `WaveHP` theo `hpWeight`, nên đổi trọng s�
 | `enemy:tuyetLang` | Tuyết Lang | `chaser` | V3: M16–23 | `thuy` | 15 | 165 | 5 | 0.9 | 9 | 10 | ×0.6 | — | Chạy vòng cung áp sát theo bầy, vồ ngắn 120 su rồi lùi nửa giây. |
 | `enemy:thuongBang` | Thương Băng | `charger` | V3: M17–23 | `kim` | 18 | 110 | 20 | 1.6 | 3 | 16 | ×0.8 | — | Hạ thương khóa hướng rồi xung phong xuyên đội hình; bị choáng sẽ hủy xung phong. |
 | `enemy:hanVu` | Hàn Vu | `caster` | V3: M18–23 | `thuy` | 16 | 82 | 10 | 1.2 | 2.5 | 16 | ×0.4 | 340 | Giữ cự ly 340 su; gọi 3 trụ băng nối tiếp, mỗi trụ nhắm lại vị trí hiện tại của hero. |
-| `enemy:hoaBinh` | Hỏa Bình | `bomber` | V4: M24–29 | `hoa` | 18 | 140 | 10 | 0.9 | 3.5 | 18 | ×0.3 | — | Như Đăng Đồng nhưng bán kính nổ 105 su và chạy nhanh hơn; ưu tiên chặn đường rút. |
+| `enemy:hoaBinh` | Hỏa Bình | `bomber` | V4: M24–29 | `hoa` | 18 | 140 | 10 | 0.9 | 3.5 | 18 | ×0.3 | — | Như Đăng Đồng nhưng bán kính nổ 105 su và chạy nhanh hơn. |
 | `enemy:thachMon` | Thạch Môn | `guardian` | V4: M24–29 | `kim` | 24 | 78 | 45 | 2 | 3.5 | 26 | ×0.8 | — | Ép góc bằng cú dập trụ quanh thân; khép trụ giảm 50% sát thương nhận trong 2s. |
 | `enemy:voNhan` | Vô Nhãn | `ranged` | V4: M25–29 | `tho` | 16 | 88 | 12 | 1 | 3 | 21 | ×0.4 | 330 | Giữ cự ly 330 su, ném 3 ấn đá tỏa quạt; khe giữa hai ấn đủ rộng để lách. |
 
@@ -184,6 +184,8 @@ Cột HP và "Sát thương gốc" là tham chiếu trước `WAVE_TUNINGS`.
 
 **Mục tiêu cân bằng T23:** màn thường M11–M29 có p50 trong 71–136s; mọi màn có p25 ≤ 168s, kể cả khi hành của người chơi bị khắc; bot phải xác nhận cả 30 màn trong 60–180s.
 
+**Đồ giả lập M11–M30** (đại diện đồ Hiếm/Sử Thi/Huyền Thoại, giữ nguyên M1–M10): trên đường cong T14, Max HP tăng tuyến tính từ M10, thêm tới +240% ở M30. Sát thương tăng tuyến tính từ M13 đến M25 rồi giữ: thêm +120% cho p25/p50, +90% cho p90 (đồ mạnh sẵn tăng ít hơn).
+
 ### 3.1. Pha
 | Trùm | Pha | HP | Hành | Đòn | Tốc / CD | Chuyển pha |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -236,7 +238,7 @@ Cột HP và "Sát thương gốc" là tham chiếu trước `WAVE_TUNINGS`.
 2. Hành mới có hiệu lực ngay khi bắt đầu chuyển pha 1.6s: sát thương vào và ra đều tính theo hành mới. Trong 1.6s này Trùm không đánh, đủ để người chơi đọc dấu hành.
 3. Hero Thổ: trung tính → có lợi (Thổ khắc Thủy) → bị khắc (Mộc khắc Thổ). Hero Hỏa: có lợi (Hỏa khắc Kim) → bị khắc (Thủy khắc Hỏa) → trung tính. Mỗi phái có đúng một pha thuận, một nghịch, một trung tính.
 4. Đạn và vùng đã sinh trước khi đổi giữ sát thương đã chốt. Telegraph chưa nổ của pha cũ bị hủy.
-5. Trong mỗi lần chuyển pha 1.6s, người chơi nhận tối đa 9% Max HP.
+5. Trong mỗi lần chuyển pha 1.6s, Trùm mất tối đa 9% Max HP của nó, nên không thể dồn sát thương để bỏ qua pha. Trong mọi lần chuyển pha, Trùm cũng không gây sát thương chạm.
 
 ## 4. Bảng 30 màn (T14, T23)
 M1 luôn `swarm`, M2 luôn `standard`; các màn thường khác theo nhánh đã chọn, nên dữ liệu phải hỗ trợ cả ba hình thái. XP giả định p50 nhặt 85%, đánh `standard` (M1 `swarm`).

@@ -51,17 +51,13 @@ function densityTuning(
   };
 }
 
-function bossTuning(
-  wave: number,
-  hpScale: number,
-  damageScale: number,
-): WaveTuning {
+function bossTuning(wave: number, hpScale: number): WaveTuning {
   return {
     morphology: "boss",
     firstWave: wave,
     lastWave: wave,
     hpScale,
-    damageScale,
+    damageScale: 1,
     targetAlive: null,
   };
 }
@@ -69,24 +65,25 @@ function bossTuning(
 const LOCKED_HP = 1;
 const M30_HP_TO_155K = 0.9376;
 const SWARM_TARGET_ALIVE = 40;
+const M8_DAMAGE_SCALE = 1.15;
 
 export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
-  densityTuning("swarm", 11, 14, 0.55, 0.5, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 16, 19, 0.55, 0.25, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 21, 23, 0.55, 0.2, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 24, 29, 0.5, 0.1, SWARM_TARGET_ALIVE),
-  densityTuning("standard", 11, 14, 0.85, 0.8),
-  densityTuning("standard", 16, 19, 0.82, 0.45),
-  densityTuning("standard", 21, 23, 0.82, 0.4),
-  densityTuning("standard", 24, 29, 0.75, 0.15),
-  densityTuning("elite", 11, 14, 0.85, 0.8),
-  densityTuning("elite", 16, 19, 0.75, 0.35),
-  densityTuning("elite", 21, 23, 0.7, 0.3),
-  densityTuning("elite", 24, 29, 0.6, 0.1),
-  bossTuning(15, LOCKED_HP, 0.65),
-  bossTuning(20, LOCKED_HP, 0.3),
-  bossTuning(25, LOCKED_HP, 0.18),
-  bossTuning(30, M30_HP_TO_155K, 0.18),
+  densityTuning("swarm", 11, 14, 0.55, 1, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 16, 19, 0.55, 1, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 21, 23, 0.55, 1, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 24, 29, 0.5, 1, SWARM_TARGET_ALIVE),
+  densityTuning("standard", 11, 14, 0.85, M8_DAMAGE_SCALE),
+  densityTuning("standard", 16, 19, 0.82, 1),
+  densityTuning("standard", 21, 23, 0.82, 1),
+  densityTuning("standard", 24, 29, 0.75, 1),
+  densityTuning("elite", 11, 14, 0.85, M8_DAMAGE_SCALE),
+  densityTuning("elite", 16, 19, 0.75, 1),
+  densityTuning("elite", 21, 23, 0.7, 1),
+  densityTuning("elite", 24, 29, 0.6, 1),
+  bossTuning(15, LOCKED_HP),
+  bossTuning(20, LOCKED_HP),
+  bossTuning(25, LOCKED_HP),
+  bossTuning(30, M30_HP_TO_155K),
 ];
 
 export const WAVE_TABLES_11_30: readonly WaveTableSpec[] = [

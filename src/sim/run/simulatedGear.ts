@@ -1,8 +1,6 @@
-import { BOSS_SPECS } from "../../contracts/enemies.ts";
 import type { HeroComputedStats, HeroState } from "../../contracts/hero.ts";
 import type { PowerProfile } from "../../contracts/powerCurve.ts";
-import { P50_START_LEVELS_01_30, WAVE_TABLES_01_30 } from "../../data/waves/w11_30.ts";
-import { armorMitigation } from "../../rules/damage.ts";
+import { P50_START_LEVELS_01_30 } from "../../data/waves/w11_30.ts";
 import {
   simulatedGearLoadout,
   type Loadout,
@@ -13,10 +11,16 @@ import { RUN_BASE_STATS, startingHero } from "./heroStart.ts";
 import { referenceBuild } from "./referenceBuild.ts";
 
 const PROBE_SEED = 1;
-const LAST_UNCALIBRATED_WAVE = 10;
-const LAST_FULL_UPTIME_WAVE = 20;
-const LATE_BOSS_UPTIME = 0.77;
-const TWIN_BOSS_CLEAVE = 1.1;
+const LATE_GEAR_HP_START_WAVE = 10;
+const LATE_GEAR_HP_FULL_WAVE = 30;
+const LATE_GEAR_DAMAGE_START_WAVE = 13;
+const LATE_GEAR_DAMAGE_FULL_WAVE = 25;
+const LATE_GEAR_MAX_HP_BONUS = 2.4;
+const LATE_GEAR_DAMAGE_BONUS: Readonly<Record<PowerProfile, number>> = {
+  p25: 1.2,
+  p50: 1.2,
+  p90: 0.9,
+};
 
 export type LoadoutProvider = (wave: number) => Loadout;
 
@@ -24,15 +28,6 @@ export interface SimulatedGearOptions {
   readonly profile?: PowerProfile;
   readonly baseStats?: HeroComputedStats;
   readonly hero?: HeroState;
-}
-
-function singleTargetShare(content: SimContent, wave: number): number {
-  const bossId = WAVE_TABLES_01_30[wave - 1]?.bossId;
-  if (wave <= LAST_UNCALIBRATED_WAVE || !bossId) return 1;
-  if (BOSS_SPECS[bossId].bodyCount > 1) return TWIN_BOSS_CLEAVE;
-  const { armor } = content.bosses.get(bossId);
-  const uptime = wave > LAST_FULL_UPTIME_WAVE ? LATE_BOSS_UPTIME : 1;
-  return armorMitigation(armor, 0) * uptime;
 }
 
 export function createSimulatedGear(
@@ -62,11 +57,39 @@ export function createSimulatedGear(
   };
   return (wave) => {
     const level = P50_START_LEVELS_01_30[wave - 1] ?? hero.level;
-    return simulatedGearLoadout(
+    const loadout = simulatedGearLoadout(
       wave,
       profile,
       baseStats,
-      referenceDps(level) * singleTargetShare(content, wave),
+      referenceDps(level),
     );
+    return withLateGear(loadout, wave, profile);
+  };
+}
+
+function lateRamp(wave: number, start: number, full: number): number {
+  const progress = (wave - start) / (full - start);
+  return Math.min(1, Math.max(0, progress));
+}
+
+function withLateGear(
+  loadout: Loadout,
+  wave: number,
+  profile: PowerProfile,
+): Loadout {
+  const { stats } = loadout;
+  const hpBonus =
+    LATE_GEAR_MAX_HP_BONUS *
+    lateRamp(wave, LATE_GEAR_HP_START_WAVE, LATE_GEAR_HP_FULL_WAVE);
+  const damageBonus =
+    LATE_GEAR_DAMAGE_BONUS[profile] *
+    lateRamp(wave, LATE_GEAR_DAMAGE_START_WAVE, LATE_GEAR_DAMAGE_FULL_WAVE);
+  return {
+    ...loadout,
+    stats: {
+      ...stats,
+      maxHp: Math.round(stats.maxHp * (1 + hpBonus)),
+      damageMultiplier: stats.damageMultiplier * (1 + damageBonus),
+    },
   };
 }

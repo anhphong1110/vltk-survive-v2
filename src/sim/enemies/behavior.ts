@@ -76,6 +76,7 @@ function touchHero(
   profile: HostileProfile,
 ): void {
   const { enemies } = ctx;
+  if (enemies.behaviorState[slot] === ACTION.transition) return;
   if (enemies.contactCooldown[slot]! > 0) return;
   if (enemies.guardSeconds[slot]! > 0 || !isTouchingHero(ctx, slot)) return;
   const damage = enemies.damage[slot]! * profile.contactDamageMultiplier;

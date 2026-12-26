@@ -50,7 +50,7 @@ function woundTo(arena: Arena, uid: number, ratio: number): void {
   enemies.buffer.hpRatio[slot] = ratio;
 }
 
-function kill(rt: RuntimeContext, slot: number): void {
+function burst(rt: RuntimeContext, slot: number): void {
   rt.strikeCircle(rt.enemies.buffer.x[slot]!, rt.enemies.buffer.z[slot]!, 1, {
     skillId: "lienLoi",
     element: "tho",
@@ -58,20 +58,6 @@ function kill(rt: RuntimeContext, slot: number): void {
     damage: 1e9,
     aoeRadius: null,
   });
-}
-
-function hurtHero(arena: Arena, uid: number): void {
-  const { rt } = arena;
-  Object.assign(rt.fieldRequest, {
-    x: rt.snapshot.hero.x,
-    z: rt.snapshot.hero.z,
-    radius: 200,
-    durationSeconds: 4,
-    tickSeconds: 0.1,
-    damage: rt.snapshot.hero.maxHp * 0.5,
-    followHero: true,
-  });
-  rt.spawnHostileField(arena.slotOf(uid));
 }
 
 function damageTaken(events: ReturnType<Arena["run"]>): number {
@@ -127,7 +113,7 @@ describe("songDaoHuynhDe", () => {
     const damage = enemies.damage[slot]!;
     const speed = enemies.speed[slot]!;
 
-    kill(arena.rt, arena.slotOf(metal));
+    burst(arena.rt, arena.slotOf(metal));
     arena.run(1);
 
     const survivor = arena.slotOf(water);
@@ -141,13 +127,13 @@ describe("songDaoHuynhDe", () => {
     const { rt, step } = startRun(15);
     step();
 
-    kill(rt, 0);
+    burst(rt, 0);
     step();
     step();
     expect(rt.enemies.count).toBe(1);
     expect(rt.status).toBe("running");
 
-    kill(rt, 0);
+    burst(rt, 0);
     step();
     expect(rt.status).toBe("cleared");
   });
@@ -236,27 +222,56 @@ describe("voDienTongSu", () => {
     expect(elementOf(arena, uid)).toBe("moc");
   });
 
-  test.each([0.69, 0.34])(
-    "caps damage at 9%% max HP while shifting at %f HP",
-    (ratio) => {
+  test.each([
+    [0.69, 1],
+    [0.34, 2],
+  ])(
+    "loses at most 9%% max HP while shifting at %f HP",
+    (ratio, phaseIndex) => {
       const arena = arenaFor(30);
       const uid = arena.spawn("voDienTongSu", 500);
-      const { maxHp } = arena.rt.snapshot.hero;
-      if (ratio < 0.5) {
+      const { enemies } = arena.rt;
+      const hpRatio = () => {
+        const slot = arena.slotOf(uid);
+        return enemies.hp[slot]! / enemies.maxHp[slot]!;
+      };
+      if (phaseIndex === 2) {
         woundTo(arena, uid, 0.69);
         arena.seconds(3);
       }
-      hurtHero(arena, uid);
       woundTo(arena, uid, ratio);
+      expect(ofType(arena.run(1), "bossPhaseChanged")).toHaveLength(1);
 
-      const shift = arena.run(1);
-      expect(ofType(shift, "bossPhaseChanged")).toHaveLength(1);
-      expect(arena.rt.telegraphs.count).toBe(0);
-      const during = [...shift, ...arena.seconds(1.5)];
+      for (let hit = 0; hit < 15; hit += 1) {
+        burst(arena.rt, arena.slotOf(uid));
+        arena.run(6);
+      }
 
-      expect(damageTaken(during)).toBeGreaterThan(0);
-      expect(damageTaken(during)).toBeLessThanOrEqual(maxHp * 0.09 + 1);
-      expect(damageTaken(arena.seconds(1))).toBeGreaterThan(maxHp * 0.09);
+      expect(hpRatio()).toBeCloseTo(ratio - 0.09, 4);
+      expect(enemies.bossPhase[arena.slotOf(uid)]).toBe(phaseIndex);
+
+      arena.seconds(0.2);
+      burst(arena.rt, arena.slotOf(uid));
+      arena.run(1);
+      expect(arena.alive(uid)).toBe(false);
     },
   );
+
+  test("deals no contact damage while shifting", () => {
+    const arena = arenaFor(30);
+    const uid = arena.spawn("voDienTongSu", 500);
+    woundTo(arena, uid, 0.69);
+    arena.run(1);
+    const touch = (ticks: number) => {
+      let taken = 0;
+      for (let tick = 0; tick < ticks; tick += 1) {
+        arena.moveHero(arena.xOf(uid), arena.zOf(uid));
+        taken += damageTaken(arena.run(1));
+      }
+      return taken;
+    };
+
+    expect(touch(90)).toBe(0);
+    expect(touch(90)).toBeGreaterThan(0);
+  });
 });

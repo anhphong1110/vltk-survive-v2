@@ -187,20 +187,43 @@ function bossSlot(world: Readonly<WorldSnapshot>): number {
   return -1;
 }
 
+function sumBossBodies(
+  boss: BossVm,
+  world: Readonly<WorldSnapshot>,
+  kindIndex: number,
+  bodyCount: number,
+): number {
+  const { enemies } = world;
+  let total = 0;
+  let lowest = 1;
+  for (let slot = 0; slot < enemies.count; slot += 1) {
+    if (enemies.kindIndex[slot] !== kindIndex) continue;
+    total += enemies.hpRatio[slot]!;
+    lowest = Math.min(lowest, enemies.hpRatio[slot]!);
+  }
+  boss.hpRatio = total / bodyCount;
+  return lowest;
+}
+
 function updateBoss(boss: BossVm, world: Readonly<WorldSnapshot>): void {
   const slot = bossSlot(world);
   boss.visible = slot >= 0;
   if (slot < 0) return;
-  const kindId = world.hostileKinds[world.enemies.kindIndex[slot]!];
+  const kindIndex = world.enemies.kindIndex[slot]!;
+  const kindId = world.hostileKinds[kindIndex];
   const spec = ALL_BOSSES.find((entry) => entry.id === kindId);
-  const hpRatio = world.enemies.hpRatio[slot]!;
+  const phaseRatio = sumBossBodies(
+    boss,
+    world,
+    kindIndex,
+    spec?.bodyCount ?? 1,
+  );
   const thresholds = spec?.phaseThresholds ?? [];
-  const phaseIndex = thresholds.filter((limit) => hpRatio <= limit).length;
+  const phaseIndex = thresholds.filter((limit) => phaseRatio <= limit).length;
   boss.name = spec?.name ?? "Trùm";
   boss.phaseName = spec?.phases[phaseIndex]?.name ?? "";
   boss.phase = phaseIndex + 1;
   boss.phaseCount = thresholds.length + 1;
-  boss.hpRatio = hpRatio;
   boss.thresholds = thresholds;
 }
 
