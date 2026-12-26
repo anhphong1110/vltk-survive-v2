@@ -48,6 +48,9 @@ T02 merged into develop: bed25ea
 | 2026-12-26 21:49:16 | T15b | code | claude-sonnet-5.6 (high) | 339.22 | Fix all 15 UI review items (fixed joystick 112/44/34/6 + compact 88/22, focus rings/KeyT/arrows, HUD breakpoints + auto-aim, 12Hz diff publish, modal 160/120ms + 200ms HP trail, --edge/tabular-nums, element theme + buff arc + data-driven skillText, buff old->new, settings/pause inventory, releaseAll/R guard, minors #11-#15) + unit tests |
 | 2026-12-26 21:49:16 | T15b | review | claude-opus-5.6 (high) | 148.95 | Read-only Opus review of T15b (0 Critical, 2 Major M1/M2, 10 Minor; 14 PASS, 1 PARTIAL) |
 | 2026-12-26 21:49:16 | T15b | fix | claude-sonnet-5.6 (high) | 58.44 | Fix M1 (250ms guard on keyboard+pointer, ignore key repeat), M2 (icon specificity), zero-alloc HUD diff, leaveAnimator scroll/select, touch --edge, sect button role, result focus ring & tests (636 pass) |
+| 2026-12-26 22:16:30 | T17 | code | claude-sonnet-5.6 (high) | 676.68 | 4-tier gear (28 templates), 2 sets (thienLoi/huyenVu), 5 gems, 5 reforge pools, 16 manuals, 5 potions, 5 relics, 10 Legendary effects sim + tests (704 pass) |
+| 2026-12-26 22:16:30 | T17 | review | claude-opus-5.6 (high) | 247.51 | Read-only Opus review of T17 (0 Critical, 5 Major M1–M5, 9 Minor; variant & manual scratch probe) |
+| 2026-12-26 22:16:30 | T17 | fix | claude-sonnet-5.6 (high) | 227.82 | Fix M1–M5 + 4 minors: tagParam loadout, +8 resonance SimSetup, drop duplicate forge counters, zero-alloc, variant/anti-recursion tests, rebase onto T15b (754 pass) |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
