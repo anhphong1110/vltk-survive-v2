@@ -18,6 +18,7 @@ import {
   type WaveMorphology,
   type WaveSpec,
 } from "../contracts/index.ts";
+import type { WaveTuning } from "../data/schema/waves.ts";
 
 export interface MorphologyDefinition {
   readonly enemyCount: number;
@@ -85,9 +86,9 @@ export function waveMorphology(
   };
 }
 
-function spawnPacing(
+export function spawnPacing(
   wave: number,
-  definition: MorphologyDefinition,
+  definition: Pick<MorphologyDefinition, "enemyCount" | "targetAlive">,
 ): SpawnPacing {
   const scheduleSeconds =
     ADAPTIVE_SPAWN.scheduleFraction * targetSeconds(wave);
@@ -109,6 +110,34 @@ export function spawnRateMultiplier(pacing: SpawnPacing, alive: number): number 
 export function spawnRatePerSecond(pacing: SpawnPacing, alive: number): number {
   if (alive >= MAX_ACTIVE_ENEMIES) return 0;
   return pacing.baseRatePerSecond * spawnRateMultiplier(pacing, alive);
+}
+
+export function tuneWaveBudget(
+  budget: WaveBudget,
+  tunings: readonly WaveTuning[],
+): WaveBudget {
+  const { wave, morphology, enemyCount } = budget;
+  const tuning = tunings.find(
+    (entry) =>
+      entry.morphology === morphology &&
+      wave >= entry.firstWave &&
+      wave <= entry.lastWave,
+  );
+  if (tuning === undefined) return budget;
+  const totalHp = Math.round(budget.totalHp * tuning.hpScale);
+  const targetAlive = tuning.targetAlive ?? budget.targetAlive;
+  return {
+    ...budget,
+    totalHp,
+    enemyHp: totalHp / enemyCount,
+    enemyDamage: budget.enemyDamage * tuning.damageScale,
+    damageScale: tuning.damageScale,
+    targetAlive,
+    pacing:
+      budget.pacing === null
+        ? null
+        : spawnPacing(wave, { enemyCount, targetAlive }),
+  };
 }
 
 export function waveBudget(

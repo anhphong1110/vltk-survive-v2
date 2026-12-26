@@ -29,6 +29,15 @@ export interface WaveTableSpec {
   readonly bossId: BossId | null;
 }
 
+export interface WaveTuning {
+  readonly morphology: WaveMorphology;
+  readonly firstWave: number;
+  readonly lastWave: number;
+  readonly hpScale: number;
+  readonly damageScale: number;
+  readonly targetAlive: number | null;
+}
+
 export function plannedMorphologies(wave: number): readonly WaveMorphology[] {
   if (isBossWave(wave)) return ["boss"];
   const opening = OPENING_MORPHOLOGIES[wave - 1];

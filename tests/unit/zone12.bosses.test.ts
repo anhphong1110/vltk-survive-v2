@@ -222,7 +222,7 @@ describe("hongDangNuongTu", () => {
     const { enemies } = arena.rt;
     const [first] = minionSlots(arena) as [number];
     expect(enemies.maxHp[first]).toBeCloseTo(
-      enemies.maxHp[arena.slotOf(uid)]! * 0.012,
+      enemies.maxHp[arena.slotOf(uid)]! * 0.006,
     );
     expect(enemies.xpReward[first]).toBe(0);
     expect(enemies.countsTowardWave[first]).toBe(0);

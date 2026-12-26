@@ -3,7 +3,7 @@ import { assertWave, SECTS, TOTAL_WAVES } from "../../src/contracts/index.ts";
 import { activePack } from "./content.ts";
 import type { BalanceOptions, ContentPack } from "./types.ts";
 
-const DEFAULT_FULL_SEEDS = 3;
+const DEFAULT_FULL_SEEDS = 10;
 
 function sequence(first: number, last: number): number[] {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i);

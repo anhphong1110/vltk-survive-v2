@@ -16,9 +16,12 @@ import {
 
 const BASE_PERSONAL_SPACE_SU = 20;
 const SKILLED_PERSONAL_SPACE_SU = 60;
-const ENGAGE_DISTANCE_SU = 95;
+const ENGAGE_DISTANCE_SU = 170;
+const BOSS_ENGAGE_DISTANCE_SU = 110;
+const BOSS_RADIUS_SU = 32;
 const STRAFE_WEIGHT = 0.8;
-const KITE_WEIGHT = 2;
+const KITE_WEIGHT = 5;
+const KITE_LIMIT = 2.5;
 const DODGE_WEIGHT = 4;
 const WALL_MARGIN_SU = 220;
 const WALL_WEIGHT = 2;
@@ -38,6 +41,13 @@ function nearestEnemy(world: Readonly<WorldSnapshot>): number {
     bestDistance = distance;
   }
   return best;
+}
+
+function limit(vector: Vector, magnitude: number): void {
+  const length = Math.sqrt(vector.x * vector.x + vector.z * vector.z);
+  if (length <= magnitude) return;
+  vector.x *= magnitude / length;
+  vector.z *= magnitude / length;
 }
 
 function kite(
@@ -69,7 +79,11 @@ function engage(
   const dz = enemies.z[target]! - hero.z;
   const distance = Math.sqrt(dx * dx + dz * dz);
   if (distance === 0) return;
-  const pull = distance > ENGAGE_DISTANCE_SU ? 1 : 0;
+  const reach =
+    enemies.radius[target]! >= BOSS_RADIUS_SU
+      ? BOSS_ENGAGE_DISTANCE_SU
+      : ENGAGE_DISTANCE_SU;
+  const pull = distance > reach ? 1 : 0;
   out.x += (dx * pull - dz * STRAFE_WEIGHT) / distance;
   out.z += (dz * pull + dx * STRAFE_WEIGHT) / distance;
 }
@@ -99,6 +113,7 @@ export function createAutopilot(
   const personalSpace =
     BASE_PERSONAL_SPACE_SU + SKILLED_PERSONAL_SPACE_SU * dodgeRate;
   const move: Vector = { x: 0, z: 0 };
+  const crowd: Vector = { x: 0, z: 0 };
   const dodge: Vector = { x: 0, z: 0 };
   const input: SimInput = {
     moveX: 0,
@@ -115,14 +130,18 @@ export function createAutopilot(
     move.z = wallPush(world.hero.z, ARENA_BOUNDS.minZ, ARENA_BOUNDS.maxZ);
     dodge.x = 0;
     dodge.z = 0;
+    crowd.x = 0;
+    crowd.z = 0;
     const target = nearestEnemy(world);
     if (target >= 0) engage(world, target, move);
-    kite(world, personalSpace, move);
-    avoidFields(world, move);
-    avoidProjectiles(world, awareness, move);
+    kite(world, personalSpace, crowd);
+    limit(crowd, KITE_LIMIT);
+    avoidFields(world, dodge);
+    avoidProjectiles(world, awareness, dodge);
     input.dash = dodgeTelegraphs(world, awareness, dodge);
-    input.moveX = move.x + dodge.x * DODGE_WEIGHT;
-    input.moveZ = move.z + dodge.z * DODGE_WEIGHT;
+    limit(dodge, 1);
+    input.moveX = move.x + crowd.x + dodge.x * DODGE_WEIGHT;
+    input.moveZ = move.z + crowd.z + dodge.z * DODGE_WEIGHT;
     aim(world, target, input);
     return input;
   };

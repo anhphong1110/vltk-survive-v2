@@ -13,6 +13,7 @@ export function createHeroMotion(): HeroMotion {
     dashZ: 0,
     dashCooldownSeconds: 0,
     invulnerableSeconds: 0,
+    hitGraceSeconds: 0,
   };
 }
 
@@ -38,6 +39,7 @@ export function updateHeroMovement(
   const { hero } = rt.snapshot;
   motion.dashCooldownSeconds = Math.max(0, motion.dashCooldownSeconds - dt);
   motion.invulnerableSeconds = Math.max(0, motion.invulnerableSeconds - dt);
+  motion.hitGraceSeconds = Math.max(0, motion.hitGraceSeconds - dt);
   const length = Math.sqrt(input.moveX ** 2 + input.moveZ ** 2);
   const scale = length > 1 ? 1 / length : 1;
   const moveX = input.moveX * scale;

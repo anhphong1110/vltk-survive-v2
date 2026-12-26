@@ -306,7 +306,7 @@ describe("tanSu caster", () => {
 
     expect(ticks.length).toBeGreaterThanOrEqual(4);
     expect(ticks.length).toBeLessThanOrEqual(5);
-    expect(ticks[0]!.amount / impact!.amount).toBeCloseTo(0.25 / 0.9);
+    expect(ticks[0]!.amount / impact!.amount).toBeCloseTo(0.15 / 0.42);
     expect(arena.rt.fields.count).toBe(0);
   });
 

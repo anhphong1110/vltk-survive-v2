@@ -1,19 +1,16 @@
 import {
   FIXED_DT_SECONDS,
-  SECT_SPECS,
-  seedRngState,
   SIM_TICK_HZ,
-  type ElementId,
-  type HeroState,
-} from "../../src/contracts/index.ts";
-import {
-  createIdleInput,
-  createSim,
-  createSimContent,
-  type EnemyDefinition,
-  type SimContent,
-} from "../../src/sim/index.ts";
-import type { Loadout } from "./types.ts";
+} from "../contracts/constants.ts";
+import type { ElementId } from "../contracts/elements.ts";
+import type { HeroState } from "../contracts/hero.ts";
+import { seedRngState } from "../contracts/rng.ts";
+import { SECT_SPECS } from "../contracts/skills.ts";
+import type { Loadout } from "../rules/simulatedGear.ts";
+import type { EnemyDefinition } from "./definitions.ts";
+import { createIdleInput } from "./fixture.ts";
+import { createSimContent, type SimContent } from "./registries.ts";
+import { createSim } from "./world.ts";
 
 const PROBE_SECONDS = 20;
 const PROBE_TICKS = PROBE_SECONDS * SIM_TICK_HZ;
@@ -22,7 +19,7 @@ const DUMMY_DISTANCE_SU = 60;
 
 function dummyEnemy(element: ElementId): EnemyDefinition {
   return {
-    id: "enemy:balanceDummy",
+    id: "enemy:dpsDummy",
     archetype: "chaser",
     element,
     radius: 16,

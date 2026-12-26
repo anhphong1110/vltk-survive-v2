@@ -131,7 +131,7 @@ function dropLoot(rt: SimRuntime, slot: number): void {
     const gold = rt.takeGoldShare();
     if (gold > 0) pickups.drop(PICKUP_KINDS.indexOf("gold"), x, z, gold);
   }
-  const xp = enemies.xpReward[slot]!;
+  const xp = rt.takeXpShare(enemies.xpReward[slot]!);
   if (xp > 0) {
     pickups.drop(PICKUP_KINDS.indexOf("xp"), x + XP_PICKUP_OFFSET_SU, z, xp);
   }

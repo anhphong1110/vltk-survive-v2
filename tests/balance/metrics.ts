@@ -59,6 +59,7 @@ export function isOutOfBounds(seconds: number): boolean {
 function waveViolation(outcome: WaveOutcome): string | null {
   if (outcome.status === "defeated") return "hero died";
   if (outcome.status === "timeout") return "wave never cleared";
+  if (outcome.status === "unreached") return "wave never reached";
   if (!isOutOfBounds(outcome.clearSeconds)) return null;
   return (
     `clear time ${outcome.clearSeconds.toFixed(1)}s outside ` +

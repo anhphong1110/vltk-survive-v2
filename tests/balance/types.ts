@@ -3,25 +3,19 @@ import type {
   HeroState,
   PowerProfile,
   SectId,
-  SimCombatModifiers,
   WaveMorphology,
 } from "../../src/contracts/index.ts";
-import type { SimContent } from "../../src/sim/index.ts";
+import type { WaveTableSpec } from "../../src/data/index.ts";
+import type { LoadoutProvider, SimContent } from "../../src/sim/index.ts";
 
-export interface Loadout {
-  readonly stats: HeroComputedStats;
-  readonly modifiers: SimCombatModifiers;
-}
-
-export interface LoadoutRequest {
-  readonly wave: number;
+export interface GearRequest {
+  readonly content: SimContent;
   readonly profile: PowerProfile;
-  readonly sectId: SectId;
   readonly baseStats: HeroComputedStats;
-  unitDps(): number;
+  readonly hero: HeroState;
 }
 
-export type GearInjector = (request: LoadoutRequest) => Loadout;
+export type GearFactory = (request: GearRequest) => LoadoutProvider;
 
 export interface ContentPack {
   readonly id: string;
@@ -30,8 +24,9 @@ export interface ContentPack {
   readonly baseStats: HeroComputedStats;
   readonly smokeWaves: readonly number[];
   readonly fullWaves: readonly number[];
+  readonly waveTables: readonly WaveTableSpec[];
   morphologyFor(wave: number): WaveMorphology;
-  readonly injector: GearInjector;
+  readonly createGear: GearFactory;
 }
 
 export type BalanceMode = "smoke" | "full";
@@ -44,7 +39,7 @@ export interface BalanceOptions {
   readonly sects: readonly SectId[];
 }
 
-export type WaveStatus = "cleared" | "defeated" | "timeout";
+export type WaveStatus = "cleared" | "defeated" | "timeout" | "unreached";
 
 export interface WaveOutcome {
   readonly wave: number;

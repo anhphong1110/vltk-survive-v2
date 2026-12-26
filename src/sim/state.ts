@@ -11,7 +11,7 @@ import type {
   DamageTarget,
 } from "../rules/damage.ts";
 import type { FalloffScratch } from "../rules/falloff.ts";
-import type { SpawnPacing } from "../rules/waveBudget.ts";
+import type { SpawnPlan } from "./spawner.ts";
 import type {
   BuffModifiers,
   HitSource,
@@ -35,14 +35,7 @@ export interface HeroMotion {
   dashZ: number;
   dashCooldownSeconds: number;
   invulnerableSeconds: number;
-}
-
-export interface SpawnPlan {
-  readonly kinds: Uint16Array;
-  readonly hp: Float64Array;
-  readonly pacing: SpawnPacing | null;
-  spawned: number;
-  accumulator: number;
+  hitGraceSeconds: number;
 }
 
 export interface DamageScratch {
@@ -93,5 +86,6 @@ export interface SimRuntime extends SimContext {
     tags: readonly SkillTag[],
   ): Writable<HitSource>;
   takeGoldShare(): number;
+  takeXpShare(xpReward: number): number;
   enemyElement(slot: number): ElementId;
 }

@@ -105,6 +105,7 @@ export {
   plannedMorphologies,
   validateWaveTableSpec,
   validateWaveTableSpecs,
+  type WaveTuning,
   type WaveTableSpec,
 } from "./schema/waves.ts";
 export {
