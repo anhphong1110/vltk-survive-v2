@@ -1,5 +1,7 @@
 import { useMemo } from "preact/hooks";
 import { moveArrowFocus } from "../components/arrowNav.ts";
+import { LegendarySeal } from "../components/gearIcons.tsx";
+import "../styles/gear.css";
 import { Screen } from "../components/Screen.tsx";
 import type { LevelUpCardVm } from "../../view-models/levelUpVm.ts";
 import { COST_PREFIX } from "../../view-models/skillText.ts";
@@ -36,6 +38,11 @@ function Card({
           {line}
         </span>
       ))}
+      {card.legendary && (
+        <span class="level-legendary">
+          <LegendarySeal /> {card.legendary}
+        </span>
+      )}
     </button>
   );
 }

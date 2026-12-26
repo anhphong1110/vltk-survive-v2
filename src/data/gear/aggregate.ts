@@ -51,6 +51,10 @@ const GEMS_BY_ID: ReadonlyMap<GemId, StatLine> = new Map(
   ),
 );
 
+export function gemStat(id: GemId): StatLine | undefined {
+  return GEMS_BY_ID.get(id);
+}
+
 export function gearTemplate(defId: GearDefId): GearTemplateSpec {
   const template = TEMPLATES_BY_ID.get(defId);
   if (template === undefined) throw new Error(`Unknown gear ${defId}`);
@@ -178,20 +182,16 @@ function itemStats(
   return lines;
 }
 
-function tagPassiveEffects(
-  equipped: readonly GearInstance[],
-): ContentEffect[] {
-  return equipped.flatMap((item) => {
-    const { tagPassive } = gearTemplate(item.defId);
-    if (item.rarity !== "rare" || tagPassive === null) return [];
-    return [
-      {
-        kind: "tagDamage" as const,
-        tag: tagPassive.tag,
-        damagePct: tagPassive.effectPct,
-      },
-    ];
-  });
+export function rareTagPassive(
+  item: Pick<GearInstance, "defId" | "rarity">,
+): Extract<ContentEffect, { kind: "tagDamage" }> | null {
+  const { tagPassive } = gearTemplate(item.defId);
+  if (item.rarity !== "rare" || tagPassive === null) return null;
+  return {
+    kind: "tagDamage",
+    tag: tagPassive.tag,
+    damagePct: tagPassive.effectPct,
+  };
 }
 
 function resonanceOf(slotEnhance: SlotEnhance) {
@@ -229,7 +229,7 @@ export function aggregateGearBonuses(input: GearBonusInput): GearBonuses {
   }
   const setBonusIds = setBonusIdsFor(input.equipped);
   const effects = [
-    ...tagPassiveEffects(input.equipped),
+    ...input.equipped.flatMap((item) => rareTagPassive(item) ?? []),
     ...setBonusEffects(setBonusIds),
     ...manualEffects(input.manualIds),
     ...relicEffects(input.relicId),

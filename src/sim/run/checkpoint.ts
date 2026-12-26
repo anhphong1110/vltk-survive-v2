@@ -1,9 +1,8 @@
-import { GEAR_SLOTS } from "../../contracts/gear.ts";
-import { POTIONS, type PotionCounts } from "../../contracts/economy.ts";
 import type { HeroState } from "../../contracts/hero.ts";
 import { seedRngStreamStates, type RngState } from "../../contracts/rng.ts";
 import type {
   LevelUpOffer,
+  RunInventory,
   RunPhase,
   RunState,
   WaveResult,
@@ -20,6 +19,7 @@ export interface RunProgress {
   readonly levelUpOffer: LevelUpOffer | null;
   readonly waveResults: readonly WaveResult[];
   readonly lootRng: RngState;
+  readonly inventory: RunInventory;
 }
 
 const RESUMABLE_PHASES: readonly RunPhase[] = ["combat", "levelUp", "shop"];
@@ -36,35 +36,21 @@ export function assertResumable(state: RunState, waveCount: number): void {
   }
 }
 
-function gearSlots<T>(value: T): Record<(typeof GEAR_SLOTS)[number], T> {
-  return Object.fromEntries(
-    GEAR_SLOTS.map((slot) => [slot, value]),
-  ) as Record<(typeof GEAR_SLOTS)[number], T>;
-}
-
 export function toRunState(
   seed: number,
   morphology: WaveMorphology,
   combatRng: RngState,
   progress: RunProgress,
 ): RunState {
-  const { lootRng, ...rest } = progress;
+  const { lootRng, inventory, ...rest } = progress;
   return {
     ...rest,
+    ...inventory,
     seed,
     morphology,
     goldSpent: 0,
     relicId: null,
     manualIds: [],
-    gear: [],
-    nextGearInstanceId: 0,
-    equipped: gearSlots(null),
-    slotEnhance: gearSlots(0 as const),
-    gems: [],
-    potions: Object.fromEntries(
-      POTIONS.map((potion) => [potion, 0]),
-    ) as PotionCounts,
-    forgeCounters: {},
     pendingReforge: null,
     manualOffer: null,
     routeOffer: null,

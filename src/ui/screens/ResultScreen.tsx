@@ -1,3 +1,4 @@
+import { GearTile, RarityBadge } from "../components/GearTile.tsx";
 import { Screen } from "../components/Screen.tsx";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
@@ -26,6 +27,26 @@ export function ResultScreen({ vm, dispatch }: ScreenViewProps) {
           </li>
         ))}
       </ul>
+      {result.gear.length > 0 && (
+        <>
+          <h2>Trang bị</h2>
+          <ul class="result-gear">
+            {result.gear.map((item) => (
+              <li key={item.instanceId}>
+                <GearTile item={item} />
+                <span>
+                  {item.name}
+                  <small>
+                    {item.slotLabel}
+                    {item.equipped ? " · Đang mặc" : ""}
+                  </small>
+                </span>
+                <RarityBadge rarity={item.rarity} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {result.damage.length > 0 && (
         <>
           <h2>Sát thương các ải đã qua</h2>

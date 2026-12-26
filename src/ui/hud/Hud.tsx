@@ -9,6 +9,7 @@ export interface HudProps extends ActionHandlers {
   readonly blocked: boolean;
   readonly onPause: () => void;
   readonly onToggleAutoAim: () => void;
+  readonly onInventory: () => void;
 }
 
 export function Hud(props: HudProps) {
@@ -19,6 +20,7 @@ export function Hud(props: HudProps) {
         touch={props.touch}
         onPause={props.onPause}
         onToggleAutoAim={props.onToggleAutoAim}
+        onInventory={props.onInventory}
       />
       <ActionBar
         hud={props.hud}

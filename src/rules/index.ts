@@ -5,5 +5,6 @@ export * from "./damage";
 export * from "./economy";
 export type * from "./actions";
 export * from "./shop";
+export * from "./equip";
 export * from "./forge";
 export * from "./waveBudget";
