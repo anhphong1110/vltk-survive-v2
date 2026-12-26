@@ -33,7 +33,9 @@ export function ResultRow({ row }: { row: ResultRowVm }) {
     case "gem":
       return (
         <li class="result-card result-head">
-          <ElementDisc element={row.element} />
+          <span class="gem-mark">
+            <ElementDisc element={row.element} />
+          </span>
           <div>
             <strong>{row.name}</strong>
             <span>Hành {row.element.name}</span>

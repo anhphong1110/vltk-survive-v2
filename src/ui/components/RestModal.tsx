@@ -18,7 +18,7 @@ export function RestModal({ vm, dispatch }: ScreenViewProps) {
       <ul
         class="choice-list"
         onKeyDown={(event) =>
-          moveChoiceFocus(event, ".choice-button:not(:disabled)")
+          moveChoiceFocus(event, ".choice-button")
         }
       >
         {rest.options.map((option) => (
@@ -37,11 +37,13 @@ export function RestModal({ vm, dispatch }: ScreenViewProps) {
               type="button"
               class="choice-button"
               data-primary={option === primary ? true : undefined}
-              disabled={option.blocked !== null}
+              aria-disabled={option.blocked !== null}
               aria-describedby={`rest-${option.choice}`}
-              onClick={() =>
-                dispatch({ type: "takeRest", choice: option.choice })
-              }
+              onClick={() => {
+                if (option.blocked === null) {
+                  dispatch({ type: "takeRest", choice: option.choice });
+                }
+              }}
             >
               {option.label}
             </button>

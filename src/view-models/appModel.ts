@@ -202,8 +202,11 @@ export class AppModel {
     const { screen, overlay, confirm } = this.flow;
     const { run } = this.options.session;
     const inRun = screen === "run";
-    const offer = inRun && overlay === null ? run.levelUpOffer : null;
     const journey = inRun ? this.journey.compose(run) : NO_JOURNEY;
+    const offer =
+      inRun && overlay === null && journey.event === null
+        ? run.levelUpOffer
+        : null;
     const camp = inRun && journey.event === null ? run.phase : null;
     return {
       screen,
@@ -394,6 +397,7 @@ export class AppModel {
 
   private chooseLevelUp(index: number): void {
     const { session } = this.options;
+    if (this.journey.showingResult || session.run.phase === "event") return;
     const offer = session.run.levelUpOffer;
     if (!isFlowLive(this.flow) || offer?.options[index] === undefined) return;
     session.chooseLevelUp(index);

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "preact/hooks";
 import type {
   EventOfferVm,
   EventOptionVm,
@@ -13,6 +14,8 @@ import { Vitals } from "./Vitals.tsx";
 import "../styles/journey.css";
 
 type Dispatch = ScreenViewProps["dispatch"];
+
+const OPEN_GUARD_MS = 250;
 
 function HpPreview({
   cost,
@@ -90,10 +93,12 @@ function Option({
         type="button"
         class="choice-button"
         data-primary={primary ? true : undefined}
-        disabled={option.blocked !== null}
+        aria-disabled={option.blocked !== null}
         aria-label={`Chọn: ${option.label}`}
         aria-describedby={option.blocked ? `${tradeId} ${reasonId}` : tradeId}
-        onClick={onChoose}
+        onClick={() => {
+          if (option.blocked === null) onChoose();
+        }}
       >
         {option.goldCost > 0 ? `Chọn · ${option.goldCost}g` : "Chọn"}
       </button>
@@ -119,7 +124,7 @@ function Offer({
       <Vitals vitals={event} />
       <div
         onKeyDown={(key) =>
-          moveChoiceFocus(key, ".choice-button:not(:disabled)")
+          moveChoiceFocus(key, ".choice-button")
         }
       >
         <ul class="choice-list">
@@ -155,6 +160,14 @@ function Result({
   result: EventResultVm;
   dispatch: Dispatch;
 }) {
+  const openedAt = useRef(performance.now());
+  useEffect(() => {
+    openedAt.current = performance.now();
+  }, [result]);
+  const proceed = () => {
+    if (performance.now() - openedAt.current < OPEN_GUARD_MS) return;
+    dispatch({ type: "continueEvent" });
+  };
   return (
     <>
       <Vitals vitals={result} />
@@ -168,7 +181,7 @@ function Result({
         class="choice-button"
         data-primary
         onKeyDown={(key) => moveChoiceFocus(key, ".choice-button")}
-        onClick={() => dispatch({ type: "continueEvent" })}
+        onClick={proceed}
       >
         Tiếp tục
       </button>
