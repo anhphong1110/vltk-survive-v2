@@ -8,6 +8,10 @@ const ARROW_STEPS: Readonly<Record<string, number>> = {
 export function moveArrowFocus(event: KeyboardEvent, selector: string): void {
   const step = ARROW_STEPS[event.code];
   if (step === undefined) return;
+  if (event.repeat) {
+    event.preventDefault();
+    return;
+  }
   const container = event.currentTarget as HTMLElement;
   const items = [...container.querySelectorAll<HTMLElement>(selector)];
   if (items.length === 0) return;

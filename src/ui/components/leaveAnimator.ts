@@ -7,23 +7,44 @@ function reducedMotion(container: HTMLElement): boolean {
   );
 }
 
-function fadeOut(container: HTMLElement, screen: HTMLElement): void {
-  const ghost = screen.cloneNode(true) as HTMLElement;
+interface OpenScreen {
+  readonly screen: HTMLElement;
+  readonly scrollTop: number;
+  readonly scrollLeft: number;
+}
+
+function capture(screen: HTMLElement): OpenScreen {
+  const { scrollTop, scrollLeft } = screen;
+  return { screen, scrollTop, scrollLeft };
+}
+
+function copySelectValues(from: HTMLElement, to: HTMLElement): void {
+  const copies = to.querySelectorAll("select");
+  from.querySelectorAll("select").forEach((select, index) => {
+    copies[index]!.value = select.value;
+  });
+}
+
+function fadeOut(container: HTMLElement, open: OpenScreen): void {
+  const ghost = open.screen.cloneNode(true) as HTMLElement;
+  copySelectValues(open.screen, ghost);
   ghost.classList.add("leaving");
   ghost.inert = true;
   ghost.setAttribute("aria-hidden", "true");
   container.append(ghost);
+  ghost.scrollTop = open.scrollTop;
+  ghost.scrollLeft = open.scrollLeft;
   window.setTimeout(() => ghost.remove(), LEAVE_MS);
 }
 
 export function createLeaveAnimator(container: HTMLElement, view: HTMLElement) {
   return (render: () => void): void => {
-    const open = view.querySelectorAll<HTMLElement>(".screen");
-    const before = [...open];
+    const screens = view.querySelectorAll<HTMLElement>(".screen");
+    const before = Array.from(screens, capture);
     render();
     if (reducedMotion(container)) return;
-    for (const screen of before) {
-      if (!screen.isConnected) fadeOut(container, screen);
+    for (const open of before) {
+      if (!open.screen.isConnected) fadeOut(container, open);
     }
   };
 }

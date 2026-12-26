@@ -12,15 +12,20 @@ function SectCard({
   card: SectCardVm;
   onChoose: (sectId: SectId) => void;
 }) {
+  const choose = () => {
+    if (card.playable) onChoose(card.sectId);
+  };
   return (
-    <li
+    <div
       class={`sect-card element-${card.elementId}${card.playable ? " selected" : " locked"}`}
+      role="button"
       aria-disabled={!card.playable}
       tabIndex={0}
+      onClick={choose}
       onKeyDown={(event) => {
         if (event.code !== "Enter" && event.code !== "Space") return;
         event.preventDefault();
-        if (card.playable && !event.repeat) onChoose(card.sectId);
+        if (!event.repeat) choose();
       }}
     >
       <div class="sect-portrait" aria-hidden="true">
@@ -37,7 +42,7 @@ function SectCard({
       ) : (
         <p class="sect-lock">🔒 {card.lockText}</p>
       )}
-    </li>
+    </div>
   );
 }
 
@@ -49,11 +54,11 @@ export function SectSelectScreen({ vm, dispatch }: ScreenViewProps) {
     <Screen label="Chọn phái" variant="sects">
       <h1>Chọn phái</h1>
       <div onKeyDown={(event) => moveArrowFocus(event, ".sect-card")}>
-        <ul class="sect-list">
+        <div class="sect-list">
           {cards.map((card) => (
             <SectCard key={card.sectId} card={card} onChoose={choose} />
           ))}
-        </ul>
+        </div>
         <div class="actions">
           <button type="button" onClick={() => dispatch({ type: "back" })}>
             Quay lại

@@ -80,12 +80,12 @@
   height: 44px;
   padding: 0;
   background: #101820cc;
-  font-size: 10px;
-  line-height: 12px;
+  font-size: 12px;
+  line-height: 16px;
   touch-action: none;
 }
 
-.hud-auto .icon {
+.app-ui .hud-auto .icon {
   width: 18px;
   height: 18px;
 }
@@ -149,7 +149,7 @@
   color: var(--xp);
 }
 
-.hud-xp .icon {
+.app-ui .hud-xp .icon {
   width: 10px;
   height: 10px;
 }
@@ -345,8 +345,8 @@
 
 .hud-actions.touch .hud-cluster {
   position: absolute;
-  right: calc(env(safe-area-inset-right, 0px) + 8px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  right: var(--safe-right);
+  bottom: var(--safe-bottom);
   width: 112px;
   height: 112px;
 }
@@ -382,7 +382,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(112px + var(--safe-bottom));
 }
 
 @media (max-width: 319px) {
@@ -407,8 +407,8 @@
 @media (min-width: 400px) {
   .hud-actions.touch .hud-skills {
     bottom: var(--safe-bottom);
-    left: calc(128px + env(safe-area-inset-left, 0px));
-    right: calc(128px + env(safe-area-inset-right, 0px));
+    left: calc(120px + var(--safe-left));
+    right: calc(120px + var(--safe-right));
   }
 }
 

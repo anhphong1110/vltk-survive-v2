@@ -12,7 +12,7 @@ function Card({
 }: {
   card: LevelUpCardVm;
   index: number;
-  onChoose: (event: MouseEvent) => void;
+  onChoose: () => void;
 }) {
   return (
     <button
@@ -40,7 +40,7 @@ function Card({
   );
 }
 
-const POINTER_GUARD_MS = 250;
+const OPEN_GUARD_MS = 250;
 const MAX_CARD_COLUMNS = 3;
 
 function onCardKeyDown(event: KeyboardEvent): void {
@@ -56,9 +56,8 @@ export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
   const offerKey = offer?.cards.map((card) => card.key + card.levels).join();
   const openedAt = useMemo(() => performance.now(), [offerKey]);
   if (!offer) return null;
-  const choose = (index: number, event: MouseEvent) => {
-    const fromPointer = event.detail > 0;
-    if (fromPointer && performance.now() - openedAt < POINTER_GUARD_MS) return;
+  const choose = (index: number) => {
+    if (performance.now() - openedAt < OPEN_GUARD_MS) return;
     dispatch({ type: "chooseLevelUp", index });
   };
   const columns = Math.min(MAX_CARD_COLUMNS, offer.cards.length);
@@ -77,7 +76,7 @@ export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
             key={card.key}
             card={card}
             index={index}
-            onChoose={(event) => choose(index, event)}
+            onChoose={() => choose(index)}
           />
         ))}
       </div>

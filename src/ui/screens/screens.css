@@ -143,9 +143,6 @@
 .sect-list {
   display: grid;
   gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .sect-card {
@@ -174,13 +171,15 @@
 }
 
 .app-ui .sect-card:focus,
-.app-ui .level-card:focus {
+.app-ui .level-card:focus,
+.app-ui .screen-result .panel:focus {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
 .sect-card.selected {
   border-color: var(--focus);
+  cursor: pointer;
 }
 
 .sect-card.locked {

@@ -43,6 +43,13 @@ function play(run: Run, ticks: number): void {
   }
 }
 
+function changedValue(value: unknown): unknown {
+  if (typeof value === "boolean") return !value;
+  if (typeof value === "number") return value + 1;
+  if (Array.isArray(value)) return [...value, 1];
+  return `${value}!`;
+}
+
 function sourcesOf(path: string): string[] {
   if (path.endsWith(".tsx")) return [path];
   return readdirSync(path).map((name) => `${path}/${name}`);
@@ -96,6 +103,24 @@ describe("hud view model", () => {
     expect(changes.changed(vm)).toBe(true);
     vm.bosses.push(vm.bossPool[0]!);
     expect(changes.changed(vm)).toBe(true);
+    expect(changes.changed(vm)).toBe(false);
+  });
+
+  test("notices a change in every visible field", () => {
+    const vm = createHudVm();
+    vm.bosses.push(...vm.bossPool);
+    const changes = new HudChangeDetector();
+    changes.changed(vm);
+    const targets = [vm, vm.dash, ...vm.skills, ...vm.buffs, ...vm.bosses];
+    for (const target of targets) {
+      for (const [key, value] of Object.entries(target)) {
+        const nested = typeof value === "object" && value !== null;
+        if (nested && key !== "thresholds") continue;
+        Reflect.set(target, key, changedValue(value));
+        expect(changes.changed(vm), key).toBe(true);
+      }
+    }
+    vm.bosses[0]!.thresholds = [...vm.bosses[0]!.thresholds];
     expect(changes.changed(vm)).toBe(false);
   });
 

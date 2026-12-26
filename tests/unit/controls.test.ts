@@ -1,8 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
 import type { SimInput } from "../../src/contracts/index.ts";
 import { createIdleInput } from "../../src/sim/fixture.ts";
-import { Controls } from "../../src/ui/input/controls.ts";
-import type { GroundProjector } from "../../src/ui/input/controls.ts";
+import {
+  Controls,
+  type ControlsOptions,
+  type GroundProjector,
+} from "../../src/ui/input/controls.ts";
 import { joystickVector, keyboardVector } from "../../src/ui/input/inputMath.ts";
 
 const projector: GroundProjector = {
@@ -30,7 +33,10 @@ function emit(target: EventTarget, type: string, props: object = {}): Event {
   return event;
 }
 
-function setup(touch = false) {
+function setup(
+  touch = false,
+  joystickAnchor?: ControlsOptions["joystickAnchor"],
+) {
   const keyTarget = new EventTarget();
   const surface = new FakeSurface();
   const onBack = vi.fn();
@@ -46,6 +52,7 @@ function setup(touch = false) {
     onPause,
     onRestart,
     onChoice,
+    joystickAnchor,
   });
   const sample = (heroX = 0, heroZ = 0): SimInput => {
     const input = createIdleInput();
@@ -208,6 +215,18 @@ describe("pointer controls", () => {
     expect(sample().moveX).toBeCloseTo(1);
     pointer("pointerup", "touch", 7, 400, 744);
     expect(sample().moveX).toBe(0);
+  });
+
+  test("drags from the injected joystick anchor when there is one", () => {
+    const anchor = { x: 100, y: 700, travel: 50 };
+    const { sample, pointer } = setup(true, () => anchor);
+    pointer("pointerdown", "touch", 7, 100, 700);
+    pointer("pointermove", "touch", 7, 125, 700);
+    const half = sample().moveX;
+    expect(half).toBeGreaterThan(0);
+    expect(half).toBeLessThan(1);
+    pointer("pointermove", "touch", 7, 150, 700);
+    expect(sample().moveX).toBeCloseTo(1);
   });
 
   test("touches above the lower half do not grab the joystick", () => {

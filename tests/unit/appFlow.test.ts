@@ -104,6 +104,16 @@ describe("screen flow", () => {
     expect(app.model.simulating).toBe(true);
   });
 
+  test("publishes a combat view only when the hud changed", () => {
+    const app = createApp();
+    startRun(app);
+    expect(app.model.simulating).toBe(true);
+    expect(app.model.changedView(STATS)).not.toBeNull();
+    expect(app.model.changedView(STATS)).toBeNull();
+    const next = app.model.changedView({ ...STATS, autoAim: false });
+    expect(next?.hud?.autoAim).toBe(false);
+  });
+
   test("ignores restart while settings are open", () => {
     const app = createApp();
     startRun(app);
