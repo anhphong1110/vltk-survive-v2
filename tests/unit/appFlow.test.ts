@@ -86,6 +86,36 @@ describe("screen flow", () => {
     expect(nextFlow(sects, { type: "togglePause" })).toEqual(sects);
   });
 
+  test("goes from pause to the inventory and back without resuming", () => {
+    const app = createApp();
+    startRun(app);
+    app.model.dispatch({ type: "openInventory" });
+    expect(app.model.flow.overlay).toBeNull();
+    app.model.dispatch({ type: "pause" });
+    app.model.dispatch({ type: "openInventory" });
+    expect(app.vm().overlay).toBe("inventory");
+    app.model.dispatch({ type: "togglePause" });
+    expect(app.vm().overlay).toBe("inventory");
+    expect(app.model.simulating).toBe(false);
+    app.model.dispatch({ type: "back" });
+    expect(app.vm().overlay).toBe("pause");
+    expect(app.model.simulating).toBe(false);
+    app.model.dispatch({ type: "back" });
+    expect(app.model.simulating).toBe(true);
+  });
+
+  test("ignores restart while settings are open", () => {
+    const app = createApp();
+    startRun(app);
+    app.model.dispatch({ type: "pause" });
+    app.model.dispatch({ type: "openSettings" });
+    app.model.dispatch({ type: "restart" });
+    expect(app.vm()).toMatchObject({ overlay: "settings", confirm: null });
+    app.model.dispatch({ type: "back" });
+    app.model.dispatch({ type: "restart" });
+    expect(app.vm().confirm).toBe("restart");
+  });
+
   test("returns from title settings and school select to the title", () => {
     const settings = nextFlow(flowAt("title"), { type: "openSettings" });
     expect(settings.screen).toBe("settings");

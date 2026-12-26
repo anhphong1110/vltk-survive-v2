@@ -126,9 +126,29 @@ describe("keyboard controls", () => {
     expect(onBack).toHaveBeenCalledTimes(1);
     key("KeyR");
     expect(onRestart).toHaveBeenCalledTimes(1);
-    expect(key("Tab").defaultPrevented).toBe(true);
+    expect(key("KeyT").defaultPrevented).toBe(true);
     expect(controls.autoAim).toBe(true);
+  });
+
+  test("leaves Tab to the browser and lets focused controls keep keys", () => {
+    const { controls, key, keyTarget, onPause, onRestart, onBack } = setup();
+    expect(key("Tab").defaultPrevented).toBe(false);
     expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(controls.autoAim).toBe(false);
+    const field = Object.assign(new EventTarget(), {
+      closest: (selector: string) => selector.includes("input"),
+    });
+    for (const code of ["KeyR", "KeyP", "KeyT", "Escape"]) {
+      const event = Object.assign(new Event("keydown", { cancelable: true }), {
+        code,
+      });
+      Object.defineProperty(event, "target", { value: field });
+      keyTarget.dispatchEvent(event);
+    }
+    expect(onRestart).not.toHaveBeenCalled();
+    expect(onPause).not.toHaveBeenCalled();
+    expect(controls.autoAim).toBe(false);
+    expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   test("a dash stays queued until a sim step consumes it", () => {
@@ -147,7 +167,7 @@ describe("keyboard controls", () => {
     controls.setActive(false);
     expect(sample()).toMatchObject({ moveX: 0, dash: false });
     key("KeyD");
-    expect(key("Tab").defaultPrevented).toBe(false);
+    expect(key("KeyT").defaultPrevented).toBe(false);
     expect(sample()).toMatchObject({ moveX: 0, autoAim: false });
     key("Digit2");
     key("Numpad3");
@@ -177,17 +197,32 @@ describe("pointer controls", () => {
     expect(sample()).toMatchObject({ autoAim: true, aimX: 0, aimZ: 0 });
   });
 
-  test("touch auto-aims and drags a joystick on the left half only", () => {
+  test("touch auto-aims and drags a joystick fixed at the bottom left", () => {
     const { controls, sample, pointer } = setup(true);
     expect(controls.autoAim).toBe(true);
-    pointer("pointerdown", "touch", 7, 100, 600);
+    pointer("pointerdown", "touch", 7, 56, 744);
     pointer("pointerdown", "touch", 8, 300, 600);
     pointer("pointermove", "touch", 8, 390, 600);
     expect(sample().moveX).toBe(0);
-    pointer("pointermove", "touch", 7, 300, 600);
+    pointer("pointermove", "touch", 7, 400, 744);
     expect(sample().moveX).toBeCloseTo(1);
-    pointer("pointerup", "touch", 7, 300, 600);
+    pointer("pointerup", "touch", 7, 400, 744);
     expect(sample().moveX).toBe(0);
+  });
+
+  test("touches above the lower half do not grab the joystick", () => {
+    const { sample, pointer } = setup(true);
+    pointer("pointerdown", "touch", 7, 100, 200);
+    pointer("pointermove", "touch", 7, 300, 200);
+    expect(sample().moveX).toBe(0);
+  });
+
+  test("releasing all input also drops the mouse aim", () => {
+    const { keyTarget, sample, pointer } = setup();
+    pointer("pointermove", "mouse", 1, 400, 0);
+    expect(sample().aimX).not.toBe(0);
+    emit(keyTarget, "blur");
+    expect(sample()).toMatchObject({ aimX: 0, aimZ: 0 });
   });
 
   test("dispose detaches every listener", () => {

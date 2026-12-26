@@ -87,9 +87,11 @@ function createShell() {
     },
     dispose: vi.fn(),
   };
+  let updates = 0;
   const ui = {
     update: (vm: Readonly<AppVm>) => {
       latest = vm;
+      updates += 1;
     },
     dispose: vi.fn(),
   };
@@ -121,6 +123,7 @@ function createShell() {
     tick: () => shell.session.sim.snapshot.tick,
     active: () => active,
     vm: () => latest!,
+    updates: () => updates,
   };
 }
 
@@ -140,6 +143,25 @@ describe("GameShell", () => {
     frame(1000);
     expect(vm().screen).toBe("sectSelect");
     expect(tick()).toBe(0);
+  });
+
+  test("publishes static screens only on dispatch", () => {
+    const { shell, frame, updates } = createShell();
+    const playFrames = (from: number) => {
+      for (let index = 0; index < 20; index += 1) frame(from + index * 100);
+    };
+    let published = updates();
+    playFrames(0);
+    expect(updates()).toBe(published);
+    startStage(shell);
+    shell.dispatch({ type: "pause" });
+    published = updates();
+    playFrames(5000);
+    expect(updates()).toBe(published);
+    shell.dispatch({ type: "back" });
+    published = updates();
+    playFrames(10_000);
+    expect(updates()).toBeGreaterThan(published);
   });
 
   test("keeps a queued dash until a frame actually steps the sim", () => {

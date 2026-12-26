@@ -5,7 +5,12 @@ import {
   type ScreenVector,
   type SurfaceRect,
 } from "./inputMath.ts";
-import { VirtualJoystick, type JoystickState } from "./virtualJoystick.ts";
+import {
+  defaultJoystickAnchor,
+  VirtualJoystick,
+  type JoystickAnchor,
+  type JoystickState,
+} from "./virtualJoystick.ts";
 
 export interface GroundVector {
   x: number;
@@ -36,6 +41,7 @@ export interface ControlsOptions {
   readonly onRestart: () => void;
   readonly onChoice?: (index: number) => void;
   readonly onJoystick?: (state: Readonly<JoystickState>) => void;
+  readonly joystickAnchor?: () => JoystickAnchor | null;
 }
 
 const MOVE_UP = ["KeyW", "ArrowUp"] as const;
@@ -48,7 +54,7 @@ const MOVE_CODES: ReadonlySet<string> = new Set([
   ...MOVE_LEFT,
   ...MOVE_RIGHT,
 ]);
-const BUTTON_CODES: ReadonlySet<string> = new Set(["Space", "Enter", "Tab"]);
+const BUTTON_CODES: ReadonlySet<string> = new Set(["Space", "Enter"]);
 const CHOICE_CODES = [
   ["Digit1", "Numpad1"],
   ["Digit2", "Numpad2"],
@@ -63,7 +69,17 @@ const MENU_CODES: ReadonlySet<string> = new Set([
 
 function targetsButton(event: KeyboardEvent): boolean {
   const target = event.target as { closest?(selector: string): unknown } | null;
+  if (event.code !== "Escape" && target?.closest?.("input, select, textarea")) {
+    return true;
+  }
   return BUTTON_CODES.has(event.code) && Boolean(target?.closest?.("button"));
+}
+
+function inJoystickZone(event: PointerEvent, rect: SurfaceRect): boolean {
+  return (
+    event.clientX - rect.left < rect.width / 2 &&
+    event.clientY - rect.top >= rect.height / 2
+  );
 }
 
 export class Controls {
@@ -85,8 +101,9 @@ export class Controls {
   constructor(private readonly options: ControlsOptions) {
     this.autoAim = options.touch;
     this.joystick = new VirtualJoystick(options.onJoystick);
+    this.joystick.setShown(options.touch);
     this.actions = new Map<string, () => void>([
-      ["Tab", () => this.toggleAutoAim()],
+      ["KeyT", () => this.toggleAutoAim()],
       ["Space", () => this.pressDash()],
       ["KeyQ", () => this.pressBuff(0)],
       ["KeyE", () => this.pressBuff(1)],
@@ -106,6 +123,7 @@ export class Controls {
   setActive(active: boolean): void {
     if (this.active === active) return;
     this.active = active;
+    this.joystick.setShown(active && this.options.touch);
     if (!active) this.releaseAll();
   }
 
@@ -205,7 +223,6 @@ export class Controls {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (targetsButton(event)) return;
     if (!this.active && !MENU_CODES.has(event.code)) return;
-    if (event.code === "Tab" && event.shiftKey) return;
     if (MOVE_CODES.has(event.code)) {
       event.preventDefault();
       this.held.add(event.code);
@@ -224,9 +241,13 @@ export class Controls {
     const rect = surface.getBoundingClientRect();
     if (event.pointerType !== "mouse") {
       surface.setPointerCapture?.(event.pointerId);
-      const leftHalf = event.clientX - rect.left < rect.width / 2;
-      if (leftHalf && !this.joystick.active) {
-        this.joystick.press(event.pointerId, event.clientX, event.clientY);
+      if (!this.joystick.active && inJoystickZone(event, rect)) {
+        this.joystick.press(
+          event.pointerId,
+          this.options.joystickAnchor?.() ?? defaultJoystickAnchor(rect),
+          event.clientX,
+          event.clientY,
+        );
         return;
       }
       this.aimTouchId = event.pointerId;
@@ -264,6 +285,7 @@ export class Controls {
     this.held.clear();
     this.joystick.release();
     this.aimTouchId = null;
+    this.aiming = false;
     this.consumeActions();
   }
 }

@@ -1,8 +1,10 @@
 import { render } from "preact";
 import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import { createLeaveAnimator } from "../components/leaveAnimator.ts";
 import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { InventoryScreen } from "./InventoryScreen.tsx";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
 import { PauseScreen } from "./PauseScreen.tsx";
 import { ResultScreen } from "./ResultScreen.tsx";
@@ -29,6 +31,7 @@ export function AppRoot({
   const { dispatch } = actions;
   const props = { vm, dispatch };
   const settingsOpen = vm.screen === "settings" || vm.overlay === "settings";
+  const inventoryOpen = vm.overlay === "inventory";
   return (
     <>
       {vm.hud && (
@@ -50,7 +53,7 @@ export function AppRoot({
         </div>
       )}
       <div inert={vm.confirm !== null}>
-        <div inert={settingsOpen}>
+        <div inert={settingsOpen || inventoryOpen}>
           {(vm.screen === "title" || vm.screen === "settings") && (
             <TitleScreen {...props} />
           )}
@@ -60,6 +63,7 @@ export function AppRoot({
           {vm.screen === "results" && <ResultScreen {...props} />}
         </div>
         {settingsOpen && <SettingsScreen {...props} />}
+        {inventoryOpen && <InventoryScreen {...props} />}
       </div>
       {vm.confirm && <ConfirmDialog {...props} />}
     </>
@@ -69,8 +73,12 @@ export function AppRoot({
 export function mountApp(parent: HTMLElement, actions: AppActions) {
   const container = document.createElement("div");
   container.className = "app-ui";
+  const view = document.createElement("div");
+  view.className = "app-view";
+  container.append(view);
   parent.append(container);
-  const keepFocus = createFocusKeeper(container);
+  const keepFocus = createFocusKeeper(view);
+  const animateLeaving = createLeaveAnimator(container, view);
   return {
     update(vm: Readonly<AppVm>): void {
       container.classList.toggle(
@@ -78,11 +86,13 @@ export function mountApp(parent: HTMLElement, actions: AppActions) {
         vm.settings.reducedMotion ?? false,
       );
       const focused = document.activeElement;
-      render(<AppRoot vm={vm} actions={actions} />, container);
+      animateLeaving(() =>
+        render(<AppRoot vm={vm} actions={actions} />, view),
+      );
       keepFocus(focused);
     },
     dispose(): void {
-      render(null, container);
+      render(null, view);
       container.remove();
     },
   };

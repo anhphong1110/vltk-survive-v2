@@ -3,6 +3,9 @@
   inset: 0;
   pointer-events: none;
   text-shadow: 0 1px 2px #000;
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
 }
 
 .hud-head {
@@ -24,7 +27,6 @@
   padding: 2px 6px 4px;
   border-radius: 8px;
   background: #101820cc;
-  font-size: 12px;
 }
 
 .hud-vitals-foot {
@@ -41,6 +43,11 @@
   color: var(--shield);
 }
 
+.hud-gold .icon,
+.hud-shield .icon {
+  margin-right: 2px;
+}
+
 .hud-progress {
   text-align: center;
 }
@@ -48,14 +55,44 @@
 .hud-zone {
   overflow: hidden;
   color: var(--text-2);
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.hud-corner {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .app-ui .hud-pause {
-  justify-self: end;
   width: 44px;
   padding: 0;
+}
+
+.app-ui .hud-auto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #101820cc;
+  font-size: 10px;
+  line-height: 12px;
+  touch-action: none;
+}
+
+.hud-auto .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.app-ui .hud-auto[aria-pressed="true"] {
+  border-color: var(--xp);
+  color: var(--xp);
 }
 
 .meter {
@@ -79,6 +116,11 @@
   background: var(--hp);
 }
 
+.meter-hp > span.meter-trail {
+  background: var(--focus);
+  transition: width 200ms ease-in;
+}
+
 .meter-shield {
   height: 4px;
 }
@@ -100,7 +142,20 @@
   background: var(--text);
 }
 
+.hud-xp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--xp);
+}
+
+.hud-xp .icon {
+  width: 10px;
+  height: 10px;
+}
+
 .meter-xp {
+  flex: 1;
   height: 4px;
 }
 
@@ -108,16 +163,35 @@
   background: var(--xp);
 }
 
+.hud-subrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(100% - 104px);
+}
+
+.hud-legendaries {
+  display: flex;
+  align-items: start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-bosses {
+  display: flex;
+  gap: 8px;
+}
+
 .hud-boss {
-  align-self: flex-end;
-  width: calc(100% - 96px);
+  flex: 1;
+  min-width: 0;
 }
 
 .hud-boss-label {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px;
+  column-gap: 4px;
   font-size: 11px;
 }
 
@@ -142,27 +216,8 @@
   background: var(--focus);
 }
 
-.hud-chips {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-}
-
 .hud-perf {
-  margin-right: auto;
   opacity: 0.75;
-  font-size: 12px;
-}
-
-.app-ui .hud-auto {
-  background: #101820cc;
-  font-size: 12px;
-}
-
-.app-ui .hud-auto[aria-pressed="true"] {
-  border-color: var(--xp);
-  color: var(--xp);
 }
 
 .hud-skills {
@@ -185,7 +240,7 @@
   border-radius: 6px;
   background: #101820dd;
   font: 700 11px var(--title-font);
-  color: var(--tho);
+  color: var(--element);
 }
 
 .hud-skill.empty {
@@ -196,8 +251,11 @@
 .skill-variant {
   position: absolute;
   bottom: 0;
-  right: 2px;
-  font: 9px system-ui, sans-serif;
+  right: 0;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--panel);
+  font: 10px/11px system-ui, sans-serif;
   color: var(--text);
 }
 
@@ -228,7 +286,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
   width: 48px;
   height: 48px;
   padding: 0;
@@ -243,8 +300,24 @@
   border-color: var(--text);
 }
 
-.app-ui .hud-buff.running {
-  box-shadow: 0 0 0 3px var(--xp);
+.app-ui .hud-buff {
+  border-color: var(--element);
+}
+
+.buff-arc {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--element-core) calc(var(--active) * 1turn),
+    var(--panel) 0
+  );
+  mask: radial-gradient(
+    closest-side,
+    transparent calc(100% - 4px),
+    #000 calc(100% - 3px)
+  );
+  pointer-events: none;
 }
 
 .hud-actions kbd {
@@ -272,8 +345,8 @@
 
 .hud-actions.touch .hud-cluster {
   position: absolute;
-  right: calc(env(safe-area-inset-right, 0px) + 16px);
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  right: calc(env(safe-area-inset-right, 0px) + 8px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
   width: 112px;
   height: 112px;
 }
@@ -298,11 +371,45 @@
   bottom: 4px;
 }
 
+.app-ui .hud-actions.touch .hud-auto {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+}
+
 .hud-actions.touch .hud-skills {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(136px + env(safe-area-inset-bottom));
+  bottom: calc(120px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 319px) {
+  .hud-top {
+    grid-template-columns: 48% minmax(0, 1fr) 44px;
+  }
+}
+
+@media (max-width: 399px) {
+  .hud-zone {
+    display: none;
+  }
+}
+
+@media (max-height: 359px) and (max-width: 399px) {
+  .hud-actions.touch .hud-skills {
+    position: static;
+    margin-top: 4px;
+  }
+}
+
+@media (min-width: 400px) {
+  .hud-actions.touch .hud-skills {
+    bottom: var(--safe-bottom);
+    left: calc(128px + env(safe-area-inset-left, 0px));
+    right: calc(128px + env(safe-area-inset-right, 0px));
+  }
 }
 
 @media (min-width: 416px) {
@@ -312,34 +419,34 @@
     justify-content: space-between;
   }
 
-  .hud-boss {
-    align-self: center;
-    width: 240px;
+  .hud-corner {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: start;
+  }
+
+  .hud-subrow {
+    grid-template-columns: minmax(0, 1fr) 240px minmax(0, 1fr);
   }
 
   .hud-skill {
     width: 32px;
     height: 32px;
   }
-
-  .hud-actions.touch .hud-skills {
-    bottom: var(--safe-bottom);
-    left: calc(140px + env(safe-area-inset-left, 0px));
-    right: calc(140px + env(safe-area-inset-right, 0px));
-  }
 }
 
 @media (min-width: 1024px) and (min-height: 600px) {
+  .hud {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
   .hud-top {
     grid-template-columns: 280px 224px 280px;
   }
 
-  .hud-vitals,
-  .hud-progress {
-    font-size: 14px;
-  }
-
-  .app-ui .hud-pause {
+  .app-ui .hud-pause,
+  .app-ui .hud-auto {
     width: 48px;
     height: 48px;
   }
@@ -348,8 +455,8 @@
     height: 6px;
   }
 
-  .hud-boss {
-    width: 360px;
+  .hud-subrow {
+    grid-template-columns: minmax(0, 1fr) 360px minmax(0, 1fr);
   }
 
   .hud-actions.desktop .hud-skill {

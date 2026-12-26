@@ -36,6 +36,7 @@ function bootGame(root: HTMLElement): () => void {
     onRestart: () => shell.dispatch({ type: "restart" }),
     onChoice: (index) => shell.dispatch({ type: "chooseLevelUp", index }),
     onJoystick: joystick.render,
+    joystickAnchor: joystick.anchor,
   });
   const ui = mountApp(root, {
     dispatch: (action) => shell.dispatch(action),

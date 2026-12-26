@@ -6,10 +6,13 @@ import {
   Run,
 } from "../../src/sim/index.ts";
 import {
+  buffActiveRatio,
   createHudVm,
+  HudChangeDetector,
   updateHudVm,
   type HudVm,
 } from "../../src/view-models/hudVm.ts";
+import { skillSpec } from "../../src/view-models/labels.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 
 const TIMER_NAMES = /elapsed|timer|countdown|waveSeconds|clearSeconds/i;
@@ -56,24 +59,53 @@ describe("hud view model", () => {
       level: 1,
       gold: 0,
       waveRatio: 0,
-      drawCalls: 12,
+      drawCalls: 0,
+      elementId: "tho",
     });
     expect(vm.hp).toBe(vm.maxHp);
     expect(vm.skills).toHaveLength(4);
     expect(vm.buffs).toHaveLength(2);
     expect(vm.skills[0]!.name).not.toBe("");
-    expect(vm.boss.visible).toBe(false);
+    expect(vm.bosses).toEqual([]);
+    expect(vm.skills.map((slot) => slot.elementId)).toEqual(
+      Array(4).fill("tho"),
+    );
   });
 
   test("reuses the same objects and tracks progress", () => {
     const run = createRun();
     const vm = read(run);
-    const { skills, boss, dash } = vm;
+    const { skills, bosses, dash } = vm;
     play(run, 600);
     read(run, vm);
-    expect([vm.skills, vm.boss, vm.dash]).toEqual([skills, boss, dash]);
     expect(vm.skills).toBe(skills);
+    expect(vm.bosses).toBe(bosses);
+    expect(vm.dash).toBe(dash);
     expect(vm.waveRatio).toBeGreaterThan(0);
+  });
+
+  test("reports a change only when a visible value moves", () => {
+    const run = createRun();
+    const vm = read(run);
+    const changes = new HudChangeDetector();
+    expect(changes.changed(vm)).toBe(true);
+    expect(changes.changed(read(run, vm))).toBe(false);
+    vm.gold += 1;
+    expect(changes.changed(vm)).toBe(true);
+    vm.skills[0]!.ratio = 0.5;
+    expect(changes.changed(vm)).toBe(true);
+    vm.bosses.push(vm.bossPool[0]!);
+    expect(changes.changed(vm)).toBe(true);
+    expect(changes.changed(vm)).toBe(false);
+  });
+
+  test("measures the buff arc against the buff duration", () => {
+    expect(buffActiveRatio("hoTheLoiCuong", 0)).toBe(0);
+    const spec = skillSpec("hoTheLoiCuong");
+    if (spec?.kind !== "buff") throw new Error("expected a buff");
+    expect(
+      buffActiveRatio("hoTheLoiCuong", spec.durationSeconds / 4),
+    ).toBeCloseTo(0.25);
   });
 
   test("keeps live health while a mid-stage level-up is open", () => {

@@ -16,6 +16,7 @@ export function Hud(props: HudProps) {
     <div class="hud" inert={props.blocked}>
       <TopBar
         hud={props.hud}
+        touch={props.touch}
         onPause={props.onPause}
         onToggleAutoAim={props.onToggleAutoAim}
       />
@@ -24,6 +25,7 @@ export function Hud(props: HudProps) {
         touch={props.touch}
         onDash={props.onDash}
         onBuff={props.onBuff}
+        onToggleAutoAim={props.onToggleAutoAim}
       />
     </div>
   );

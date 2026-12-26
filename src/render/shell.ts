@@ -8,6 +8,7 @@ import {
   AppModel,
   type AppAction,
   type AppVm,
+  type FrameStats,
 } from "../view-models/appModel.ts";
 import { HUD_INTERVAL_MS } from "../view-models/hudVm.ts";
 import type { RenderEngine } from "./engine.ts";
@@ -139,7 +140,9 @@ export class GameShell {
     if (this.model.simulating) this.simulate(this.clock.advance(nowMs));
     else this.clock.hold(nowMs);
     this.draw();
-    if (nowMs - this.lastHudMs >= HUD_INTERVAL_MS) this.publish();
+    if (this.model.simulating && nowMs - this.lastHudMs >= HUD_INTERVAL_MS) {
+      this.publishChanges();
+    }
   };
 
   private simulate(steps: number): void {
@@ -182,14 +185,21 @@ export class GameShell {
   }
 
   private publish(): void {
+    this.options.ui.update(this.model.view(this.frameStats()));
+  }
+
+  private publishChanges(): void {
+    const vm = this.model.changedView(this.frameStats());
+    if (vm !== null) this.options.ui.update(vm);
+  }
+
+  private frameStats(): FrameStats {
     const perf = this.options.engine.perf.sample();
     this.lastHudMs = this.nowMs;
-    this.options.ui.update(
-      this.model.view({
-        autoAim: this.options.controls.autoAim,
-        fps: Math.round(perf.averageFps),
-        drawCalls: perf.drawCalls,
-      }),
-    );
+    return {
+      autoAim: this.options.controls.autoAim,
+      fps: Math.round(perf.averageFps),
+      drawCalls: perf.drawCalls,
+    };
   }
 }

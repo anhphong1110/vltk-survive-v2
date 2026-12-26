@@ -3,9 +3,15 @@ import type { ComponentChildren } from "preact";
 export interface ScreenProps {
   readonly label: string;
   readonly variant: string;
-  readonly initialFocus?: "primary" | "panel";
+  readonly initialFocus?: "primary" | "panel" | "card";
   readonly children: ComponentChildren;
 }
+
+const FOCUS_TARGETS: Readonly<Record<string, string>> = {
+  primary: "[data-primary]",
+  card: ".level-card",
+  panel: ".panel",
+};
 
 export function Screen({
   label,
@@ -29,11 +35,11 @@ export function Screen({
 }
 
 function focusDefault(screen: HTMLElement): void {
-  const primary =
-    screen.dataset.focus === "primary"
-      ? screen.querySelector<HTMLElement>("[data-primary]")
-      : null;
-  (primary ?? screen.querySelector<HTMLElement>(".panel"))?.focus();
+  const selector = FOCUS_TARGETS[screen.dataset.focus ?? "primary"]!;
+  (
+    screen.querySelector<HTMLElement>(selector) ??
+    screen.querySelector<HTMLElement>(".panel")
+  )?.focus();
 }
 
 export function createFocusKeeper(container: HTMLElement) {

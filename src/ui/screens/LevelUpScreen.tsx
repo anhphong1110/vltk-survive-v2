@@ -1,6 +1,8 @@
 import { useMemo } from "preact/hooks";
+import { moveArrowFocus } from "../components/arrowNav.ts";
 import { Screen } from "../components/Screen.tsx";
 import type { LevelUpCardVm } from "../../view-models/levelUpVm.ts";
+import { COST_PREFIX } from "../../view-models/skillText.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 function Card({
@@ -13,7 +15,11 @@ function Card({
   onChoose: (event: MouseEvent) => void;
 }) {
   return (
-    <button type="button" class="level-card" onClick={onChoose}>
+    <button
+      type="button"
+      class={`level-card element-${card.elementId}`}
+      onClick={onChoose}
+    >
       <span class="level-key">{index + 1}</span>
       <span class="level-glyph" aria-hidden="true">
         {card.glyph}
@@ -23,7 +29,10 @@ function Card({
       <span class="level-levels">{card.levels}</span>
       <span class="level-tags">{card.tags.join(" · ")}</span>
       {card.details.map((line) => (
-        <span key={line} class="level-detail">
+        <span
+          key={line}
+          class={`level-detail${line.startsWith(COST_PREFIX) ? " cost" : ""}`}
+        >
           {line}
         </span>
       ))}
@@ -32,6 +41,15 @@ function Card({
 }
 
 const POINTER_GUARD_MS = 250;
+const MAX_CARD_COLUMNS = 3;
+
+function onCardKeyDown(event: KeyboardEvent): void {
+  if (event.repeat && (event.code === "Space" || event.code === "Enter")) {
+    event.preventDefault();
+    return;
+  }
+  moveArrowFocus(event, ".level-card");
+}
 
 export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
   const offer = vm.levelUp;
@@ -43,12 +61,17 @@ export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
     if (fromPointer && performance.now() - openedAt < POINTER_GUARD_MS) return;
     dispatch({ type: "chooseLevelUp", index });
   };
+  const columns = Math.min(MAX_CARD_COLUMNS, offer.cards.length);
   return (
-    <Screen label={offer.title} variant="level" initialFocus="panel">
+    <Screen label={offer.title} variant="level" initialFocus="card">
       <h1>
         {offer.title} <small>Cấp {offer.level}</small>
       </h1>
-      <div class="level-cards">
+      <div
+        class="level-cards"
+        style={{ "--columns": columns }}
+        onKeyDown={onCardKeyDown}
+      >
         {offer.cards.map((card, index) => (
           <Card
             key={card.key}
@@ -58,7 +81,9 @@ export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
           />
         ))}
       </div>
-      {!vm.touch && <p class="hint">Phím 1 / 2 / 3 để chọn · Esc tạm dừng</p>}
+      {!vm.touch && (
+        <p class="hint">Phím 1 / 2 / 3 hoặc mũi tên + Enter · Esc tạm dừng</p>
+      )}
     </Screen>
   );
 }

@@ -1,7 +1,9 @@
+import type { ElementId } from "../contracts/elements.ts";
 import { xpToNext } from "../contracts/hero.ts";
 import {
   MAX_ACTIVE_SKILL_SLOTS,
   MAX_BUFF_SKILL_SLOTS,
+  SECT_SPECS,
   type SkillId,
   type SkillVariantId,
 } from "../contracts/skills.ts";
@@ -9,13 +11,16 @@ import { ENTITY_FLAGS, type WorldSnapshot } from "../contracts/snapshot.ts";
 import { B12_BOSSES } from "../data/bosses/b12.ts";
 import type { Run } from "../sim/run.ts";
 import {
+  skillElement,
   skillGlyph,
   skillName,
+  skillSpec,
   variantLetter,
   zoneName,
 } from "./labels.ts";
 
 export const HUD_INTERVAL_MS = 1000 / 12;
+export const MAX_HUD_BOSSES = 2;
 
 export interface CooldownVm {
   seconds: number;
@@ -25,6 +30,7 @@ export interface CooldownVm {
 
 export interface SkillSlotVm extends CooldownVm {
   skillId: SkillId | null;
+  elementId: ElementId;
   name: string;
   glyph: string;
   level: number;
@@ -33,10 +39,10 @@ export interface SkillSlotVm extends CooldownVm {
 
 export interface BuffSlotVm extends SkillSlotVm {
   activeSeconds: number;
+  activeRatio: number;
 }
 
 export interface BossVm {
-  visible: boolean;
   name: string;
   phaseName: string;
   phase: number;
@@ -55,13 +61,15 @@ export interface HudVm {
   stage: number;
   stageCount: number;
   zone: string;
+  elementId: ElementId;
   waveRatio: number;
   gold: number;
   autoAim: boolean;
   showPerf: boolean;
   fps: number;
   drawCalls: number;
-  readonly boss: BossVm;
+  readonly bosses: BossVm[];
+  readonly bossPool: readonly BossVm[];
   readonly skills: readonly SkillSlotVm[];
   readonly buffs: readonly BuffSlotVm[];
   readonly dash: CooldownVm;
@@ -83,10 +91,22 @@ function createSlot(): SkillSlotVm {
   return {
     ...createCooldown(),
     skillId: null,
+    elementId: "tho",
     name: "",
     glyph: "",
     level: 0,
     variant: null,
+  };
+}
+
+function createBoss(): BossVm {
+  return {
+    name: "",
+    phaseName: "",
+    phase: 1,
+    phaseCount: 1,
+    hpRatio: 0,
+    thresholds: [],
   };
 }
 
@@ -101,25 +121,20 @@ export function createHudVm(): HudVm {
     stage: 1,
     stageCount: 1,
     zone: "",
+    elementId: "tho",
     waveRatio: 0,
     gold: 0,
     autoAim: false,
     showPerf: false,
     fps: 0,
     drawCalls: 0,
-    boss: {
-      visible: false,
-      name: "",
-      phaseName: "",
-      phase: 1,
-      phaseCount: 1,
-      hpRatio: 0,
-      thresholds: [],
-    },
+    bosses: [],
+    bossPool: Array.from({ length: MAX_HUD_BOSSES }, createBoss),
     skills: Array.from({ length: MAX_ACTIVE_SKILL_SLOTS }, createSlot),
     buffs: Array.from({ length: MAX_BUFF_SKILL_SLOTS }, () => ({
       ...createSlot(),
       activeSeconds: 0,
+      activeRatio: 0,
     })),
     dash: createCooldown(),
   };
@@ -142,6 +157,7 @@ function assignSkill(
   skillId: SkillId | null,
   level: number,
   variantId: SkillVariantId | null,
+  sectElement: ElementId,
 ): void {
   if (slot.skillId !== skillId) {
     slot.skillId = skillId;
@@ -149,8 +165,19 @@ function assignSkill(
     slot.glyph = skillId === null ? "" : skillGlyph(slot.name);
     slot.peakSeconds = 0;
   }
+  slot.elementId = skillId === null ? sectElement : skillElement(skillId);
   slot.level = level;
   slot.variant = variantId === null ? null : variantLetter(variantId);
+}
+
+export function buffActiveRatio(
+  skillId: SkillId,
+  remainingSeconds: number,
+): number {
+  if (remainingSeconds <= 0) return 0;
+  const spec = skillSpec(skillId);
+  if (spec?.kind !== "buff") return 1;
+  return Math.min(1, remainingSeconds / spec.durationSeconds);
 }
 
 function updateSkills(vm: HudVm, { run }: HudSource): void {
@@ -163,6 +190,7 @@ function updateSkills(vm: HudVm, { run }: HudSource): void {
       learned?.skillId ?? null,
       learned?.level ?? 0,
       learned?.variantId ?? null,
+      vm.elementId,
     );
     updateCooldown(
       slot,
@@ -171,26 +199,27 @@ function updateSkills(vm: HudVm, { run }: HudSource): void {
   });
   vm.buffs.forEach((slot, index) => {
     const learned = buffSkills[index];
-    assignSkill(slot, learned?.skillId ?? null, learned?.level ?? 0, null);
+    assignSkill(
+      slot,
+      learned?.skillId ?? null,
+      learned?.level ?? 0,
+      null,
+      vm.elementId,
+    );
     updateCooldown(slot, learned ? (hero.buffCooldownSeconds[index] ?? 0) : 0);
-    slot.activeSeconds = learned
-      ? Math.ceil(hero.buffRemainingSeconds[index] ?? 0)
+    const remaining = learned ? (hero.buffRemainingSeconds[index] ?? 0) : 0;
+    slot.activeSeconds = Math.ceil(remaining);
+    slot.activeRatio = learned
+      ? buffActiveRatio(learned.skillId, remaining)
       : 0;
   });
 }
 
-function bossSlot(world: Readonly<WorldSnapshot>): number {
-  const { enemies } = world;
-  for (let slot = 0; slot < enemies.count; slot += 1) {
-    if ((enemies.flags[slot]! & ENTITY_FLAGS.boss) !== 0) return slot;
-  }
-  return -1;
-}
-
-function updateBoss(boss: BossVm, world: Readonly<WorldSnapshot>): void {
-  const slot = bossSlot(world);
-  boss.visible = slot >= 0;
-  if (slot < 0) return;
+function readBoss(
+  boss: BossVm,
+  world: Readonly<WorldSnapshot>,
+  slot: number,
+): void {
   const kindId = world.hostileKinds[world.enemies.kindIndex[slot]!];
   const spec = B12_BOSSES.find((entry) => entry.id === kindId);
   const hpRatio = world.enemies.hpRatio[slot]!;
@@ -202,6 +231,21 @@ function updateBoss(boss: BossVm, world: Readonly<WorldSnapshot>): void {
   boss.phaseCount = thresholds.length + 1;
   boss.hpRatio = hpRatio;
   boss.thresholds = thresholds;
+}
+
+function updateBosses(vm: HudVm, world: Readonly<WorldSnapshot>): void {
+  const { enemies } = world;
+  const { bosses, bossPool } = vm;
+  let count = 0;
+  for (let slot = 0; slot < enemies.count; slot += 1) {
+    if (count === bossPool.length) break;
+    if ((enemies.flags[slot]! & ENTITY_FLAGS.boss) === 0) continue;
+    const boss = bossPool[count]!;
+    readBoss(boss, world, slot);
+    bosses[count] = boss;
+    count += 1;
+  }
+  bosses.length = count;
 }
 
 function isBetweenWaves(run: Run): boolean {
@@ -225,15 +269,42 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
   vm.stage = run.wave;
   vm.stageCount = run.waveCount;
   vm.zone = zoneName(run.wave);
+  vm.elementId = SECT_SPECS[run.hero.sectId].element;
   vm.waveRatio = isBetweenWaves(run)
     ? 1
     : Math.min(1, Math.max(0, 1 - world.remainingHpRatio));
   vm.gold = Math.floor(run.goldHeld);
   vm.autoAim = source.autoAim;
   vm.showPerf = source.showPerf;
-  vm.fps = source.fps;
-  vm.drawCalls = source.drawCalls;
-  updateBoss(vm.boss, world);
+  vm.fps = source.showPerf ? source.fps : 0;
+  vm.drawCalls = source.showPerf ? source.drawCalls : 0;
+  updateBosses(vm, world);
   updateSkills(vm, source);
   updateCooldown(vm.dash, world.hero.dashCooldownSeconds);
+}
+
+function collectValues(value: unknown, out: unknown[]): void {
+  if (typeof value !== "object" || value === null) {
+    out.push(value);
+    return;
+  }
+  if (Array.isArray(value)) out.push(value.length);
+  for (const item of Object.values(value)) collectValues(item, out);
+}
+
+export class HudChangeDetector {
+  private previous: unknown[] = [];
+  private next: unknown[] = [];
+
+  changed(hud: Readonly<HudVm>): boolean {
+    this.next.length = 0;
+    collectValues({ ...hud, bossPool: null }, this.next);
+    const { previous, next } = this;
+    const same =
+      previous.length === next.length &&
+      next.every((value, index) => Object.is(value, previous[index]));
+    this.previous = next;
+    this.next = previous;
+    return !same;
+  }
 }

@@ -20,10 +20,43 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
+  animation: panel-in 160ms ease-out;
 }
 
 .panel:focus {
   outline: none;
+}
+
+.screen.leaving {
+  animation: screen-out 120ms ease-in forwards;
+}
+
+.screen.leaving .panel {
+  animation: panel-out 120ms ease-in forwards;
+}
+
+.app-ui .screen.leaving,
+.app-ui .screen.leaving * {
+  pointer-events: none;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes panel-out {
+  to {
+    transform: translateY(12px);
+  }
+}
+
+@keyframes screen-out {
+  to {
+    opacity: 0;
+  }
 }
 
 .panel h1,
@@ -33,7 +66,8 @@
 }
 
 .panel h1 {
-  font-size: 24px;
+  font-size: 20px;
+  line-height: 28px;
   text-align: center;
 }
 
@@ -115,10 +149,34 @@
 }
 
 .sect-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  column-gap: 12px;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--card);
+}
+
+.sect-card > * {
+  grid-column: 1 / -1;
+}
+
+.sect-card > h2,
+.sect-card > .sect-meta {
+  grid-column: 2;
+}
+
+.sect-card > .sect-portrait {
+  grid-column: 1;
+  grid-row: span 2;
+}
+
+.app-ui .sect-card:focus,
+.app-ui .level-card:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .sect-card.selected {
@@ -129,12 +187,20 @@
   opacity: 0.75;
 }
 
-.element-tho .sect-meta {
-  color: var(--tho);
+.sect-portrait {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 90px;
+  border: 1px solid var(--element);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--element);
+  font-size: 40px;
 }
 
-.element-hoa .sect-meta {
-  color: var(--hoa);
+.sect-meta {
+  color: var(--element);
 }
 
 .sect-skills {
@@ -175,9 +241,9 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--tho);
+  border: 1px solid var(--element);
   border-radius: 8px;
-  color: var(--tho);
+  color: var(--element);
   font: 700 16px var(--title-font);
 }
 
@@ -193,7 +259,7 @@
 
 .level-badge {
   color: var(--gold);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -204,7 +270,12 @@
 .level-tags,
 .level-detail {
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.level-detail.cost {
+  color: var(--hp);
 }
 
 .screen-settings .panel {
@@ -212,8 +283,14 @@
 }
 
 .screen-settings,
-.screen-confirm {
+.screen-confirm,
+.screen-inventory {
   z-index: 3;
+}
+
+.app-ui .confirm-action {
+  border: 2px solid var(--hp);
+  color: var(--hp);
 }
 
 .setting {
@@ -255,6 +332,12 @@
   font: inherit;
 }
 
+.build-list,
+.result-summary,
+.setting output {
+  font-variant-numeric: tabular-nums;
+}
+
 .build-list {
   margin: 0 0 8px;
   padding: 0;
@@ -273,7 +356,7 @@
 .build-detail {
   flex-basis: 100%;
   color: var(--text-2);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .result-summary {
@@ -315,6 +398,7 @@
   .screen-pause .panel,
   .screen-level .panel,
   .screen-settings .panel,
+  .screen-inventory .panel,
   .screen-confirm .panel {
     margin: auto auto 0;
   }
@@ -323,6 +407,11 @@
 @media (min-width: 720px) {
   .panel {
     padding: 20px;
+  }
+
+  .panel h1 {
+    font-size: 24px;
+    line-height: 32px;
   }
 
   .screen-title .panel {
@@ -337,7 +426,7 @@
 
   .screen-sects .panel,
   .screen-level .panel {
-    max-width: 860px;
+    max-width: 840px;
   }
 
   .sect-list {
@@ -345,17 +434,31 @@
   }
 
   .level-cards {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   }
 
   .app-ui .level-card {
-    flex: 1;
+    justify-content: flex-start;
     align-items: center;
-    padding: 56px 12px 12px;
+    padding: 64px 12px 12px;
     text-align: center;
   }
 
   .level-glyph {
-    left: calc(50% - 20px);
+    width: 48px;
+    height: 48px;
+    left: calc(50% - 24px);
+  }
+
+  .screen-settings .setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+  }
+
+  .screen-settings .setting > :not(span, input[type="range"]) {
+    justify-self: end;
   }
 }
