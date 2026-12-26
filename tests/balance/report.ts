@@ -1,5 +1,6 @@
 import {
   MAX_DPS_P90_TO_P25_RATIO,
+  MAX_SECT_MEDIAN_CLEAR_TIME_GAP,
   MAX_WAVE_SECONDS,
   MIN_WAVE_SECONDS,
   POWER_PROFILES,
@@ -11,7 +12,9 @@ import {
   isDeferredFastClear,
   isOutOfBounds,
   median,
+  medianRunSeconds,
   outcomesFor,
+  rawDpsRatio,
   sectGap,
 } from "./metrics.ts";
 import type { BalanceResult, WaveOutcome } from "./types.ts";
@@ -96,6 +99,45 @@ function header(result: BalanceResult): string[] {
   return lines;
 }
 
+function sectGapLines(result: BalanceResult): string[] {
+  const gap = sectGap(result);
+  if (gap === null) return [];
+  const medians = result.sects.map(
+    (sectId) => `${sectId} ${medianRunSeconds(result, sectId).toFixed(1)}s`,
+  );
+  return [
+    `Whole-run median clear (p50): ${medians.join(" | ")}`,
+    `Sect median clear gap: ${(gap * 100).toFixed(1)}% ` +
+      `(limit ${percent(MAX_SECT_MEDIAN_CLEAR_TIME_GAP)})`,
+  ];
+}
+
+const RAW_RATIOS_PER_LINE = 10;
+
+function rawDpsLines(result: BalanceResult): string[] {
+  const samples = result.waves.flatMap((wave) => {
+    const ratio = rawDpsRatio(result, wave);
+    return ratio === null ? [] : [{ wave, ratio }];
+  });
+  if (samples.length === 0) return [];
+  const ratios = samples.map((sample) => sample.ratio);
+  const cells = samples.map(
+    ({ wave, ratio }) => `W${wave} ${ratio.toFixed(2)}`,
+  );
+  const lines = [
+    "Raw single-target DPS ratio lietHoa/huyenLoi " +
+      "(reference build, no simulated gear): " +
+      `median ${median(ratios).toFixed(2)}, ` +
+      `range ${Math.min(...ratios).toFixed(2)}-` +
+      `${Math.max(...ratios).toFixed(2)}`,
+  ];
+  for (let start = 0; start < cells.length; start += RAW_RATIOS_PER_LINE) {
+    const row = cells.slice(start, start + RAW_RATIOS_PER_LINE);
+    lines.push(`  ${row.join(" | ")}`);
+  }
+  return lines;
+}
+
 function deferredNote(result: BalanceResult): string[] {
   const deferred = result.runs.flatMap((run) =>
     run.waves
@@ -113,14 +155,13 @@ function deferredNote(result: BalanceResult): string[] {
     ...deferred,
   ];
 }
-
 function footer(
   result: BalanceResult,
   violations: readonly string[],
 ): string[] {
-  const gap = sectGap(result);
   const lines = [
-    ...(gap === null ? [] : [`Sect median clear gap: ${percent(gap)}`]),
+    ...rawDpsLines(result),
+    ...sectGapLines(result),
     ...deferredNote(result),
   ];
   if (violations.length === 0) return [...lines, "PASS"];

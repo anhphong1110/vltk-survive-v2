@@ -19,7 +19,7 @@ const gearSet = catalog.gearSets[0]!;
 const potion = catalog.potions[0]!;
 const tome = catalog.tomes[0]!;
 
-const groundFire = { kind: "groundFire", radius: 60, seconds: 1, tickSeconds: 2, damagePct: 0.2 } as const;
+const groundFire = { kind: "groundFire", radius: 60, seconds: 1, tickSeconds: 2, tickDamage: [4, 5, 6] } as const;
 const slowAura = { ...buff, aoeRadius: 80, auraTickSeconds: 6, baseDamage: 5 };
 const slowTrail = {
   ...skill,
@@ -27,7 +27,7 @@ const slowTrail = {
   aoeRadius: null,
   delivery: {
     kind: "dash", distance: 300, halfWidth: 30, passes: 1, passIntervalSeconds: 0,
-    trailSeconds: 1, trailTickSeconds: 2, trailDamagePct: 0.1,
+    trailSeconds: 1, trailTickSeconds: 2, trailTickDamage: [4, 5, 6],
   },
 } as const;
 

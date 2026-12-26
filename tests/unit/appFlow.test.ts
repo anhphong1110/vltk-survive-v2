@@ -3,7 +3,7 @@ import { SAVE_KEYS } from "../../src/contracts/index.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
 } from "../../src/sim/index.ts";
 import { AppModel } from "../../src/view-models/appModel.ts";
@@ -28,7 +28,7 @@ const BAG_SWORD = gear(0, "gear:thietKiem", "kim", "rare");
 function createApp(storage = new MemoryStorageAdapter(), touch = false) {
   const session = new WaveSession(
     1,
-    createSimulatedGear(createHuyenLoiContent()),
+    createSimulatedGear(createGameContent()),
   );
   const store = createSaveStore(storage);
   const applied: boolean[] = [];
@@ -200,18 +200,53 @@ describe("school select", () => {
     expect(lietHoa!.lockText).toContain("ải 5");
   });
 
-  test("keeps the unplayable school closed even once unlocked", () => {
+  test("keeps the locked school closed", () => {
+    const app = createApp();
+    app.model.dispatch({ type: "newRun" });
+    app.model.dispatch({ type: "chooseSect", sectId: "lietHoa" });
+    expect(app.vm().screen).toBe("sectSelect");
+  });
+
+  test("opens the school once the meta save unlocks it", () => {
     const app = createApp();
     const meta = app.store.load("meta").data;
     const unlocked = sectSelectVm({
       ...meta,
       unlockedSects: ["huyenLoi", "lietHoa"],
     });
-    expect(unlocked[1]!.playable).toBe(false);
-    app.model.dispatch({ type: "newRun" });
-    app.model.dispatch({ type: "chooseSect", sectId: "lietHoa" });
-    expect(app.vm().screen).toBe("sectSelect");
+    expect(unlocked[1]).toMatchObject({ playable: true, lockText: null });
+    expect(unlocked[1]!.skills).toHaveLength(6);
   });
+
+  test("unlocks Liet Hoa by clearing stage 5 and plays it", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.session.wave === 6);
+    expect(app.store.load("meta").data.unlockedSects).toEqual([
+      "huyenLoi",
+      "lietHoa",
+    ]);
+
+    app.model.dispatch({ type: "pause" });
+    app.model.dispatch({ type: "toTitle" });
+    app.model.dispatch({ type: "confirm" });
+    app.model.dispatch({ type: "newRun" });
+    app.model.dispatch({ type: "confirm" });
+    app.model.dispatch({ type: "chooseSect", sectId: "lietHoa" });
+    expect(app.session.sectId).toBe("lietHoa");
+    expect(app.session.run.hero.activeSkills[0]!.skillId).toBe(
+      "hoaTienLienChau",
+    );
+
+    app.model.dispatch({ type: "pause" });
+    app.model.dispatch({ type: "restart" });
+    app.model.dispatch({ type: "confirm" });
+    expect(app.session.sectId).toBe("lietHoa");
+
+    const reopened = createApp(app.storage);
+    reopened.model.dispatch({ type: "continue" });
+    expect(reopened.session.sectId).toBe("lietHoa");
+  }, 60_000);
 });
 
 describe("level up", () => {

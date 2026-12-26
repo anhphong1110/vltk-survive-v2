@@ -50,9 +50,6 @@ function pulseAura(
 }
 
 export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {
-  if (spec.hpCostPct > 0) {
-    throw new Error(`Unsupported HP cost on ${spec.id}`);
-  }
   const modifiersByLevel = Array.from({ length: MAX_SKILL_LEVEL }, (_, index) =>
     buffModifiersAtLevel(spec, (index + 1) as SkillLevel),
   );
@@ -77,6 +74,7 @@ export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {
     onStart(ctx, cast) {
       cast.memory[AURA_STEPS] = 0;
       cast.memory[AURA_PULSES] = 0;
+      if (spec.hpCostPct > 0) ctx.payHealthShare(spec.hpCostPct);
       const shield = Math.round(ctx.stats.maxHp * spec.shieldMaxHpPct);
       grantShield(ctx, cast, shield);
       pulseAura(ctx, cast, spec);

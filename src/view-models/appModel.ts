@@ -26,7 +26,7 @@ import {
   type FlowState,
 } from "./screenFlow.ts";
 import {
-  PLAYABLE_SECTS,
+  canPlaySect,
   sectSelectVm,
   type SectCardVm,
 } from "./sectSelectVm.ts";
@@ -45,6 +45,7 @@ export type {
   FrameStats,
   RunSessionPort,
 } from "./appTypes.ts";
+
 
 export class AppModel {
   flow: FlowState = flowAt("title");
@@ -312,11 +313,11 @@ export class AppModel {
 
   private chooseSect(sectId: SectId): void {
     if (this.flow.screen !== "sectSelect") return;
-    if (PLAYABLE_SECTS.includes(sectId)) this.startRun();
+    if (canPlaySect(sectId, this.saves.loadMeta())) this.startRun(sectId);
   }
 
-  private startRun(): void {
-    this.options.session.start(this.options.nextSeed());
+  private startRun(sectId = this.options.session.run.hero.sectId): void {
+    this.options.session.start(this.options.nextSeed(), sectId);
     this.enterRun();
   }
 

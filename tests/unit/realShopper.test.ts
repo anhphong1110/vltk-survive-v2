@@ -5,7 +5,7 @@ import type {
   RunState,
   ShopOffer,
 } from "../../src/contracts/index.ts";
-import { createHuyenLoiContent } from "../../src/sim/index.ts";
+import { createGameContent } from "../../src/sim/index.ts";
 import { createRealShopper } from "../balance/realShopper.ts";
 import { campRun } from "./camp.fixtures.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
@@ -35,7 +35,7 @@ function visit(
       ...overrides,
     }),
   );
-  const shopper = createRealShopper(createHuyenLoiContent(), profile);
+  const shopper = createRealShopper(createGameContent(), profile);
   const spent = shopper.visit(run, wallet);
   return { run, spent };
 }

@@ -13,7 +13,7 @@ import type {
   SkillParams,
 } from "./definitions.ts";
 
-const CAST_MEMORY_SIZE = 8;
+const CAST_MEMORY_SIZE = 9;
 export const IDLE_PHASE = -1;
 
 function emptySkillParams(): SkillParams {
@@ -34,6 +34,7 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   targetX = 0;
   targetZ = 0;
   facingRadians = 0;
+  manualAim = false;
   cooldownSeconds = 0;
   phase = IDLE_PHASE;
   phaseSeconds = 0;

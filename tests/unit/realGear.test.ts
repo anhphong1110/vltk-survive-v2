@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { zoneOfWave } from "../../src/contracts/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createRealGear,
   realGearLoadout,
   Run,
@@ -63,7 +63,7 @@ describe("real gear loadout", () => {
   });
 
   test("keeps the health ratio when max health changes in camp", () => {
-    const content = createHuyenLoiContent();
+    const content = createGameContent();
     const run = new Run({
       seed: SEED,
       content,

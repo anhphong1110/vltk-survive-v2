@@ -3,7 +3,7 @@ import type { SimInput } from "../../contracts/sim.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
 import type { SectId } from "../../contracts/skills.ts";
 import { Run } from "../../sim/run.ts";
-import { createHuyenLoiContent } from "../../sim/run/content.ts";
+import { createGameContent } from "../../sim/run/content.ts";
 import { createRealGear } from "../../sim/run/realGear.ts";
 import type { LoadoutProvider } from "../../sim/run/simulatedGear.ts";
 import type { WorldSim } from "../../sim/world.ts";
@@ -20,9 +20,10 @@ function sessionPhaseOf(phase: RunPhase): SessionPhase {
 }
 
 export class WaveSession implements RunSessionPort {
-  readonly content = createHuyenLoiContent();
+  readonly content = createGameContent();
   run!: Run;
   private readonly loadout: LoadoutProvider;
+  private school: SectId = "huyenLoi";
   private spawned = 0;
   private visitor: SimEventVisitor | null = null;
   private sandboxed = false;
@@ -69,8 +70,9 @@ export class WaveSession implements RunSessionPort {
     this.sandboxed = true;
   }
 
-  start(seed: number): void {
+  start(seed: number, sectId: SectId = this.school): void {
     this.seed = seed;
+    this.school = sectId;
     this.restart();
   }
 
@@ -117,12 +119,14 @@ export class WaveSession implements RunSessionPort {
   private boot(restore?: RunState): void {
     const { content, loadout } = this;
     const seed = restore?.seed ?? this.seed;
-    this.begin(new Run({ seed, content, loadout, restore }));
+    const sectId = restore?.hero.sectId ?? this.school;
+    this.begin(new Run({ seed, content, loadout, sectId, restore }));
     this.sandboxed = false;
   }
 
   private begin(run: Run): void {
     this.run = run;
+    this.school = run.hero.sectId;
     this.spawned = 0;
   }
 

@@ -27,7 +27,11 @@ import {
 import { MORPHOLOGY_SPECS } from "../contracts/waves.ts";
 import { elementMultipliers } from "../rules/elements.ts";
 import { createFalloffScratch } from "../rules/falloff.ts";
-import { damageHeroFrom, healHero } from "./combat/heroDamage.ts";
+import {
+  damageHeroFrom,
+  healHero,
+  payHealthShare,
+} from "./combat/heroDamage.ts";
 import * as spawns from "./combat/spawns.ts";
 import * as strikes from "./combat/strikes.ts";
 import type {
@@ -475,6 +479,10 @@ export class RuntimeContext implements SimRuntime {
 
   healHero(amount: number): void {
     healHero(this, amount);
+  }
+
+  payHealthShare(share: number): void {
+    payHealthShare(this, share);
   }
 
   addShield(amount: number): void {

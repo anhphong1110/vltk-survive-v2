@@ -46,6 +46,7 @@ export interface SkillCast extends HitSource {
   readonly targetX: number;
   readonly targetZ: number;
   readonly facingRadians: number;
+  readonly manualAim: boolean;
   readonly memory: Float64Array;
   readonly rangeScale: number;
   readonly radiusScale: number;
@@ -151,6 +152,7 @@ export interface SimContext {
   stunEnemy(slot: number, seconds: number): void;
   damageHero(amount: number, sourceSlot: number): boolean;
   healHero(amount: number): void;
+  payHealthShare(share: number): void;
   addShield(amount: number): void;
   readonly bloodShield: number;
   noteImpact(x: number, z: number, source: HitSource): void;

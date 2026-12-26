@@ -8,7 +8,7 @@ import {
   equipGear,
 } from "../../src/rules/equip.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
@@ -35,7 +35,7 @@ import { fullRing, gear, inventoryWith } from "./inventory.fixtures.ts";
 import { runState } from "./runState.fixtures.ts";
 
 function createRun(): Run {
-  const content = createHuyenLoiContent();
+  const content = createGameContent();
   const loadout = createSimulatedGear(content);
   return new Run({ seed: 3, content, loadout });
 }

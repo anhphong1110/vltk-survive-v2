@@ -10,6 +10,7 @@ function pulseField(rt: SimRuntime, slot: number): void {
   const { fields } = rt;
   const { x, z, radius, hostile, elementIndex } = fields.buffer;
   if (hostile[slot] === 0) {
+    if (fields.damage[slot]! <= 0) return;
     const source = rt.storedSource(
       fields.skillIndex[slot]!,
       fields.damage[slot]!,

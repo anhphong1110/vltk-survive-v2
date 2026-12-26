@@ -157,18 +157,37 @@ function p25Violations(
   ];
 }
 
+export function medianRunSeconds(
+  result: BalanceResult,
+  sectId: SectId,
+): number {
+  return median(
+    result.runs
+      .filter((run) => run.sectId === sectId && run.profile === "p50")
+      .map((run) =>
+        run.waves.reduce((total, wave) => total + wave.clearSeconds, 0),
+      ),
+  );
+}
+
 export function sectGap(result: BalanceResult): number | null {
   if (result.sects.length < 2) return null;
-  const totals = result.sects.map((sectId) =>
-    median(
-      result.runs
-        .filter((run) => run.sectId === sectId && run.profile === "p50")
-        .map((run) =>
-          run.waves.reduce((total, wave) => total + wave.clearSeconds, 0),
-        ),
-    ),
-  );
+  const totals = result.sects.map((sectId) => medianRunSeconds(result, sectId));
   return Math.max(...totals) / Math.min(...totals) - 1;
+}
+
+export function rawDpsRatio(
+  result: BalanceResult,
+  wave: number,
+): number | null {
+  const dpsOf = (sectId: SectId): number | undefined =>
+    result.rawDps.find(
+      (sample) => sample.sectId === sectId && sample.wave === wave,
+    )?.dps;
+  const lietHoa = dpsOf("lietHoa");
+  const huyenLoi = dpsOf("huyenLoi");
+  if (lietHoa === undefined || huyenLoi === undefined) return null;
+  return lietHoa / huyenLoi;
 }
 
 export function findViolations(result: BalanceResult): string[] {

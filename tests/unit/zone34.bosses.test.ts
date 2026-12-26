@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { ELEMENTS, type ElementId } from "../../src/contracts/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createIdleInput,
   createSimulatedGear,
   registerZone34Content,
@@ -21,7 +21,7 @@ function arenaFor(wave: number) {
 }
 
 function startRun(wave: number) {
-  const content = createHuyenLoiContent();
+  const content = createGameContent();
   const run = new Run({
     seed: 1,
     content,

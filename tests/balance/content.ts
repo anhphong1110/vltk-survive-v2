@@ -2,7 +2,7 @@ import { isBossWave, type WaveMorphology } from "../../src/contracts/index.ts";
 import { WAVE_TABLES_01_30, type WaveTableSpec } from "../../src/data/index.ts";
 import {
   createFixtureContent,
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   FIXTURE_HERO,
   FIXTURE_STATS,
@@ -49,10 +49,13 @@ function swarmRoute(wave: number): WaveMorphology {
   return morphologies.includes("swarm") ? "swarm" : plannedRoute(wave);
 }
 
-export const huyenLoiPack: ContentPack = {
-  id: "huyen-loi-m1-m30",
-  createContent: createHuyenLoiContent,
-  heroes: { huyenLoi: startingHero("huyenLoi") },
+export const campaignPack: ContentPack = {
+  id: "campaign-m1-m30",
+  createContent: createGameContent,
+  heroes: {
+    huyenLoi: startingHero("huyenLoi"),
+    lietHoa: startingHero("lietHoa"),
+  },
   baseStats: RUN_BASE_STATS,
   smokeWaves: ALL_STAGES,
   fullWaves: ALL_STAGES,
@@ -63,9 +66,9 @@ export const huyenLoiPack: ContentPack = {
 };
 
 export const swarmPack: ContentPack = {
-  ...huyenLoiPack,
-  id: "huyen-loi-m1-m30-swarm",
+  ...campaignPack,
+  id: "campaign-m1-m30-swarm",
   morphologyFor: swarmRoute,
 };
 
-export const activePack: ContentPack = huyenLoiPack;
+export const activePack: ContentPack = campaignPack;

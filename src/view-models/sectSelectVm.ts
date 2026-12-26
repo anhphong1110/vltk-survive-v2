@@ -8,7 +8,13 @@ import type { ElementId } from "../contracts/elements.ts";
 import type { MetaSave } from "../contracts/storage.ts";
 import { SECT_NAMES, skillName } from "./labels.ts";
 
-export const PLAYABLE_SECTS: readonly SectId[] = ["huyenLoi"];
+export const PLAYABLE_SECTS: readonly SectId[] = ["huyenLoi", "lietHoa"];
+
+export function canPlaySect(sectId: SectId, meta: MetaSave): boolean {
+  if (!PLAYABLE_SECTS.includes(sectId)) return false;
+  const unlockedFromStart = SECT_SPECS[sectId].unlockedByBossWave === null;
+  return unlockedFromStart || meta.unlockedSects.includes(sectId);
+}
 
 export interface SectCardVm {
   readonly sectId: SectId;
@@ -46,18 +52,10 @@ export function unlockRequirement(sectId: SectId): string | null {
   return wave === null ? null : `Hạ Trùm ải ${wave}`;
 }
 
-function lockText(sectId: SectId, meta: MetaSave): string | null {
-  if (PLAYABLE_SECTS.includes(sectId)) return null;
-  const requirement = unlockRequirement(sectId) ?? "";
-  return meta.unlockedSects.includes(sectId)
-    ? `${requirement} · Đã đạt, phái sắp ra mắt`
-    : requirement;
-}
-
 export function sectSelectVm(meta: MetaSave): SectCardVm[] {
   return SECTS.map((sectId) => {
     const skills: readonly SkillId[] = SECT_SPECS[sectId].activeSkills;
-    const playable = PLAYABLE_SECTS.includes(sectId);
+    const playable = canPlaySect(sectId, meta);
     return {
       ...SECT_TEXT[sectId],
       sectId,
@@ -65,7 +63,7 @@ export function sectSelectVm(meta: MetaSave): SectCardVm[] {
       elementId: SECT_SPECS[sectId].element,
       skills: playable ? skills.map(skillName) : [],
       playable,
-      lockText: lockText(sectId, meta),
+      lockText: playable ? null : unlockRequirement(sectId),
     };
   });
 }

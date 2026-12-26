@@ -8,7 +8,7 @@ import {
 import { WAVE_TABLES_01_10 } from "../../src/data/index.ts";
 import { waveBudget } from "../../src/rules/waveBudget.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSpawnPlan,
   createXpLedger,
   takeXp,
@@ -16,7 +16,7 @@ import {
 import { accrueSpawns, type SpawnPlan } from "../../src/sim/spawner.ts";
 
 const WAVE = 4;
-const content = createHuyenLoiContent();
+const content = createGameContent();
 const hostiles = content.enemies.all();
 const spec = {
   ...waveBudget(WAVE, "standard"),

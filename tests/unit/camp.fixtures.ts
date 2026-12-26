@@ -1,6 +1,6 @@
 import type { RunState } from "../../src/contracts/index.ts";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createRealGear,
   Run,
 } from "../../src/sim/index.ts";
@@ -21,7 +21,7 @@ export function campState(overrides: Partial<RunState> = {}): RunState {
 }
 
 export function campRun(restore: RunState): Run {
-  const content = createHuyenLoiContent();
+  const content = createGameContent();
   return new Run({
     seed: SEED,
     content,

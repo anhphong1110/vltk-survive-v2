@@ -10,6 +10,7 @@ const ELEMENT_HEX: Readonly<Record<ElementId, number>> = {
   tho: 0xc99a3c,
 };
 
+const ALLY_FIRE_CORE_HEX = 0xffe4a3;
 const HOSTILE_HEX = 0xff1f5a;
 const HOSTILE_BLEND = 0.6;
 
@@ -35,6 +36,12 @@ export function createAllegiancePalette(): Float32Array {
     ...ELEMENTS.map((element) => ELEMENT_HEX[element]),
     ...blended,
   ]);
+}
+
+export function createProjectilePalette(): Float32Array {
+  const palette = createAllegiancePalette();
+  palette.set(createPalette([ALLY_FIRE_CORE_HEX]), ELEMENTS.indexOf("hoa") * 3);
+  return palette;
 }
 
 export function allegiancePaletteIndex(

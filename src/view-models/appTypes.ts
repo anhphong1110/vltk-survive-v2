@@ -23,7 +23,7 @@ export interface RunSessionPort {
   readonly run: Run;
   readonly phase: SessionPhase;
   readonly sandboxMode: boolean;
-  start(seed: number): void;
+  start(seed: number, sectId?: SectId): void;
   resume(state: RunState): void;
   load(run: Run): void;
   chooseLevelUp(index: number): void;

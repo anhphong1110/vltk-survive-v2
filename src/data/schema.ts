@@ -8,7 +8,9 @@ export {
   MAX_PROJECTILE_PIERCE,
   deliveryAoeRadius,
   deliveryBurstSeconds,
+  variantLevelValue,
   type SkillDelivery,
+  type VariantLevelValues,
 } from "./schema/skillDelivery.ts";
 export {
   buffModifiersAtLevel,

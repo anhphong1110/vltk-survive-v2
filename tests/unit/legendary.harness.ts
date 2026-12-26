@@ -24,6 +24,7 @@ import {
   FIXTURE_HERO,
   FIXTURE_STATS,
   registerHuyenLoiSkills,
+  registerLietHoaSkills,
   type ActiveSkillDefinition,
   type BossDefinition,
   type EnemyDefinition,
@@ -112,13 +113,16 @@ const staggerSkill: ActiveSkillDefinition = {
   cooldownSeconds: 30,
 };
 
-function arenaContent(): SimContent {
+function arenaContent(school: GearLoadout["school"]): SimContent {
   const volley = [600, 600, 600, 600, 600];
-  const skills = registerHuyenLoiSkills(createSkillRegistry())
-    .register(shooter(VOLLEY, ["projectile", "multi-hit"], volley))
-    .register(shooter(BOOMERANG, ["boomerang"], [600]))
-    .register(staggerSkill)
-    .register(dashSkill);
+  const skills =
+    school === "lietHoa"
+      ? registerLietHoaSkills(createSkillRegistry())
+      : registerHuyenLoiSkills(createSkillRegistry())
+          .register(shooter(VOLLEY, ["projectile", "multi-hit"], volley))
+          .register(shooter(BOOMERANG, ["boomerang"], [600]))
+          .register(staggerSkill)
+          .register(dashSkill);
   return {
     skills,
     enemies: createEnemyRegistry().register(dummy).register(metal),
@@ -127,6 +131,7 @@ function arenaContent(): SimContent {
 }
 
 export interface GearLoadout {
+  readonly school?: "lietHoa";
   readonly legendaries?: readonly LegendaryEffectId[];
   readonly sets?: readonly SetBonusId[];
   readonly relic?: RelicId;
@@ -156,6 +161,7 @@ export function createGearArena(loadout: GearLoadout = {}) {
   const maxHp = loadout.maxHp ?? 1000;
   const hero = {
     ...FIXTURE_HERO,
+    sectId: loadout.school ?? FIXTURE_HERO.sectId,
     hp: maxHp,
     activeSkills: (loadout.actives ?? []).map((active) =>
       typeof active === "string"
@@ -186,7 +192,7 @@ export function createGearArena(loadout: GearLoadout = {}) {
       weaponElement: loadout.weapon ?? null,
       ...loadout.resolved,
     },
-    arenaContent(),
+    arenaContent(loadout.school),
   );
   const rt = (sim as unknown as { runtime: RuntimeContext }).runtime;
   rt.spawnPlan.spawned = rt.spawnPlan.kinds.length;

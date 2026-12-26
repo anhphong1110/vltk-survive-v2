@@ -14,6 +14,7 @@ import type { HeroState } from "../../contracts/hero.ts";
 import type { Rng } from "../../contracts/rng.ts";
 import type { LevelUpOption } from "../../contracts/run.ts";
 import { HUYEN_LOI_SKILL_SPECS } from "../../data/skills/huyenLoi.ts";
+import { LIET_HOA_SKILL_SPECS } from "../../data/skills/lietHoa.ts";
 
 export const LEVEL_UP_CHOICES = 3;
 
@@ -130,9 +131,9 @@ export function applyLevelUp(hero: HeroState, option: LevelUpOption): HeroState 
 }
 
 const DEFENSIVE_BUFF_IDS: ReadonlySet<SkillId> = new Set(
-  HUYEN_LOI_SKILL_SPECS.filter(
-    (spec) => spec.kind === "buff" && spec.role === "defense",
-  ).map((spec) => spec.id),
+  [...HUYEN_LOI_SKILL_SPECS, ...LIET_HOA_SKILL_SPECS]
+    .filter((spec) => spec.kind === "buff" && spec.role === "defense")
+    .map((spec) => spec.id),
 );
 
 function priorityOf(hero: HeroState, option: LevelUpOption): number {

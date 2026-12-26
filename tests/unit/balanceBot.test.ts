@@ -48,12 +48,15 @@ describe("headless balance bot", () => {
     }
   });
 
-  it("clears stages 11-30 with simulated gear within the time targets", () => {
-    const result = runBalance({ ...smokeOptions(), waves: stages(11, 30) });
+  it("clears all thirty stages with both sects within the time targets", () => {
+    const result = runBalance(smokeOptions());
 
-    expect(result.waves).toEqual(stages(11, 30));
+    expect(result.waves).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    expect(new Set(result.runs.map((run) => run.sectId))).toEqual(
+      new Set(["huyenLoi", "lietHoa"]),
+    );
     expect(findViolations(result)).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 
   it("reports violations for gear injected through the pack hook", () => {
     const feeble: ContentPack = {
@@ -84,7 +87,7 @@ describe("headless balance bot", () => {
     });
 
     expect(findViolations(result)).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 
   it("survives stages 1-10 with real shop and forge gear", () => {
     const result = runBalance({ ...smokeOptions(), waves: stages(1, 10) });
@@ -111,7 +114,7 @@ describe("headless balance bot", () => {
       waves: [2],
     });
     const seeds = result.dps
-      .filter((sample) => sample.profile === "p50")
+      .filter((sample) => sample.sectId === "huyenLoi" && sample.profile === "p50")
       .map((sample) => sample.seed);
     expect(seeds).toEqual([1, 2]);
 

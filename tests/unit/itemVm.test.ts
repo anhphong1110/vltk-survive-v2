@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  createHuyenLoiContent,
+  createGameContent,
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
@@ -12,7 +12,7 @@ import { levelUpCard, levelUpVm } from "../../src/view-models/levelUpVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 
 function createRun(): Run {
-  const content = createHuyenLoiContent();
+  const content = createGameContent();
   const loadout = createSimulatedGear(content);
   return new Run({ seed: 3, content, loadout });
 }

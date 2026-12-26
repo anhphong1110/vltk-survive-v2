@@ -4,7 +4,7 @@ import {
   type SimInput,
 } from "../../src/contracts/index.ts";
 import { RenderEngine } from "../../src/render/index.ts";
-import { createSimulatedGear, createHuyenLoiContent } from "../../src/sim/index.ts";
+import { createSimulatedGear, createGameContent } from "../../src/sim/index.ts";
 import {
   FixedStepClock,
   MAX_FRAME_SECONDS,
@@ -42,7 +42,7 @@ describe("WaveSession", () => {
   test("chains the thirty Huyen Loi stages to victory and restarts", () => {
     const session = new WaveSession(
       1,
-      createSimulatedGear(createHuyenLoiContent()),
+      createSimulatedGear(createGameContent()),
     );
     const total = session.enemiesRemaining;
     expect(total).toBeGreaterThan(0);

@@ -36,6 +36,12 @@ export function damageHeroFrom(
   return true;
 }
 
+export function payHealthShare(rt: SimRuntime, share: number): void {
+  const { hero } = rt.snapshot;
+  if (hero.hp <= 1) return;
+  hero.hp = Math.max(1, hero.hp - hero.hp * share);
+}
+
 export function healHero(rt: SimRuntime, amount: number): void {
   const { hero } = rt.snapshot;
   const healed = Math.min(amount, hero.maxHp - hero.hp);
