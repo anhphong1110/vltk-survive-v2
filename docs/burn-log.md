@@ -62,3 +62,7 @@ T02 merged into develop: bed25ea
 | 2026-12-26 20:45:45 | T16 | code | claude-sonnet-5.6 (medium) | 78.73 | Debug/Sandbox QA panel: F9/backquote hotkey, hitbox & telegraph overlays, FPS/draw calls, M1-M10 wave jump, 2-sect switcher |
 | 2026-12-26 20:45:45 | T16 | review | claude-opus-5.6 (high) | 191.32 | Read-only Opus review of T16 (0 Critical, 4 Major, 10 Minor) |
 | 2026-12-26 20:45:45 | T16 | fix | claude-sonnet-5.6 (medium) | 50.56 | Add TelegraphBuffer.strikes & ProjectileBuffer.passive, lazy partial-upload overlays, sandboxMode flag, shield restore & tests |
+| 2026-12-26 21:08:21 | T22 | code | claude-sonnet-5.6 (high) | 194.95 | 8 elite affixes data + flat EnemyPool columns + behaviors + 18 unit tests + affix perf case (<4ms/step) |
+| 2026-12-26 21:08:21 | T22 | review | claude-opus-5.6 (high) | 122.10 | Read-only Opus review of T22 (0 Critical, 2 Major, 5 Minor) |
+| 2026-12-26 21:08:21 | T22 | fix-aborted | claude-sonnet-5.6 (high) | 15.00 | Estimate: fix pass aborted mid-read when steering arrived with decisions-m2.md |
+| 2026-12-26 21:08:21 | T22 | fix | claude-sonnet-5.6 (high) | 85.00 | Apply Opus fixes (2-way lienKet, windup hold, guard/lunge block, phanChan charge, overkill cap) + decisions-m2.md (FORBIDDEN_PAIRS, tanKhi x0.78, hoGiap +30) |
