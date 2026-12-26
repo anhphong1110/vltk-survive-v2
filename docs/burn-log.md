@@ -27,6 +27,10 @@ T02 merged into develop: bed25ea
 | 2026-12-26 17:16:33 | T07 | code | claude-sonnet-5.6 (high) | 246.03 | Core Sim 60Hz, SpatialGrid, Pools, Registries, 3-wave fixture |
 | 2026-12-26 17:19:27 | T07 | review | claude-opus-5.6 (high) | 125.38 | Read-only Opus review of T07 |
 | 2026-12-26 17:21:53 | T07 | fix | claude-sonnet-5.6 (high) | 45.30 | Fix pulseField radius/tags/element & strikeCircle/Cone falloff ordering |
+| 2026-12-26 17:28:30 | T08 | code | claude-sonnet-5.6 (high) | 118.96 | Headless Balance Bot v1 + CI integration |
+| 2026-12-26 17:28:31 | T09b | code | claude-sonnet-5.6 (high) | 112.29 | Playable Shell: main.ts, sim<->render loop, WASD/mouse/touch controls |
+| 2026-12-26 17:30:33 | T08 | review | claude-opus-5.6 (high) | 48.89 | Read-only Opus review of T08 |
+| 2026-12-26 17:30:33 | T09b | review | claude-opus-5.6 (high) | 75.63 | Read-only Opus review of T09b |
 
 ## Worker B
 | Timestamp (UTC+7) | Ticket | Step | Model (Effort) | AI Credits | Notes |
