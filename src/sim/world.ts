@@ -141,12 +141,15 @@ class World implements WorldSim {
     updateSpawns(rt);
     updateEnemies(rt);
     rebuildEnemyGrid(rt);
+    rt.legendary.update();
     updateBuffs(rt, input);
     updateActiveSkills(rt, input);
     updateProjectiles(rt);
     updateFields(rt);
     advanceBossPhases(rt);
+    rt.legendary.watchTelegraphs();
     updateTelegraphs(rt);
+    rt.legendary.flush();
     removeDeadEnemies(rt);
     updatePickups(rt);
     this.applyLifeSteal();
@@ -168,7 +171,9 @@ class World implements WorldSim {
   private applyLifeSteal(): void {
     const rt = this.runtime;
     if (rt.pendingHeal <= 0) return;
+    const missing = rt.snapshot.hero.maxHp - rt.snapshot.hero.hp;
     healHero(rt, rt.pendingHeal);
+    rt.legendary.settleLifeSteal(rt.pendingHeal, missing);
     rt.pendingHeal = 0;
   }
 

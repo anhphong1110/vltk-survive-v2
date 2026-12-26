@@ -39,6 +39,7 @@ import type {
   SkillDefinition,
   TelegraphRequest,
 } from "./definitions.ts";
+import { LegendaryEffects } from "./legendaryEffects.ts";
 import { FieldPool, TelegraphPool } from "./pools/areaPools.ts";
 import { EnemyPool } from "./pools/enemyPool.ts";
 import { EventQueue } from "./pools/eventQueue.ts";
@@ -145,6 +146,8 @@ export class RuntimeContext implements SimRuntime {
   status: SimStatus = "running";
   remainingHp: number;
   pendingHeal = 0;
+  activeCast = 0;
+  readonly legendary: LegendaryEffects;
 
   constructor(
     setup: SimSetup,
@@ -188,6 +191,7 @@ export class RuntimeContext implements SimRuntime {
     this.spawnPlan = createSpawnPlan(setup.wave, this.hostiles, this.rng);
     this.xpLedger = createXpLedger(morphology);
     this.initializeSnapshot(setup);
+    this.legendary = new LegendaryEffects(this);
   }
 
   private initializeSnapshot(setup: SimSetup): void {
@@ -218,8 +222,17 @@ export class RuntimeContext implements SimRuntime {
   attackSpeed(): number {
     return (
       this.stats.attackSpeedMultiplier *
-      this.buffModifiers.attackSpeedMultiplier
+      this.buffModifiers.attackSpeedMultiplier *
+      this.legendary.attackSpeedMultiplier
     );
+  }
+
+  get bloodShield(): number {
+    return this.legendary.bloodShield;
+  }
+
+  noteImpact(x: number, z: number, source: HitSource): void {
+    this.legendary.noteImpact(x, z, source);
   }
 
   skillIndexOf(skillId: string): number {

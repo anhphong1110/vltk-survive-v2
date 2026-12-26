@@ -15,15 +15,19 @@ const BUFF_SHIELD = 2;
 const SEEN_SHIELD = 3;
 const CLOCK_EPSILON = 1e-6;
 
+function ownShield(ctx: SimContext): number {
+  return ctx.hero.shield - ctx.bloodShield;
+}
+
 function grantShield(ctx: SimContext, cast: SkillCast, amount: number): void {
-  const before = ctx.hero.shield;
+  const before = ownShield(ctx);
   ctx.addShield(amount);
-  cast.memory[BUFF_SHIELD] = ctx.hero.shield - before;
-  cast.memory[SEEN_SHIELD] = ctx.hero.shield;
+  cast.memory[BUFF_SHIELD] = ownShield(ctx) - before;
+  cast.memory[SEEN_SHIELD] = ownShield(ctx);
 }
 
 function drainBuffShield(ctx: SimContext, cast: SkillCast): void {
-  const { shield } = ctx.hero;
+  const shield = ownShield(ctx);
   const dropped = Math.max(0, cast.memory[SEEN_SHIELD]! - shield);
   const unspent = Math.max(0, cast.memory[BUFF_SHIELD]! - dropped);
   cast.memory[BUFF_SHIELD] = Math.min(unspent, shield);
@@ -62,6 +66,7 @@ export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {
     aoeRadius: spec.aoeRadius,
     baseDamage: spec.baseDamage,
     damagePerLevel: spec.damagePerLevel,
+    role: spec.role,
     apply(modifiers, cast) {
       const bonus = modifiersByLevel[cast.level - 1]!;
       modifiers.damageMultiplier *= 1 + bonus.damagePct;

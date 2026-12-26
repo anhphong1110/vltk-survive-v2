@@ -59,7 +59,8 @@ function rollDamage(
     ELEMENTS[enemies.buffer.elementIndex[slot]!]!;
   packet.amount = source.damage;
   packet.element = source.element;
-  packet.armorPen = stats.armorPen;
+  const adjustment = rt.legendary.beforeHit(slot);
+  packet.armorPen = stats.armorPen + adjustment.armorPenBonus;
   packet.critChance = stats.critChance;
   packet.critMultiplier = stats.critMultiplier;
   packet.aoeRadius = source.aoeRadius;
@@ -67,6 +68,8 @@ function rollDamage(
   modifiers.skillScale =
     stats.damageMultiplier *
     rt.buffModifiers.damageMultiplier *
+    rt.legendary.damageMultiplier *
+    adjustment.damageMultiplier *
     ringDamageMultiplier(rt.modifiers.ringBonus) *
     tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
   modifiers.tagBonuses = PREAPPLIED_TAG_BONUSES;
@@ -101,6 +104,23 @@ export function hitEnemy(
       : Math.min(enemies.hp[slot]!, amount) * LINK_DAMAGE_SHARE;
   loseHp(rt, slot, amount - shared, outcome.critical, source);
   if (partner >= 0) loseHp(rt, partner, shared, false, source);
+  rt.legendary.afterHit(
+    slot,
+    source,
+    amount - shared,
+    falloff,
+    outcome.critical,
+  );
+}
+
+export function dealDirect(
+  rt: SimRuntime,
+  slot: number,
+  amount: number,
+  source: HitSource,
+): void {
+  if (rt.enemies.hp[slot]! <= 0) return;
+  loseHp(rt, slot, amount, false, source);
 }
 
 function loseHp(
@@ -119,7 +139,9 @@ function loseHp(
   enemies.hitSeconds[slot] = HIT_FLASH_SECONDS;
   enemies.buffer.hpRatio[slot] =
     enemies.hp[slot]! / enemies.maxHp[slot]!;
-  rt.pendingHeal += dealt * rt.stats.lifeSteal;
+  const heal = dealt * (rt.stats.lifeSteal + rt.legendary.lifeStealBonus);
+  rt.pendingHeal += heal;
+  rt.legendary.onLifeSteal(heal);
   const event = rt.events.emit("enemyDamaged");
   event.enemyUid = enemies.buffer.uid[slot]!;
   event.amount = dealt;
@@ -128,7 +150,10 @@ function loseHp(
   event.skillId = source.skillId;
   event.x = enemies.buffer.x[slot]!;
   event.z = enemies.buffer.z[slot]!;
-  if (enemies.hp[slot]! <= 0) announceKill(rt, slot);
+  if (enemies.hp[slot]! <= 0) {
+    announceKill(rt, slot);
+    rt.legendary.onKill(slot, amount, source);
+  }
 }
 
 export function destroyEnemy(rt: SimRuntime, slot: number): void {
@@ -266,6 +291,7 @@ export function mitigatedHeroDamage(
     amount *
     taken *
     armorMitigation(rt.stats.armor, 0) *
-    rt.buffModifiers.damageTakenMultiplier
+    rt.buffModifiers.damageTakenMultiplier *
+    rt.legendary.damageTakenMultiplier
   );
 }

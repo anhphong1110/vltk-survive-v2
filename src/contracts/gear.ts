@@ -153,6 +153,8 @@ export interface GearInstance {
   readonly element: ElementId;
   readonly sockets: readonly (GemId | null)[];
   readonly reforgedStat?: StatLine;
+  readonly reforgeCount?: number;
+  readonly elementChangeCount?: number;
 }
 
 export type EnhanceLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;

@@ -16,15 +16,21 @@ function firstLink(
   targetSearch.orderZ = cast.targetZ;
   targetSearch.gateX = ctx.hero.x;
   targetSearch.gateZ = ctx.hero.z;
-  targetSearch.range = form.range;
+  targetSearch.range = form.range * cast.rangeScale;
   targetSearch.maxHits = form.delivery.maxHitsPerTarget;
   targetSearch.excluded = -1;
   return pickTarget(ctx);
 }
 
-function nextLink(ctx: SimContext, from: number, form: ChainForm): number {
+function nextLink(
+  ctx: SimContext,
+  from: number,
+  form: ChainForm,
+  jumpScale: number,
+): number {
   const { x, z } = ctx.enemies.buffer;
-  const { jumpRange, maxHitsPerTarget } = form.delivery;
+  const { maxHitsPerTarget } = form.delivery;
+  const jumpRange = form.delivery.jumpRange * jumpScale;
   targetSearch.orderX = x[from]!;
   targetSearch.orderZ = z[from]!;
   targetSearch.gateX = x[from]!;
@@ -51,7 +57,7 @@ export function castChain(
     const scaled = damage * falloffMultiplier(rank);
     strikeSingle(ctx, current, formHit(form, scaled, null));
     markHit(ctx, current);
-    current = nextLink(ctx, current, form);
+    current = nextLink(ctx, current, form, cast.radiusScale);
   }
 }
 

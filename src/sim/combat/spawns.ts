@@ -100,6 +100,9 @@ export function addSkillProjectile(rt: SimRuntime, source: HitSource): number {
   if (slot < 0) return slot;
   rt.projectiles.skillIndex[slot] = skillIndex;
   rt.projectiles.tags[slot] = source.tags;
+  rt.projectiles.castId[slot] = rt.activeCast;
+  rt.projectiles.rangeScale[slot] = 1;
+  rt.projectiles.radiusScale[slot] = 1;
   return slot;
 }
 
@@ -152,6 +155,7 @@ export function addSkillField(rt: SimRuntime, source: HitSource): number {
   if (slot < 0) return slot;
   rt.fields.skillIndex[slot] = skillIndex;
   rt.fields.tags[slot] = source.tags;
+  rt.fields.castId[slot] = rt.activeCast;
   return slot;
 }
 

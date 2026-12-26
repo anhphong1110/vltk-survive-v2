@@ -5,6 +5,7 @@ import {
 import type { EnemyBuffer } from "../../contracts/snapshot.ts";
 import { ELITE_AFFIX_CATALOG } from "../../data/enemies/affixes.ts";
 import { clearRow, moveRow, type Column } from "./columns.ts";
+import { DotColumns } from "./dotColumns.ts";
 
 export const MAX_HOSTILE_ATTACKS = 8;
 export const DAMAGE_WINDOW_TICKS =
@@ -23,6 +24,9 @@ export class EnemyPool {
   readonly windupSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly slowSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly slowFactor = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly trailSlowSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
+  readonly bleed = new DotColumns();
+  readonly burn = new DotColumns();
   readonly stunSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly hitSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly behaviorState = new Uint8Array(MAX_ACTIVE_ENEMIES);
@@ -112,6 +116,9 @@ export class EnemyPool {
       this.phanChanCharged,
       this.affixWindupSeconds,
       this.linkPartnerUid,
+      this.trailSlowSeconds,
+      ...this.bleed.columns,
+      ...this.burn.columns,
     ];
   }
 

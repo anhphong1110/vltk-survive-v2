@@ -20,6 +20,7 @@ import type {
   SimContext,
   SkillDefinition,
 } from "./definitions.ts";
+import type { LegendaryHooks } from "./legendary/hooks.ts";
 import type { FieldPool, TelegraphPool } from "./pools/areaPools.ts";
 import type { PickupPool } from "./pools/pickupPool.ts";
 import type { SimContent } from "./registries.ts";
@@ -54,6 +55,8 @@ export interface SimRuntime extends SimContext {
   status: SimStatus;
   remainingHp: number;
   pendingHeal: number;
+  activeCast: number;
+  readonly legendary: LegendaryHooks;
   readonly content: SimContent;
   readonly snapshot: WorldSnapshot;
   readonly fields: FieldPool;

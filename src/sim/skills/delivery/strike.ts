@@ -1,7 +1,7 @@
 import type { SimContext, SkillCast } from "../../definitions.ts";
 import { fireDueBursts, FIRST_FREE_MEMORY, startBursts } from "../bursts.ts";
 import type { DeliveryOf, SkillForm } from "../forms.ts";
-import { areaTargets, strikeTarget } from "../hits.ts";
+import { areaTargets, formHit, strikeTarget } from "../hits.ts";
 import { markHit, pickTarget, targetSearch } from "../targeting.ts";
 import type { DeliveryExecutor } from "./executor.ts";
 
@@ -31,7 +31,7 @@ function pickFresh(
   targetSearch.orderZ = cast.targetZ;
   targetSearch.gateX = ctx.hero.x;
   targetSearch.gateZ = ctx.hero.z;
-  targetSearch.range = form.range;
+  targetSearch.range = form.range * cast.rangeScale;
   targetSearch.maxHits = 1;
   targetSearch.excluded = -1;
   return pickTarget(ctx);
@@ -65,7 +65,7 @@ function smite(
   index: number,
 ): void {
   if (!aimImpact(ctx, cast, form, index)) return;
-  const { radius } = form.delivery;
+  const radius = form.delivery.radius * cast.radiusScale;
   const count = ctx.queryCircle(
     cast.memory[IMPACT_X]!,
     cast.memory[IMPACT_Z]!,
@@ -73,6 +73,11 @@ function smite(
     areaTargets,
   );
   const damage = cast.damage * form.damageMultiplier;
+  ctx.noteImpact(
+    cast.memory[IMPACT_X]!,
+    cast.memory[IMPACT_Z]!,
+    formHit(form, damage, radius),
+  );
   for (let target = 0; target < count; target += 1) {
     strikeTarget(ctx, areaTargets[target]!, form, damage, radius);
   }

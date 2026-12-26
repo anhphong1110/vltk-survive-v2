@@ -17,7 +17,9 @@ function pulseField(rt: SimRuntime, slot: number): void {
       fields.tags[slot]!,
     );
     source.aoeRadius = radius[slot]!;
+    rt.activeCast = fields.castId[slot]!;
     strikeCircle(rt, x[slot]!, z[slot]!, radius[slot]!, source);
+    rt.activeCast = 0;
     return;
   }
   const dx = rt.snapshot.hero.x - x[slot]!;
@@ -56,7 +58,7 @@ export function updateFields(rt: SimRuntime): void {
   }
 }
 
-function isHeroInTelegraph(rt: SimRuntime, slot: number): boolean {
+export function isHeroInTelegraph(rt: SimRuntime, slot: number): boolean {
   const { buffer } = rt.telegraphs;
   const dx = rt.snapshot.hero.x - buffer.x[slot]!;
   const dz = rt.snapshot.hero.z - buffer.z[slot]!;

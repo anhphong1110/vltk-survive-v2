@@ -96,7 +96,10 @@ function aimCast(
     slot.targetZ = z[target]!;
     return;
   }
-  const reach = Math.min(slot.definition.range, Math.sqrt(dx * dx + dz * dz));
+  const reach = Math.min(
+    slot.definition.range * slot.rangeScale,
+    Math.sqrt(dx * dx + dz * dz),
+  );
   slot.facingRadians = Math.atan2(input.aimZ, input.aimX);
   slot.targetX = hero.x + Math.cos(slot.facingRadians) * reach;
   slot.targetZ = hero.z + Math.sin(slot.facingRadians) * reach;
@@ -109,8 +112,12 @@ function tryBeginCast(
 ): void {
   const { hero } = rt.snapshot;
   const { definition } = slot;
-  const target = rt.nearestEnemy(hero.x, hero.z, definition.range);
+  const range = definition.range * rt.legendary.castRangeScale();
+  const preferred = rt.legendary.priorityTarget(range);
+  const target =
+    preferred >= 0 ? preferred : rt.nearestEnemy(hero.x, hero.z, range);
   if (target < 0) return;
+  rt.legendary.beginCast(slot);
   aimCast(rt, slot, target, input);
   slot.refreshPower();
   slot.phase = 0;
@@ -129,7 +136,9 @@ function enterNextPhase(
   if (slot.phase === IDLE_PHASE) return;
   emitPhase(rt, slot, SKILL_PHASES[slot.phase]!);
   if (SKILL_PHASES[slot.phase] === "active") {
+    rt.activeCast = slot.castId;
     slot.definition.onActivate(rt, slot);
+    rt.activeCast = 0;
   }
 }
 
@@ -146,7 +155,9 @@ function advanceCast(
     enterNextPhase(rt, slot);
   }
   if (slot.phase !== IDLE_PHASE && SKILL_PHASES[slot.phase] === "active") {
+    rt.activeCast = slot.castId;
     slot.definition.onActiveTick?.(rt, slot);
+    rt.activeCast = 0;
   }
 }
 
@@ -167,22 +178,34 @@ function tickBuff(rt: SimRuntime, slot: SkillSlot<BuffSkillDefinition>): void {
   slot.cooldownSeconds = Math.max(0, slot.cooldownSeconds - rt.dt);
   if (slot.remainingSeconds <= 0) return;
   slot.remainingSeconds = Math.max(0, slot.remainingSeconds - rt.dt);
+  rt.activeCast = slot.castId;
   slot.definition.onTick?.(rt, slot);
+  rt.activeCast = 0;
   if (slot.remainingSeconds > 0) return;
   rt.events.emit("buffEnded").skillId = slot.definition.id;
   slot.definition.onEnd?.(rt, slot);
 }
 
-function startBuff(rt: SimRuntime, slot: SkillSlot<BuffSkillDefinition>): void {
+function startBuff(
+  rt: SimRuntime,
+  slot: SkillSlot<BuffSkillDefinition>,
+  index: number,
+): void {
   if (slot.cooldownSeconds > 0 || slot.remainingSeconds > 0) return;
   slot.refreshPower();
   slot.targetX = rt.snapshot.hero.x;
   slot.targetZ = rt.snapshot.hero.z;
   slot.facingRadians = rt.snapshot.hero.facingRadians;
   slot.remainingSeconds = slot.definition.durationSeconds;
-  slot.cooldownSeconds = slot.definition.cooldownSeconds;
+  slot.cooldownSeconds = rt.legendary.buffCooldownSeconds(
+    slot.definition.cooldownSeconds,
+  );
   rt.events.emit("buffStarted").skillId = slot.definition.id;
+  rt.legendary.beginBuffCast(slot);
+  rt.activeCast = slot.castId;
   slot.definition.onStart?.(rt, slot);
+  rt.activeCast = 0;
+  rt.legendary.onBuffStarted(slot.definition.id, index);
 }
 
 function applyBuffModifiers(rt: SimRuntime): void {
@@ -203,7 +226,9 @@ export function updateBuffs(rt: SimRuntime, input: Readonly<SimInput>): void {
   for (let index = 0; index < buffs.length; index += 1) {
     const slot = buffs[index]!;
     tickBuff(rt, slot);
-    if (index === 0 ? input.buffSlot0 : input.buffSlot1) startBuff(rt, slot);
+    if (index === 0 ? input.buffSlot0 : input.buffSlot1) {
+      startBuff(rt, slot, index);
+    }
   }
   applyBuffModifiers(rt);
 }

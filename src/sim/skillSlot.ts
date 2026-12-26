@@ -30,6 +30,9 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   phase = IDLE_PHASE;
   phaseSeconds = 0;
   remainingSeconds = 0;
+  castId = 0;
+  rangeScale = 1;
+  radiusScale = 1;
 
   constructor(readonly definition: Definition) {
     this.skillId = definition.id;

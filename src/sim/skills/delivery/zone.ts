@@ -19,7 +19,8 @@ import type { DeliveryExecutor } from "./executor.ts";
 type ZoneForm = SkillForm<DeliveryOf<"zone">>;
 
 function placeZone(ctx: SimContext, cast: SkillCast, form: ZoneForm): void {
-  const { radius, durationSeconds, tickSeconds } = form.delivery;
+  const { durationSeconds, tickSeconds } = form.delivery;
+  const radius = form.delivery.radius * cast.radiusScale;
   const damage = cast.damage * form.damageMultiplier;
   const source = formHit(form, damage, radius);
   const request = ctx.fieldRequest;
@@ -38,7 +39,11 @@ function placeZone(ctx: SimContext, cast: SkillCast, form: ZoneForm): void {
   carrier.formCode = form.code;
   carrier.member = 0;
   carrier.anchorRadians = 0;
+  carrier.rangeScale = 1;
+  carrier.radiusScale = cast.radiusScale;
   spawnCarrier(ctx, source);
+  const ticks = Math.ceil(durationSeconds / tickSeconds - 1e-6);
+  ctx.noteImpact(request.x, request.z, formHit(form, damage * ticks, radius));
 }
 
 function detonate(ctx: SimContext, slot: number, form: ZoneForm): void {
@@ -46,11 +51,12 @@ function detonate(ctx: SimContext, slot: number, form: ZoneForm): void {
   if (explosion === null) return;
   const { x, z } = ctx.projectiles.buffer;
   const damage = ctx.projectiles.damage[slot]! * explosion.damagePct;
+  const radius = explosion.radius * ctx.projectiles.radiusScale[slot]!;
   ctx.strikeCircle(
     x[slot]!,
     z[slot]!,
-    explosion.radius,
-    formHit(form, damage, explosion.radius),
+    radius,
+    formHit(form, damage, radius),
   );
 }
 
@@ -69,7 +75,8 @@ function pullInside(
 }
 
 function sustainZone(ctx: SimContext, slot: number, form: ZoneForm): void {
-  const { radius, durationSeconds, tickSeconds } = form.delivery;
+  const { durationSeconds, tickSeconds } = form.delivery;
+  const radius = form.delivery.radius * ctx.projectiles.radiusScale[slot]!;
   const { x, z } = ctx.projectiles.buffer;
   const count = ctx.queryCircle(x[slot]!, z[slot]!, radius, areaTargets);
   pullInside(ctx, slot, form, count);

@@ -64,6 +64,7 @@ export function createActiveSkill(
     damagePerLevel: spec.damagePerLevel,
     phases: spec.phases,
     range: spec.range,
+    formFor: formOf,
     onActivate(ctx, cast) {
       const form = formOf(cast);
       executorFor(form).activate(ctx, cast, form);

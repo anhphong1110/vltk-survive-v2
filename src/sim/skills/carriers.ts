@@ -18,6 +18,8 @@ export interface Carrier {
   formCode: number;
   member: number;
   anchorRadians: number;
+  rangeScale: number;
+  radiusScale: number;
 }
 
 export const carrier: Carrier = {
@@ -28,6 +30,8 @@ export const carrier: Carrier = {
   formCode: 0,
   member: 0,
   anchorRadians: 0,
+  rangeScale: 1,
+  radiusScale: 1,
 };
 
 // Passive projectiles never collide, so their collision columns hold effect state.
@@ -49,6 +53,8 @@ export function spawnCarrier(ctx: SimContext, source: HitSource): void {
   projectiles.sourceKind[slot] = carrier.formCode;
   projectiles.pierce[slot] = carrier.member;
   projectiles.splashRadius[slot] = carrier.anchorRadians;
+  projectiles.rangeScale[slot] = carrier.rangeScale;
+  projectiles.radiusScale[slot] = carrier.radiusScale;
 }
 
 export function carrierFormCode(ctx: SimContext, slot: number): number {

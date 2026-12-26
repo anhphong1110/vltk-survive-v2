@@ -91,15 +91,14 @@ function isSpent(rt: SimRuntime, slot: number): boolean {
   if (projectiles.buffer.hostile[slot] === 0) {
     return isSpentOnEnemies(rt, slot);
   }
-  return (
-    touchesHero(rt, slot) &&
-    damageHeroFrom(
-      rt,
-      projectiles.damage[slot]!,
-      projectiles.buffer.elementIndex[slot]!,
-      projectiles.sourceUid[slot]!,
-      projectiles.sourceKind[slot]!,
-    )
+  if (!touchesHero(rt, slot)) return false;
+  rt.legendary.onHostileProjectileTouch();
+  return damageHeroFrom(
+    rt,
+    projectiles.damage[slot]!,
+    projectiles.buffer.elementIndex[slot]!,
+    projectiles.sourceUid[slot]!,
+    projectiles.sourceKind[slot]!,
   );
 }
 
@@ -109,6 +108,7 @@ export function updateProjectiles(rt: SimRuntime): void {
   for (let slot = projectiles.count - 1; slot >= 0; slot -= 1) {
     projectiles.lifeSeconds[slot] = projectiles.lifeSeconds[slot]! - dt;
     const skillIndex = projectiles.skillIndex[slot]!;
+    rt.activeCast = projectiles.castId[slot]!;
     if (skillIndex >= 0) {
       rt.skillDefinitions[skillIndex]!.onProjectileTick?.(rt, slot);
     }
@@ -122,5 +122,6 @@ export function updateProjectiles(rt: SimRuntime): void {
       projectiles.lifeSeconds[slot]! <= 0 ||
       isOutsideArena(x[slot]!, z[slot]!);
     if (expired || isSpent(rt, slot)) projectiles.removeAt(slot);
+    rt.activeCast = 0;
   }
 }
