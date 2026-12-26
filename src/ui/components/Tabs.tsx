@@ -35,7 +35,6 @@ export function Tabs<T extends string>({
             aria-selected={tab.id === active}
             aria-controls={`${id}-panel`}
             tabIndex={tab.id === active ? 0 : -1}
-            data-primary={tab.id === active ? true : undefined}
             onClick={() => onSelect(tab.id)}
           >
             {tab.label}

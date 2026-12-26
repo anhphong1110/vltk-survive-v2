@@ -11,7 +11,12 @@ import type {
   SkillSpec,
 } from "../data/schema/skills.ts";
 
-export const COST_PREFIX = "↓";
+export interface DetailLineVm {
+  readonly text: string;
+  readonly tone?: "cost";
+}
+
+const line = (text: string): DetailLineVm => ({ text });
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
@@ -102,7 +107,7 @@ function effectText(
     case "stun":
       return `Choáng ${effect.seconds}s`;
     case "slow":
-      return `Làm chậm còn ${percent(effect.speedMultiplier)}`;
+      return `Làm chậm còn ${percent(effect.speedMultiplier)} trong ${effect.seconds}s`;
     case "pull":
       return "Kéo địch về tâm";
     case "execute":
@@ -151,7 +156,7 @@ export function buffUpgradeDetails(
   spec: SkillSpec,
   from: number,
   to: number,
-): string[] {
+): DetailLineVm[] {
   if (spec.kind !== "buff") return [];
   const details = BUFF_STATS.filter(
     ([, stat]) => buffStat(spec, stat, to) > 0,
@@ -160,48 +165,45 @@ export function buffUpgradeDetails(
       `+${percent(buffStat(spec, stat, from))}`,
       `+${percent(buffStat(spec, stat, to))}`,
     );
-    return `${label} ${values}`;
+    return line(`${label} ${values}`);
   });
   if (spec.shieldMaxHpPct > 0) {
-    details.push(`Khiên ${percent(spec.shieldMaxHpPct)} máu tối đa`);
+    details.push(line(`Khiên ${percent(spec.shieldMaxHpPct)} máu tối đa`));
   }
   const aura = auraText(spec, from, to);
-  if (aura !== null) details.push(aura);
+  if (aura !== null) details.push(line(aura));
   if (spec.hpCostPct > 0) {
-    details.push(
-      `${COST_PREFIX} −${percent(spec.hpCostPct)} HP hiện tại khi kích hoạt (không hạ dưới 1 HP)`,
-    );
+    details.push({
+      text: `↓ −${percent(spec.hpCostPct)} HP hiện tại khi kích hoạt (không hạ dưới 1 HP)`,
+      tone: "cost",
+    });
   }
-  details.push(`Kéo dài ${spec.durationSeconds}s`);
+  details.push(line(`Kéo dài ${spec.durationSeconds}s`));
   return details;
-}
-
-export function buffDetails(spec: SkillSpec, level: number): string[] {
-  return buffUpgradeDetails(spec, level, level);
 }
 
 export function formDetails(
   spec: SkillSpec,
   level: number,
   variantId?: SkillVariantId,
-): string[] {
+): DetailLineVm[] {
   const form = activeForm(spec, variantId);
-  if (form === null) return buffDetails(spec, level);
+  if (form === null) return buffUpgradeDetails(spec, level, level);
   const damage = skillDamage(spec, level, form.damageMultiplier);
   return [
     ...deliveryText(form.delivery, spec.element, level),
     ...form.effects.map((effect) => effectText(effect, level)),
     `Sát thương ${damage}`,
-  ];
+  ].map(line);
 }
 
 export function skillDetails(
   spec: SkillSpec,
   level: number,
   variantId?: SkillVariantId,
-): string[] {
+): DetailLineVm[] {
   return [
     ...formDetails(spec, level, variantId),
-    `Hồi chiêu ${spec.cooldownSeconds}s`,
+    line(`Hồi chiêu ${spec.cooldownSeconds}s`),
   ];
 }

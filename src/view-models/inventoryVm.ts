@@ -1,7 +1,11 @@
+import { ELEMENTS, type ElementId } from "../contracts/elements.ts";
 import {
+  GEAR_RARITIES,
   GEAR_SLOTS,
   type GearInstance,
+  type GearRarity,
   type GearSlot,
+  type RingBonusId,
   type RingState,
 } from "../contracts/gear.ts";
 import type { HeroState } from "../contracts/hero.ts";
@@ -15,7 +19,12 @@ import {
   slotResonanceInfo,
 } from "../rules/gearInventory.ts";
 import { previousRingSlot, ringDamageMultiplier } from "../rules/gearRing.ts";
-import { percentText, SLOT_LABELS } from "./gearLabels.ts";
+import {
+  ELEMENT_NAMES,
+  percentText,
+  rarityVm,
+  SLOT_LABELS,
+} from "./gearLabels.ts";
 import { itemDetail, type GearContext, type ItemDetailVm } from "./itemVm.ts";
 import { REJECTION_TEXT } from "./priceVm.ts";
 import {
@@ -57,12 +66,81 @@ export interface BagEntryVm {
   readonly worn: ItemDetailVm | null;
 }
 
+export interface RingBadgeVm {
+  readonly id: RingBonusId;
+  readonly name: string;
+  readonly active: boolean;
+  readonly countered: boolean;
+  readonly status: string;
+}
+
+export interface RingStatusVm {
+  readonly openCount: number;
+  readonly badges: readonly RingBadgeVm[];
+}
+
+export interface BagFilter {
+  readonly slot: GearSlot | null;
+  readonly element: ElementId | null;
+  readonly rarity: GearRarity | null;
+}
+
+export const NO_BAG_FILTER: BagFilter = {
+  slot: null,
+  element: null,
+  rarity: null,
+};
+
+export interface BagFilterGroupVm {
+  readonly key: keyof BagFilter;
+  readonly label: string;
+  readonly options: readonly {
+    readonly value: string;
+    readonly label: string;
+  }[];
+}
+
+export const BAG_FILTER_GROUPS: readonly BagFilterGroupVm[] = [
+  {
+    key: "slot",
+    label: "Ô",
+    options: GEAR_SLOTS.map((value) => ({ value, label: SLOT_LABELS[value] })),
+  },
+  {
+    key: "element",
+    label: "Hành",
+    options: ELEMENTS.map((value) => ({ value, label: ELEMENT_NAMES[value] })),
+  },
+  {
+    key: "rarity",
+    label: "Bậc",
+    options: GEAR_RARITIES.map((value) => ({
+      value,
+      label: rarityVm(value).label,
+    })),
+  },
+];
+
+export function filterBag(
+  bag: readonly BagEntryVm[],
+  { slot, element, rarity }: BagFilter,
+): readonly BagEntryVm[] {
+  return bag.filter(
+    ({ item }) =>
+      (slot === null || item.slot === slot) &&
+      (element === null || item.element.id === element) &&
+      (rarity === null || item.rarity.id === rarity),
+  );
+}
+
 export interface InventoryVm {
+  readonly gold: number;
   readonly lockReason: string | null;
   readonly forgeBlocked: string | null;
   readonly slots: readonly RingSlotVm[];
   readonly edges: readonly RingEdgeVm[];
   readonly ringSummary: string;
+  readonly ringStatus: RingStatusVm;
   readonly bag: readonly BagEntryVm[];
   readonly stats: StatsVm;
 }
@@ -133,6 +211,7 @@ export interface RingViewVm {
   readonly slots: readonly RingSlotVm[];
   readonly edges: readonly RingEdgeVm[];
   readonly summary: string;
+  readonly status: RingStatusVm;
 }
 
 export function ringView(source: InventorySource): RingViewVm {
@@ -140,7 +219,28 @@ export function ringView(source: InventorySource): RingViewVm {
     slots: GEAR_SLOTS.map((slot) => ringSlotView(source, slot)),
     edges: ringEdges(source.inventory),
     summary: ringSummary(source.inventory),
+    status: ringStatus(source.inventory),
   };
+}
+
+function ringStatus(inventory: RunInventory): RingStatusVm {
+  const { bonus, openCount, lockedCount } = ringWearing(inventory);
+  const countered = lockedCount > 0;
+  const badges = (Object.keys(RING_BONUS_NAMES) as RingBonusId[]).map((id) => {
+    const active = bonus === id;
+    return {
+      id,
+      name: RING_BONUS_NAMES[id],
+      active,
+      countered,
+      status: countered
+        ? "bị Phản Xung khóa"
+        : active
+          ? "đang bật"
+          : "chưa bật",
+    };
+  });
+  return { openCount, badges };
 }
 
 function ringSummary(inventory: RunInventory): string {
@@ -167,12 +267,15 @@ function bagEntry(source: InventorySource, item: GearInstance): BagEntryVm {
   };
 }
 
-export function inventoryVm(source: InventorySource): InventoryVm {
+export function inventoryVm(
+  source: InventorySource & { readonly gold: number },
+): InventoryVm {
   const inventory = { ...source.inventory, ...source.journey };
   const worn = { ...source, inventory };
   const { phase } = source;
   const resting = INTERMISSION_PHASES.includes(phase);
   return {
+    gold: Math.floor(source.gold),
     lockReason: resting ? null : REJECTION_TEXT.wrongPhase,
     forgeBlocked: resting
       ? null
@@ -180,6 +283,7 @@ export function inventoryVm(source: InventorySource): InventoryVm {
     slots: GEAR_SLOTS.map((slot) => ringSlot(worn, slot)),
     edges: ringEdges(inventory),
     ringSummary: ringSummary(inventory),
+    ringStatus: ringStatus(inventory),
     bag: inventory.gear
       .filter((item) => !isEquipped(inventory, item.instanceId))
       .map((item) => bagEntry(worn, item)),

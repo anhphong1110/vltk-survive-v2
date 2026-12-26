@@ -64,6 +64,12 @@
   min-height: 48px;
 }
 
+.app-ui .tabs [role="tab"][aria-selected="true"] {
+  border: 2px solid var(--focus);
+  background: #263646;
+  font-weight: 700;
+}
+
 .camp-footer {
   padding-top: 8px;
   border-top: 1px solid var(--line);

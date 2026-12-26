@@ -25,113 +25,49 @@
   margin: 0;
 }
 
+.panel .inv-gold {
+  margin: 0 0 0 auto;
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .inv-side {
   min-width: 0;
-}
-
-.ring {
-  position: relative;
-  width: 100%;
-  max-width: 340px;
-  height: 330px;
-  margin: 0 auto;
-}
-
-.ring-edges {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.ring-edge line {
-  stroke: #8a96a0;
-  stroke-width: 0.8;
-  stroke-dasharray: 3 3;
-}
-
-.ring-edge path {
-  fill: #8a96a0;
-}
-
-.ring-edge.open line {
-  stroke: var(--xp);
-  stroke-width: 1.8;
-  stroke-dasharray: none;
-}
-
-.ring-edge.open path {
-  fill: var(--xp);
-}
-
-.ring-edge.locked line {
-  stroke: var(--hp);
-  stroke-width: 1.4;
-  stroke-dasharray: 1 2;
-}
-
-.ring-edge.locked path {
-  fill: var(--hp);
-}
-
-.ring-slot {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 96px;
-  transform: translate(-50%, -50%);
-}
-
-.slot-name {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--panel);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.slot-resonant {
-  color: var(--gold);
-}
-
-.gear-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding-top: 9px;
-  font-size: 14px;
-}
-
-.edge-list {
-  margin: 4px 0;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-}
-
-.edge-list li {
-  color: var(--text-2);
-}
-
-.edge-list li.open {
-  color: var(--xp);
-}
-
-.edge-list li.locked {
-  color: var(--hp);
-}
-
-.ring-summary {
-  font-size: 14px;
 }
 
 .bag-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
   gap: 8px;
+}
+
+.bag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.bag-filters label {
+  display: flex;
+  flex: 1 1 88px;
+  flex-direction: column;
+}
+
+.bag-filters select {
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+.bag-empty {
+  text-align: center;
 }
 
 .side-hint {
@@ -144,7 +80,7 @@
   bottom: 0;
   left: 0;
   max-width: 560px;
-  max-height: 75%;
+  max-height: 85%;
   margin: 0 auto;
   overflow-x: hidden;
   overflow-y: auto;
@@ -160,6 +96,13 @@
 
 .item-sheet.peek {
   display: none;
+}
+
+@media (max-height: 399px) {
+  .item-sheet {
+    max-height: 100%;
+    border-radius: 0;
+  }
 }
 
 .tip-head {

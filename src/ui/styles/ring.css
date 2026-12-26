@@ -1,0 +1,157 @@
+.ring {
+  position: relative;
+  width: min(100%, 288px);
+  aspect-ratio: 1;
+  height: auto;
+  margin: 12px auto 0;
+}
+
+.ring-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+}
+
+.ring-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.ring-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text-2);
+}
+
+.ring-badge.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.ring-badge.countered {
+  border-color: var(--hp);
+  color: var(--hp);
+  text-decoration: line-through;
+}
+
+.ring-edges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ring-edge line {
+  stroke: #8a96a0;
+  stroke-width: 0.8;
+  stroke-dasharray: 3 3;
+}
+
+.ring-edge path {
+  fill: #8a96a0;
+}
+
+.ring-edge.open line {
+  stroke: var(--xp);
+  stroke-width: 1.8;
+  stroke-dasharray: none;
+}
+
+.ring-edge.open path {
+  fill: var(--xp);
+}
+
+.ring-edge.locked line {
+  stroke: var(--hp);
+  stroke-width: 1.4;
+  stroke-dasharray: 1 2;
+}
+
+.ring-edge.locked path {
+  fill: var(--hp);
+}
+
+.ring-slot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  transform: translate(-50%, -50%);
+}
+
+.slot-name {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.slot-resonant {
+  color: var(--gold);
+}
+
+.gear-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 9px;
+  font-size: 14px;
+}
+
+.edge-list {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.edge-list li {
+  color: var(--text-2);
+}
+
+.edge-list li.open {
+  color: var(--xp);
+}
+
+.edge-list li.locked {
+  color: var(--hp);
+}
+
+.ring-summary {
+  font-size: 14px;
+}
+
+@media (max-height: 440px) {
+  .ring {
+    max-width: 200px;
+  }
+
+  .ring-slot {
+    width: 72px;
+  }
+
+  .ring .gear-tile {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+
+  .ring .gear-button .rarity-badge {
+    display: none;
+  }
+}

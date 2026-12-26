@@ -63,7 +63,7 @@ export function ReforgeChoice({
       </div>
       {saveError && (
         <div class="save-error">
-          <p role="alert">{saveError}</p>
+          <p role="alert">⚠ {saveError}</p>
           <button type="button" onClick={retrySave}>
             Thử lưu lại
           </button>

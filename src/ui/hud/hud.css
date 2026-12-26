@@ -396,6 +396,12 @@
   }
 }
 
+@media (max-width: 415px) {
+  .hud-corner .hud-auto {
+    display: none;
+  }
+}
+
 @media (max-height: 359px) and (max-width: 399px) {
   .hud-actions.touch .hud-skills {
     position: static;

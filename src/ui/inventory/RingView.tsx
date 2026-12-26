@@ -1,5 +1,10 @@
+import "../styles/ring.css";
 import type { GearSlot } from "../../contracts/gear.ts";
-import type { RingEdgeVm, RingSlotVm } from "../../view-models/inventoryVm.ts";
+import type {
+  RingEdgeVm,
+  RingSlotVm,
+  RingStatusVm,
+} from "../../view-models/inventoryVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import { EmptyTile, GearTile } from "../components/GearTile.tsx";
@@ -102,10 +107,12 @@ function RingSlot({
 export function RingView({
   slots,
   edges,
+  status,
   actions,
 }: {
   slots: readonly RingSlotVm[];
   edges: readonly RingEdgeVm[];
+  status: RingStatusVm;
   actions?: RingActions;
 }) {
   return (
@@ -115,6 +122,13 @@ export function RingView({
         onKeyDown={(event) => moveArrowFocus(event, ".gear-button")}
       >
         <RingEdges slots={slots} edges={edges} />
+        <span
+          class="ring-center"
+          role="img"
+          aria-label={`${status.openCount}/5 cạnh tương sinh`}
+        >
+          {status.openCount}/5
+        </span>
         {slots.map((slot, index) => {
           const { x, y } = ringPoint(index);
           return (
@@ -133,6 +147,17 @@ export function RingView({
           );
         })}
       </div>
+      <ul class="ring-badges" aria-label="Thưởng vòng">
+        {status.badges.map((badge) => (
+          <li
+            key={badge.id}
+            class={`ring-badge${badge.active ? " active" : ""}${badge.countered ? " countered" : ""}`}
+            aria-label={`${badge.name}: ${badge.status}`}
+          >
+            {badge.name}
+          </li>
+        ))}
+      </ul>
       <ul class="edge-list" aria-label="Liên kết tương sinh">
         {edges.map((edge) => (
           <li key={edge.to} class={edge.state}>

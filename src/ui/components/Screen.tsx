@@ -3,7 +3,7 @@ import type { ComponentChildren } from "preact";
 export interface ScreenProps {
   readonly label: string;
   readonly variant: string;
-  readonly initialFocus?: "primary" | "panel" | "card";
+  readonly initialFocus?: "primary" | "panel" | "card" | "tab";
   readonly children: ComponentChildren;
 }
 
@@ -11,6 +11,7 @@ const FOCUS_TARGETS: Readonly<Record<string, string>> = {
   primary: "[data-primary]",
   card: ".level-card",
   panel: ".panel",
+  tab: '[role="tab"][aria-selected="true"]',
 };
 
 export function Screen({

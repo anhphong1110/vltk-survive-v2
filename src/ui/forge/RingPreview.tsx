@@ -31,7 +31,11 @@ export function RingPreview({
   return (
     <section class="ring-preview" ref={ref} aria-label={preview.title}>
       <h3>{preview.title}</h3>
-      <RingView slots={preview.slots} edges={preview.edges} />
+      <RingView
+        slots={preview.slots}
+        edges={preview.edges}
+        status={preview.status}
+      />
       <p class="ring-summary">{preview.summary}</p>
       <ul class="tip-list" aria-label="Cạnh thay đổi">
         {preview.edgeChanges.length === 0 && (

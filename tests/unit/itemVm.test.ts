@@ -190,4 +190,30 @@ describe("legendary indicators", () => {
     expect(vm.legendaries).toEqual([]);
     expect(vm.skills[0]!.seal).toBe("");
   });
+
+  test("pulses a worn legendary for 1s when a sealed skill fires", () => {
+    const run = createRun();
+    const vm = createHudVm();
+    const world = run.sim.snapshot;
+    const at = (seconds: number, cooldown: number) => {
+      Object.assign(world, { elapsedSeconds: seconds });
+      world.hero.skillCooldownSeconds[0] = cooldown;
+      updateHudVm(vm, {
+        run,
+        autoAim: true,
+        showPerf: false,
+        fps: 60,
+        drawCalls: 0,
+      });
+      return vm.legendaries[0]!.triggered;
+    };
+
+    run.inventory = worn;
+    expect(at(5, 0)).toBe(false);
+    expect(at(5.1, 3)).toBe(true);
+    expect(at(6, 2.1)).toBe(true);
+    expect(at(6.2, 1.9)).toBe(false);
+    expect(at(8.1, 3)).toBe(true);
+    expect(at(0, 0)).toBe(false);
+  });
 });
