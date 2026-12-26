@@ -1,3 +1,4 @@
+import { useState } from "preact/hooks";
 import { Screen } from "../components/Screen.tsx";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { AppAction } from "../../view-models/appModel.ts";
@@ -18,7 +19,8 @@ function Volume({
   value: number;
   onChange: (value: number) => void;
 }) {
-  const percent = Math.round(value * 100);
+  const [draft, setDraft] = useState<number | null>(null);
+  const percent = draft ?? Math.round(value * 100);
   return (
     <label class="setting slider">
       <span>
@@ -30,9 +32,11 @@ function Volume({
         max="100"
         step="5"
         value={percent}
-        onInput={(event) =>
-          onChange(Number(event.currentTarget.value) / 100)
-        }
+        onInput={(event) => setDraft(Number(event.currentTarget.value))}
+        onChange={(event) => {
+          onChange(Number(event.currentTarget.value) / 100);
+          setDraft(null);
+        }}
       />
     </label>
   );
@@ -101,9 +105,14 @@ export function SettingsScreen({ vm, dispatch }: ScreenViewProps) {
         onChange={(autoAim) => change(dispatch, { autoAim })}
       />
       <Toggle
+        label="Rung màn"
+        checked={settings.screenShake}
+        onChange={(screenShake) => change(dispatch, { screenShake })}
+      />
+      <Toggle
         label="Giảm chuyển động"
-        checked={!settings.screenShake}
-        onChange={(reduced) => change(dispatch, { screenShake: !reduced })}
+        checked={settings.reducedMotion ?? false}
+        onChange={(reducedMotion) => change(dispatch, { reducedMotion })}
       />
       <Toggle
         label="Hiện FPS / draw call"

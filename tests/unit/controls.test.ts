@@ -33,6 +33,7 @@ function emit(target: EventTarget, type: string, props: object = {}): Event {
 function setup(touch = false) {
   const keyTarget = new EventTarget();
   const surface = new FakeSurface();
+  const onBack = vi.fn();
   const onPause = vi.fn();
   const onRestart = vi.fn();
   const onChoice = vi.fn();
@@ -41,6 +42,7 @@ function setup(touch = false) {
     surface,
     projector,
     touch,
+    onBack,
     onPause,
     onRestart,
     onChoice,
@@ -65,6 +67,7 @@ function setup(touch = false) {
     sample,
     key,
     pointer,
+    onBack,
     onPause,
     onRestart,
     onChoice,
@@ -111,12 +114,16 @@ describe("keyboard controls", () => {
   });
 
   test("shortcuts ignore key repeat and browser modifier chords", () => {
-    const { controls, key, onPause, onRestart } = setup();
+    const { controls, key, onBack, onPause, onRestart } = setup();
     key("Escape");
     key("KeyP", { repeat: true });
     key("KeyR", { ctrlKey: true });
-    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onPause).not.toHaveBeenCalled();
     expect(onRestart).not.toHaveBeenCalled();
+    key("KeyP");
+    expect(onPause).toHaveBeenCalledTimes(1);
+    expect(onBack).toHaveBeenCalledTimes(1);
     key("KeyR");
     expect(onRestart).toHaveBeenCalledTimes(1);
     expect(key("Tab").defaultPrevented).toBe(true);
@@ -134,7 +141,7 @@ describe("keyboard controls", () => {
   });
 
   test("menus release held input but keep pause and level-up keys", () => {
-    const { controls, sample, key, onPause, onChoice } = setup();
+    const { controls, sample, key, onBack, onPause, onChoice } = setup();
     key("KeyD");
     key("Space");
     controls.setActive(false);
@@ -145,7 +152,9 @@ describe("keyboard controls", () => {
     key("Digit2");
     key("Numpad3");
     key("Escape");
+    key("KeyP");
     expect(onChoice.mock.calls).toEqual([[1], [2]]);
+    expect(onBack).toHaveBeenCalled();
     expect(onPause).toHaveBeenCalled();
     controls.setActive(true);
     key("KeyD");
@@ -182,7 +191,7 @@ describe("pointer controls", () => {
   });
 
   test("dispose detaches every listener", () => {
-    const { controls, sample, key, pointer, onPause } = setup();
+    const { controls, sample, key, pointer, onBack } = setup();
     key("KeyD");
     controls.dispose();
     expect(sample().moveX).toBe(0);
@@ -190,6 +199,6 @@ describe("pointer controls", () => {
     key("Escape");
     pointer("pointermove", "mouse", 1, 400, 0);
     expect(sample()).toMatchObject({ moveX: 0, aimX: 0 });
-    expect(onPause).not.toHaveBeenCalled();
+    expect(onBack).not.toHaveBeenCalled();
   });
 });

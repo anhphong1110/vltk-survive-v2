@@ -1,17 +1,25 @@
-import type { SectId, SkillId } from "../contracts/skills.ts";
+import type {
+  LearnedActiveSkill,
+  LearnedBuffSkill,
+  SectId,
+  SkillId,
+} from "../contracts/skills.ts";
 import type { Run } from "../sim/run.ts";
 import {
   SECT_NAMES,
   hostileName,
   skillName,
+  skillSpec,
   variantSpec,
   zoneName,
 } from "./labels.ts";
+import { skillDetails } from "./skillText.ts";
 
 export interface BuildLineVm {
   readonly name: string;
   readonly level: number;
   readonly buff: boolean;
+  readonly detail: string;
 }
 
 export interface PauseVm {
@@ -38,22 +46,25 @@ export interface ResultVm extends PauseVm {
   readonly stages: readonly { wave: number; seconds: number }[];
 }
 
+function buildLine(skill: LearnedActiveSkill | LearnedBuffSkill): BuildLineVm {
+  const variantId = "variantId" in skill ? skill.variantId : null;
+  const variantName = variantId
+    ? (variantSpec(variantId)?.variant.name ?? variantId)
+    : null;
+  const spec = skillSpec(skill.skillId);
+  return {
+    name: variantName ?? skillName(skill.skillId),
+    level: skill.level,
+    buff: spec?.kind === "buff",
+    detail: spec
+      ? skillDetails(spec, skill.level, variantId ?? undefined).join(" · ")
+      : "",
+  };
+}
+
 export function buildLines(sectId: SectId, run: Run): BuildLineVm[] {
   if (run.hero.sectId !== sectId) return [];
-  return [
-    ...run.hero.activeSkills.map((skill) => ({
-      name: skill.variantId
-        ? (variantSpec(skill.variantId)?.variant.name ?? skill.variantId)
-        : skillName(skill.skillId),
-      level: skill.level,
-      buff: false,
-    })),
-    ...run.hero.buffSkills.map((skill) => ({
-      name: skillName(skill.skillId),
-      level: skill.level,
-      buff: true,
-    })),
-  ];
+  return [...run.hero.activeSkills, ...run.hero.buffSkills].map(buildLine);
 }
 
 export function pauseVm(run: Run): PauseVm {

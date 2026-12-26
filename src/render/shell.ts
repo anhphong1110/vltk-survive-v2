@@ -1,8 +1,9 @@
 import type { SimInput } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
-import type { WorldSnapshot } from "../contracts/snapshot.ts";
+import type { RenderSnapshot, WorldSnapshot } from "../contracts/snapshot.ts";
 import type { SaveStore } from "../save/store.ts";
 import { createIdleInput } from "../sim/fixture.ts";
+import type { Run } from "../sim/run.ts";
 import {
   AppModel,
   type AppAction,
@@ -32,6 +33,11 @@ export interface FrameScheduler {
   cancel(handle: number): void;
 }
 
+export interface FrameProbe {
+  beforeStep(): void;
+  beforeRender(snapshot: RenderSnapshot, nowMs: number): void;
+}
+
 export interface GameShellOptions {
   readonly engine: RenderEngine;
   readonly controls: ShellControls;
@@ -50,6 +56,7 @@ const BROWSER_SCHEDULER: FrameScheduler = {
 export class GameShell {
   readonly session = new WaveSession();
   readonly model: AppModel;
+  probe: FrameProbe | null = null;
   private readonly clock = new FixedStepClock();
   private readonly input = createIdleInput();
   private readonly frameSnapshot: {
@@ -93,6 +100,27 @@ export class GameShell {
     this.publish();
   }
 
+  get paused(): boolean {
+    return this.model.flow.overlay !== null;
+  }
+
+  togglePause(): void {
+    this.dispatch({ type: "togglePause" });
+  }
+
+  loadRun(run: Run): void {
+    this.model.loadRun(run);
+    this.resume();
+  }
+
+  resume(): void {
+    this.model.resume();
+    this.clock.reset();
+    this.options.controls.consumeActions();
+    this.syncInput();
+    this.publish();
+  }
+
   refresh(): void {
     this.publish();
   }
@@ -119,6 +147,7 @@ export class GameShell {
     for (let step = 0; step < steps && this.model.simulating; step += 1) {
       const { hero } = this.session.sim.snapshot;
       controls.sample(this.input, hero.x, hero.z);
+      this.probe?.beforeStep();
       this.session.step(this.input, this.showEffect);
       controls.consumeActions();
       if (this.model.syncRun()) {
@@ -148,6 +177,7 @@ export class GameShell {
     frameSnapshot.world = session.sim.snapshot;
     frameSnapshot.interpolation =
       session.phase === "fighting" ? this.clock.alpha : 1;
+    this.probe?.beforeRender(frameSnapshot, this.nowMs);
     this.options.engine.render(frameSnapshot, this.nowMs);
   }
 

@@ -8,12 +8,24 @@ import type { Run } from "../sim/run.ts";
 export const SAVE_ERROR_TEXT =
   "Không lưu được vào trình duyệt. Tiến độ chỉ giữ tới khi đóng trang.";
 
+export const UNUSABLE_SAVE_TEXT =
+  "Ván đã lưu bị hỏng hoặc không còn dùng được nên không thể chơi tiếp.";
+
+function stageToPlay(state: RunState): number {
+  const cleared =
+    state.phase === "shop" || state.levelUpOffer?.resumePhase === "shop";
+  return cleared ? state.wave + 1 : state.wave;
+}
+
 export class GameSaves {
   error: string | null = null;
+  notice: string | null = null;
   savedStage: number | null;
+  private writtenRun: string | null = null;
 
   constructor(private readonly store: SaveStore) {
-    this.savedStage = this.loadRun()?.wave ?? null;
+    const state = this.loadRun();
+    this.savedStage = state === null ? null : stageToPlay(state);
   }
 
   loadSettings(touch: boolean): SettingsSave {
@@ -30,18 +42,34 @@ export class GameSaves {
   }
 
   loadRun(): RunState | null {
-    return this.store.load("runInProgress").data;
+    const { status, data } = this.store.load("runInProgress");
+    if (status === "corrupt" || status === "unsupported") {
+      this.notice = UNUSABLE_SAVE_TEXT;
+    }
+    return data;
   }
 
   saveRun(run: Run): void {
     const state = run.checkpoint();
-    this.track(this.store.save("runInProgress", state));
-    this.savedStage = state.wave;
+    const text = JSON.stringify(state);
+    if (text !== this.writtenRun) {
+      const result = this.store.save("runInProgress", state);
+      this.track(result);
+      this.writtenRun = result.ok ? text : null;
+    }
+    this.savedStage = stageToPlay(state);
+    this.notice = null;
   }
 
   clearRun(): void {
     this.track(this.store.clear("runInProgress"));
+    this.writtenRun = null;
     this.savedStage = null;
+  }
+
+  rejectRun(): void {
+    this.clearRun();
+    this.notice = UNUSABLE_SAVE_TEXT;
   }
 
   recordBossKills(run: Run): void {

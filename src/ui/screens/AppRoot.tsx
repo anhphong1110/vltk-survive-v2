@@ -1,6 +1,6 @@
 import { render } from "preact";
 import type { AppAction, AppVm } from "../../view-models/appModel.ts";
-import { focusTopScreen } from "../components/Screen.tsx";
+import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
@@ -50,12 +50,16 @@ export function AppRoot({
         </div>
       )}
       <div inert={vm.confirm !== null}>
-        {vm.screen === "title" && <TitleScreen {...props} />}
-        {vm.screen === "sectSelect" && <SectSelectScreen {...props} />}
-        {vm.levelUp && <LevelUpScreen {...props} />}
-        {vm.overlay === "pause" && <PauseScreen {...props} />}
+        <div inert={settingsOpen}>
+          {(vm.screen === "title" || vm.screen === "settings") && (
+            <TitleScreen {...props} />
+          )}
+          {vm.screen === "sectSelect" && <SectSelectScreen {...props} />}
+          {vm.levelUp && <LevelUpScreen {...props} />}
+          {vm.overlay !== null && <PauseScreen {...props} />}
+          {vm.screen === "results" && <ResultScreen {...props} />}
+        </div>
         {settingsOpen && <SettingsScreen {...props} />}
-        {vm.screen === "results" && <ResultScreen {...props} />}
       </div>
       {vm.confirm && <ConfirmDialog {...props} />}
     </>
@@ -66,11 +70,16 @@ export function mountApp(parent: HTMLElement, actions: AppActions) {
   const container = document.createElement("div");
   container.className = "app-ui";
   parent.append(container);
+  const keepFocus = createFocusKeeper(container);
   return {
     update(vm: Readonly<AppVm>): void {
-      container.classList.toggle("reduced-motion", !vm.settings.screenShake);
+      container.classList.toggle(
+        "reduced-motion",
+        vm.settings.reducedMotion ?? false,
+      );
+      const focused = document.activeElement;
       render(<AppRoot vm={vm} actions={actions} />, container);
-      focusTopScreen(container);
+      keepFocus(focused);
     },
     dispose(): void {
       render(null, container);

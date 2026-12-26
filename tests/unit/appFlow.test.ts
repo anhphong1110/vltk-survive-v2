@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
+import { SAVE_KEYS } from "../../src/contracts/index.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import { AppModel } from "../../src/view-models/appModel.ts";
-import { levelUpVm } from "../../src/view-models/levelUpVm.ts";
+import { UNUSABLE_SAVE_TEXT } from "../../src/view-models/gameSaves.ts";
+import { levelUpCard, levelUpVm } from "../../src/view-models/levelUpVm.ts";
 import {
   flowAt,
   isFlowLive,
@@ -74,6 +76,14 @@ describe("screen flow", () => {
     });
     expect(isFlowLive(asked)).toBe(false);
     expect(nextFlow(asked, { type: "back" })).toEqual(flowAt("run"));
+  });
+
+  test("P toggles pause during a run and does nothing in menus", () => {
+    const paused = nextFlow(flowAt("run"), { type: "togglePause" });
+    expect(paused.overlay).toBe("pause");
+    expect(nextFlow(paused, { type: "togglePause" })).toEqual(flowAt("run"));
+    const sects = flowAt("sectSelect");
+    expect(nextFlow(sects, { type: "togglePause" })).toEqual(sects);
   });
 
   test("returns from title settings and school select to the title", () => {
@@ -215,6 +225,82 @@ describe("continue", () => {
     app.model.dispatch({ type: "toTitle" });
     app.model.dispatch({ type: "confirm" });
     expect(app.vm()).toMatchObject({ screen: "title", savedStage: 1 });
+  });
+
+  test("resumes between stages with the next stage labelled", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(app, () => app.session.phase === "intermission");
+    const { wave } = app.session;
+
+    const next = createApp(app.storage);
+    expect(next.vm().savedStage).toBe(wave + 1);
+    next.model.dispatch({ type: "continue" });
+    expect(next.vm()).toMatchObject({
+      screen: "run",
+      intermission: true,
+      hud: { stage: wave, waveRatio: 1 },
+    });
+    playUntil(next, () => next.session.wave === wave + 1);
+  });
+
+  test("resumes with the same pending level-up and saves the pick", () => {
+    const app = createApp();
+    startRun(app);
+    playUntil(
+      app,
+      () => app.session.run.levelUpOffer?.resumePhase === "shop",
+    );
+    const offer = app.vm().levelUp;
+
+    const next = createApp(app.storage);
+    next.model.dispatch({ type: "continue" });
+    expect(next.vm().levelUp).toEqual(offer);
+    next.model.dispatch({ type: "chooseLevelUp", index: 0 });
+    expect(next.store.load("runInProgress").data).toEqual(
+      next.session.run.checkpoint(),
+    );
+  });
+
+  test("explains a corrupted save on the title", () => {
+    const storage = new MemoryStorageAdapter();
+    storage.setItem(SAVE_KEYS.runInProgress, "{broken");
+    expect(createApp(storage).vm()).toMatchObject({
+      savedStage: null,
+      error: UNUSABLE_SAVE_TEXT,
+    });
+  });
+});
+
+describe("skill texts", () => {
+  test("upgrades past level 4 include the variant multiplier", () => {
+    const { hero } = createApp().session.run;
+    const card = levelUpCard(
+      {
+        ...hero,
+        activeSkills: [
+          {
+            skillId: "thienTeTanLoi",
+            level: 4,
+            variantId: "thienTeTanLoi-b",
+          },
+        ],
+      },
+      { kind: "upgrade", skillId: "thienTeTanLoi", toLevel: 5 },
+    );
+    expect(card.name).toBe("Cửu Thiên Đoạn");
+    expect(card.details).toEqual(["Sát thương 253.4 → 296.8"]);
+  });
+
+  test("execute is described as a damage bonus at low health", () => {
+    const { hero } = createApp().session.run;
+    const card = levelUpCard(hero, {
+      kind: "variant",
+      variantId: "thienTeTanLoi-b",
+    });
+    expect(card.details).toContain(
+      "Sát thương ×1.4 khi máu địch từ 30% trở xuống",
+    );
   });
 });
 

@@ -3,7 +3,7 @@ import type { SimRuntime } from "../state.ts";
 import { gainHeroXp } from "./heroSystem.ts";
 
 const MAGNET_SPEED_SU = 600;
-const COLLECT_DISTANCE_SU = 24;
+export const COLLECT_DISTANCE_SU = 24;
 
 function collect(rt: SimRuntime, slot: number): void {
   const { pickups } = rt;

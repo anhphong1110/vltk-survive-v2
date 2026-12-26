@@ -4,12 +4,27 @@ import type { HeroSnapshot } from "../../contracts/snapshot.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { SkillRegistry } from "../../sim/registries.ts";
 import type { RenderEngine } from "../engine.ts";
+import { DEFAULT_BURST_MS } from "../instancing/burstBatch.ts";
 
 const HIT_RADIUS_SU = 26;
 const KILL_RADIUS_SU = 44;
 const HERO_HIT_RADIUS_SU = 40;
 const DASH_RADIUS_SU = 32;
 const HIT_BURST_MS = 180;
+
+interface BurstProfile {
+  readonly combatBursts: boolean;
+  readonly radiusScale: number;
+  readonly durationScale: number;
+}
+
+const BURST_PROFILES: Readonly<
+  Record<SettingsSave["graphicsQuality"], BurstProfile>
+> = {
+  low: { combatBursts: false, radiusScale: 1, durationScale: 1 },
+  medium: { combatBursts: true, radiusScale: 1, durationScale: 1 },
+  high: { combatBursts: true, radiusScale: 1.25, durationScale: 1.4 },
+};
 
 function spawnElementBurst(
   engine: RenderEngine,
@@ -38,8 +53,9 @@ export function showCombatEffect(
   nowMs: number,
   quality: SettingsSave["graphicsQuality"] = "medium",
 ): void {
+  const profile = BURST_PROFILES[quality];
   if (
-    quality === "low" &&
+    !profile.combatBursts &&
     (event.type === "enemyDamaged" || event.type === "enemyKilled")
   ) {
     return;
@@ -51,9 +67,9 @@ export function showCombatEffect(
         nowMs,
         event.x,
         event.z,
-        HIT_RADIUS_SU,
+        HIT_RADIUS_SU * profile.radiusScale,
         event.element,
-        HIT_BURST_MS,
+        HIT_BURST_MS * profile.durationScale,
       );
       break;
     case "enemyKilled":
@@ -62,8 +78,9 @@ export function showCombatEffect(
         nowMs,
         event.x,
         event.z,
-        KILL_RADIUS_SU,
+        KILL_RADIUS_SU * profile.radiusScale,
         "kim",
+        DEFAULT_BURST_MS * profile.durationScale,
       );
       break;
     case "heroDamaged":

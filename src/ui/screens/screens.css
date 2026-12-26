@@ -270,6 +270,12 @@
   border-bottom: 1px solid var(--line);
 }
 
+.build-detail {
+  flex-basis: 100%;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
 .result-summary {
   display: flex;
   flex-wrap: wrap;

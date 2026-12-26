@@ -225,7 +225,9 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
   vm.stage = run.wave;
   vm.stageCount = run.waveCount;
   vm.zone = zoneName(run.wave);
-  vm.waveRatio = Math.min(1, Math.max(0, 1 - world.remainingHpRatio));
+  vm.waveRatio = isBetweenWaves(run)
+    ? 1
+    : Math.min(1, Math.max(0, 1 - world.remainingHpRatio));
   vm.gold = Math.floor(run.goldHeld);
   vm.autoAim = source.autoAim;
   vm.showPerf = source.showPerf;

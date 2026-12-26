@@ -13,7 +13,7 @@ export class ProjectilePool {
   readonly splashRadius = new Float32Array(MAX_ACTIVE_PROJECTILES);
   readonly pierce = new Uint8Array(MAX_ACTIVE_PROJECTILES);
   readonly hitCount = new Uint8Array(MAX_ACTIVE_PROJECTILES);
-  readonly passive = new Uint8Array(MAX_ACTIVE_PROJECTILES);
+  readonly passive: Uint8Array;
   readonly skillIndex = new Int16Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_PROJECTILES);
@@ -25,6 +25,7 @@ export class ProjectilePool {
   private nextUid = 1;
 
   constructor(readonly buffer: ProjectileBuffer) {
+    this.passive = buffer.passive;
     this.columns = [
       buffer.uid,
       buffer.kindIndex,

@@ -27,8 +27,10 @@ import {
 export interface RunSessionPort {
   readonly run: Run;
   readonly phase: SessionPhase;
+  readonly sandboxMode: boolean;
   start(seed: number): void;
   resume(state: RunState): void;
+  load(run: Run): void;
   chooseLevelUp(index: number): void;
 }
 
@@ -38,6 +40,7 @@ export type AppAction =
   | { readonly type: "openSettings" }
   | { readonly type: "chooseSect"; readonly sectId: SectId }
   | { readonly type: "pause" }
+  | { readonly type: "togglePause" }
   | { readonly type: "back" }
   | { readonly type: "restart" }
   | { readonly type: "toTitle" }
@@ -82,6 +85,7 @@ export class AppModel {
   flow: FlowState = flowAt("title");
   settings: SettingsSave;
   runSerial = 0;
+  private sects: readonly SectCardVm[] | null = null;
   private readonly saves: GameSaves;
   private readonly hud = createHudVm();
   private readonly synced = { serial: 0, wave: 0, phase: "", pending: 0 };
@@ -114,6 +118,7 @@ export class AppModel {
         this.move({ type: "openSettings" });
         break;
       case "pause":
+      case "togglePause":
       case "back":
         this.move({ type: action.type });
         break;
@@ -151,14 +156,21 @@ export class AppModel {
     synced.wave = run.wave;
     synced.phase = run.phase;
     synced.pending = run.pendingLevelUps;
-    this.saves.recordBossKills(run);
+    this.persist(run);
     if (run.phase === "victory" || run.phase === "gameOver") {
-      this.saves.clearRun();
       this.move({ type: "goTo", screen: "results" });
-    } else {
-      this.saves.saveRun(run);
     }
     return true;
+  }
+
+  loadRun(run: Run): void {
+    this.options.session.load(run);
+    this.enterRun();
+  }
+
+  resume(): void {
+    if (this.flow.screen === "run") this.flow = flowAt("run");
+    this.syncRun();
   }
 
   view(stats: FrameStats): AppVm {
@@ -179,20 +191,34 @@ export class AppModel {
       confirm,
       touch: this.options.touch,
       savedStage: this.saves.savedStage,
-      sects:
-        screen === "sectSelect" ? sectSelectVm(this.saves.loadMeta()) : null,
+      sects: screen === "sectSelect" ? this.sects : null,
       hud: inRun ? this.hud : null,
       levelUp: offer ? levelUpVm(run.hero, offer.options) : null,
       intermission: inRun && phase === "intermission",
-      pause: overlay === "pause" ? pauseVm(run) : null,
+      pause: overlay !== null ? pauseVm(run) : null,
       result: screen === "results" ? resultVm(run) : null,
       settings: this.settings,
-      error: this.saves.error,
+      error:
+        this.saves.error ?? (screen === "title" ? this.saves.notice : null),
     };
   }
 
   private move(event: FlowEvent): void {
+    const previous = this.flow.screen;
     this.flow = nextFlow(this.flow, event);
+    if (this.flow.screen === "sectSelect" && previous !== "sectSelect") {
+      this.sects = sectSelectVm(this.saves.loadMeta());
+    }
+  }
+
+  private persist(run: Run): void {
+    if (this.options.session.sandboxMode) return;
+    this.saves.recordBossKills(run);
+    if (run.phase === "victory" || run.phase === "gameOver") {
+      this.saves.clearRun();
+    } else {
+      this.saves.saveRun(run);
+    }
   }
 
   private newRun(): void {
@@ -211,7 +237,7 @@ export class AppModel {
     try {
       this.options.session.resume(state);
     } catch {
-      this.saves.clearRun();
+      this.saves.rejectRun();
       return;
     }
     this.enterRun();
@@ -235,8 +261,14 @@ export class AppModel {
   }
 
   private restart(): void {
-    if (this.flow.screen === "results") this.startRun();
-    else if (this.flow.screen === "run") {
+    const { screen, confirm } = this.flow;
+    if (confirm !== null || (screen !== "run" && screen !== "results")) return;
+    const { sandboxMode } = this.options.session;
+    if (sandboxMode && this.saves.savedStage !== null) {
+      this.move({ type: "ask", confirm: "replaceRun" });
+    } else if (screen === "results") {
+      this.startRun();
+    } else {
       this.move({ type: "ask", confirm: "restart" });
     }
   }
@@ -265,7 +297,7 @@ export class AppModel {
     const offer = session.run.levelUpOffer;
     if (!isFlowLive(this.flow) || offer?.options[index] === undefined) return;
     session.chooseLevelUp(index);
-    this.syncRun();
+    if (!this.syncRun()) this.persist(session.run);
   }
 
   private changeSettings(patch: Partial<SettingsSave>): void {

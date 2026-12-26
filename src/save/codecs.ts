@@ -90,6 +90,7 @@ const settingsFields: Shape<SettingsSave> = {
   graphicsQuality: oneOf(["low", "medium", "high"]),
   autoAim: isBoolean,
   screenShake: isBoolean,
+  reducedMotion: optional(isBoolean),
   showPerf: optional(isBoolean),
 };
 

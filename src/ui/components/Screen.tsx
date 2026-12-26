@@ -28,12 +28,30 @@ export function Screen({
   );
 }
 
-export function focusTopScreen(container: HTMLElement): void {
-  const screen = [...container.querySelectorAll<HTMLElement>(".screen")].pop();
-  if (!screen || screen.contains(document.activeElement)) return;
+function focusDefault(screen: HTMLElement): void {
   const primary =
     screen.dataset.focus === "primary"
       ? screen.querySelector<HTMLElement>("[data-primary]")
       : null;
   (primary ?? screen.querySelector<HTMLElement>(".panel"))?.focus();
+}
+
+export function createFocusKeeper(container: HTMLElement) {
+  const openers = new Map<HTMLElement, Element | null>();
+  return (focusedBeforeRender: Element | null): void => {
+    let opener: Element | null = null;
+    for (const [screen, element] of openers) {
+      if (screen.isConnected) continue;
+      openers.delete(screen);
+      opener ??= element;
+    }
+    const top = [
+      ...container.querySelectorAll<HTMLElement>(".screen"),
+    ].pop();
+    if (!top) return;
+    if (!openers.has(top)) openers.set(top, focusedBeforeRender);
+    if (top.contains(document.activeElement)) return;
+    if (opener instanceof HTMLElement && top.contains(opener)) opener.focus();
+    else focusDefault(top);
+  };
 }

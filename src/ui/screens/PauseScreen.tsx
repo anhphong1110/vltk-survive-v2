@@ -18,6 +18,7 @@ export function PauseScreen({ vm, dispatch }: ScreenViewProps) {
               {line.buff ? " (Buff)" : ""}
             </span>
             <span>Cấp {line.level}</span>
+            <small class="build-detail">{line.detail}</small>
           </li>
         ))}
       </ul>

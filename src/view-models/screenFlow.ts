@@ -19,6 +19,7 @@ export type FlowEvent =
   | { readonly type: "goTo"; readonly screen: Screen }
   | { readonly type: "openSettings" }
   | { readonly type: "pause" }
+  | { readonly type: "togglePause" }
   | { readonly type: "back" }
   | { readonly type: "ask"; readonly confirm: ConfirmKind };
 
@@ -37,6 +38,12 @@ function back(state: FlowState): FlowState {
   return state;
 }
 
+function togglePause(state: FlowState): FlowState {
+  if (state.screen !== "run" || state.confirm !== null) return state;
+  if (state.overlay === "settings") return state;
+  return { ...state, overlay: state.overlay === null ? "pause" : null };
+}
+
 export function nextFlow(state: FlowState, event: FlowEvent): FlowState {
   switch (event.type) {
     case "goTo":
@@ -50,6 +57,8 @@ export function nextFlow(state: FlowState, event: FlowEvent): FlowState {
       return state.screen === "run" && state.overlay === null
         ? { ...state, overlay: "pause" }
         : state;
+    case "togglePause":
+      return togglePause(state);
     case "back":
       return back(state);
     case "ask":

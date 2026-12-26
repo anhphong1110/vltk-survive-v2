@@ -60,9 +60,11 @@ export interface EnemyBuffer extends MovingEntityBuffer {
 
 export interface ProjectileBuffer extends MovingEntityBuffer {
   readonly hostile: Uint8Array;
+  readonly passive: Uint8Array;
 }
 
 export interface TelegraphBuffer extends EntityBuffer {
+  readonly strikes: Uint8Array;
   readonly shapeIndex: Uint8Array;
   readonly extentA: Float32Array;
   readonly extentB: Float32Array;
@@ -159,12 +161,14 @@ function createProjectileBuffer(): ProjectileBuffer {
   return {
     ...createMovingEntityBuffer(MAX_ACTIVE_PROJECTILES),
     hostile: new Uint8Array(MAX_ACTIVE_PROJECTILES),
+    passive: new Uint8Array(MAX_ACTIVE_PROJECTILES),
   };
 }
 
 function createTelegraphBuffer(): TelegraphBuffer {
   return {
     ...createEntityBuffer(MAX_ACTIVE_TELEGRAPHS),
+    strikes: new Uint8Array(MAX_ACTIVE_TELEGRAPHS),
     shapeIndex: new Uint8Array(MAX_ACTIVE_TELEGRAPHS),
     extentA: new Float32Array(MAX_ACTIVE_TELEGRAPHS),
     extentB: new Float32Array(MAX_ACTIVE_TELEGRAPHS),

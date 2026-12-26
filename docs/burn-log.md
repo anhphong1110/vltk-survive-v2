@@ -55,3 +55,6 @@ T02 merged into develop: bed25ea
 | 2026-12-26 18:26:15 | T12 | code | claude-sonnet-5.6 (high) | 257.49 | 3-phase skill system, 8 Huyen Loi Tong skills + 12 Lv4 variants, castChain Uint16Array stamp |
 | 2026-12-26 18:26:15 | T12 | review | claude-opus-5.6 (high) | 171.38 | Read-only Opus review of T12 |
 | 2026-12-26 18:26:15 | T12 | fix | claude-sonnet-5.6 (high) | 35.29 | Deal chain hit before picking next link; track actual buff shield delta & expiry drain |
+| 2026-12-26 20:45:45 | T16 | code | claude-sonnet-5.6 (medium) | 78.73 | Debug/Sandbox QA panel: F9/backquote hotkey, hitbox & telegraph overlays, FPS/draw calls, M1-M10 wave jump, 2-sect switcher |
+| 2026-12-26 20:45:45 | T16 | review | claude-opus-5.6 (high) | 191.32 | Read-only Opus review of T16 (0 Critical, 4 Major, 10 Minor) |
+| 2026-12-26 20:45:45 | T16 | fix | claude-sonnet-5.6 (medium) | 50.56 | Add TelegraphBuffer.strikes & ProjectileBuffer.passive, lazy partial-upload overlays, sandboxMode flag, shield restore & tests |

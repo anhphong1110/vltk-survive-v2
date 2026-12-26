@@ -31,6 +31,7 @@ export interface ControlsOptions {
   readonly surface: PointerSurface;
   readonly projector: GroundProjector;
   readonly touch: boolean;
+  readonly onBack: () => void;
   readonly onPause: () => void;
   readonly onRestart: () => void;
   readonly onChoice?: (index: number) => void;
@@ -89,7 +90,7 @@ export class Controls {
       ["Space", () => this.pressDash()],
       ["KeyQ", () => this.pressBuff(0)],
       ["KeyE", () => this.pressBuff(1)],
-      ["Escape", options.onPause],
+      ["Escape", options.onBack],
       ["KeyP", options.onPause],
       ["KeyR", options.onRestart],
       ...CHOICE_CODES.flatMap((codes, index) =>

@@ -13,10 +13,10 @@
   --hoa: #ff946f;
   --gold: #f2c45a;
   --title-font: Georgia, "Times New Roman", serif;
-  --safe-top: max(8px, env(safe-area-inset-top));
-  --safe-right: max(8px, env(safe-area-inset-right));
-  --safe-bottom: max(8px, env(safe-area-inset-bottom));
-  --safe-left: max(8px, env(safe-area-inset-left));
+  --safe-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  --safe-right: calc(env(safe-area-inset-right, 0px) + 8px);
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  --safe-left: calc(env(safe-area-inset-left, 0px) + 8px);
 }
 
 html,

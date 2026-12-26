@@ -1,4 +1,5 @@
 import type { StorageAdapter } from "./contracts/storage.ts";
+import { mountDebugSandbox } from "./debug/mountDebugSandbox.tsx";
 import { createCanvasRenderEngine } from "./render/platform/canvasEngine.ts";
 import { GameShell } from "./render/shell.ts";
 import { MemoryStorageAdapter } from "./save/memoryStorage.ts";
@@ -30,7 +31,8 @@ function bootGame(root: HTMLElement): () => void {
     surface: canvas,
     projector: engine.isometric,
     touch,
-    onPause: () => shell.dispatch({ type: "back" }),
+    onBack: () => shell.dispatch({ type: "back" }),
+    onPause: () => shell.togglePause(),
     onRestart: () => shell.dispatch({ type: "restart" }),
     onChoice: (index) => shell.dispatch({ type: "chooseLevelUp", index }),
     onJoystick: joystick.render,
@@ -52,8 +54,19 @@ function bootGame(root: HTMLElement): () => void {
     touch,
     nextSeed: randomSeed,
   });
+  const disposeDebug = mountDebugSandbox(root, shell, engine);
+  const visibility = new AbortController();
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) shell.dispatch({ type: "pause" });
+    },
+    { signal: visibility.signal },
+  );
   shell.start();
   return () => {
+    visibility.abort();
+    disposeDebug();
     shell.dispose();
     joystick.dispose();
     canvas.remove();

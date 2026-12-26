@@ -4,9 +4,9 @@ import {
   SKILL_VARIANT_LEVEL,
   type SkillId,
   type SkillTag,
+  type SkillVariantId,
 } from "../contracts/skills.ts";
-import type { SkillDelivery } from "../data/schema/skillDelivery.ts";
-import type { SkillEffect, SkillSpec } from "../data/schema/skills.ts";
+import type { SkillSpec } from "../data/schema/skills.ts";
 import {
   TAG_NAMES,
   skillGlyph,
@@ -15,6 +15,13 @@ import {
   variantLetter,
   variantSpec,
 } from "./labels.ts";
+import {
+  activeForm,
+  buffDetails,
+  formDetails,
+  skillDamage,
+  skillDetails,
+} from "./skillText.ts";
 
 export interface LevelUpCardVm {
   readonly key: string;
@@ -33,98 +40,19 @@ export interface LevelUpVm {
   readonly cards: readonly LevelUpCardVm[];
 }
 
-const percent = (value: number): string => `${Math.round(value * 100)}%`;
-
 function tagNames(tags: readonly SkillTag[]): string[] {
   return tags.map((tag) => TAG_NAMES[tag]);
 }
 
-export function skillDamage(spec: SkillSpec, level: number): number {
-  return (
-    Math.round((spec.baseDamage + spec.damagePerLevel * (level - 1)) * 10) / 10
-  );
-}
-
-function deliveryText(delivery: SkillDelivery): string {
-  switch (delivery.kind) {
-    case "chain":
-      return `Nảy ${delivery.targets} lượt, tối đa ${delivery.maxHitsPerTarget} đòn/mục tiêu`;
-    case "nova":
-      return `${delivery.pulses} nhịp nổ, bán kính ${delivery.radius}`;
-    case "zone":
-      return `Vùng ${delivery.radius}, kéo dài ${delivery.durationSeconds}s`;
-    case "strike":
-      return `${delivery.strikes} tia sét, bán kính ${delivery.radius}`;
-    case "orbit":
-      return `${delivery.blades} kiếm bay quanh`;
-    case "cone":
-      return `${delivery.hits} nhát quét, tầm ${delivery.radius}`;
-    case "projectile":
-      return `${delivery.projectiles} đạn, xuyên ${delivery.pierce}`;
-    case "boomerang":
-      return `${delivery.projectiles} phi đao hồi toàn`;
-    case "dash":
-      return `${delivery.passes} lượt lướt xuyên`;
-  }
-}
-
-function effectText(effect: SkillEffect): string {
-  switch (effect.kind) {
-    case "stun":
-      return `Choáng ${effect.seconds}s`;
-    case "slow":
-      return `Làm chậm còn ${percent(effect.speedMultiplier)}`;
-    case "pull":
-      return "Kéo địch về tâm";
-    case "execute":
-      return `Kết liễu khi máu dưới ${percent(effect.hpRatio)}`;
-    case "groundFire":
-      return "Để lại vùng lửa";
-    case "explosion":
-      return "Phát nổ lan";
-    default:
-      return "Hiệu ứng đặc biệt";
-  }
-}
-
-function buffDetails(spec: SkillSpec, level: number): string[] {
-  if (spec.kind !== "buff") return [];
-  const steps = level - 1;
-  const { modifiers, modifiersPerLevel: per } = spec;
-  const lines: [string, number][] = [
-    ["Sát thương", modifiers.damagePct + per.damagePct * steps],
-    ["Tốc đánh", modifiers.attackSpeedPct + per.attackSpeedPct * steps],
-    ["Tốc chạy", modifiers.moveSpeedPct + per.moveSpeedPct * steps],
-    [
-      "Giảm sát thương nhận",
-      modifiers.damageReductionPct + per.damageReductionPct * steps,
-    ],
-  ];
-  const details = lines
-    .filter(([, value]) => value > 0)
-    .map(([label, value]) => `${label} +${percent(value)}`);
-  if (spec.shieldMaxHpPct > 0) {
-    details.push(`Khiên ${percent(spec.shieldMaxHpPct)} máu tối đa`);
-  }
-  details.push(`Kéo dài ${spec.durationSeconds}s`);
-  return details;
-}
-
-export function skillDetails(spec: SkillSpec, level: number): string[] {
-  const details = [`Hồi chiêu ${spec.cooldownSeconds}s`];
-  if (spec.kind === "buff") return [...buffDetails(spec, level), ...details];
-  return [
-    deliveryText(spec.delivery),
-    ...spec.effects.map(effectText),
-    `Sát thương ${skillDamage(spec, level)}`,
-    ...details,
-  ];
-}
-
-function upgradeDetails(spec: SkillSpec, fromLevel: number): string[] {
+function upgradeDetails(
+  spec: SkillSpec,
+  fromLevel: number,
+  variantId?: SkillVariantId,
+): string[] {
   if (spec.kind === "buff") return buffDetails(spec, fromLevel + 1);
+  const multiplier = activeForm(spec, variantId)?.damageMultiplier;
   return [
-    `Sát thương ${skillDamage(spec, fromLevel)} → ${skillDamage(spec, fromLevel + 1)}`,
+    `Sát thương ${skillDamage(spec, fromLevel, multiplier)} → ${skillDamage(spec, fromLevel + 1, multiplier)}`,
   ];
 }
 
@@ -140,11 +68,7 @@ function variantCard(
   const letter = variantLetter(option.variantId);
   const name = found?.variant.name ?? option.variantId;
   const details = found
-    ? [
-        deliveryText(found.variant.delivery),
-        ...found.variant.effects.map(effectText),
-        `Sát thương ${Math.round(skillDamage(found.spec, SKILL_VARIANT_LEVEL) * found.variant.damageMultiplier * 10) / 10}`,
-      ]
+    ? formDetails(found.spec, SKILL_VARIANT_LEVEL, option.variantId)
     : [];
   return {
     key: option.variantId,
@@ -186,7 +110,9 @@ export function levelUpCard(
     key: `upgrade:${skillId}`,
     levels: `Cấp ${option.toLevel - 1} → ${option.toLevel}`,
     badge: variantReady ? "Lv4 · Chọn biến thể" : null,
-    details: spec ? upgradeDetails(spec, option.toLevel - 1) : [],
+    details: spec
+      ? upgradeDetails(spec, option.toLevel - 1, variant?.variant.id)
+      : [],
   };
 }
 

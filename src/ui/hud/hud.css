@@ -272,8 +272,8 @@
 
 .hud-actions.touch .hud-cluster {
   position: absolute;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  right: calc(env(safe-area-inset-right, 0px) + 16px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
   width: 112px;
   height: 112px;
 }
@@ -307,7 +307,8 @@
 
 @media (min-width: 416px) {
   .hud-top {
-    grid-template-columns: 196px minmax(0, 224px) 1fr;
+    --hud-side: clamp(136px, 30%, 196px);
+    grid-template-columns: var(--hud-side) minmax(0, 224px) var(--hud-side);
     justify-content: space-between;
   }
 
@@ -323,8 +324,8 @@
 
   .hud-actions.touch .hud-skills {
     bottom: var(--safe-bottom);
-    left: 140px;
-    right: 140px;
+    left: calc(140px + env(safe-area-inset-left, 0px));
+    right: calc(140px + env(safe-area-inset-right, 0px));
   }
 }
 
