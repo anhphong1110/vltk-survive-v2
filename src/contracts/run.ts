@@ -1,0 +1,157 @@
+import type { PotionCounts } from "./economy.ts";
+import type { HostileKindId } from "./enemies.ts";
+import type {
+  EquippedGear,
+  GearInstance,
+  GearInstanceId,
+  GemId,
+  ManualId,
+  RelicId,
+  SlotEnhance,
+} from "./gear.ts";
+import type { HeroState } from "./hero.ts";
+import type { RngStreamStates } from "./rng.ts";
+import type { EventOffer, RouteChoice, RouteOffer } from "./routes.ts";
+import type { SectId, SkillId, SkillLevel, SkillVariantId } from "./skills.ts";
+import type { StatLine } from "./stats.ts";
+import type { WaveMorphology } from "./waves.ts";
+
+export const APP_SCREENS = [
+  "title",
+  "codex",
+  "settings",
+  "sectSelect",
+  "run",
+  "results",
+] as const;
+export type AppScreen = (typeof APP_SCREENS)[number];
+
+export const RUN_OVERLAYS = [
+  "pause",
+  "settings",
+  "inventory",
+  "debug",
+] as const;
+export type RunOverlay = (typeof RUN_OVERLAYS)[number];
+
+export const RUN_PHASES = [
+  "combat",
+  "levelUp",
+  "manual",
+  "pathMap",
+  "event",
+  "shop",
+  "forge",
+  "victory",
+  "gameOver",
+] as const;
+export type RunPhase = (typeof RUN_PHASES)[number];
+
+export const RUN_PHASE_TRANSITIONS: Readonly<
+  Record<RunPhase, readonly RunPhase[]>
+> = {
+  combat: ["levelUp", "manual", "pathMap", "shop", "victory", "gameOver"],
+  levelUp: ["combat", "manual", "pathMap", "event", "shop"],
+  manual: ["pathMap"],
+  pathMap: ["event", "shop"],
+  event: ["levelUp", "shop"],
+  shop: ["forge", "combat"],
+  forge: ["shop", "combat"],
+  victory: [],
+  gameOver: [],
+};
+
+export function canTransition(from: RunPhase, to: RunPhase): boolean {
+  return RUN_PHASE_TRANSITIONS[from].includes(to);
+}
+
+export type LevelUpOption =
+  | { readonly kind: "learn"; readonly skillId: SkillId }
+  | {
+      readonly kind: "upgrade";
+      readonly skillId: SkillId;
+      readonly toLevel: SkillLevel;
+    }
+  | { readonly kind: "variant"; readonly variantId: SkillVariantId };
+
+export interface LevelUpOffer {
+  readonly options: readonly LevelUpOption[];
+  readonly resumePhase: Exclude<RunPhase, "levelUp" | "victory" | "gameOver">;
+}
+
+export type ShopOffer =
+  | {
+      readonly kind: "gear";
+      readonly gear: GearInstance;
+      readonly price: number;
+      readonly sold: boolean;
+    }
+  | {
+      readonly kind: "gem";
+      readonly gemId: GemId;
+      readonly price: number;
+      readonly sold: boolean;
+    };
+
+export interface ShopState {
+  readonly offers: readonly ShopOffer[];
+  readonly rerollCount: number;
+}
+
+export interface ForgeCounters {
+  readonly elementChanges: number;
+  readonly reforges: number;
+}
+
+export interface PendingReforge {
+  readonly instanceId: GearInstanceId;
+  readonly offeredStat: StatLine;
+}
+
+export interface WaveResult {
+  readonly wave: number;
+  readonly morphology: WaveMorphology;
+  readonly clearSeconds: number;
+  readonly goldEarned: number;
+  readonly damageTaken: number;
+  readonly damageBySkill: Readonly<Partial<Record<SkillId, number>>>;
+}
+
+export interface RunState {
+  readonly seed: number;
+  readonly phase: RunPhase;
+  readonly wave: number;
+  readonly morphology: WaveMorphology;
+  readonly hero: HeroState;
+  readonly gold: number;
+  readonly goldEarned: number;
+  readonly goldSpent: number;
+  readonly relicId: RelicId | null;
+  readonly manualIds: readonly ManualId[];
+  readonly gear: readonly GearInstance[];
+  readonly nextGearInstanceId: GearInstanceId;
+  readonly equipped: EquippedGear;
+  readonly slotEnhance: SlotEnhance;
+  readonly gems: readonly GemId[];
+  readonly potions: PotionCounts;
+  readonly forgeCounters: Readonly<Record<GearInstanceId, ForgeCounters>>;
+  readonly pendingReforge: PendingReforge | null;
+  readonly pendingLevelUps: number;
+  readonly levelUpOffer: LevelUpOffer | null;
+  readonly manualOffer: readonly ManualId[] | null;
+  readonly routeOffer: RouteOffer | null;
+  readonly routeChoices: readonly RouteChoice[];
+  readonly eventOffer: EventOffer | null;
+  readonly shop: ShopState | null;
+  readonly waveResults: readonly WaveResult[];
+  readonly defeatedBy: HostileKindId | null;
+  readonly rng: RngStreamStates;
+}
+
+export interface RunSetup {
+  readonly seed: number;
+  readonly sectId: SectId;
+  readonly relicId: RelicId | null;
+}
+
+export type CreateRun = (setup: RunSetup) => RunState;
