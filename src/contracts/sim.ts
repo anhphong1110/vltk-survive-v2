@@ -47,6 +47,12 @@ export interface SimCombatModifiers {
   readonly weaponElement: ElementId | null;
 }
 
+export interface SimRunModifiers {
+  readonly dashCooldownPct: number;
+  readonly buffCooldownPct: number;
+  readonly damageTakenPct: number;
+}
+
 export interface SimSetup extends SimCombatModifiers {
   readonly wave: WaveSpec;
   readonly hero: HeroState;
@@ -56,6 +62,9 @@ export interface SimSetup extends SimCombatModifiers {
   readonly manualIds: readonly ManualId[];
   readonly relicId: RelicId | null;
   readonly combatRng: RngState;
+  readonly runModifiers?: SimRunModifiers;
+  readonly shieldPct?: number;
+  readonly radiusPct?: number;
 }
 
 export interface Sim {

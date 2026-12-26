@@ -58,6 +58,7 @@ import {
 import type { SimRuntime, SimStatus, Writable } from "./state.ts";
 import { createHeroMotion } from "./systems/heroSystem.ts";
 import { buildSkillBar } from "./systems/skillSystem.ts";
+import { resolveLoadout, type SimLoadout } from "./loadout.ts";
 
 const MIN_ADD_HP_SHARE = 40;
 const HAZARD_KINDS = ["hazard:stake", "hazard:fire", "hazard:ice"] as const;
@@ -135,6 +136,7 @@ export class RuntimeContext implements SimRuntime {
   readonly speedScale: number;
   readonly enemyDamage: number;
   readonly waveSpec: WaveSpec;
+  readonly loadout: SimLoadout;
   private readonly skillIndices: ReadonlyMap<string, number>;
   private readonly source: Writable<HitSource>;
   private countedDrops = 0;
@@ -159,6 +161,7 @@ export class RuntimeContext implements SimRuntime {
     this.setBonusIds = setup.setBonusIds;
     this.manualIds = setup.manualIds;
     this.relicId = setup.relicId;
+    this.loadout = resolveLoadout(setup);
     this.stats = setup.stats;
     this.modifiers = setup;
     this.heroElement = SECT_SPECS[setup.hero.sectId].element;
@@ -169,7 +172,11 @@ export class RuntimeContext implements SimRuntime {
     );
     this.hostiles = [...content.enemies.all(), ...content.bosses.all()];
     this.hostileKinds = this.hostiles.map((definition) => definition.id);
-    this.skillBar = buildSkillBar(content.skills, setup.hero);
+    this.skillBar = buildSkillBar(
+      content.skills,
+      setup.hero,
+      this.loadout.tagParams,
+    );
     const { morphology } = setup.wave;
     this.eliteWave = morphology === "elite";
     this.affixRange = eliteAffixRange(this.wave);
@@ -471,6 +478,7 @@ export class RuntimeContext implements SimRuntime {
 
   addShield(amount: number): void {
     const { hero } = this.snapshot;
-    hero.shield = Math.min(hero.maxHp, hero.shield + amount);
+    const scaled = amount > 0 ? amount * (1 + this.loadout.shieldPct) : amount;
+    hero.shield = Math.min(hero.maxHp, hero.shield + scaled);
   }
 }

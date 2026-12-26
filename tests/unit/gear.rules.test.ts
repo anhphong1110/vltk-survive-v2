@@ -68,8 +68,9 @@ function enhanced(slot: keyof SlotEnhance, level: EnhanceLevel): SlotEnhance {
 }
 
 describe("rarity", () => {
-  it("colours uncommon blue and legendary in two tones", () => {
+  it("colours uncommon blue, rare gold and legendary in two tones", () => {
     expect(RARITY_COLORS.uncommon.frame).toBe("#4F8DFF");
+    expect(RARITY_COLORS.rare.frame).toBe("#FFD05B");
     expect(RARITY_COLORS.legendary.inner).toBe("#E5484D");
     expect(RARITY_COLORS.legendary.frame).not.toBe("#E5484D");
     const frames = [
@@ -152,7 +153,8 @@ describe("gear sets", () => {
     expect(setBonusIdsFor(equipped.slice(0, 3))).toEqual(["huyenVu-2"]);
     expect(setBonusIdsFor(equipped)).toEqual(["huyenVu-2", "huyenVu-4"]);
     const two = bonuses(equipped.slice(0, 2));
-    expect(two.stats.armor).toBeGreaterThanOrEqual(6);
+    expect(two.stats.armor).toBeCloseTo(12 + 6);
+    expect(two.stats.maxHp).toBeCloseTo((30 + 20) * 1.5 + 40);
     expect(two.effects.some((e) => e.kind === "triggered")).toBe(false);
     expect(
       bonuses(equipped).effects.filter((e) => e.kind === "triggered"),
@@ -181,6 +183,17 @@ describe("manual draws", () => {
       { owned, learnedTags, sectTags },
       createRng(seedRngState(seed, "loot")),
     );
+
+  it("counts only the chosen variant of a learned skill", () => {
+    const [lienLoi] = HUYEN_LOI_SKILL_SPECS;
+    expect([...skillTagsOf([lienLoi!], [])]).toEqual(["chain", "element"]);
+    expect([...skillTagsOf([lienLoi!], ["lienLoi-b"])]).toEqual([
+      "chain",
+      "element",
+      "multi-hit",
+      "single",
+    ]);
+  });
 
   it("offers three distinct eligible unowned manuals", () => {
     const owned = ["manual:lienHoanQuyet"] as const;

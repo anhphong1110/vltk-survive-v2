@@ -4,15 +4,23 @@ import type {
   SkillTag,
   SkillVariantId,
 } from "../contracts/skills.ts";
+import { SKILL_PARAMS } from "../data/schema.ts";
 import type {
   ActiveSkillDefinition,
   BuffSkillDefinition,
   SkillCast,
   SkillDefinition,
+  SkillParams,
 } from "./definitions.ts";
 
 const CAST_MEMORY_SIZE = 8;
 export const IDLE_PHASE = -1;
+
+function emptySkillParams(): SkillParams {
+  return Object.fromEntries(
+    SKILL_PARAMS.map((param) => [param, 0]),
+  ) as SkillParams;
+}
 
 export class SkillSlot<Definition extends SkillDefinition> implements SkillCast {
   readonly skillId: SkillId;
@@ -33,6 +41,7 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   castId = 0;
   rangeScale = 1;
   radiusScale = 1;
+  readonly params = emptySkillParams();
 
   constructor(readonly definition: Definition) {
     this.skillId = definition.id;

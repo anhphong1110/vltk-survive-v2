@@ -56,6 +56,7 @@ export function updateHeroMovement(
     hero.x = clampX(hero.x + motion.dashX * speed * step);
     hero.z = clampZ(hero.z + motion.dashZ * speed * step);
     motion.dashSeconds -= step;
+    if (motion.dashSeconds <= 0) rt.legendary.onDashEnd();
   } else {
     const speed = stats.moveSpeed * rt.buffModifiers.moveSpeedMultiplier;
     hero.x = clampX(hero.x + moveX * speed * dt);

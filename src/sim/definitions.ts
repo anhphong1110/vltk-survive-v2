@@ -24,6 +24,7 @@ import type {
   SkillVariantId,
 } from "../contracts/skills.ts";
 import type { HeroSnapshot } from "../contracts/snapshot.ts";
+import type { SkillParam } from "../data/schema.ts";
 import type { EnemyPool } from "./pools/enemyPool.ts";
 import type { EventQueue } from "./pools/eventQueue.ts";
 import type { ProjectilePool } from "./pools/projectilePool.ts";
@@ -36,7 +37,10 @@ export interface HitSource {
   aoeRadius: number | null;
 }
 
+export type SkillParams = Record<SkillParam, number>;
+
 export interface SkillCast extends HitSource {
+  readonly params: Readonly<SkillParams>;
   readonly level: number;
   readonly variantId: SkillVariantId | null;
   readonly targetX: number;

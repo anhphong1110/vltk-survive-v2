@@ -51,9 +51,10 @@ export function castChain(
   form: ChainForm,
 ): void {
   const damage = cast.damage * form.damageMultiplier;
+  const targets = form.delivery.targets + cast.params.chainTargets;
   ctx.beginVisit();
   let current = firstLink(ctx, cast, form);
-  for (let rank = 1; current >= 0 && rank <= form.delivery.targets; rank += 1) {
+  for (let rank = 1; current >= 0 && rank <= targets; rank += 1) {
     const scaled = damage * falloffMultiplier(rank);
     strikeSingle(ctx, current, formHit(form, scaled, null));
     markHit(ctx, current);

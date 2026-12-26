@@ -1,12 +1,6 @@
 import type { LegendaryEffectId } from "../contracts/gear.ts";
 import type { BuffSkillId } from "../contracts/skills.ts";
-import {
-  manualEffects,
-  relicEffects,
-  runModifierTotals,
-} from "../data/gear/aggregate.ts";
 import { LEGENDARY_SPECS_BY_ID } from "../data/gear/legendaries.ts";
-import type { RunModifier } from "../data/schema.ts";
 import type {
   ActiveSkillDefinition,
   BuffSkillDefinition,
@@ -40,7 +34,6 @@ export class LegendaryEffects implements LegendaryHooks {
   private readonly dodge: DangerDodge | null;
   private readonly trail: FrostTrail | null;
   private readonly echo: EchoCaster | null;
-  private readonly runModifiers: Readonly<Record<RunModifier, number>>;
 
   constructor(private readonly rt: SimRuntime) {
     const has = (id: LegendaryEffectId) => rt.legendaryEffectIds.includes(id);
@@ -72,25 +65,21 @@ export class LegendaryEffects implements LegendaryHooks {
     this.echo = has("ngocBoiSongNgu")
       ? new EchoCaster(rt, specs.ngocBoiSongNgu.params)
       : null;
-    this.runModifiers = runModifierTotals([
-      ...manualEffects(rt.manualIds),
-      ...relicEffects(rt.relicId),
-    ]);
   }
 
-  get damageMultiplier(): number {
-    return this.triggers.multiplier("damagePct");
+  get damagePctBonus(): number {
+    return this.triggers.bonus("damagePct");
   }
 
   get attackSpeedMultiplier(): number {
     return (
-      this.triggers.multiplier("attackSpeedPct") *
+      (1 + this.triggers.bonus("attackSpeedPct")) *
       (this.dodge?.attackSpeedMultiplier ?? 1)
     );
   }
 
   get damageTakenMultiplier(): number {
-    return 1 + this.runModifiers.damageTakenPct;
+    return 1 + this.rt.loadout.runModifiers.damageTakenPct;
   }
 
   get lifeStealBonus(): number {
@@ -102,11 +91,15 @@ export class LegendaryEffects implements LegendaryHooks {
   }
 
   dashCooldownSeconds(baseSeconds: number): number {
-    return baseSeconds * (1 + this.runModifiers.dashCooldownPct);
+    return baseSeconds * (1 + this.rt.loadout.runModifiers.dashCooldownPct);
   }
 
   buffCooldownSeconds(baseSeconds: number): number {
-    return baseSeconds * (1 + this.runModifiers.buffCooldownPct);
+    return baseSeconds * (1 + this.rt.loadout.runModifiers.buffCooldownPct);
+  }
+
+  onSkillBarChanged(): void {
+    this.echo?.bind();
   }
 
   update(): void {
@@ -196,9 +189,12 @@ export class LegendaryEffects implements LegendaryHooks {
   }
 
   onDashStart(): void {
-    this.setups.armRange();
     this.dodge?.onDashStart();
     this.triggers.fire("dash");
+  }
+
+  onDashEnd(): void {
+    this.setups.armRange();
   }
 
   onHostileProjectileTouch(): void {

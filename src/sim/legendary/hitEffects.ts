@@ -11,6 +11,7 @@ import { CAST_FLAGS, REACTIVE_CAST, type CastLedger } from "./casts.ts";
 import { applyDot, tickDot } from "./dot.ts";
 import type { HitAdjustment } from "./hooks.ts";
 import type { ReactionQueue } from "./reactions.ts";
+import { hasAny } from "./tags.ts";
 
 const canLong = LEGENDARY_SPECS_BY_ID.canLongVan;
 const doanHon = LEGENDARY_SPECS_BY_ID.doanHonDao;
@@ -26,16 +27,6 @@ const BURN = {
   tickSeconds: amDuong.params.hoaBurnTickSeconds,
   damagePct: amDuong.params.hoaBurnDamagePct,
 };
-
-function hasAny(
-  tags: readonly SkillTag[],
-  wanted: readonly SkillTag[],
-): boolean {
-  for (let index = 0; index < wanted.length; index += 1) {
-    if (tags.includes(wanted[index]!)) return true;
-  }
-  return false;
-}
 
 export class HitEffects {
   private charged = false;
@@ -95,6 +86,7 @@ export class HitEffects {
     if (this.alternates(slot, cast)) {
       this.elementPending = true;
       this.amDuongCooldown = amDuong.cooldownSeconds;
+      this.casts.remove(cast, CAST_FLAGS.alternated);
       adjustment.damageMultiplier = 1 + amDuong.params.damagePct;
       if (rt.modifiers.weaponElement === "kim") {
         adjustment.armorPenBonus += amDuong.params.kimArmorPenBonus;

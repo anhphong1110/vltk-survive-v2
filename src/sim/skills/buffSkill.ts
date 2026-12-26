@@ -46,7 +46,7 @@ function pulseAura(
   if (dueAt >= durationSeconds - CLOCK_EPSILON) return;
   if (elapsed + ctx.dt / 2 < dueAt) return;
   cast.memory[AURA_PULSES] = cast.memory[AURA_PULSES]! + 1;
-  ctx.strikeCircle(ctx.hero.x, ctx.hero.z, aoeRadius, cast);
+  ctx.strikeCircle(ctx.hero.x, ctx.hero.z, aoeRadius * cast.radiusScale, cast);
 }
 
 export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {

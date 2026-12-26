@@ -45,6 +45,7 @@ describe("muLongHac", () => {
 
   it.each([
     ["without the effect", [], 0.3],
+    ["before the dash ends", ["muLongHac"], 0],
     ["after the window", ["muLongHac"], 4.2],
   ] as const)("targets normally %s", (_label, legendaries, wait) => {
     const { normal, first } = dashArena([...legendaries], wait);

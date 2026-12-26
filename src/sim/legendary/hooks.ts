@@ -12,7 +12,7 @@ export interface HitAdjustment {
 }
 
 export interface LegendaryHooks {
-  readonly damageMultiplier: number;
+  readonly damagePctBonus: number;
   readonly attackSpeedMultiplier: number;
   readonly damageTakenMultiplier: number;
   readonly lifeStealBonus: number;
@@ -39,6 +39,8 @@ export interface LegendaryHooks {
   noteImpact(x: number, z: number, source: HitSource): void;
   onHeroDamaged(hpLost: number, shieldBroken: boolean): void;
   onDashStart(): void;
+  onDashEnd(): void;
+  onSkillBarChanged(): void;
   onHostileProjectileTouch(): void;
   watchTelegraphs(): void;
   flush(): void;

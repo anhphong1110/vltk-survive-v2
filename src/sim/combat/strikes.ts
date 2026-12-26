@@ -66,9 +66,8 @@ function rollDamage(
   packet.aoeRadius = source.aoeRadius;
   packet.tags = shapeTags;
   modifiers.skillScale =
-    stats.damageMultiplier *
+    (stats.damageMultiplier + rt.legendary.damagePctBonus) *
     rt.buffModifiers.damageMultiplier *
-    rt.legendary.damageMultiplier *
     adjustment.damageMultiplier *
     ringDamageMultiplier(rt.modifiers.ringBonus) *
     tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);

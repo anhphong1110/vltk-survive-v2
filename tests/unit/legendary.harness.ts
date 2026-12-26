@@ -10,6 +10,7 @@ import {
   type SetBonusId,
   type SimEvent,
   type SimInput,
+  type SimSetup,
   type SkillTag,
 } from "../../src/contracts/index.ts";
 import type { RuntimeContext } from "../../src/sim/context.ts";
@@ -131,11 +132,19 @@ export interface GearLoadout {
   readonly relic?: RelicId;
   readonly manuals?: readonly ManualId[];
   readonly weapon?: ElementId;
-  readonly actives?: readonly LearnedActiveSkill["skillId"][];
+  readonly actives?: readonly (
+    | LearnedActiveSkill["skillId"]
+    | LearnedActiveSkill
+  )[];
   readonly buffs?: readonly LearnedBuffSkill["skillId"][];
   readonly maxHp?: number;
   readonly critChance?: number;
   readonly lifeSteal?: number;
+  readonly damageMultiplier?: number;
+  readonly resolved?: Pick<
+    SimSetup,
+    "runModifiers" | "shieldPct" | "radiusPct"
+  >;
 }
 
 export interface TickEvent {
@@ -148,11 +157,11 @@ export function createGearArena(loadout: GearLoadout = {}) {
   const hero = {
     ...FIXTURE_HERO,
     hp: maxHp,
-    activeSkills: (loadout.actives ?? []).map((skillId) => ({
-      skillId,
-      level: 1 as const,
-      variantId: null,
-    })),
+    activeSkills: (loadout.actives ?? []).map((active) =>
+      typeof active === "string"
+        ? { skillId: active, level: 1 as const, variantId: null }
+        : active,
+    ),
     buffSkills: (loadout.buffs ?? []).map((skillId) => ({
       skillId,
       level: 1 as const,
@@ -166,7 +175,7 @@ export function createGearArena(loadout: GearLoadout = {}) {
       stats: {
         ...FIXTURE_STATS,
         maxHp,
-        damageMultiplier: 1,
+        damageMultiplier: loadout.damageMultiplier ?? 1,
         critChance: loadout.critChance ?? 0,
         lifeSteal: loadout.lifeSteal ?? 0,
       },
@@ -175,6 +184,7 @@ export function createGearArena(loadout: GearLoadout = {}) {
       manualIds: [...(loadout.manuals ?? [])],
       relicId: loadout.relic ?? null,
       weaponElement: loadout.weapon ?? null,
+      ...loadout.resolved,
     },
     arenaContent(),
   );

@@ -1,5 +1,4 @@
 import { SHIELD_BREAK_STUN_CAP_SECONDS } from "../../contracts/gear.ts";
-import type { SkillTag } from "../../contracts/skills.ts";
 import { relicEffects, setBonusEffects } from "../../data/gear/aggregate.ts";
 import type {
   ContentEffect,
@@ -9,6 +8,7 @@ import type {
 import type { HitSource } from "../definitions.ts";
 import type { SimRuntime } from "../state.ts";
 import type { ReactionQueue } from "./reactions.ts";
+import { hasAny } from "./tags.ts";
 
 type TriggeredEffect = Extract<ContentEffect, { kind: "triggered" }>;
 
@@ -32,14 +32,6 @@ function assertSupported(effect: TriggeredEffect): void {
   if (!supported) {
     throw new Error(`Unsupported gear trigger: ${trigger} ${action.kind}`);
   }
-}
-
-function matches(effect: TriggeredEffect, tags: readonly SkillTag[]): boolean {
-  if (effect.tags.length === 0) return true;
-  for (let index = 0; index < effect.tags.length; index += 1) {
-    if (tags.includes(effect.tags[index]!)) return true;
-  }
-  return false;
 }
 
 export class GearTriggers {
@@ -71,13 +63,13 @@ export class GearTriggers {
     }
   }
 
-  multiplier(stat: "damagePct" | "attackSpeedPct"): number {
-    let total = 1;
+  bonus(stat: "damagePct" | "attackSpeedPct"): number {
+    let total = 0;
     for (let index = 0; index < this.effects.length; index += 1) {
       const { action } = this.effects[index]!;
       if (this.boostSeconds[index]! <= 1e-6) continue;
       if (action.kind !== "empower" || action.bonus.stat !== stat) continue;
-      total *= 1 + this.boosts[index]!;
+      total += this.boosts[index]!;
     }
     return total;
   }
@@ -88,7 +80,8 @@ export class GearTriggers {
       const effect = this.effects[index]!;
       const { action } = effect;
       if (effect.trigger !== "hit" || action.kind !== "strike") continue;
-      if (this.cooldowns[index]! > 1e-6 || !matches(effect, source.tags)) {
+      if (this.cooldowns[index]! > 1e-6) continue;
+      if (effect.tags.length > 0 && !hasAny(source.tags, effect.tags)) {
         continue;
       }
       this.cooldowns[index] = effect.cooldownSeconds;

@@ -84,6 +84,24 @@ describe("amDuongBoi", () => {
     );
   });
 
+  it("triggers once for one long cast after a delivery change", () => {
+    const arena = createGearArena({
+      legendaries: ["amDuongBoi"],
+      actives: ["lienLoi", "loiKiemTran"],
+    });
+    const [chain, orbit] = arena.rt.skillBar.active;
+    orbit!.cooldownSeconds = 999;
+    arena.spawn(90, 0);
+    arena.run(seconds(0.5));
+    chain!.cooldownSeconds = 999;
+    orbit!.cooldownSeconds = 0;
+    const first = arena.run(1);
+    orbit!.cooldownSeconds = 999;
+    const events = [...first, ...arena.run(seconds(5))];
+
+    expect(triggersIn(events, "amDuongBoi")).toHaveLength(1);
+  });
+
   it("stays quiet for one element and one delivery", () => {
     const arena = createGearArena({
       legendaries: ["amDuongBoi"],

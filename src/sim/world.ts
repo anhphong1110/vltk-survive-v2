@@ -94,7 +94,12 @@ class World implements WorldSim {
     modifiers?: SimCombatModifiers,
   ): void {
     const rt = this.runtime;
-    const bar = buildSkillBar(rt.content.skills, hero, rt.skillBar);
+    const bar = buildSkillBar(
+      rt.content.skills,
+      hero,
+      rt.loadout.tagParams,
+      rt.skillBar,
+    );
     for (const buff of rt.skillBar.buffs) {
       if (bar.buffs.includes(buff) || buff.remainingSeconds <= 0) continue;
       rt.events.emit("buffEnded").skillId = buff.definition.id;
@@ -102,6 +107,7 @@ class World implements WorldSim {
     }
     const gainedMaxHp = Math.max(0, stats.maxHp - rt.stats.maxHp);
     rt.skillBar = bar;
+    rt.legendary.onSkillBarChanged();
     rt.stats = stats;
     rt.modifiers = modifiers ?? rt.modifiers;
     rt.heroElement = SECT_SPECS[hero.sectId].element;

@@ -49,6 +49,78 @@ describe("anti-recursion", () => {
       [0.3, 0.3, 0.8, 1].map((share) => expect.closeTo(22 * share)),
     );
   });
+
+  it("keeps the ngocBoiSongNgu free cast from triggering anything", () => {
+    const arena = createGearArena({
+      legendaries: ["ngocBoiSongNgu", "canLongVan", "doanHonDao"],
+      sets: ["thienLoi-4"],
+      actives: ["lienLoi", "thienTeTanLoi"],
+      buffs: ["danLoiQuyNguyen"],
+      critChance: 1,
+    });
+    const [chain, strike] = arena.rt.skillBar.active;
+    chain!.cooldownSeconds = 999;
+    strike!.cooldownSeconds = 999;
+    arena.spawn(100, 0);
+    const echo = arena.run(seconds(1), { buffSlot0: true });
+    strike!.cooldownSeconds = 0;
+    const after = arena.run(seconds(1));
+
+    expect(hitsIn(echo)).toHaveLength(1);
+    expect(triggersIn(echo, "canLongVan")).toHaveLength(0);
+    expect(triggersIn(after, "doanHonDao")).toHaveLength(0);
+  });
+
+  it("keeps the voAnhQuan explosion from cascading", () => {
+    const arena = createGearArena({
+      legendaries: ["voAnhQuan"],
+      sets: ["thienLoi-4"],
+      actives: ["tranPhu"],
+    });
+    const bar = arena.rt.skillBar.active[0]!;
+    bar.cooldownSeconds = 999;
+    arena.spawn(80, 0);
+    arena.run(seconds(1.3));
+    bar.cooldownSeconds = 0;
+    const opening = arena.run(1);
+    bar.cooldownSeconds = 999;
+    const events = [...opening, ...arena.run(seconds(4))];
+
+    expect(triggersIn(events, "voAnhQuan")).toHaveLength(1);
+    expect(hitsIn(events)).toHaveLength(6 + 2 + 1);
+  });
+
+  it.each([
+    ["bleed", "doanHonDao"],
+    ["burn", "amDuongBoi"],
+  ] as const)("keeps %s ticks from triggering anything", (_dot, legendary) => {
+    const arena = createGearArena({
+      legendaries: [legendary, "canLongVan"],
+      sets: ["thienLoi-4"],
+      actives: ["thienTeTanLoi", "lienLoi"],
+      weapon: "hoa",
+      critChance: 1,
+    });
+    const [strike, chain] = arena.rt.skillBar.active;
+    chain!.cooldownSeconds = 999;
+    const { slot } = arena.spawn(100, 0);
+    arena.run(seconds(0.8));
+    strike!.cooldownSeconds = 0;
+    if (legendary === "amDuongBoi") arena.rt.enemies.buffer.elementIndex[slot] = 0;
+    arena.run(seconds(0.8));
+    strike!.cooldownSeconds = 999;
+    const tail = arena.run(seconds(2));
+
+    expect(hitsIn(tail).length).toBeGreaterThan(0);
+    expect(
+      tail.filter(({ event }) => event.type === "legendaryTriggered"),
+    ).toEqual([]);
+    expect(
+      tail.filter(
+        ({ event }) => event.type === "enemyDamaged" && event.critical,
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe("shield break stun", () => {
@@ -91,6 +163,39 @@ describe("set and relic triggers", () => {
     expect(late).toHaveLength(2);
   });
 
+  it("adds a thienLoi strike to zone hits", () => {
+    const arena = createGearArena({
+      sets: ["thienLoi-4"],
+      actives: ["tranPhu"],
+    });
+    arena.spawn(80, 0);
+    const opening = arena.run(seconds(1));
+    arena.rt.skillBar.active[0]!.cooldownSeconds = 999;
+    const strikes = hitsIn([...opening, ...arena.run(seconds(3))]).filter(
+      (hit) => Math.abs(hit.amount - 8) < 0.01,
+    );
+
+    expect(strikes).toHaveLength(2);
+    expect(strikes[1]!.tick - strikes[0]!.tick).toBeGreaterThanOrEqual(
+      seconds(1.5),
+    );
+  });
+
+  it("stuns on shieldBreak at most once per 6s", () => {
+    const arena = guarded({ sets: ["huyenVu-4"], maxHp: 5000 });
+    const stunAfterBreak = () => {
+      arena.breakShield();
+      arena.run(1);
+      return arena.rt.enemies.stunSeconds[arena.enemy.slot]!;
+    };
+
+    expect(stunAfterBreak()).toBeGreaterThan(0);
+    arena.run(seconds(1));
+    expect(stunAfterBreak()).toBe(0);
+    arena.run(seconds(5));
+    expect(stunAfterBreak()).toBeGreaterThan(0);
+  });
+
   it("shields 20% on a buff cast at most once per 6s", () => {
     const arena = createGearArena({
       sets: ["huyenVu-4"],
@@ -119,7 +224,10 @@ describe("set and relic triggers", () => {
   });
 
   it("empowers damage for 2s after a dash and slows the dash", () => {
-    const arena = guarded({ relic: "relic:tuiGioRach" });
+    const arena = guarded({
+      relic: "relic:tuiGioRach",
+      damageMultiplier: 1.5,
+    });
     const cast = () => {
       arena.rt.enemies.buffer.x[arena.enemy.slot] =
         arena.rt.snapshot.hero.x + 60;
@@ -136,7 +244,7 @@ describe("set and relic triggers", () => {
     arena.run(seconds(2));
 
     expect(cooldown).toBeCloseTo(2.2 * 1.2, 1);
-    expect(empowered).toBeCloseTo(plain * 1.2);
+    expect(empowered).toBeCloseTo(plain * (1.7 / 1.5));
     expect(cast()).toBeCloseTo(plain);
   });
 });

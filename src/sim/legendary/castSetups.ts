@@ -6,6 +6,7 @@ import type { SimRuntime } from "../state.ts";
 import { announceLegendary } from "./announce.ts";
 import { CAST_FLAGS, type CastLedger } from "./casts.ts";
 import type { ReactionQueue } from "./reactions.ts";
+import { hasAny } from "./tags.ts";
 
 const CLOCK_EPSILON = 1e-6;
 const PRIORITY_FLAGS = ENTITY_FLAGS.elite | ENTITY_FLAGS.boss;
@@ -82,7 +83,7 @@ export class CastSetups {
     this.rangeSeconds = 0;
     if (tags.includes("dash")) this.armRange();
     if (!this.stillArmed) return;
-    if (!voAnh.triggerTags.some((tag) => tags.includes(tag))) return;
+    if (!hasAny(tags, voAnh.triggerTags)) return;
     this.casts.add(slot.castId, CAST_FLAGS.voAnh);
     this.voAnhCooldown = voAnh.cooldownSeconds;
   }

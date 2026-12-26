@@ -89,8 +89,6 @@ export const isGearInstance = shape<GearInstance>({
   element: oneOf(ELEMENTS),
   sockets: arrayOf(nullable(isGemId)),
   reforgedStat: optional(isStatLine),
-  reforgeCount: optional(isCount),
-  elementChangeCount: optional(isCount),
 });
 
 export const isEquippedGear: Guard<EquippedGear> = recordOf(

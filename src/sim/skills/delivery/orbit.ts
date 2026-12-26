@@ -24,14 +24,18 @@ function summonBlades(
   cast: SkillCast,
   form: OrbitForm,
 ): void {
-  const { blades, durationSeconds } = form.delivery;
+  const { delivery } = form;
+  const blades = delivery.blades + cast.params.blades;
+  const durationSeconds =
+    delivery.durationSeconds * (1 + cast.params.durationPct);
   const orbitRadius =
-    form.delivery.orbitRadius * cast.rangeScale * cast.radiusScale;
-  const bladeRadius = form.delivery.bladeRadius * cast.radiusScale;
+    delivery.orbitRadius * cast.rangeScale * cast.radiusScale;
+  const bladeRadius = delivery.bladeRadius * cast.radiusScale;
   const damage = cast.damage * form.damageMultiplier;
   const source = formHit(form, damage, bladeRadius);
   carrier.radius = bladeRadius;
   carrier.durationSeconds = durationSeconds;
+  carrier.blades = blades;
   carrier.formCode = form.code;
   carrier.anchorRadians = cast.facingRadians;
   carrier.rangeScale = cast.rangeScale;
@@ -62,11 +66,11 @@ function bladeSize(ctx: SimContext, slot: number, form: OrbitForm): number {
 }
 
 function moveBlade(ctx: SimContext, slot: number, form: OrbitForm): void {
-  const { blades, durationSeconds } = form.delivery;
+  const blades = ctx.projectiles.bladeCount[slot]!;
   const orbitRadius = orbitReach(ctx, slot, form);
   const angle =
     carrierAnchorRadians(ctx, slot) +
-    ANGULAR_SPEED * carrierElapsedSeconds(ctx, slot, durationSeconds) +
+    ANGULAR_SPEED * carrierElapsedSeconds(ctx, slot) +
     (carrierMember(ctx, slot) * TWO_PI) / blades;
   const { x, z } = ctx.projectiles.buffer;
   x[slot] = clampX(ctx.hero.x + Math.cos(angle) * orbitRadius);
@@ -84,7 +88,8 @@ function isInSweptArc(
   form: OrbitForm,
   leadRadians: number,
 ): boolean {
-  const { blades, tickSeconds } = form.delivery;
+  const { tickSeconds } = form.delivery;
+  const blades = ctx.projectiles.bladeCount[slot]!;
   const orbitRadius = orbitReach(ctx, slot, form);
   const bladeRadius = bladeSize(ctx, slot, form);
   const sweptRadians = ANGULAR_SPEED * tickSeconds;
@@ -147,8 +152,8 @@ function convergeBurst(ctx: SimContext, slot: number, form: OrbitForm): void {
 function spinBlade(ctx: SimContext, slot: number, form: OrbitForm): void {
   moveBlade(ctx, slot, form);
   if (carrierMember(ctx, slot) !== 0) return;
-  const { durationSeconds, tickSeconds } = form.delivery;
-  const tick = takeDueTick(ctx, slot, durationSeconds, tickSeconds);
+  const { tickSeconds } = form.delivery;
+  const tick = takeDueTick(ctx, slot, tickSeconds);
   if (tick >= 0) slash(ctx, slot, form, tick);
   if (isCarrierExpiring(ctx, slot)) convergeBurst(ctx, slot, form);
 }

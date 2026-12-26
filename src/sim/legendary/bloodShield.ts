@@ -38,7 +38,11 @@ export class BloodShield {
     const room = hero.maxHp * this.params.shieldMaxHpPct - this.amount;
     const gain = Math.max(
       0,
-      Math.min(excess, room, hero.maxHp - hero.shield),
+      Math.min(
+        excess * (1 + this.rt.loadout.shieldPct),
+        room,
+        hero.maxHp - hero.shield,
+      ),
     );
     hero.shield += gain;
     if (this.amount <= 0 && gain > 0) {

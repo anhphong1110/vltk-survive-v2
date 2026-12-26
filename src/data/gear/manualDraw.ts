@@ -3,19 +3,26 @@ import {
   type ManualId,
   type Rng,
   type SkillTag,
+  type SkillVariantId,
 } from "../../contracts/index.ts";
 import type { SkillSpec, TomeSpec } from "../schema.ts";
 import { MANUAL_SPECS } from "./manuals.ts";
 
 export function skillTagsOf(
   specs: readonly SkillSpec[],
+  chosenVariantIds?: readonly SkillVariantId[],
 ): ReadonlySet<SkillTag> {
   const tags = new Set<SkillTag>();
   for (const spec of specs) {
-    for (const tag of spec.tags) tags.add(tag);
-    if (spec.kind !== "active") continue;
-    for (const variant of spec.variants) {
-      for (const tag of variant.tags) tags.add(tag);
+    const variants = spec.kind === "active" ? spec.variants : [];
+    const sources =
+      chosenVariantIds === undefined
+        ? [spec, ...variants]
+        : [
+            variants.find(({ id }) => chosenVariantIds.includes(id)) ?? spec,
+          ];
+    for (const source of sources) {
+      for (const tag of source.tags) tags.add(tag);
     }
   }
   return tags;

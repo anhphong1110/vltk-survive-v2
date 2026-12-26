@@ -1,36 +1,49 @@
 import { MAX_BUFF_SKILL_SLOTS } from "../../contracts/skills.ts";
 import type { LegendarySpecOf } from "../../data/gear/index.ts";
 import type { ActiveSkillDefinition } from "../definitions.ts";
+import { resolveSkillParams } from "../loadout.ts";
 import { SkillSlot } from "../skillSlot.ts";
 import type { SimRuntime } from "../state.ts";
 import { announceLegendary } from "./announce.ts";
 import { REACTIVE_CAST } from "./casts.ts";
 
 export class EchoCaster {
-  private readonly echoes = new Array<SkillSlot<ActiveSkillDefinition> | null>(
-    MAX_BUFF_SKILL_SLOTS,
-  ).fill(null);
+  private readonly echoes: SkillSlot<ActiveSkillDefinition>[] = [];
   private readonly running = new Uint8Array(MAX_BUFF_SKILL_SLOTS);
 
   constructor(
     private readonly rt: SimRuntime,
     private readonly params: LegendarySpecOf<"ngocBoiSongNgu">["params"],
-  ) {}
+  ) {
+    this.bind();
+  }
+
+  bind(): void {
+    const definition = this.rt.skillBar.active[0]?.definition;
+    if (definition === undefined) return;
+    if (definition === this.echoes[0]?.definition) return;
+    for (let index = 0; index < MAX_BUFF_SKILL_SLOTS; index += 1) {
+      this.echoes[index] = new SkillSlot(definition);
+      this.running[index] = 0;
+    }
+  }
 
   start(index: number): void {
     const original = this.rt.skillBar.active[0];
-    if (original === undefined) return;
-    let echo = this.echoes[index];
-    if (echo?.definition !== original.definition) {
-      echo = new SkillSlot(original.definition);
-      this.echoes[index] = echo;
-    }
+    const echo = this.echoes[index];
+    if (original === undefined || echo === undefined) return;
     echo.level = original.level;
     echo.variantId = original.variantId;
+    resolveSkillParams(echo, this.rt.loadout.tagParams);
     echo.refreshPower();
     echo.damage *= this.params.damagePct;
     echo.castId = REACTIVE_CAST;
-    echo.radiusScale = 1 + this.params.radiusPct;
+    echo.rangeScale = 1 + echo.params.rangePct;
+    echo.radiusScale =
+      1 +
+      this.params.radiusPct +
+      this.rt.loadout.radiusPct +
+      echo.params.radiusPct;
     echo.phaseSeconds = 0;
     this.aim(echo);
     this.running[index] = 1;
@@ -58,7 +71,7 @@ export class EchoCaster {
 
   private aim(echo: SkillSlot<ActiveSkillDefinition>): void {
     const { hero } = this.rt.snapshot;
-    const { range } = echo.definition;
+    const range = echo.definition.range * echo.rangeScale;
     const target = this.rt.nearestEnemy(hero.x, hero.z, range);
     const { x, z } = this.rt.enemies.buffer;
     echo.facingRadians =
