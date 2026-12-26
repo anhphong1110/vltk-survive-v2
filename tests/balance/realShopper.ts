@@ -23,7 +23,7 @@ export interface RealShopper {
 type Picker = (ranked: readonly Purchase[]) => Purchase | undefined;
 
 function createPicker(
-  { perceptionNoise, shortlist }: ShopperProfile,
+  { perceptionNoise }: ShopperProfile,
   rng: Rng,
 ): Picker {
   const perceived = (purchase: Purchase): number =>
@@ -31,9 +31,6 @@ function createPicker(
     (1 + perceptionNoise * (2 * rng.nextFloat() - 1));
   return (ranked) => {
     if (ranked.length === 0) return undefined;
-    if (shortlist > 1) {
-      return ranked[rng.nextInt(0, Math.min(shortlist, ranked.length))];
-    }
     if (perceptionNoise === 0) return ranked[0];
     return ranked
       .map((purchase) => ({ purchase, value: perceived(purchase) }))

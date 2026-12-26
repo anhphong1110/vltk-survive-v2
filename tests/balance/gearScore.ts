@@ -17,7 +17,7 @@ import { synergyWorth } from "./synergyScore.ts";
 
 const ARMOR_PEN_WEIGHT = 0.5;
 const LIFE_STEAL_WEIGHT = 10;
-const SURVIVAL_WEIGHT = 0.25;
+const SURVIVAL_WEIGHT = 2;
 const MOBILITY_WEIGHT = 0.25;
 
 export type ScoreInventory = (inventory: RunInventory) => number;

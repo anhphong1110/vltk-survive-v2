@@ -25,7 +25,10 @@ describe("waves 1-10 data", () => {
       runWaveSpec(table(wave), morphology).damageScale;
     expect(hpRatio(9, "swarm")).toBeCloseTo(0.6 * 0.78, 3);
     expect(hpRatio(9, "standard")).toBeCloseTo(0.78, 3);
-    expect(hpRatio(1, "swarm")).toBeCloseTo(0.85, 3);
+    expect(hpRatio(1, "swarm")).toBeCloseTo(0.95, 3);
+    expect(hpRatio(2, "standard")).toBeCloseTo(1.3, 3);
+    expect(hpRatio(4, "standard")).toBeCloseTo(1.1, 3);
+    expect(hpRatio(5, "boss")).toBeCloseTo(1.1, 3);
     expect(damageScale(8, "swarm")).toBeCloseTo(0.65 * 1.15, 10);
     expect(damageScale(8, "standard")).toBeCloseTo(1.15, 10);
     expect(damageScale(7, "swarm")).toBeCloseTo(0.65, 10);

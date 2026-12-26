@@ -1,6 +1,6 @@
 import { GEAR_PRICES, type PowerProfile } from "../../src/contracts/index.ts";
 
-const CASUAL_SHORTLIST = 4;
+const CASUAL_PERCEPTION_NOISE = 0.25;
 const TYPICAL_PERCEPTION_NOISE = 0.15;
 const TYPICAL_REROLL_BUDGET = 350;
 
@@ -9,7 +9,6 @@ export type SynergyAwareness = "none" | "basic" | "full";
 export interface ShopperProfile {
   readonly spendCap: number;
   readonly perceptionNoise: number;
-  readonly shortlist: number;
   readonly synergy: SynergyAwareness;
   readonly salvagesGems: boolean;
   readonly swapsElements: boolean;
@@ -21,8 +20,7 @@ export const SHOPPER_PROFILES: Readonly<Record<PowerProfile, ShopperProfile>> =
   {
     p25: {
       spendCap: 0.75,
-      perceptionNoise: 0,
-      shortlist: CASUAL_SHORTLIST,
+      perceptionNoise: CASUAL_PERCEPTION_NOISE,
       synergy: "none",
       salvagesGems: false,
       swapsElements: false,
@@ -32,7 +30,6 @@ export const SHOPPER_PROFILES: Readonly<Record<PowerProfile, ShopperProfile>> =
     p50: {
       spendCap: 0.85,
       perceptionNoise: TYPICAL_PERCEPTION_NOISE,
-      shortlist: 1,
       synergy: "basic",
       salvagesGems: true,
       swapsElements: false,
@@ -42,7 +39,6 @@ export const SHOPPER_PROFILES: Readonly<Record<PowerProfile, ShopperProfile>> =
     p90: {
       spendCap: 1,
       perceptionNoise: 0,
-      shortlist: 1,
       synergy: "full",
       salvagesGems: true,
       swapsElements: true,

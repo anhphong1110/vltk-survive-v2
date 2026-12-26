@@ -70,19 +70,20 @@ describe("zone 3-4 data", () => {
   });
 
   test.each([
-    [15, 27_747, 1.63],
-    [20, 56_463, 1.86],
-    [25, 101_467, 2.08],
-  ])("gives the wave %i boss %i HP", (wave, hp, scale) => {
-    expect(bossStats(wave).totalHp).toBe(hp);
-    expect(waveHp(wave, "boss")).toBe(hp);
-    expect(dmgScale(wave)).toBeCloseTo(scale, 2);
-  });
+    [15, 32_016, 32_016, 1.63],
+    [20, 48_397, 32_910, 1.86],
+    [25, 69_294, 33_261, 2.08],
+    [30, 95_220, 50_467, 2.31],
+  ])(
+    "derives the wave %i boss from the anchors and stage tuning",
+    (wave, anchored, tuned, scale) => {
+      expect(waveHp(wave, "boss")).toBe(anchored);
+      expect(bossStats(wave).totalHp).toBe(tuned);
+      expect(dmgScale(wave)).toBeCloseTo(scale, 2);
+    },
+  );
 
-  test("tunes the final boss to about 155,000 HP with armor 32", () => {
-    expect(bossStats(30).totalHp).toBeGreaterThan(154_000);
-    expect(bossStats(30).totalHp).toBeLessThan(156_000);
-    expect(dmgScale(30)).toBeCloseTo(2.31, 2);
+  test("keeps the final boss armor at 32", () => {
     expect(B34_BOSSES[3]!.armor).toBe(32);
   });
 });

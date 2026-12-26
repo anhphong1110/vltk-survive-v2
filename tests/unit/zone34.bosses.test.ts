@@ -75,13 +75,13 @@ describe("songDaoHuynhDe", () => {
     return { arena, metal, water };
   }
 
-  test("spawns a metal and a water brother with 13,874 HP each", () => {
+  test("spawns a metal and a water brother with 16,008 HP each", () => {
     const { rt } = startRun(15);
     const { count, buffer } = rt.enemies;
 
     expect(count).toBe(2);
-    expect(Math.round(rt.enemies.maxHp[0]!)).toBe(13_874);
-    expect(Math.round(rt.enemies.maxHp[1]!)).toBe(13_874);
+    expect(Math.round(rt.enemies.maxHp[0]!)).toBe(16_008);
+    expect(Math.round(rt.enemies.maxHp[1]!)).toBe(16_008);
     expect(
       [0, 1].map((slot) => ELEMENTS[buffer.elementIndex[slot]!]).sort(),
     ).toEqual(["kim", "thuy"]);
@@ -198,11 +198,10 @@ describe("huyetMaTuongQuan", () => {
 });
 
 describe("voDienTongSu", () => {
-  test("spawns at about 155,000 HP", () => {
+  test("spawns at its tuned HP with armor 32", () => {
     const { rt } = startRun(30);
 
-    expect(rt.enemies.maxHp[0]).toBeGreaterThan(154_000);
-    expect(rt.enemies.maxHp[0]).toBeLessThan(156_000);
+    expect(Math.round(rt.enemies.maxHp[0]!)).toBe(50_467);
     expect(rt.enemies.armor[0]).toBe(32);
   });
 

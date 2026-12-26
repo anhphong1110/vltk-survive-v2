@@ -46,7 +46,7 @@ export const POWER_ANCHORS: readonly [PowerAnchor, ...PowerAnchor[]] = [
   },
   {
     wave: 15,
-    dpsSingleP50: 350,
+    dpsSingleP50: 300,
     ehpP50: 380,
     dmgScale: 1.63,
     speedScale: 1.14,
@@ -55,7 +55,7 @@ export const POWER_ANCHORS: readonly [PowerAnchor, ...PowerAnchor[]] = [
   },
   {
     wave: 20,
-    dpsSingleP50: 590,
+    dpsSingleP50: 420,
     ehpP50: 520,
     dmgScale: 1.86,
     speedScale: 1.19,
@@ -64,7 +64,7 @@ export const POWER_ANCHORS: readonly [PowerAnchor, ...PowerAnchor[]] = [
   },
   {
     wave: 25,
-    dpsSingleP50: 920,
+    dpsSingleP50: 560,
     ehpP50: 690,
     dmgScale: 2.08,
     speedScale: 1.24,
@@ -73,7 +73,7 @@ export const POWER_ANCHORS: readonly [PowerAnchor, ...PowerAnchor[]] = [
   },
   {
     wave: 30,
-    dpsSingleP50: 1350,
+    dpsSingleP50: 720,
     ehpP50: 880,
     dmgScale: 2.31,
     speedScale: 1.29,

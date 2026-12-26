@@ -51,39 +51,45 @@ function densityTuning(
   };
 }
 
-function bossTuning(wave: number, hpScale: number): WaveTuning {
+function bossTuning(
+  wave: number,
+  hpScale: number,
+  damageScale: number,
+): WaveTuning {
   return {
     morphology: "boss",
     firstWave: wave,
     lastWave: wave,
     hpScale,
-    damageScale: 1,
+    damageScale,
     targetAlive: null,
   };
 }
 
-const LOCKED_HP = 1;
-const M30_HP_TO_155K = 0.9376;
 const SWARM_TARGET_ALIVE = 40;
-const M8_DAMAGE_SCALE = 1.15;
+const ZONE2_SWARM_DAMAGE = 0.8;
+const ZONE2_DAMAGE = 0.92;
+const ZONE3_EARLY_DAMAGE = 0.6;
+const ZONE3_LATE_DAMAGE = 0.55;
+const ZONE4_DAMAGE = 0.22;
 
 export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
-  densityTuning("swarm", 11, 14, 0.55, 1, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 16, 19, 0.55, 1, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 21, 23, 0.55, 1, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 24, 29, 0.5, 1, SWARM_TARGET_ALIVE),
-  densityTuning("standard", 11, 14, 0.85, M8_DAMAGE_SCALE),
-  densityTuning("standard", 16, 19, 0.82, 1),
-  densityTuning("standard", 21, 23, 0.82, 1),
-  densityTuning("standard", 24, 29, 0.75, 1),
-  densityTuning("elite", 11, 14, 0.85, M8_DAMAGE_SCALE),
-  densityTuning("elite", 16, 19, 0.75, 1),
-  densityTuning("elite", 21, 23, 0.7, 1),
-  densityTuning("elite", 24, 29, 0.6, 1),
-  bossTuning(15, LOCKED_HP),
-  bossTuning(20, LOCKED_HP),
-  bossTuning(25, LOCKED_HP),
-  bossTuning(30, M30_HP_TO_155K),
+  densityTuning("swarm", 11, 14, 0.55, ZONE2_SWARM_DAMAGE, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 16, 19, 0.55, ZONE3_EARLY_DAMAGE, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 21, 23, 0.55, ZONE3_LATE_DAMAGE, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 24, 29, 0.43, ZONE4_DAMAGE, SWARM_TARGET_ALIVE),
+  densityTuning("standard", 11, 14, 0.85, ZONE2_DAMAGE),
+  densityTuning("standard", 16, 19, 0.82, ZONE3_EARLY_DAMAGE),
+  densityTuning("standard", 21, 23, 0.82, ZONE3_LATE_DAMAGE),
+  densityTuning("standard", 24, 29, 0.65, ZONE4_DAMAGE),
+  densityTuning("elite", 11, 14, 0.85, ZONE2_DAMAGE),
+  densityTuning("elite", 16, 19, 0.75, ZONE3_EARLY_DAMAGE),
+  densityTuning("elite", 21, 23, 0.7, ZONE3_LATE_DAMAGE),
+  densityTuning("elite", 24, 29, 0.52, ZONE4_DAMAGE),
+  bossTuning(15, 1, ZONE3_EARLY_DAMAGE),
+  bossTuning(20, 0.68, 0.3),
+  bossTuning(25, 0.48, ZONE4_DAMAGE),
+  bossTuning(30, 0.53, 0.35),
 ];
 
 export const WAVE_TABLES_11_30: readonly WaveTableSpec[] = [
