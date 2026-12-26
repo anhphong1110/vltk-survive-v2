@@ -96,7 +96,9 @@ export function addSkillProjectile(rt: SimRuntime, source: HitSource): number {
     ELEMENTS.indexOf(source.element),
     skillIndex,
   );
-  if (slot >= 0) rt.projectiles.skillIndex[slot] = skillIndex;
+  if (slot < 0) return slot;
+  rt.projectiles.skillIndex[slot] = skillIndex;
+  rt.projectiles.tags[slot] = source.tags;
   return slot;
 }
 
@@ -145,7 +147,9 @@ function addField(
 export function addSkillField(rt: SimRuntime, source: HitSource): number {
   const skillIndex = rt.skillIndexOf(source.skillId);
   const slot = addField(rt, ELEMENTS.indexOf(source.element), skillIndex);
-  if (slot >= 0) rt.fields.skillIndex[slot] = skillIndex;
+  if (slot < 0) return slot;
+  rt.fields.skillIndex[slot] = skillIndex;
+  rt.fields.tags[slot] = source.tags;
   return slot;
 }
 

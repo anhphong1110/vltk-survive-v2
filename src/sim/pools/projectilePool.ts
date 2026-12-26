@@ -1,4 +1,5 @@
 import { MAX_ACTIVE_PROJECTILES } from "../../contracts/constants.ts";
+import type { SkillTag } from "../../contracts/skills.ts";
 import type { ProjectileBuffer } from "../../contracts/snapshot.ts";
 import { clearRow, moveRow, type Column } from "./columns.ts";
 
@@ -15,6 +16,7 @@ export class ProjectilePool {
   readonly skillIndex = new Int16Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_PROJECTILES);
+  readonly tags = new Array<readonly SkillTag[]>(MAX_ACTIVE_PROJECTILES);
   private readonly hitUids = new Uint32Array(
     MAX_ACTIVE_PROJECTILES * MAX_PIERCE_HITS,
   );
@@ -78,6 +80,7 @@ export class ProjectilePool {
     const last = this.buffer.count - 1;
     if (slot !== last) {
       moveRow(this.columns, last, slot);
+      this.tags[slot] = this.tags[last]!;
       this.hitUids.copyWithin(
         slot * MAX_PIERCE_HITS,
         last * MAX_PIERCE_HITS,

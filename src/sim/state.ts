@@ -3,6 +3,7 @@ import type { ElementId } from "../contracts/elements.ts";
 import type { HostileKindId } from "../contracts/enemies.ts";
 import type { HeroComputedStats } from "../contracts/hero.ts";
 import type { SimCombatModifiers, WaveSpec } from "../contracts/sim.ts";
+import type { SkillTag } from "../contracts/skills.ts";
 import type { WorldSnapshot } from "../contracts/snapshot.ts";
 import type {
   DamageModifiers,
@@ -85,7 +86,12 @@ export interface SimRuntime extends SimContext {
   attackSpeed(): number;
   skillIndexOf(skillId: string): number;
   hostileEffectIndex(kindIndex: number): number;
-  storedSource(skillIndex: number, damage: number): Writable<HitSource>;
+  storedSource(
+    skillIndex: number,
+    damage: number,
+    elementIndex: number,
+    tags: readonly SkillTag[],
+  ): Writable<HitSource>;
   takeGoldShare(): number;
   enemyElement(slot: number): ElementId;
 }

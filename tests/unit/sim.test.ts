@@ -8,6 +8,12 @@ import {
   type SimInput,
   type SimSetup,
 } from "../../src/contracts/index.ts";
+import { armorMitigation } from "../../src/rules/damage.ts";
+import { RuntimeContext } from "../../src/sim/context.ts";
+import type { HitSource } from "../../src/sim/definitions.ts";
+import { updateFields } from "../../src/sim/systems/areaSystem.ts";
+import { rebuildEnemyGrid } from "../../src/sim/systems/enemySystem.ts";
+import { updateProjectiles } from "../../src/sim/systems/projectileSystem.ts";
 import {
   createFixtureContent,
   createFixtureSetup,
@@ -180,6 +186,99 @@ describe("pool caps", () => {
     expect(MAX_ACTIVE_ENEMIES).toBe(80);
     expect(peak).toBe(MAX_ACTIVE_ENEMIES);
   });
+});
+
+describe("area strikes", () => {
+  const PACK_DISTANCES = [30, 10, 50, 20, 40];
+
+  function arenaWithPack(overrides: Partial<SimSetup> = {}): RuntimeContext {
+    const base = toughSetup(500);
+    const rt = new RuntimeContext(
+      { ...base, stats: { ...base.stats, critChance: 0 }, ...overrides },
+      createFixtureContent(),
+    );
+    for (const distance of PACK_DISTANCES) {
+      const slot = rt.spawnEnemy("enemy:fixtureChaser", distance, 0);
+      rt.enemies.armor[slot] = 100;
+    }
+    rebuildEnemyGrid(rt);
+    rt.events.clear();
+    return rt;
+  }
+
+  function drainHits(rt: RuntimeContext) {
+    const hits = [];
+    for (let index = 0; index < rt.events.length; index += 1) {
+      const event = rt.events.at(index);
+      if (event.type !== "enemyDamaged") continue;
+      const { enemyUid, amount, element } = event;
+      hits.push({ enemyUid, amount, element });
+    }
+    rt.events.clear();
+    return hits;
+  }
+
+  function sourceWith(
+    tags: HitSource["tags"],
+    aoeRadius: number,
+    element: HitSource["element"] = "tho",
+  ): HitSource {
+    return { skillId: "loiTrong", element, tags, damage: 100, aoeRadius };
+  }
+
+  test("spawned fields and projectiles keep overrides and field radius", () => {
+    const rt = arenaWithPack({ tagBonuses: [{ tag: "zone", effectPct: 1 }] });
+    const source = sourceWith(["zone"], 110, "moc");
+    const boosted = 100 * rt.stats.damageMultiplier * 2 * 1.25;
+
+    Object.assign(rt.fieldRequest, {
+      x: 0,
+      z: 0,
+      radius: 50,
+      durationSeconds: 1,
+      tickSeconds: 1,
+      damage: source.damage,
+    });
+    rt.spawnField(source);
+    updateFields(rt);
+    const pulses = drainHits(rt);
+    expect(pulses).toHaveLength(PACK_DISTANCES.length);
+    for (const hit of pulses) {
+      expect(hit.element).toBe("moc");
+      expect(hit.amount).toBeCloseTo(boosted * armorMitigation(100, 0.2), 3);
+    }
+
+    Object.assign(rt.projectileRequest, {
+      x: 10,
+      z: 0,
+      lifeSeconds: 1,
+      radius: 1,
+      damage: source.damage,
+    });
+    rt.spawnProjectile(source);
+    updateProjectiles(rt);
+    const [shot] = drainHits(rt);
+    expect(shot!.element).toBe("moc");
+    expect(shot!.amount).toBeCloseTo(boosted * armorMitigation(100, 0), 3);
+  });
+
+  test.each([40, 110])(
+    "chain and pierce tags do not reshape a %i radius strike",
+    (aoeRadius) => {
+      const strike = (tags: HitSource["tags"]) => {
+        const rt = arenaWithPack();
+        const source = sourceWith(tags, aoeRadius);
+        rt.strikeCircle(0, 0, 60, source);
+        const circle = drainHits(rt);
+        rt.strikeCone(0, 0, 60, 0, Math.PI / 4, source);
+        return { circle, cone: drainHits(rt) };
+      };
+      const plain = strike(["aoe"]);
+      expect(plain.circle).toHaveLength(PACK_DISTANCES.length);
+      expect(strike(["chain"])).toStrictEqual(plain);
+      expect(strike(["pierce"])).toStrictEqual(plain);
+    },
+  );
 });
 
 describe("three-wave smoke fixture", () => {

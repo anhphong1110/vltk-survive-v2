@@ -50,6 +50,8 @@ function impact(rt: SimRuntime, slot: number, enemy: number): void {
   const source = rt.storedSource(
     projectiles.skillIndex[slot]!,
     projectiles.damage[slot]!,
+    projectiles.buffer.elementIndex[slot]!,
+    projectiles.tags[slot]!,
   );
   projectiles.recordHit(slot, rt.enemies.buffer.uid[enemy]!);
   const splash = projectiles.splashRadius[slot]!;

@@ -13,7 +13,7 @@ import type {
   SimSetup,
   WaveSpec,
 } from "../contracts/sim.ts";
-import { SECT_SPECS } from "../contracts/skills.ts";
+import { SECT_SPECS, type SkillTag } from "../contracts/skills.ts";
 import {
   createWorldSnapshot,
   type EffectKindId,
@@ -218,11 +218,16 @@ export class RuntimeContext implements SimRuntime {
     return this.skillDefinitions.length + kindIndex;
   }
 
-  storedSource(skillIndex: number, damage: number): Writable<HitSource> {
+  storedSource(
+    skillIndex: number,
+    damage: number,
+    elementIndex: number,
+    tags: readonly SkillTag[],
+  ): Writable<HitSource> {
     const definition = this.skillDefinitions[skillIndex]!;
     this.source.skillId = definition.id;
-    this.source.element = definition.element;
-    this.source.tags = definition.tags;
+    this.source.element = ELEMENTS[elementIndex]!;
+    this.source.tags = tags;
     this.source.aoeRadius = definition.aoeRadius;
     this.source.damage = damage;
     return this.source;

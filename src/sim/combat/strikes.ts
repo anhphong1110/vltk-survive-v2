@@ -1,10 +1,13 @@
 import type { ElementId } from "../../contracts/elements.ts";
 import { ELEMENTS } from "../../contracts/elements.ts";
+import type { TagBonus } from "../../contracts/gear.ts";
+import type { SkillTag } from "../../contracts/skills.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import { elementMultipliers } from "../../rules/elements.ts";
 import {
   armorMitigation,
   resolveDamage,
+  tagBonusMultiplier,
   type DamageOutcome,
 } from "../../rules/damage.ts";
 import {
@@ -18,6 +21,8 @@ import type { DamageScratch, SimRuntime } from "../state.ts";
 import { isInsideCone } from "./shapes.ts";
 
 const HIT_FLASH_SECONDS = 0.1;
+const RADIUS_ONLY_TAGS: readonly SkillTag[] = [];
+const PREAPPLIED_TAG_BONUSES: readonly TagBonus[] = [];
 
 export function createDamageScratch(): DamageScratch {
   return {
@@ -41,6 +46,7 @@ function rollDamage(
   slot: number,
   source: HitSource,
   falloff: number,
+  shapeTags: readonly SkillTag[],
 ): DamageOutcome {
   const { packet, modifiers, target, outcome } = rt.damageScratch;
   const { enemies, stats } = rt;
@@ -52,12 +58,13 @@ function rollDamage(
   packet.critChance = stats.critChance;
   packet.critMultiplier = stats.critMultiplier;
   packet.aoeRadius = source.aoeRadius;
-  packet.tags = source.tags;
+  packet.tags = shapeTags;
   modifiers.skillScale =
     stats.damageMultiplier *
     rt.buffModifiers.damageMultiplier *
-    ringDamageMultiplier(rt.modifiers.ringBonus);
-  modifiers.tagBonuses = rt.modifiers.tagBonuses;
+    ringDamageMultiplier(rt.modifiers.ringBonus) *
+    tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
+  modifiers.tagBonuses = PREAPPLIED_TAG_BONUSES;
   modifiers.elementMultiplier = elementMultipliers(
     source.element,
     enemyElement,
@@ -74,11 +81,12 @@ export function hitEnemy(
   slot: number,
   source: HitSource,
   falloff: number,
+  shapeTags: readonly SkillTag[] = source.tags,
 ): void {
   const { enemies } = rt;
   const hp = enemies.hp[slot]!;
   if (hp <= 0) return;
-  const outcome = rollDamage(rt, slot, source, falloff);
+  const outcome = rollDamage(rt, slot, source, falloff, shapeTags);
   const dealt = Math.min(hp, outcome.amount);
   enemies.hp[slot] = hp - dealt;
   if (enemies.countsTowardWave[slot] === 1) rt.remainingHp -= dealt;
@@ -144,9 +152,10 @@ function strikeOrdered(
     candidateDistances,
     count,
   );
+  const shapeTags = shape === "sequence" ? source.tags : RADIUS_ONLY_TAGS;
   for (let index = 0; index < result.count; index += 1) {
     const slot = slotForId(rt, slots, count, result.targetIds[index]!);
-    hitEnemy(rt, slot, source, result.multipliers[index]!);
+    hitEnemy(rt, slot, source, result.multipliers[index]!, shapeTags);
   }
   return result.count;
 }
@@ -159,7 +168,7 @@ export function strikeCircle(
   source: HitSource,
 ): number {
   const count = rt.queryCircle(x, z, radius, rt.strikeSlots);
-  const shape = targetingShape(source.aoeRadius, source.tags);
+  const shape = targetingShape(source.aoeRadius, RADIUS_ONLY_TAGS);
   return strikeOrdered(rt, rt.strikeSlots, count, source, shape, x, z);
 }
 
@@ -187,7 +196,7 @@ export function strikeCone(
     rt.strikeSlots[count] = slot;
     count += 1;
   }
-  const shape = targetingShape(source.aoeRadius, source.tags);
+  const shape = targetingShape(source.aoeRadius, RADIUS_ONLY_TAGS);
   return strikeOrdered(rt, rt.strikeSlots, count, source, shape, x, z);
 }
 

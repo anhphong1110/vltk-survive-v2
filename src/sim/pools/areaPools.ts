@@ -2,6 +2,7 @@ import {
   MAX_ACTIVE_FIELDS,
   MAX_ACTIVE_TELEGRAPHS,
 } from "../../contracts/constants.ts";
+import type { SkillTag } from "../../contracts/skills.ts";
 import type {
   FieldBuffer,
   TelegraphBuffer,
@@ -51,6 +52,7 @@ export class FieldPool extends AreaPool {
   readonly followHero = new Uint8Array(MAX_ACTIVE_FIELDS);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_FIELDS);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_FIELDS);
+  readonly tags = new Array<readonly SkillTag[]>(MAX_ACTIVE_FIELDS);
 
   constructor(readonly buffer: FieldBuffer) {
     super(buffer);
@@ -74,6 +76,11 @@ export class FieldPool extends AreaPool {
       this.sourceUid,
       this.sourceKind,
     ];
+  }
+
+  override removeAt(slot: number): void {
+    this.tags[slot] = this.tags[this.count - 1]!;
+    super.removeAt(slot);
   }
 }
 

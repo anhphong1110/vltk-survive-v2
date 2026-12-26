@@ -12,7 +12,10 @@ function pulseField(rt: SimRuntime, slot: number): void {
     const source = rt.storedSource(
       fields.skillIndex[slot]!,
       fields.damage[slot]!,
+      elementIndex[slot]!,
+      fields.tags[slot]!,
     );
+    source.aoeRadius = radius[slot]!;
     strikeCircle(rt, x[slot]!, z[slot]!, radius[slot]!, source);
     return;
   }
