@@ -1,3 +1,4 @@
+import type { CommandRejection } from "../contracts/commands.ts";
 import { STAT_SHOP_CAPS } from "../contracts/economy.ts";
 import type { RunPhase, RunState } from "../contracts/run.ts";
 import { EVENT_SPECS, EVENT_SPECS_BY_ID } from "../data/events.ts";
@@ -9,7 +10,6 @@ import {
   spendGold,
   type ActionCheck,
   type ActionResult,
-  type Refused,
 } from "./actions.ts";
 import { rollEvent } from "./loot.ts";
 import {
@@ -75,19 +75,39 @@ export function isDeclineChoice(choice: EventChoiceSpec): boolean {
 function rewardRefusal(
   state: RunState,
   choice: EventChoiceSpec,
-): Refused | null {
+  context: JourneyContext,
+): CommandRejection | null {
   const blocked = choice.gains.find(
-    (gain) => !rewardAvailable(state, gain),
+    (gain) => !rewardAvailable(state, gain, context),
   );
   if (blocked === undefined) return null;
-  if (blocked.kind === "potion") {
-    const { potionId } = blocked;
-    const maxed = state.potions[potionId] >= STAT_SHOP_CAPS[potionId];
-    return refuse(maxed ? "capReached" : "zoneLocked");
+  switch (blocked.kind) {
+    case "potion": {
+      const { potionId } = blocked;
+      const maxed = state.potions[potionId] >= STAT_SHOP_CAPS[potionId];
+      return maxed ? "capReached" : "zoneLocked";
+    }
+    case "randomManual":
+    case "levelUp":
+      return "noEligibleReward";
+    default:
+      return "capReached";
   }
-  return refuse(
-    blocked.kind === "randomManual" ? "noEligibleReward" : "capReached",
-  );
+}
+
+export function choiceRefusals(
+  state: RunState,
+  choice: EventChoiceSpec,
+  context: JourneyContext,
+): readonly CommandRejection[] {
+  const costs = eventCosts(choice, state.wave, context);
+  const lethal = costs.hp > 0 && state.hero.hp - costs.hp < 1;
+  const reward = rewardRefusal(state, choice, context);
+  return [
+    ...(lethal ? ["notEnoughHp" as const] : []),
+    ...(state.gold < costs.gold ? ["notEnoughGold" as const] : []),
+    ...(reward === null ? [] : [reward]),
+  ];
 }
 
 export function eventChoiceAt(
@@ -109,12 +129,8 @@ export function canResolveEvent(
   const choice = eventChoiceAt(state, optionIndex);
   if (choice === undefined) return refuse("invalidTarget");
   const costs = eventCosts(choice, state.wave, context);
-  if (costs.hp > 0 && state.hero.hp - costs.hp < 1) {
-    return refuse("notEnoughHp", costs.gold);
-  }
-  if (state.gold < costs.gold) return refuse("notEnoughGold", costs.gold);
-  const unavailable = rewardRefusal(state, choice);
-  if (unavailable !== null) return { ...unavailable, cost: costs.gold };
+  const [refusal] = choiceRefusals(state, choice, context);
+  if (refusal !== undefined) return refuse(refusal, costs.gold);
   return { ok: true, cost: costs.gold, choice, hpCost: costs.hp };
 }
 

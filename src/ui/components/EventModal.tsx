@@ -27,6 +27,7 @@ function HpPreview({
     <p class="hp-preview">
       <span class="hp-bar" aria-hidden="true">
         <span style={{ width: `${cost.ratio * 100}%` }} />
+        <span class="hp-lost" style={{ width: `${cost.lostRatio * 100}%` }} />
       </span>
       <span>
         còn {cost.remaining}/{maxHp} HP
@@ -166,6 +167,7 @@ function Result({
         type="button"
         class="choice-button"
         data-primary
+        onKeyDown={(key) => moveChoiceFocus(key, ".choice-button")}
         onClick={() => dispatch({ type: "continueEvent" })}
       >
         Tiếp tục

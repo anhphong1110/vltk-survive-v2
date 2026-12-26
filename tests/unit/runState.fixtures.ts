@@ -64,6 +64,7 @@ export function runState(overrides: Partial<RunState> = {}): RunState {
     eventOffer: null,
     pendingRest: false,
     seenEvents: [],
+    eventLevels: 0,
     boons: { maxHp: 0, maxHpPct: 0 },
     freeUpgrades: {
       potions: { lucDan: 0, tocDan: 0, tamDan: 0, huyetDan: 0, thietDan: 0 },

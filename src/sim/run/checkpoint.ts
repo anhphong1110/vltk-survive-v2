@@ -11,6 +11,7 @@ import type {
   WaveResult,
 } from "../../contracts/run.ts";
 import type { WaveMorphology } from "../../contracts/waves.ts";
+import { LAUNCH_PHASES } from "../../rules/actions.ts";
 
 export interface RunProgress {
   readonly phase: RunPhase;
@@ -48,6 +49,11 @@ export function assertResumable(state: RunState, waveCount: number): void {
   }
   if (state.phase === "levelUp" && state.levelUpOffer === null) {
     throw new RangeError("Cannot resume a level-up without its offer");
+  }
+  const destination =
+    state.phase === "levelUp" ? state.levelUpOffer!.resumePhase : state.phase;
+  if (state.pendingRest && LAUNCH_PHASES.includes(destination)) {
+    throw new RangeError("Cannot resume the camp while a rest is pending");
   }
   if (state.phase === "pathMap" && state.routeOffer === null) {
     throw new RangeError("Cannot resume a fork without its offer");

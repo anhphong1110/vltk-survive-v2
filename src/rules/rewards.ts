@@ -17,6 +17,11 @@ import { eligibleManuals, rollGear, rollGem, rollManual } from "./loot.ts";
 
 export interface JourneyContext {
   readonly maxHp: number;
+  readonly canLevelUp: boolean;
+}
+
+export function isFullHp(hp: number, maxHp: number): boolean {
+  return Math.round(hp) >= Math.round(maxHp);
 }
 
 export function budgetGold(budgetPct: number, wave: number): number {
@@ -64,8 +69,11 @@ export function potionFits(
 export function rewardAvailable(
   state: RunState,
   reward: RewardOutcome,
+  context: JourneyContext,
 ): boolean {
   switch (reward.kind) {
+    case "levelUp":
+      return context.canLevelUp;
     case "potion":
       return potionFits(state, reward.potionId, reward.count);
     case "enhanceLowestSlot":
@@ -91,7 +99,7 @@ function withHeal(
 ): Applied {
   const { hp } = state.hero;
   const bonus = reward.fullHpMaxHpBonus;
-  if (bonus !== undefined && hp >= maxHp) {
+  if (bonus !== undefined && isFullHp(hp, maxHp)) {
     const boons = { ...state.boons, maxHp: state.boons.maxHp + bonus };
     return {
       state: { ...state, boons },
@@ -111,6 +119,7 @@ function withLevels(state: RunState, count: number): Applied {
     state: {
       ...state,
       hero: { ...state.hero, level },
+      eventLevels: state.eventLevels + count,
       pendingLevelUps: state.pendingLevelUps + count,
     },
     events: [{ type: "leveledUp", level }],

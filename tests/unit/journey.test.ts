@@ -32,7 +32,7 @@ import { potionShopInfo } from "../../src/rules/shop.ts";
 import { changedStreams, gearItem, runState } from "./runState.fixtures.ts";
 
 const MAX_HP = 200;
-const CONTEXT = { maxHp: MAX_HP };
+const CONTEXT = { maxHp: MAX_HP, canLevelUp: true };
 
 function hero(hp: number): RunState["hero"] {
   return { ...runState().hero, hp };
@@ -198,6 +198,17 @@ describe("event rewards", () => {
     expect(full.boons.maxHp).toBe(30);
     expect(hurt.boons.maxHp).toBe(0);
     expect(hurt.hero.hp).toBe(160);
+  });
+
+  test("counts a fraction below max HP as full", () => {
+    const almost = hero(MAX_HP - 0.4);
+    const spring = atEvent("suoiLinhDuoc", { hero: almost });
+    const resting = runState({ phase: "rest", hero: almost });
+
+    expect(resolveEvent(spring, 0, CONTEXT).state.boons.maxHp).toBe(30);
+    expect(canRest(resting, "recover", CONTEXT)).toMatchObject({
+      reason: "fullHp",
+    });
   });
 
   test("keeps an event potion from raising the shop price", () => {

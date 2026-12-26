@@ -11,7 +11,7 @@ import {
   type ActionResult,
   type Applied,
 } from "./actions.ts";
-import { restHeal, type JourneyContext } from "./rewards.ts";
+import { isFullHp, restHeal, type JourneyContext } from "./rewards.ts";
 
 export function canRest(
   state: RunState,
@@ -20,7 +20,9 @@ export function canRest(
 ): ActionCheck {
   const blocked = phaseRefusal(state, ["rest"]);
   if (blocked) return blocked;
-  if (choice === "recover" && state.hero.hp >= maxHp) return refuse("fullHp");
+  if (choice === "recover" && isFullHp(state.hero.hp, maxHp)) {
+    return refuse("fullHp");
+  }
   return { ok: true, cost: 0 };
 }
 

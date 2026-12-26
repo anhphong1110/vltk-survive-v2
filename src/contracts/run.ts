@@ -162,6 +162,7 @@ export interface RunState {
   readonly eventOffer: EventOffer | null;
   readonly pendingRest: boolean;
   readonly seenEvents: readonly EventId[];
+  readonly eventLevels: number;
   readonly boons: RunBoons;
   readonly freeUpgrades: FreeUpgrades;
   readonly shop: ShopState | null;
@@ -178,6 +179,7 @@ export type RunJourney = Pick<
   | "eventOffer"
   | "pendingRest"
   | "seenEvents"
+  | "eventLevels"
   | "boons"
   | "freeUpgrades"
 >;

@@ -9,18 +9,22 @@ import { RunCommands } from "./commands.ts";
 
 export abstract class JourneyCommands extends RunCommands {
   abstract phase: RunPhase;
-  abstract get maxHp(): number;
+  abstract journeyContext(): JourneyContext;
   abstract autoResolveLevelUps(): void;
   protected abstract continueJourney(): void;
 
   chooseRoute(branchIndex: RouteBranchIndex): ActionResult {
     const state = this.state();
-    return this.settle(chooseRoute(state, branchIndex, this.context()));
+    return this.settle(
+      chooseRoute(state, branchIndex, this.journeyContext()),
+    );
   }
 
   resolveEvent(optionIndex: number): ActionResult {
     const state = this.state();
-    return this.settle(resolveEvent(state, optionIndex, this.context()));
+    return this.settle(
+      resolveEvent(state, optionIndex, this.journeyContext()),
+    );
   }
 
   declineEvent(): ActionResult {
@@ -28,7 +32,9 @@ export abstract class JourneyCommands extends RunCommands {
   }
 
   takeRest(choice: RestChoice): ActionResult {
-    return this.settle(takeRest(this.state(), choice, this.context()));
+    return this.settle(
+      takeRest(this.state(), choice, this.journeyContext()),
+    );
   }
 
   autoResolveJourney(): void {
@@ -39,10 +45,6 @@ export abstract class JourneyCommands extends RunCommands {
       else if (this.phase === "rest") this.takeRest("meditate");
       else return;
     }
-  }
-
-  private context(): JourneyContext {
-    return { maxHp: this.maxHp };
   }
 
   private settle(result: ActionResult): ActionResult {

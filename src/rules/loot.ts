@@ -14,7 +14,7 @@ import { zoneOfWave } from "../contracts/waves.ts";
 import { isManualEligible, skillTagsOf } from "../data/gear/manualDraw.ts";
 import { MANUAL_SPECS } from "../data/gear/manuals.ts";
 import type { TomeSpec } from "../data/schema.ts";
-import { HUYEN_LOI_SKILL_SPECS } from "../data/skills/huyenLoi.ts";
+import { ALL_SKILL_SPECS } from "../data/skills/catalog.ts";
 import { socketCount } from "./economy.ts";
 import {
   DROPPABLE_TEMPLATES,
@@ -94,7 +94,7 @@ function learnedTags(hero: HeroState) {
     [...hero.activeSkills, ...hero.buffSkills].map((skill) => skill.skillId),
   );
   return skillTagsOf(
-    HUYEN_LOI_SKILL_SPECS.filter((spec) => learned.has(spec.id)),
+    ALL_SKILL_SPECS.filter((spec) => learned.has(spec.id)),
     hero.activeSkills.flatMap((skill) => skill.variantId ?? []),
   );
 }

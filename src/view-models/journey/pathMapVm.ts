@@ -1,4 +1,5 @@
 import {
+  MEDITATE_MAX_HP_PCT,
   ROUTE_FORKS,
   type RouteBranchIndex,
 } from "../../contracts/routes.ts";
@@ -10,11 +11,12 @@ import type {
 } from "../../data/schema/routes.ts";
 import {
   budgetGold,
+  isFullHp,
   lowestEnhanceSlot,
   restHeal,
 } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
-import { SLOT_LABELS } from "../gearLabels.ts";
+import { percentText, SLOT_LABELS } from "../gearLabels.ts";
 import { vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 
 export type NodeIconId =
@@ -53,7 +55,23 @@ const MORPHOLOGY_LABELS: Readonly<Record<DensityMorphology, string>> = {
   elite: "Tinh Anh",
 };
 
-function rewardPreview(run: Run, reward: RewardOutcome): string | null {
+function healPreview(run: Run, pct: number, afterEvent: boolean): string {
+  const heal = `Hồi +${percentText(pct)} HP`;
+  if (!isFullHp(run.hero.hp, run.maxHp)) {
+    const amount = Math.round(restHeal(run.hero.hp, run.maxHp));
+    return `${heal} (+${amount} HP)`;
+  }
+  const meditate = `Tĩnh tọa +${percentText(MEDITATE_MAX_HP_PCT)} Max HP`;
+  return afterEvent
+    ? `${heal} (hoặc ${meditate})`
+    : `Đã đầy máu · chọn ${meditate}`;
+}
+
+function rewardPreview(
+  run: Run,
+  reward: RewardOutcome,
+  afterEvent: boolean,
+): string | null {
   switch (reward.kind) {
     case "gold":
       return `+${budgetGold(reward.budgetPct, run.wave)} vàng`;
@@ -68,13 +86,8 @@ function rewardPreview(run: Run, reward: RewardOutcome): string | null {
         ? "Mọi ô đã đạt trần cường hóa vùng"
         : `+${reward.levels} cường hóa ô ${SLOT_LABELS[slot]}`;
     }
-    case "heal": {
-      const amount = restHeal(run.hero.hp, run.maxHp);
-      const percent = Math.round(reward.maxHpPct * 100);
-      return run.hero.hp >= run.maxHp
-        ? "Đã đầy máu · chọn Tĩnh tọa +5% Max HP"
-        : `Hồi +${percent}% HP (+${Math.round(amount)} HP)`;
-    }
+    case "heal":
+      return healPreview(run, reward.maxHpPct, afterEvent);
     default:
       return null;
   }
@@ -91,12 +104,13 @@ function rewardPreviews(
   run: Run,
   { rewards, nodeTypes }: RouteBranchSpec,
 ): RewardPreviewVm[] {
+  const afterEvent = nodeTypes.includes("event");
   const previews = rewards.flatMap((reward) => {
     const icon = REWARD_ICONS[reward.kind];
-    const text = rewardPreview(run, reward);
+    const text = rewardPreview(run, reward, afterEvent);
     return icon === undefined || text === null ? [] : [{ icon, text }];
   });
-  if (!nodeTypes.includes("event")) return previews;
+  if (!afterEvent) return previews;
   return [...previews, { icon: "event", text: "1 Biến cố ?" }];
 }
 

@@ -1,8 +1,7 @@
 import type { ResultRowVm } from "../../view-models/journey/eventResultVm.ts";
 import type { ItemDetailVm } from "../../view-models/inventoryVm.ts";
 import { ElementDisc, GearTile, RarityBadge } from "./GearTile.tsx";
-import { LegendaryBlock } from "./LegendaryBlock.tsx";
-import { SetStatus, Sockets, Stats } from "./Tooltip.tsx";
+import { ItemFacts } from "./Tooltip.tsx";
 import "../styles/inventory.css";
 
 function GearResult({ item }: { item: ItemDetailVm }) {
@@ -18,10 +17,7 @@ function GearResult({ item }: { item: ItemDetailVm }) {
           </span>
         </div>
       </div>
-      {item.legendary && <LegendaryBlock block={item.legendary} />}
-      <Stats item={item} />
-      <Sockets item={item} />
-      {item.set && <SetStatus set={item.set} />}
+      <ItemFacts item={item} />
     </>
   );
 }

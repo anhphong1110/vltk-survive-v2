@@ -8,7 +8,7 @@ import { SLOT_LABELS } from "../gearLabels.ts";
 import { itemDetail, type ItemDetailVm } from "../itemVm.ts";
 import { TAG_NAMES } from "../labels.ts";
 import { gemLabel } from "../shop/shelfVm.ts";
-import { vitalsVm, type VitalsVm } from "./vitalsVm.ts";
+import { maxHpDelta, vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 
 export type ResultRowVm =
   | { readonly kind: "gear"; readonly item: ItemDetailVm }
@@ -60,7 +60,7 @@ function resultRow(run: Run, event: RunEvent): ResultRowVm | null {
     case "heroHealed":
       return textRow(`Hồi ${Math.round(event.amount)} HP`);
     case "maxHpRaised":
-      return textRow(`+${event.amount} Max HP vĩnh viễn`);
+      return textRow(`+${-maxHpDelta(run, -event.amount)} Max HP vĩnh viễn`);
     case "potionGranted": {
       const potion = POTION_CATALOG.find(({ id }) => id === event.potionId)!;
       return textRow(`Nhận ${potion.name} (đang có ${event.count})`);

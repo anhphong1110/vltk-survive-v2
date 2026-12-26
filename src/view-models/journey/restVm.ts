@@ -1,7 +1,13 @@
-import { REST_CHOICES, type RestChoice } from "../../contracts/routes.ts";
+import { HEAL_AT_REST } from "../../contracts/hero.ts";
+import {
+  MEDITATE_MAX_HP_PCT,
+  REST_CHOICES,
+  type RestChoice,
+} from "../../contracts/routes.ts";
 import { canRest, meditatedBoons } from "../../rules/rest.ts";
 import { restHeal } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
+import { percentText } from "../gearLabels.ts";
 import { vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 
 export interface RestOptionVm {
@@ -31,7 +37,7 @@ function recoverOption(run: Run): Omit<RestOptionVm, "choice" | "blocked"> {
   const healed = hp + restHeal(hp, run.maxHp);
   return {
     label: "Hồi phục",
-    gain: "Hồi +25% Max HP",
+    gain: `Hồi +${percentText(HEAL_AT_REST)} Max HP`,
     preview: hpChange(hp, run.maxHp, healed, run.maxHp),
   };
 }
@@ -42,7 +48,7 @@ function meditateOption(run: Run): Omit<RestOptionVm, "choice" | "blocked"> {
   const gained = Math.round(nextMax - run.maxHp);
   return {
     label: "Tĩnh tọa",
-    gain: `+5% Max HP vĩnh viễn (+${gained} Max HP)`,
+    gain: `+${percentText(MEDITATE_MAX_HP_PCT)} Max HP vĩnh viễn (+${gained} Max HP)`,
     preview: hpChange(hp, run.maxHp, hp + gained, nextMax),
   };
 }
@@ -54,7 +60,7 @@ export function restVm(run: Run): RestVm {
   return {
     ...vitalsVm(run),
     options: REST_CHOICES.map((choice) => {
-      const check = canRest(state, choice, { maxHp: run.maxHp });
+      const check = canRest(state, choice, run.journeyContext());
       return {
         choice,
         ...PREVIEWS[choice](run),

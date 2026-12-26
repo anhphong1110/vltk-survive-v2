@@ -184,6 +184,7 @@ export const isRunState = shape<RunState>({
   eventOffer: nullable(isEventOffer),
   pendingRest: isBoolean,
   seenEvents: arrayOf(isEventId),
+  eventLevels: isCount,
   boons: isRunBoons,
   freeUpgrades: isFreeUpgrades,
   shop: nullable(isShopState),

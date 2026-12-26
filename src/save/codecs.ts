@@ -177,10 +177,12 @@ const historyCodec: SlotCodec<HistorySave, HistorySave> = {
 
 function withJourneyDefaults(value: unknown): RunState | null {
   if (!isRecord(value)) return null;
-  const { pendingRest, seenEvents, boons, freeUpgrades } = emptyJourney();
+  const { pendingRest, seenEvents, eventLevels, boons, freeUpgrades } =
+    emptyJourney();
   const repaired = {
     pendingRest,
     seenEvents,
+    eventLevels,
     boons,
     freeUpgrades,
     ...value,

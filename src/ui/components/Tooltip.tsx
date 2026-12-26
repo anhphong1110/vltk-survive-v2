@@ -59,7 +59,7 @@ function useSwipeClose(onClose: () => void) {
   };
 }
 
-export function Stats({ item }: { item: ItemDetailVm }) {
+function Stats({ item }: { item: ItemDetailVm }) {
   return (
     <ul class="tip-list">
       {item.stats.map((row) => (
@@ -86,7 +86,7 @@ export function Stats({ item }: { item: ItemDetailVm }) {
   );
 }
 
-export function Sockets({ item }: { item: ItemDetailVm }) {
+function Sockets({ item }: { item: ItemDetailVm }) {
   return (
     <section>
       <h4>Ngọc khảm</h4>
@@ -101,7 +101,7 @@ export function Sockets({ item }: { item: ItemDetailVm }) {
   );
 }
 
-export function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
+function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
   return (
     <section>
       <h4>
@@ -119,6 +119,21 @@ export function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+export function ItemFacts({ item }: { item: ItemDetailVm }) {
+  return (
+    <>
+      {item.legendary && <LegendaryBlock block={item.legendary} />}
+      {item.duplicate && <p class="tip-warning">⚠ {item.duplicate}</p>}
+      <Stats item={item} />
+      <Sockets item={item} />
+      {item.set && <SetStatus set={item.set} />}
+      <p class="tip-muted">
+        Bán lại: {item.resale} vàng ({percentText(GEAR_SELL_RATE)})
+      </p>
+    </>
   );
 }
 
@@ -170,14 +185,7 @@ export function ItemTooltip({
           ✕
         </button>
       </header>
-      {item.legendary && <LegendaryBlock block={item.legendary} />}
-      {item.duplicate && <p class="tip-warning">⚠ {item.duplicate}</p>}
-      <Stats item={item} />
-      <Sockets item={item} />
-      {item.set && <SetStatus set={item.set} />}
-      <p class="tip-muted">
-        Bán lại: {item.resale} vàng ({percentText(GEAR_SELL_RATE)})
-      </p>
+      <ItemFacts item={item} />
       {children}
     </div>
   );

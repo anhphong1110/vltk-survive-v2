@@ -2,7 +2,13 @@ import { describe, expect, test } from "vitest";
 import {
   EVENTS,
   goldBudget,
+  MAX_ACTIVE_SKILL_SLOTS,
+  MAX_BUFF_SKILL_SLOTS,
+  MAX_SKILL_LEVEL,
+  SECT_SPECS,
+  skillVariantId,
   type EventId,
+  type SkillLevel,
   type RunState,
 } from "../../src/contracts/index.ts";
 import { EVENT_SPECS_BY_ID } from "../../src/data/events.ts";
@@ -78,6 +84,19 @@ describe("path map view", () => {
     expect(vm().shop).toBeNull();
   });
 
+  test("does not claim full HP before an event that may cost some", () => {
+    const app = createApp({
+      phase: "pathMap",
+      wave: 2,
+      routeOffer: routeOfferAfter(2),
+      hero: hero(1000),
+    });
+
+    expect(app.vm().pathMap!.branches[1]!.rewards[0]!.text).toBe(
+      "Hồi +25% HP (hoặc Tĩnh tọa +5% Max HP)",
+    );
+  });
+
   test("opens the next screen after a branch is chosen", () => {
     const { model, vm } = fork();
 
@@ -97,6 +116,57 @@ describe("event view", () => {
     const hurt = offerOf(atEvent("homDoBiNguyen", { hero: hero(2) }));
     expect(hurt.options[0]!.blocked).toBe("Không đủ HP (cần còn ≥1 HP)");
     expect(hurt.declineIndex).toBe(2);
+  });
+
+  test("lists every reason a choice is locked", () => {
+    const app = atEvent("thuongNhanHacThi", { gold: 0, hero: hero(2) });
+
+    expect(offerOf(app).options[0]!.blocked).toMatch(
+      /^Không đủ HP .+ · Thiếu vàng /,
+    );
+  });
+
+  test("locks a level reward when no skill is left to raise", () => {
+    const { activeSkills, buffSkills } = SECT_SPECS.huyenLoi;
+    const maxed = {
+      ...hero(500),
+      activeSkills: activeSkills
+        .slice(0, MAX_ACTIVE_SKILL_SLOTS)
+        .map((skillId) => ({
+          skillId,
+          level: MAX_SKILL_LEVEL as SkillLevel,
+          variantId: skillVariantId(skillId, "a"),
+        })),
+      buffSkills: buffSkills
+        .slice(0, MAX_BUFF_SKILL_SLOTS)
+        .map((skillId) => ({
+          skillId,
+          level: MAX_SKILL_LEVEL as SkillLevel,
+        })),
+    };
+    const app = atEvent("tanQuyenCamThuat", { hero: maxed });
+
+    expect(offerOf(app).options[0]!.blocked).toBe(
+      "Không còn chiêu để học hoặc nâng cấp",
+    );
+    app.model.dispatch({ type: "chooseEvent", optionIndex: 0 });
+    expect(app.session.run.phase).toBe("event");
+  });
+
+  test("shows the max HP that meditation turns a bonus into", () => {
+    const boons = { maxHp: 0, maxHpPct: 0.2 };
+    const app = atEvent("suoiLinhDuoc", { boons, hero: hero(1000) });
+    const before = app.session.run.maxHp;
+    const preview = offerOf(app).options[0]!.gains[0];
+
+    app.model.dispatch({ type: "chooseEvent", optionIndex: 0 });
+
+    const gained = app.session.run.maxHp - before;
+    expect(gained).toBeGreaterThan(30);
+    expect(preview).toBe(`${gained} Max HP vĩnh viễn (đã đầy máu)`);
+    expect(app.vm().event).toMatchObject({
+      rows: [{ text: `+${gained} Max HP vĩnh viễn` }],
+    });
   });
 
   test("separates losses from gains and warns about low HP", () => {

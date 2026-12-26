@@ -28,6 +28,7 @@ import { LAUNCH_PHASES } from "../rules/actions.ts";
 import { nextAfterEvent } from "../rules/events.ts";
 import { boostedMaxHp, emptyJourney, journeyOf } from "../rules/journey.ts";
 import { routeMorphologyFor, routeOfferAfter } from "../rules/routes.ts";
+import type { JourneyContext } from "../rules/rewards.ts";
 import { openShop } from "../rules/shop.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
@@ -41,6 +42,7 @@ import { emptyInventory, inventoryOf } from "./run/inventory.ts";
 import { JourneyCommands } from "./run/journeyCommands.ts";
 import {
   applyLevelUp,
+  levelUpCandidates,
   preferredLevelUp,
   rollLevelUpOptions,
   variantChoicesFor,
@@ -111,6 +113,14 @@ export class Run extends JourneyCommands {
   get maxHp(): number {
     return this.loadout.stats.maxHp;
   }
+
+  journeyContext(): JourneyContext {
+    const candidates = levelUpCandidates(this.hero, this.isSkillAvailable);
+    return { maxHp: this.maxHp, canLevelUp: candidates.length > 0 };
+  }
+
+  private readonly isSkillAvailable = (skillId: SkillId): boolean =>
+    this.options.content.skills.has(skillId);
 
   get goldHeld(): number {
     const unbanked = this.midWave || this.phase === "gameOver";
@@ -354,6 +364,7 @@ export class Run extends JourneyCommands {
 
   private openShopIfNeeded(): void {
     if (this.phase !== "shop" || this.shop !== null) return;
+    this.assertRested();
     this.adopt(openShop(this.state()));
   }
 
@@ -382,7 +393,7 @@ export class Run extends JourneyCommands {
     if (this.pendingLevelUps <= 0) return;
     const options = rollLevelUpOptions(
       this.hero,
-      (skillId) => this.options.content.skills.has(skillId),
+      this.isSkillAvailable,
       this.levelRng,
     );
     if (options.length === 0) {
@@ -409,6 +420,7 @@ export class Run extends JourneyCommands {
       this.wave,
       { level, xp },
       this.goldEarned,
+      this.journey.eventLevels,
     );
     this.goldEarned += floor.gold;
     this.gold += floor.gold;

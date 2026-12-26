@@ -13,3 +13,9 @@ export function vitalsVm(run: Run): VitalsVm {
     gold: run.gold,
   };
 }
+
+export function maxHpDelta(run: Run, flatBonus: number): number {
+  const { boons } = run.journey;
+  const next = run.maxHpWith({ ...boons, maxHp: boons.maxHp + flatBonus });
+  return Math.round(next - run.maxHp);
+}

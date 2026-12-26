@@ -136,6 +136,7 @@ const run: RunState = {
   eventOffer: { eventId: "suoiLinhDuoc", optionCount: 2 },
   pendingRest: true,
   seenEvents: ["suoiLinhDuoc"],
+  eventLevels: 1,
   boons: { maxHp: 30, maxHpPct: 0.05 },
   freeUpgrades: {
     potions: { lucDan: 0, tocDan: 0, tamDan: 0, huyetDan: 1, thietDan: 0 },

@@ -35,6 +35,7 @@ export function emptyJourney(): RunJourney {
     eventOffer: null,
     pendingRest: false,
     seenEvents: [],
+    eventLevels: 0,
     boons: noBoons(),
     freeUpgrades: noFreeUpgrades(),
   };
@@ -48,6 +49,7 @@ export function journeyOf(state: RunState): RunJourney {
     eventOffer: state.eventOffer,
     pendingRest: state.pendingRest,
     seenEvents: state.seenEvents,
+    eventLevels: state.eventLevels,
     boons: state.boons,
     freeUpgrades: state.freeUpgrades,
   };

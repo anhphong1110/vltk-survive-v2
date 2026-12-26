@@ -167,6 +167,7 @@
 }
 
 .hp-bar {
+  display: flex;
   width: 96px;
   height: 6px;
   border-radius: 3px;
@@ -175,9 +176,16 @@
 }
 
 .hp-bar span {
-  display: block;
   height: 100%;
   background: var(--hp);
+}
+
+.hp-bar .hp-lost {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--danger) 0 2px,
+    transparent 2px 4px
+  );
 }
 
 .hp-warning {

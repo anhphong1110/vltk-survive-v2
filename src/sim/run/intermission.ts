@@ -33,15 +33,27 @@ export interface FloorGrant {
   readonly gold: number;
 }
 
+function raiseToXpFloor(
+  progress: XpProgress,
+  floorXp: number,
+  eventLevels: number,
+): XpProgress {
+  const earned = { level: progress.level - eventLevels, xp: progress.xp };
+  const shortfall = floorXp - totalXpAtLevel(earned.level) - earned.xp;
+  if (shortfall <= 0) return progress;
+  const raised = addXp(earned, shortfall);
+  return { level: raised.level + eventLevels, xp: raised.xp };
+}
+
 export function grantProgressionFloor(
   wave: number,
   progress: XpProgress,
   goldEarned: number,
+  eventLevels = 0,
 ): FloorGrant {
   const floor = cumulativeFloor(wave);
-  const earnedXp = totalXpAtLevel(progress.level) + progress.xp;
   return {
-    progress: addXp(progress, Math.max(0, floor.xp - earnedXp)),
+    progress: raiseToXpFloor(progress, floor.xp, eventLevels),
     gold: Math.max(0, floor.gold - goldEarned),
   };
 }

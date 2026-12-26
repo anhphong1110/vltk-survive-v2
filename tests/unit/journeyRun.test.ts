@@ -7,8 +7,11 @@ import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import {
   createHuyenLoiContent,
   createSimulatedGear,
+  grantProgressionFloor,
   Run,
 } from "../../src/sim/index.ts";
+import { createAutopilot } from "../balance/autopilot.ts";
+import { playWave } from "../balance/waveRun.ts";
 import { runState, SEED } from "./runState.fixtures.ts";
 
 const content = createHuyenLoiContent();
@@ -18,7 +21,7 @@ function resume(restore: RunState): Run {
   return new Run({ seed: SEED, content, loadout, restore });
 }
 
-function atFirstFork(): Run {
+function atFirstFork(overrides: Partial<RunState> = {}): Run {
   return resume(
     runState({
       phase: "pathMap",
@@ -27,6 +30,7 @@ function atFirstFork(): Run {
       seenEvents: EVENT_SPECS.map((spec) => spec.id).filter(
         (id) => id !== "tanQuyenCamThuat",
       ),
+      ...overrides,
     }),
   );
 }
@@ -106,6 +110,40 @@ describe("journey between waves", () => {
     expect(restored.phase).toBe("rest");
   });
 
+  test("keeps the event level on top of the progression floor", () => {
+    const fresh = { level: 1, xp: 0 };
+    const run = atFirstFork({
+      wave: 5,
+      routeOffer: routeOfferAfter(5),
+      hero: { ...runState().hero, ...fresh, hp: 1000 },
+    });
+    run.chooseRoute(1);
+    run.resolveEvent(0);
+    run.autoResolveLevelUps();
+    const resumed = roundTrip(run);
+    resumed.startNextWave();
+
+    expect(playWave(resumed, createAutopilot("p50", 1)).status).toBe(
+      "cleared",
+    );
+
+    const floor = grantProgressionFloor(6, fresh, 0).progress;
+    expect(resumed.hero).toMatchObject({
+      level: floor.level + 1,
+      xp: floor.xp,
+    });
+  }, 30_000);
+
+  test.each([
+    ["shop", null],
+    ["forge", null],
+    ["levelUp", { options: [], resumePhase: "shop" }],
+  ] as const)("rejects a %s save that still owes a rest", (phase, offer) => {
+    const state = runState({ phase, levelUpOffer: offer, pendingRest: true });
+
+    expect(() => resume(state)).toThrow("rest is pending");
+  });
+
   test("picks the same event again from the same stream", () => {
     const state = runState({ wave: 2 });
 
@@ -113,8 +151,21 @@ describe("journey between waves", () => {
   });
 
   test("fills the journey of an older save", () => {
-    const { pendingRest, seenEvents, boons, freeUpgrades, ...older } =
-      runState();
+    const {
+      pendingRest,
+      seenEvents,
+      eventLevels,
+      boons,
+      freeUpgrades,
+      ...older
+    } = runState();
+    const defaults = {
+      pendingRest,
+      seenEvents,
+      eventLevels,
+      boons,
+      freeUpgrades,
+    };
     const storage = new MemoryStorageAdapter();
     const store = createSaveStore(storage);
     store.save("runInProgress", runState());
@@ -124,7 +175,7 @@ describe("journey between waves", () => {
 
     expect(store.load("runInProgress")).toEqual({
       status: "repaired",
-      data: { ...older, pendingRest, seenEvents, boons, freeUpgrades },
+      data: { ...older, ...defaults },
     });
   });
 });
