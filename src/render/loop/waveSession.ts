@@ -1,16 +1,14 @@
-import { SIM_TICK_HZ } from "../../contracts/constants.ts";
 import type { RunPhase, RunState } from "../../contracts/run.ts";
 import type { SimInput } from "../../contracts/sim.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
 import type { SectId } from "../../contracts/skills.ts";
 import { Run } from "../../sim/run.ts";
 import { createHuyenLoiContent } from "../../sim/run/content.ts";
-import { createSimulatedGear } from "../../sim/run/simulatedGear.ts";
+import { createRealGear } from "../../sim/run/realGear.ts";
+import type { LoadoutProvider } from "../../sim/run/simulatedGear.ts";
 import type { WorldSim } from "../../sim/world.ts";
 import type { RunSessionPort } from "../../view-models/appModel.ts";
 import type { SessionPhase } from "../../view-models/screenFlow.ts";
-
-export const INTERMISSION_TICKS = 2 * SIM_TICK_HZ;
 
 export type SimEventVisitor = (event: SimEvent) => void;
 
@@ -18,19 +16,22 @@ function sessionPhaseOf(phase: RunPhase): SessionPhase {
   if (phase === "victory") return "victory";
   if (phase === "gameOver") return "defeat";
   if (phase === "levelUp") return "levelUp";
-  return phase === "shop" ? "intermission" : "fighting";
+  return phase === "combat" ? "fighting" : "intermission";
 }
 
 export class WaveSession implements RunSessionPort {
   readonly content = createHuyenLoiContent();
   run!: Run;
-  private readonly loadout = createSimulatedGear(this.content);
+  private readonly loadout: LoadoutProvider;
   private spawned = 0;
-  private intermissionTicks = INTERMISSION_TICKS;
   private visitor: SimEventVisitor | null = null;
   private sandboxed = false;
 
-  constructor(private seed = 1) {
+  constructor(
+    private seed = 1,
+    loadout?: LoadoutProvider,
+  ) {
+    this.loadout = loadout ?? createRealGear(this.content);
     this.restart();
   }
 
@@ -103,15 +104,14 @@ export class WaveSession implements RunSessionPort {
   }
 
   step(input: Readonly<SimInput>, visit: SimEventVisitor): void {
-    if (this.phase === "intermission") {
-      this.intermissionTicks -= 1;
-      if (this.intermissionTicks <= 0) this.startNextWave();
-      return;
-    }
     if (this.phase !== "fighting") return;
     this.visitor = visit;
     this.run.step(input, this.observe);
-    this.intermissionTicks = INTERMISSION_TICKS;
+  }
+
+  startNextWave(): void {
+    this.run.startNextWave();
+    this.spawned = 0;
   }
 
   private boot(restore?: RunState): void {
@@ -124,16 +124,10 @@ export class WaveSession implements RunSessionPort {
   private begin(run: Run): void {
     this.run = run;
     this.spawned = 0;
-    this.intermissionTicks = INTERMISSION_TICKS;
   }
 
   private readonly observe = (event: SimEvent): void => {
     if (event.type === "enemySpawned") this.spawned += 1;
     this.visitor?.(event);
   };
-
-  private startNextWave(): void {
-    this.run.startNextWave();
-    this.spawned = 0;
-  }
 }

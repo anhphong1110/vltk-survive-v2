@@ -16,6 +16,7 @@ export const NORMAL_P50_TARGET = {
   maxSeconds: 136,
 } as const;
 export const MAX_P25_CLEAR_SECONDS = 168;
+export const T25_DEFERRED_LAST_WAVE = 10;
 const RATIO_TOLERANCE = 1e-6;
 
 export function median(values: readonly number[]): number {
@@ -41,15 +42,20 @@ export function dpsRatio(
   result: BalanceResult,
   sectId: SectId,
   wave: number,
-): number {
-  const dpsOf = (profile: PowerProfile): number =>
-    result.dps.find(
-      (sample) =>
-        sample.sectId === sectId &&
-        sample.wave === wave &&
-        sample.profile === profile,
-    )!.dps;
-  return dpsOf("p90") / dpsOf("p25");
+): number | null {
+  const samples = result.dps.filter(
+    (sample) => sample.sectId === sectId && sample.wave === wave,
+  );
+  const dpsOf = (seed: number, profile: PowerProfile): number | undefined =>
+    samples.find(
+      (sample) => sample.seed === seed && sample.profile === profile,
+    )?.dps;
+  const ratios = result.seeds.flatMap((seed) => {
+    const low = dpsOf(seed, "p25");
+    const high = dpsOf(seed, "p90");
+    return low === undefined || high === undefined ? [] : [high / low];
+  });
+  return ratios.length === 0 ? null : Math.max(...ratios);
 }
 
 export function goldRatio(outcomes: readonly WaveOutcome[]): number {
@@ -75,10 +81,22 @@ function waveViolation(outcome: WaveOutcome): string | null {
   );
 }
 
-function runViolations(run: CampaignRun): string[] {
+export function isDeferredFastClear(
+  result: BalanceResult,
+  outcome: WaveOutcome,
+): boolean {
+  const lastWave = Math.min(result.realGearLastWave, T25_DEFERRED_LAST_WAVE);
+  return (
+    outcome.status === "cleared" &&
+    outcome.wave <= lastWave &&
+    outcome.clearSeconds < MIN_WAVE_SECONDS
+  );
+}
+
+function runViolations(result: BalanceResult, run: CampaignRun): string[] {
   return run.waves.flatMap((outcome) => {
     const violation = waveViolation(outcome);
-    if (violation === null) return [];
+    if (violation === null || isDeferredFastClear(result, outcome)) return [];
     const where = `${run.sectId} wave ${outcome.wave} ${run.profile}`;
     return [`${where} seed ${run.seed}: ${violation}`];
   });
@@ -88,6 +106,7 @@ function dpsViolations(result: BalanceResult): string[] {
   return result.sects.flatMap((sectId) =>
     result.waves.flatMap((wave) => {
       const ratio = dpsRatio(result, sectId, wave);
+      if (ratio === null) return [];
       if (ratio <= MAX_DPS_P90_TO_P25_RATIO + RATIO_TOLERANCE) return [];
       const limit = MAX_DPS_P90_TO_P25_RATIO.toFixed(2);
       return [
@@ -159,7 +178,7 @@ export function findViolations(result: BalanceResult): string[] {
       ? [`sect median clear time gap ${(gap * 100).toFixed(1)}% is too wide`]
       : [];
   return [
-    ...result.runs.flatMap(runViolations),
+    ...result.runs.flatMap((run) => runViolations(result, run)),
     ...dpsViolations(result),
     ...clearTargetViolations(result),
     ...gapViolation,

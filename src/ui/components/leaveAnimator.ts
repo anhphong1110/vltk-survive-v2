@@ -9,13 +9,19 @@ function reducedMotion(container: HTMLElement): boolean {
 
 interface OpenScreen {
   readonly screen: HTMLElement;
-  readonly scrollTop: number;
-  readonly scrollLeft: number;
+  readonly scrolls: readonly ScrollToOptions[];
+}
+
+function scrollers(screen: HTMLElement): HTMLElement[] {
+  return [screen, ...screen.querySelectorAll<HTMLElement>(".camp-body")];
 }
 
 function capture(screen: HTMLElement): OpenScreen {
-  const { scrollTop, scrollLeft } = screen;
-  return { screen, scrollTop, scrollLeft };
+  const scrolls = scrollers(screen).map(({ scrollTop, scrollLeft }) => ({
+    top: scrollTop,
+    left: scrollLeft,
+  }));
+  return { screen, scrolls };
 }
 
 function copySelectValues(from: HTMLElement, to: HTMLElement): void {
@@ -32,8 +38,9 @@ function fadeOut(container: HTMLElement, open: OpenScreen): void {
   ghost.inert = true;
   ghost.setAttribute("aria-hidden", "true");
   container.append(ghost);
-  ghost.scrollTop = open.scrollTop;
-  ghost.scrollLeft = open.scrollLeft;
+  scrollers(ghost).forEach((copy, index) =>
+    copy.scrollTo(open.scrolls[index]!),
+  );
   window.setTimeout(() => ghost.remove(), LEAVE_MS);
 }
 

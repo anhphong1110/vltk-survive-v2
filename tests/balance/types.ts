@@ -6,7 +6,8 @@ import type {
   WaveMorphology,
 } from "../../src/contracts/index.ts";
 import type { WaveTableSpec } from "../../src/data/index.ts";
-import type { LoadoutProvider, SimContent } from "../../src/sim/index.ts";
+import type { Loadout } from "../../src/rules/simulatedGear.ts";
+import type { SimContent } from "../../src/sim/index.ts";
 
 export interface GearRequest {
   readonly content: SimContent;
@@ -15,7 +16,9 @@ export interface GearRequest {
   readonly hero: HeroState;
 }
 
-export type GearFactory = (request: GearRequest) => LoadoutProvider;
+export type WaveLoadout = (wave: number) => Loadout;
+
+export type GearFactory = (request: GearRequest) => WaveLoadout;
 
 export interface ContentPack {
   readonly id: string;
@@ -27,6 +30,7 @@ export interface ContentPack {
   readonly waveTables: readonly WaveTableSpec[];
   morphologyFor(wave: number): WaveMorphology;
   readonly createGear: GearFactory;
+  readonly realGearLastWave: number;
 }
 
 export type BalanceMode = "smoke" | "full";
@@ -56,18 +60,21 @@ export interface CampaignRun {
   readonly sectId: SectId;
   readonly profile: PowerProfile;
   readonly waves: readonly WaveOutcome[];
+  readonly realLoadouts: readonly Loadout[];
 }
 
 export interface DpsSample {
   readonly sectId: SectId;
   readonly wave: number;
   readonly profile: PowerProfile;
+  readonly seed: number;
   readonly dps: number;
 }
 
 export interface BalanceResult {
   readonly mode: BalanceMode;
   readonly packId: string;
+  readonly realGearLastWave: number;
   readonly seeds: readonly number[];
   readonly waves: readonly number[];
   readonly sects: readonly SectId[];

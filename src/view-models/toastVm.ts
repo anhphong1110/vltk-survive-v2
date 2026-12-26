@@ -17,7 +17,7 @@ export interface GearOwner {
 export class GearToasts {
   private owner: GearOwner | null = null;
   private inventory: RunInventory | null = null;
-  private nextId = 0;
+  private readonly seen = new Set<number>();
   private readonly queue: GearToastVm[] = [];
 
   get current(): GearToastVm | null {
@@ -33,10 +33,10 @@ export class GearToasts {
     if (inventory === this.inventory) return false;
     this.inventory = inventory;
     const added = inventory.gear.filter(
-      (item) => item.instanceId >= this.nextId,
+      (item) => !this.seen.has(item.instanceId),
     );
-    this.nextId = inventory.nextGearInstanceId;
     for (const item of added) {
+      this.seen.add(item.instanceId);
       this.queue.push({
         id: item.instanceId,
         text: `Nhận ${gearTemplate(item.defId).name}`,
@@ -55,7 +55,8 @@ export class GearToasts {
   reset(owner: GearOwner): void {
     this.owner = owner;
     this.inventory = owner.inventory;
-    this.nextId = owner.inventory.nextGearInstanceId;
+    this.seen.clear();
+    for (const item of owner.inventory.gear) this.seen.add(item.instanceId);
     this.queue.length = 0;
   }
 }

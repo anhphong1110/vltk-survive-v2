@@ -1,97 +1,50 @@
-import type { GearSlot } from "../contracts/gear.ts";
-import type { RunState } from "../contracts/run.ts";
 import type { SectId } from "../contracts/skills.ts";
 import type { SettingsSave } from "../contracts/storage.ts";
 import type { ActionResult } from "../rules/actions.ts";
-import type { SaveStore } from "../save/store.ts";
 import type { Run } from "../sim/run.ts";
+import type {
+  AppAction,
+  AppModelOptions,
+  AppVm,
+  FrameStats,
+} from "./appTypes.ts";
 import { GameSaves } from "./gameSaves.ts";
 import { HudChangeDetector } from "./hudChanges.ts";
-import { createHudVm, updateHudVm, type HudVm } from "./hudVm.ts";
+import { createHudVm, updateHudVm } from "./hudVm.ts";
+import {
+  applyIntermissionAction,
+  type IntermissionAction,
+} from "./intermissionCommands.ts";
 import { inventoryVm, type InventoryVm } from "./inventoryVm.ts";
-import { levelUpVm, type LevelUpVm } from "./levelUpVm.ts";
-import { pauseVm, resultVm, type PauseVm, type ResultVm } from "./resultVm.ts";
+import { levelUpVm } from "./levelUpVm.ts";
+import { pauseVm, resultVm } from "./resultVm.ts";
 import {
   flowAt,
   isFlowLive,
   nextFlow,
-  type ConfirmKind,
   type FlowEvent,
   type FlowState,
-  type Overlay,
-  type Screen,
-  type SessionPhase,
 } from "./screenFlow.ts";
 import {
   PLAYABLE_SECTS,
   sectSelectVm,
   type SectCardVm,
 } from "./sectSelectVm.ts";
-import { GearToasts, type GearToastVm } from "./toastVm.ts";
+import {
+  DEFAULT_FORGE_SELECTION,
+  forgeVm,
+  shopVm,
+  type ForgeSelection,
+} from "./shopForgeVm.ts";
+import { GearToasts } from "./toastVm.ts";
 
-export interface RunSessionPort {
-  readonly run: Run;
-  readonly phase: SessionPhase;
-  readonly sandboxMode: boolean;
-  start(seed: number): void;
-  resume(state: RunState): void;
-  load(run: Run): void;
-  chooseLevelUp(index: number): void;
-}
-
-export type AppAction =
-  | { readonly type: "newRun" }
-  | { readonly type: "continue" }
-  | { readonly type: "openSettings" }
-  | { readonly type: "openInventory" }
-  | { readonly type: "toggleInventory" }
-  | { readonly type: "equipGear"; readonly instanceId: number }
-  | { readonly type: "unequipGear"; readonly slot: GearSlot }
-  | { readonly type: "dismissToast"; readonly id: number }
-  | { readonly type: "chooseSect"; readonly sectId: SectId }
-  | { readonly type: "pause" }
-  | { readonly type: "togglePause" }
-  | { readonly type: "back" }
-  | { readonly type: "restart" }
-  | { readonly type: "toTitle" }
-  | { readonly type: "confirm" }
-  | { readonly type: "chooseLevelUp"; readonly index: number }
-  | {
-      readonly type: "changeSettings";
-      readonly patch: Partial<SettingsSave>;
-    };
-
-export interface AppVm {
-  readonly screen: Screen;
-  readonly overlay: Overlay | null;
-  readonly confirm: ConfirmKind | null;
-  readonly touch: boolean;
-  readonly savedStage: number | null;
-  readonly sects: readonly SectCardVm[] | null;
-  readonly hud: Readonly<HudVm> | null;
-  readonly levelUp: LevelUpVm | null;
-  readonly intermission: boolean;
-  readonly pause: PauseVm | null;
-  readonly inventory: InventoryVm | null;
-  readonly toast: GearToastVm | null;
-  readonly result: ResultVm | null;
-  readonly settings: SettingsSave;
-  readonly error: string | null;
-}
-
-export interface FrameStats {
-  readonly autoAim: boolean;
-  readonly fps: number;
-  readonly drawCalls: number;
-}
-
-export interface AppModelOptions {
-  readonly session: RunSessionPort;
-  readonly store: SaveStore;
-  readonly touch: boolean;
-  readonly nextSeed: () => number;
-  readonly applyAutoAim: (autoAim: boolean) => void;
-}
+export type {
+  AppAction,
+  AppModelOptions,
+  AppVm,
+  FrameStats,
+  RunSessionPort,
+} from "./appTypes.ts";
 
 export class AppModel {
   flow: FlowState = flowAt("title");
@@ -103,6 +56,7 @@ export class AppModel {
   private readonly hudChanges = new HudChangeDetector();
   private readonly toasts = new GearToasts();
   private readonly synced = { serial: 0, wave: 0, phase: "", pending: 0 };
+  private forgeSelection = DEFAULT_FORGE_SELECTION;
 
   constructor(private readonly options: AppModelOptions) {
     this.saves = new GameSaves(options.store);
@@ -110,11 +64,7 @@ export class AppModel {
   }
 
   get simulating(): boolean {
-    const { phase } = this.options.session;
-    return (
-      isFlowLive(this.flow) &&
-      (phase === "fighting" || phase === "intermission")
-    );
+    return isFlowLive(this.flow) && this.options.session.phase === "fighting";
   }
 
   dispatch(action: AppAction): void {
@@ -142,6 +92,18 @@ export class AppModel {
       case "unequipGear":
         this.changeGear((run) => run.unequipGear(action.slot));
         break;
+      case "sendToForge":
+        this.sendToForge(action.instanceId);
+        break;
+      case "selectForge":
+        this.selectForge(action.patch);
+        break;
+      case "nextWave":
+        this.nextWave();
+        break;
+      case "retrySave":
+        this.retrySave();
+        break;
       case "dismissToast":
         this.toasts.dismiss(action.id);
         break;
@@ -160,6 +122,8 @@ export class AppModel {
       case "changeSettings":
         this.changeSettings(action.patch);
         break;
+      default:
+        this.command(action);
     }
   }
 
@@ -222,7 +186,7 @@ export class AppModel {
 
   private compose(): AppVm {
     const { screen, overlay, confirm } = this.flow;
-    const { run, phase } = this.options.session;
+    const { run } = this.options.session;
     const inRun = screen === "run";
     const offer = inRun && overlay === null ? run.levelUpOffer : null;
     return {
@@ -236,7 +200,11 @@ export class AppModel {
       levelUp: offer
         ? levelUpVm(run.hero, offer.options, run.inventory)
         : null,
-      intermission: inRun && phase === "intermission",
+      shop: inRun && run.phase === "shop" ? shopVm(run.state()) : null,
+      forge:
+        inRun && run.phase === "forge"
+          ? forgeVm(run.state(), this.forgeSelection)
+          : null,
       pause: overlay !== null && !this.flow.direct ? pauseVm(run) : null,
       inventory: overlay === "inventory" ? this.composeInventory(run) : null,
       toast: inRun ? this.toasts.current : null,
@@ -254,7 +222,52 @@ export class AppModel {
   private changeGear(change: (run: Run) => ActionResult): void {
     const { run } = this.options.session;
     if (this.flow.overlay !== "inventory" || this.flow.confirm !== null) return;
-    if (change(run).ok) this.persist(run);
+    if (!change(run).ok) return;
+    this.selectForge({});
+    this.persist(run);
+  }
+
+  private command(action: IntermissionAction): void {
+    const { run } = this.options.session;
+    if (!isFlowLive(this.flow) || !applyIntermissionAction(run, action)) return;
+    this.selectForge({});
+    this.persist(run);
+  }
+
+  private selectForge(patch: Partial<ForgeSelection>): void {
+    this.forgeSelection = {
+      ...this.forgeSelection,
+      socket: null,
+      element: null,
+      ...patch,
+    };
+  }
+
+  private sendToForge(instanceId: number): void {
+    const { run } = this.options.session;
+    if (this.flow.overlay !== "inventory" || this.flow.confirm !== null) return;
+    const item = run.inventory.gear.find((g) => g.instanceId === instanceId);
+    if (!item) return;
+    if (run.phase === "shop") run.enterForge();
+    if (run.phase !== "forge") return;
+    const equipped = run.inventory.equipped[item.slot] === instanceId;
+    const tab = equipped ? this.forgeSelection.tab : "temper";
+    this.selectForge({ tab, instanceId, slot: item.slot });
+    this.move({ type: "goTo", screen: "run" });
+    this.persist(run);
+  }
+
+  private nextWave(): void {
+    const { session } = this.options;
+    if (!isFlowLive(this.flow) || !session.run.canStartNextWave) return;
+    session.startNextWave();
+    this.syncRun();
+  }
+
+  private retrySave(): void {
+    if (!isFlowLive(this.flow)) return;
+    this.saves.forgetWrittenRun();
+    this.persist(this.options.session.run);
   }
 
   private move(event: FlowEvent): void {
@@ -309,6 +322,7 @@ export class AppModel {
 
   private enterRun(): void {
     this.runSerial += 1;
+    this.forgeSelection = DEFAULT_FORGE_SELECTION;
     this.options.applyAutoAim(this.settings.autoAim);
     this.move({ type: "goTo", screen: "run" });
     this.syncRun();

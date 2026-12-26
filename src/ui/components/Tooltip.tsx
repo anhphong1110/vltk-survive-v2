@@ -12,6 +12,7 @@ import { LegendaryBlock } from "./LegendaryBlock.tsx";
 export interface ItemTooltipProps {
   readonly item: ItemDetailVm;
   readonly pinned: boolean;
+  readonly modal: boolean;
   readonly onClose: () => void;
   readonly children?: ComponentChildren;
 }
@@ -124,6 +125,7 @@ function SetStatus({ set }: { set: NonNullable<ItemDetailVm["set"]> }) {
 export function ItemTooltip({
   item,
   pinned,
+  modal,
   onClose,
   children,
 }: ItemTooltipProps) {
@@ -140,7 +142,8 @@ export function ItemTooltip({
       ref={sheet}
       class={`item-sheet rarity-${item.rarity.id}${pinned ? "" : " peek"}`}
       style={rarityStyle(item.rarity)}
-      role="group"
+      role={modal ? "dialog" : "group"}
+      aria-modal={modal ? true : undefined}
       aria-label={`Chi tiết ${item.name}`}
       tabIndex={-1}
       {...swipe}

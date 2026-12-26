@@ -2,7 +2,7 @@ import type { GearSlot } from "../../contracts/gear.ts";
 import type { RingEdgeVm, RingSlotVm } from "../../view-models/inventoryVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { GearButton } from "../components/GearButton.tsx";
-import { EmptyTile } from "../components/GearTile.tsx";
+import { EmptyTile, GearTile } from "../components/GearTile.tsx";
 
 const RING_RADIUS = 36;
 
@@ -46,18 +46,67 @@ function RingEdges({
   );
 }
 
+export interface RingActions {
+  readonly pinnedId: number | null;
+  readonly onOpen: (instanceId: number, opener: HTMLElement) => void;
+  readonly onPeek: (
+    instanceId: number | null,
+    next?: EventTarget | null,
+  ) => void;
+}
+
+function RingSlot({
+  slot,
+  actions,
+}: {
+  slot: RingSlotVm;
+  actions: RingActions | undefined;
+}) {
+  const { item, slotLabel } = slot;
+  if (!item) {
+    return (
+      <div
+        class="gear-empty"
+        role="img"
+        aria-label={`${slotLabel}: trống, +${slot.enhance}`}
+      >
+        <EmptyTile slot={slot.slot} enhance={slot.enhance} />
+        <span class="tip-muted">Trống</span>
+      </div>
+    );
+  }
+  if (!actions) {
+    return (
+      <div
+        class="gear-still"
+        role="img"
+        aria-label={`${slotLabel}: ${item.name}, Hành ${item.element.name}`}
+      >
+        <GearTile item={item} />
+      </div>
+    );
+  }
+  return (
+    <GearButton
+      item={item}
+      caption={slotLabel}
+      selected={actions.pinnedId === item.instanceId}
+      onOpen={(opener) => actions.onOpen(item.instanceId, opener)}
+      onPeek={(on, next) =>
+        actions.onPeek(on ? item.instanceId : null, next)
+      }
+    />
+  );
+}
+
 export function RingView({
   slots,
   edges,
-  pinnedId,
-  onOpen,
-  onPeek,
+  actions,
 }: {
   slots: readonly RingSlotVm[];
   edges: readonly RingEdgeVm[];
-  pinnedId: number | null;
-  onOpen: (instanceId: number, opener: HTMLElement) => void;
-  onPeek: (instanceId: number | null, next?: EventTarget | null) => void;
+  actions?: RingActions;
 }) {
   return (
     <>
@@ -68,7 +117,6 @@ export function RingView({
         <RingEdges slots={slots} edges={edges} />
         {slots.map((slot, index) => {
           const { x, y } = ringPoint(index);
-          const item = slot.item;
           return (
             <div
               key={slot.slot}
@@ -80,26 +128,7 @@ export function RingView({
                 {slot.slotLabel}
                 {slot.resonant && <b class="slot-resonant"> ✦+8</b>}
               </span>
-              {item ? (
-                <GearButton
-                  item={item}
-                  caption={slot.slotLabel}
-                  selected={pinnedId === item.instanceId}
-                  onOpen={(opener) => onOpen(item.instanceId, opener)}
-                  onPeek={(on, next) =>
-                    onPeek(on ? item.instanceId : null, next)
-                  }
-                />
-              ) : (
-                <div
-                  class="gear-empty"
-                  role="img"
-                  aria-label={`${slot.slotLabel}: trống, +${slot.enhance}`}
-                >
-                  <EmptyTile slot={slot.slot} enhance={slot.enhance} />
-                  <span class="tip-muted">Trống</span>
-                </div>
-              )}
+              <RingSlot slot={slot} actions={actions} />
             </div>
           );
         })}

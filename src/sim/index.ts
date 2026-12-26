@@ -76,9 +76,11 @@ export {
 } from "./run/intermission.ts";
 export {
   createSimulatedGear,
+  type LoadoutContext,
   type LoadoutProvider,
   type SimulatedGearOptions,
 } from "./run/simulatedGear.ts";
+export { createRealGear, realGearLoadout } from "./run/realGear.ts";
 export {
   createFixtureContent,
   createFixtureSetup,

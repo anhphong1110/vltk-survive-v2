@@ -218,14 +218,6 @@
   }
 }
 
-.banner button {
-  display: block;
-  margin: 8px auto 0;
-  font:
-    16px system-ui,
-    sans-serif;
-}
-
 .result-gear {
   display: flex;
   flex-direction: column;
