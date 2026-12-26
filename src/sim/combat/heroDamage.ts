@@ -17,18 +17,22 @@ export function damageHeroFrom(
   rt.heroMotion.hitGraceSeconds = HIT_GRACE_SECONDS;
   const total = mitigatedHeroDamage(rt, amount, ELEMENTS[elementIndex]!);
   const absorbed = Math.min(hero.shield, total);
+  const hpBefore = hero.hp;
   hero.shield -= absorbed;
   hero.hp = Math.max(0, hero.hp - (total - absorbed));
   const event = rt.events.emit("heroDamaged");
   event.amount = total - absorbed;
   event.absorbedByShield = absorbed;
   event.sourceUid = sourceUid;
-  if (absorbed > 0 && hero.shield <= 0) rt.events.emit("heroShieldBroken");
+  const shieldBroken = absorbed > 0 && hero.shield <= 0;
+  if (shieldBroken) rt.events.emit("heroShieldBroken");
   if (hero.hp <= 0) {
     rt.status = "defeated";
     rt.events.emit("heroDied").killedBy =
       rt.hostileKinds[sourceKind] ?? null;
+    return true;
   }
+  rt.legendary.onHeroDamaged(hpBefore - hero.hp, shieldBroken);
   return true;
 }
 

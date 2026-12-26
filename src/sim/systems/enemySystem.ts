@@ -101,6 +101,8 @@ function composeFlags(rt: SimRuntime, slot: number): number {
   if (enemies.stunSeconds[slot]! > 0) flags |= ENTITY_FLAGS.stunned;
   if (enemies.hitSeconds[slot]! > 0) flags |= ENTITY_FLAGS.recentlyHit;
   if (enemies.guardSeconds[slot]! > 0) flags |= ENTITY_FLAGS.shielded;
+  if (enemies.bleed.ticks[slot]! > 0) flags |= ENTITY_FLAGS.bleeding;
+  if (enemies.burn.ticks[slot]! > 0) flags |= ENTITY_FLAGS.burning;
   return flags;
 }
 

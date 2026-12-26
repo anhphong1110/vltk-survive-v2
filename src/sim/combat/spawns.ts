@@ -90,6 +90,15 @@ function addProjectile(
   return slot;
 }
 
+function skillPierceBonus(rt: SimRuntime, source: HitSource): number {
+  const { active } = rt.skillBar;
+  for (let index = 0; index < active.length; index += 1) {
+    const slot = active[index]!;
+    if (slot.skillId === source.skillId) return slot.params.pierce;
+  }
+  return 0;
+}
+
 export function addSkillProjectile(rt: SimRuntime, source: HitSource): number {
   const skillIndex = rt.skillIndexOf(source.skillId);
   const slot = addProjectile(
@@ -98,8 +107,15 @@ export function addSkillProjectile(rt: SimRuntime, source: HitSource): number {
     skillIndex,
   );
   if (slot < 0) return slot;
+  rt.projectiles.pierce[slot] = Math.min(
+    rt.projectiles.pierce[slot]! + skillPierceBonus(rt, source),
+    MAX_PIERCE_HITS - 1,
+  );
   rt.projectiles.skillIndex[slot] = skillIndex;
   rt.projectiles.tags[slot] = source.tags;
+  rt.projectiles.castId[slot] = rt.activeCast;
+  rt.projectiles.rangeScale[slot] = 1;
+  rt.projectiles.radiusScale[slot] = 1;
   return slot;
 }
 
@@ -152,6 +168,7 @@ export function addSkillField(rt: SimRuntime, source: HitSource): number {
   if (slot < 0) return slot;
   rt.fields.skillIndex[slot] = skillIndex;
   rt.fields.tags[slot] = source.tags;
+  rt.fields.castId[slot] = rt.activeCast;
   return slot;
 }
 

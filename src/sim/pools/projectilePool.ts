@@ -18,6 +18,11 @@ export class ProjectilePool {
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_PROJECTILES);
   readonly tags = new Array<readonly SkillTag[]>(MAX_ACTIVE_PROJECTILES);
+  readonly castId = new Uint32Array(MAX_ACTIVE_PROJECTILES);
+  readonly rangeScale = new Float32Array(MAX_ACTIVE_PROJECTILES);
+  readonly radiusScale = new Float32Array(MAX_ACTIVE_PROJECTILES);
+  readonly durationSeconds = new Float64Array(MAX_ACTIVE_PROJECTILES);
+  readonly bladeCount = new Uint8Array(MAX_ACTIVE_PROJECTILES);
   private readonly hitUids = new Uint32Array(
     MAX_ACTIVE_PROJECTILES * MAX_PIERCE_HITS,
   );
@@ -48,6 +53,11 @@ export class ProjectilePool {
       this.skillIndex,
       this.sourceUid,
       this.sourceKind,
+      this.castId,
+      this.rangeScale,
+      this.radiusScale,
+      this.durationSeconds,
+      this.bladeCount,
     ];
   }
 

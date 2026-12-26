@@ -53,6 +53,7 @@ export class FieldPool extends AreaPool {
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_FIELDS);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_FIELDS);
   readonly tags = new Array<readonly SkillTag[]>(MAX_ACTIVE_FIELDS);
+  readonly castId = new Uint32Array(MAX_ACTIVE_FIELDS);
 
   constructor(readonly buffer: FieldBuffer) {
     super(buffer);
@@ -75,6 +76,7 @@ export class FieldPool extends AreaPool {
       this.followHero,
       this.sourceUid,
       this.sourceKind,
+      this.castId,
     ];
   }
 

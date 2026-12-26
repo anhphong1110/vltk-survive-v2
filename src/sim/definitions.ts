@@ -24,6 +24,7 @@ import type {
   SkillVariantId,
 } from "../contracts/skills.ts";
 import type { HeroSnapshot } from "../contracts/snapshot.ts";
+import type { SkillParam } from "../data/schema.ts";
 import type { EnemyPool } from "./pools/enemyPool.ts";
 import type { EventQueue } from "./pools/eventQueue.ts";
 import type { ProjectilePool } from "./pools/projectilePool.ts";
@@ -36,13 +37,24 @@ export interface HitSource {
   aoeRadius: number | null;
 }
 
+export type SkillParams = Record<SkillParam, number>;
+
 export interface SkillCast extends HitSource {
+  readonly params: Readonly<SkillParams>;
   readonly level: number;
   readonly variantId: SkillVariantId | null;
   readonly targetX: number;
   readonly targetZ: number;
   readonly facingRadians: number;
   readonly memory: Float64Array;
+  readonly rangeScale: number;
+  readonly radiusScale: number;
+}
+
+export interface SkillFormInfo {
+  readonly tags: readonly SkillTag[];
+  readonly damageMultiplier: number;
+  readonly delivery: { readonly kind: SkillTag };
 }
 
 export interface BuffModifiers {
@@ -140,6 +152,8 @@ export interface SimContext {
   damageHero(amount: number, sourceSlot: number): boolean;
   healHero(amount: number): void;
   addShield(amount: number): void;
+  readonly bloodShield: number;
+  noteImpact(x: number, z: number, source: HitSource): void;
 }
 
 export interface SkillDefinitionBase {
@@ -159,12 +173,14 @@ export interface ActiveSkillDefinition extends SkillDefinitionBase {
   readonly range: number;
   onActivate(ctx: SimContext, cast: SkillCast): void;
   onActiveTick?(ctx: SimContext, cast: SkillCast): void;
+  formFor?(cast: SkillCast): SkillFormInfo;
 }
 
 export interface BuffSkillDefinition extends SkillDefinitionBase {
   readonly kind: "buff";
   readonly id: BuffSkillId;
   readonly durationSeconds: number;
+  readonly role?: "offense" | "defense";
   apply?(modifiers: BuffModifiers, cast: SkillCast): void;
   onStart?(ctx: SimContext, cast: SkillCast): void;
   onTick?(ctx: SimContext, cast: SkillCast): void;

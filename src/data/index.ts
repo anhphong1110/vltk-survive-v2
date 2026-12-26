@@ -6,6 +6,7 @@ export {
   type EliteAffixOf,
 } from "./enemies/affixes.ts";
 export { ZONE12_ENEMIES } from "./enemies/zone12.ts";
+export * from "./gear/index.ts";
 export { HUYEN_LOI_SKILL_SPECS } from "./skills/huyenLoi.ts";
 export {
   P50_START_LEVELS_01_10,

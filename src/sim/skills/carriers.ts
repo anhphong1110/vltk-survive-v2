@@ -18,6 +18,9 @@ export interface Carrier {
   formCode: number;
   member: number;
   anchorRadians: number;
+  rangeScale: number;
+  radiusScale: number;
+  blades: number;
 }
 
 export const carrier: Carrier = {
@@ -28,6 +31,9 @@ export const carrier: Carrier = {
   formCode: 0,
   member: 0,
   anchorRadians: 0,
+  rangeScale: 1,
+  radiusScale: 1,
+  blades: 0,
 };
 
 // Passive projectiles never collide, so their collision columns hold effect state.
@@ -49,6 +55,10 @@ export function spawnCarrier(ctx: SimContext, source: HitSource): void {
   projectiles.sourceKind[slot] = carrier.formCode;
   projectiles.pierce[slot] = carrier.member;
   projectiles.splashRadius[slot] = carrier.anchorRadians;
+  projectiles.rangeScale[slot] = carrier.rangeScale;
+  projectiles.radiusScale[slot] = carrier.radiusScale;
+  projectiles.durationSeconds[slot] = carrier.durationSeconds;
+  projectiles.bladeCount[slot] = carrier.blades;
 }
 
 export function carrierFormCode(ctx: SimContext, slot: number): number {
@@ -66,10 +76,9 @@ export function carrierAnchorRadians(ctx: SimContext, slot: number): number {
 export function carrierElapsedSeconds(
   ctx: SimContext,
   slot: number,
-  durationSeconds: number,
 ): number {
   return (
-    effectLifeSeconds(ctx, durationSeconds) -
+    effectLifeSeconds(ctx, ctx.projectiles.durationSeconds[slot]!) -
     ctx.projectiles.lifeSeconds[slot]!
   );
 }
@@ -81,14 +90,13 @@ export function isCarrierExpiring(ctx: SimContext, slot: number): boolean {
 export function takeDueTick(
   ctx: SimContext,
   slot: number,
-  durationSeconds: number,
   tickSeconds: number,
 ): number {
   const { hitCount } = ctx.projectiles;
   const index = hitCount[slot]!;
   const dueAt = index * tickSeconds;
-  const elapsed = carrierElapsedSeconds(ctx, slot, durationSeconds);
-  if (dueAt >= durationSeconds - CLOCK_EPSILON) return -1;
+  const elapsed = carrierElapsedSeconds(ctx, slot);
+  if (dueAt >= ctx.projectiles.durationSeconds[slot]! - CLOCK_EPSILON) return -1;
   if (elapsed + ctx.dt / 2 < dueAt) return -1;
   hitCount[slot] = index + 1;
   return index;

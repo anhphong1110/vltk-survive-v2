@@ -24,11 +24,14 @@ function startDash(rt: SimRuntime, moveX: number, moveZ: number): void {
   motion.dashX = length > 0 ? moveX / length : Math.cos(hero.facingRadians);
   motion.dashZ = length > 0 ? moveZ / length : Math.sin(hero.facingRadians);
   motion.dashSeconds = DASH_SECONDS;
-  motion.dashCooldownSeconds = stats.dashCooldownSeconds;
+  motion.dashCooldownSeconds = rt.legendary.dashCooldownSeconds(
+    stats.dashCooldownSeconds,
+  );
   motion.invulnerableSeconds = stats.dashInvulnerableSeconds;
   const event = rt.events.emit("heroDashed");
   event.x = hero.x;
   event.z = hero.z;
+  rt.legendary.onDashStart();
 }
 
 export function updateHeroMovement(
@@ -53,6 +56,7 @@ export function updateHeroMovement(
     hero.x = clampX(hero.x + motion.dashX * speed * step);
     hero.z = clampZ(hero.z + motion.dashZ * speed * step);
     motion.dashSeconds -= step;
+    if (motion.dashSeconds <= 0) rt.legendary.onDashEnd();
   } else {
     const speed = stats.moveSpeed * rt.buffModifiers.moveSpeedMultiplier;
     hero.x = clampX(hero.x + moveX * speed * dt);

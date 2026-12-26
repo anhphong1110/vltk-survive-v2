@@ -7,12 +7,18 @@ import type { DeliveryExecutor } from "./executor.ts";
 
 type ConeForm = SkillForm<DeliveryOf<"cone">>;
 
+function scaledRadius(cast: SkillCast, form: ConeForm): number {
+  return form.delivery.radius * cast.rangeScale * cast.radiusScale;
+}
+
 function gatherCone(
   ctx: SimContext,
-  facingRadians: number,
+  cast: SkillCast,
   form: ConeForm,
 ): number {
-  const { radius, halfAngleRadians } = form.delivery;
+  const { halfAngleRadians } = form.delivery;
+  const { facingRadians } = cast;
+  const radius = scaledRadius(cast, form);
   const { x, z } = ctx.hero;
   const { buffer } = ctx.enemies;
   const found = ctx.queryCircle(x, z, radius, areaTargets);
@@ -29,8 +35,9 @@ function gatherCone(
 }
 
 function quake(ctx: SimContext, cast: SkillCast, form: ConeForm): void {
-  const { radius, halfAngleRadians } = form.delivery;
-  const count = gatherCone(ctx, cast.facingRadians, form);
+  const { halfAngleRadians } = form.delivery;
+  const radius = scaledRadius(cast, form);
+  const count = gatherCone(ctx, cast, form);
   const damage = cast.damage * form.damageMultiplier;
   ctx.strikeCone(
     ctx.hero.x,

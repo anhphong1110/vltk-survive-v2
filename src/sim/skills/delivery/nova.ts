@@ -12,7 +12,10 @@ function pulse(
   form: NovaForm,
   index: number,
 ): void {
-  const radius = form.delivery.radius + form.delivery.radiusStep * index;
+  const radius =
+    (form.delivery.radius + form.delivery.radiusStep * index) *
+    cast.rangeScale *
+    cast.radiusScale;
   const { x, z } = ctx.hero;
   const count = ctx.queryCircle(x, z, radius, areaTargets);
   const damage = cast.damage * form.damageMultiplier;
