@@ -57,7 +57,7 @@ export function RingView({
   edges: readonly RingEdgeVm[];
   pinnedId: number | null;
   onOpen: (instanceId: number, opener: HTMLElement) => void;
-  onPeek: (instanceId: number | null) => void;
+  onPeek: (instanceId: number | null, next?: EventTarget | null) => void;
 }) {
   return (
     <>
@@ -86,7 +86,9 @@ export function RingView({
                   caption={slot.slotLabel}
                   selected={pinnedId === item.instanceId}
                   onOpen={(opener) => onOpen(item.instanceId, opener)}
-                  onPeek={(on) => onPeek(on ? item.instanceId : null)}
+                  onPeek={(on, next) =>
+                    onPeek(on ? item.instanceId : null, next)
+                  }
                 />
               ) : (
                 <div

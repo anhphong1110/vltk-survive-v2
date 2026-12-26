@@ -1,8 +1,12 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import type { ItemDetailVm } from "../../view-models/inventoryVm.ts";
+import { GEAR_SELL_RATE } from "../../contracts/economy.ts";
+import {
+  percentText,
+  type ItemDetailVm,
+} from "../../view-models/inventoryVm.ts";
 import { GearTile, RarityBadge, rarityStyle } from "./GearTile.tsx";
-import { isCloseSwipe } from "./gestures.ts";
+import { closesSheet } from "./gestures.ts";
 import { LegendaryBlock } from "./LegendaryBlock.tsx";
 
 export interface ItemTooltipProps {
@@ -12,26 +16,43 @@ export interface ItemTooltipProps {
   readonly children?: ComponentChildren;
 }
 
+interface SwipeStart {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  readonly fromHeader: boolean;
+  readonly scrollTop: number;
+}
+
 function useSwipeClose(onClose: () => void) {
-  const origin = useRef<{ id: number; x: number; y: number } | null>(null);
+  const origin = useRef<SwipeStart | null>(null);
   return {
-    onPointerDown: (event: PointerEvent) => {
-      if (event.pointerType === "mouse") return;
+    onTouchStart: (event: TouchEvent) => {
+      const touch = event.changedTouches[0]!;
+      if (event.touches.length > 1) {
+        origin.current = null;
+        return;
+      }
       origin.current = {
-        id: event.pointerId,
-        x: event.clientX,
-        y: event.clientY,
+        id: touch.identifier,
+        x: touch.clientX,
+        y: touch.clientY,
+        fromHeader: (event.target as Element).closest(".tip-head") !== null,
+        scrollTop: (event.currentTarget as Element).scrollTop,
       };
     },
-    onPointerUp: (event: PointerEvent) => {
+    onTouchEnd: (event: TouchEvent) => {
       const start = origin.current;
+      const touch = Array.from(event.changedTouches).find(
+        (entry) => entry.identifier === start?.id,
+      );
+      if (!start || !touch) return;
       origin.current = null;
-      if (start?.id !== event.pointerId) return;
-      if (isCloseSwipe(event.clientX - start.x, event.clientY - start.y)) {
-        onClose();
-      }
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (closesSheet(dx, dy, start.fromHeader, start.scrollTop)) onClose();
     },
-    onPointerCancel: () => {
+    onTouchCancel: () => {
       origin.current = null;
     },
   };
@@ -109,7 +130,10 @@ export function ItemTooltip({
   const swipe = useSwipeClose(onClose);
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (pinned) sheet.current?.focus({ preventScroll: true });
+    const node = sheet.current;
+    if (pinned && !node?.contains(document.activeElement)) {
+      node?.focus({ preventScroll: true });
+    }
   }, [pinned, item.instanceId]);
   return (
     <div
@@ -127,7 +151,10 @@ export function ItemTooltip({
           <h3>{item.name}</h3>
           <RarityBadge rarity={item.rarity} />
           <span class="tip-muted">
-            {item.slotLabel} · Ô +{item.enhance}
+            <span class={`tip-element element-${item.element.id}`}>
+              Hành {item.element.name}
+            </span>{" "}
+            · {item.slotLabel} · Ô +{item.enhance}
             {item.equipped ? " · Đang mặc" : ""}
           </span>
         </div>
@@ -145,7 +172,9 @@ export function ItemTooltip({
       <Stats item={item} />
       <Sockets item={item} />
       {item.set && <SetStatus set={item.set} />}
-      <p class="tip-muted">Bán lại: {item.resale} vàng (40%)</p>
+      <p class="tip-muted">
+        Bán lại: {item.resale} vàng ({percentText(GEAR_SELL_RATE)})
+      </p>
       {children}
     </div>
   );

@@ -3,6 +3,18 @@ import type { SwapVm } from "../../view-models/inventoryVm.ts";
 
 const CONFIRM_GUARD_MS = 250;
 
+function TrendArrow({ trend }: { trend: "up" | "down" }) {
+  return (
+    <span
+      class={`trend ${trend}`}
+      role="img"
+      aria-label={trend === "up" ? "tăng" : "giảm"}
+    >
+      {trend === "up" ? " ▲" : " ▼"}
+    </span>
+  );
+}
+
 export function SwapPanel({
   swap,
   action,
@@ -16,9 +28,29 @@ export function SwapPanel({
 }) {
   const [armed, setArmed] = useState(false);
   const armedAt = useRef(0);
+  const actButton = useRef<HTMLButtonElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
+  const cancelled = useRef(false);
+  const cancel = () => {
+    cancelled.current = true;
+    setArmed(false);
+  };
   useEffect(() => {
-    if (armed) confirmButton.current?.focus();
+    if (!armed) {
+      if (cancelled.current) actButton.current?.focus();
+      cancelled.current = false;
+      return;
+    }
+    confirmButton.current?.focus();
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.code !== "Escape" || event.repeat) return;
+      if (confirmButton.current?.closest("[inert]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    };
+    document.addEventListener("keydown", onEscape, true);
+    return () => document.removeEventListener("keydown", onEscape, true);
   }, [armed]);
   const risky = swap.warnings.length > 0;
   const arm = () => {
@@ -50,6 +82,7 @@ export function SwapPanel({
               <span>{change.label}</span>
               <span>
                 {change.from} → {change.to}
+                {change.trend && <TrendArrow trend={change.trend} />}
               </span>
             </li>
           ))}
@@ -66,7 +99,7 @@ export function SwapPanel({
       <div class="actions">
         {armed && !blocked ? (
           <>
-            <button type="button" onClick={() => setArmed(false)}>
+            <button type="button" onClick={cancel}>
               Hủy
             </button>
             <button
@@ -83,6 +116,7 @@ export function SwapPanel({
           <button
             type="button"
             key="act"
+            ref={actButton}
             disabled={blocked !== null}
             onClick={risky ? arm : onConfirm}
           >

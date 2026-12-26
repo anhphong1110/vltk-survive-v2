@@ -133,7 +133,7 @@ describe("screen flow", () => {
     playUntil(app, () => app.session.phase === "intermission");
     app.vm();
     app.session.run.inventory = inventoryWith([], [BAG_SWORD]);
-    expect(app.vm().toast?.text).toBe("Nhận [HIẾM] Thiết Kiếm");
+    expect(app.vm().toast?.text).toBe("Nhận Thiết Kiếm");
     app.model.dispatch({ type: "openInventory" });
     expect(app.model.simulating).toBe(false);
     expect(app.vm().inventory?.lockReason).toBeNull();

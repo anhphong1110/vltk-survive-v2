@@ -1,3 +1,4 @@
+import { GEAR_RARITIES } from "../contracts/gear.ts";
 import type {
   LearnedActiveSkill,
   LearnedBuffSkill,
@@ -101,10 +102,18 @@ function damageLines(run: Run): DamageLineVm[] {
     }));
 }
 
+function rarityRank({ rarity }: ItemTileVm): number {
+  return GEAR_RARITIES.indexOf(rarity.id);
+}
+
 function gearList(run: Run): ItemTileVm[] {
   return run.inventory.gear
     .map((item) => itemTile(item, run.inventory))
-    .sort((a, b) => Number(b.equipped) - Number(a.equipped));
+    .sort(
+      (a, b) =>
+        rarityRank(b) - rarityRank(a) ||
+        Number(b.equipped) - Number(a.equipped),
+    );
 }
 
 export function resultVm(run: Run): ResultVm {

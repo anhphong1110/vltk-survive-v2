@@ -1,10 +1,20 @@
-export const HOLD_MS = 350;
-export const HOLD_SLOP_PX = 10;
-export const SWIPE_CLOSE_PX = 56;
+export const HOLD_MS = 400;
+export const HOLD_SLOP_PX = 8;
+export const SWIPE_CLOSE_PX = 64;
 
 export function isCloseSwipe(dx: number, dy: number): boolean {
-  if (Math.abs(dx) > Math.abs(dy)) return Math.abs(dx) > SWIPE_CLOSE_PX;
-  return dy > SWIPE_CLOSE_PX;
+  if (Math.abs(dx) > Math.abs(dy)) return Math.abs(dx) >= SWIPE_CLOSE_PX;
+  return dy >= SWIPE_CLOSE_PX;
+}
+
+export function closesSheet(
+  dx: number,
+  dy: number,
+  fromHeader: boolean,
+  scrollTop: number,
+): boolean {
+  if (!isCloseSwipe(dx, dy)) return false;
+  return fromHeader || (scrollTop <= 0 && dy > Math.abs(dx));
 }
 
 export class HoldPress {

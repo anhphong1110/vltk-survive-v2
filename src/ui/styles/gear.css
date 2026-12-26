@@ -161,6 +161,7 @@
 
 .hud-legendaries {
   flex-wrap: wrap;
+  pointer-events: none;
 }
 
 .hud-legendaries li {
@@ -173,7 +174,12 @@
   background: #101820e6;
   color: #ffd05b;
   font-weight: 700;
-  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hud-legendaries li {
+    pointer-events: auto;
+  }
 }
 
 .hud-legendaries .rarity-shape {

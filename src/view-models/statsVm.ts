@@ -9,6 +9,7 @@ import {
   aggregateGearBonuses,
   gearTemplate,
   gemStat,
+  rareTagPassive,
   scaledBaseStats,
   setBonusEffects,
   setBonusIdsFor,
@@ -105,15 +106,8 @@ function gearSource(
       ...(item.reforgedStat ? [item.reforgedStat] : []),
     ]),
     notes: items.flatMap((item) => {
-      const { tagPassive } = gearTemplate(item.defId);
-      if (item.rarity !== "rare" || tagPassive === null) return [];
-      return [
-        effectText({
-          kind: "tagDamage",
-          tag: tagPassive.tag,
-          damagePct: tagPassive.effectPct,
-        }),
-      ];
+      const passive = rareTagPassive(item);
+      return passive ? [effectText(passive)] : [];
     }),
   };
 }
@@ -172,13 +166,14 @@ function setSource(items: readonly GearInstance[]): StatSource {
 function ringSource(
   items: readonly GearInstance[],
   inventory: RunInventory,
+  otherMaxHp: number,
 ): StatSource {
   const ring = ringWearing(inventory);
   const resonant = GEAR_SLOTS.map((slot) => ({
     slot,
     info: slotResonanceInfo(inventory, slot),
   })).filter(({ info }) => info.active);
-  const { stats } = aggregateGearBonuses({
+  const { stats, resonance } = aggregateGearBonuses({
     equipped: [],
     slotEnhance: inventory.slotEnhance,
     manualIds: [],
@@ -193,21 +188,19 @@ function ringSource(
       `${RING_BONUS_NAMES[ring.bonus]}: +${percentText(ringDamageMultiplier(ring.bonus) - 1)} sát thương`,
     );
   }
-  return {
-    id: "ring",
-    label: "Vòng & Cộng hưởng",
-    lines: [
-      ...items.map((item) => {
-        const { hiddenStat } = gearTemplate(item.defId);
-        return {
-          stat: hiddenStat.stat,
-          value: hiddenStat.value * ring.hiddenStatScale[item.slot],
-        };
-      }),
-      ...STATS.map((stat) => ({ stat, value: stats[stat] })),
-    ],
-    notes,
-  };
+  const lines: StatLine[] = [
+    ...items.map((item) => {
+      const { hiddenStat } = gearTemplate(item.defId);
+      return {
+        stat: hiddenStat.stat,
+        value: hiddenStat.value * ring.hiddenStatScale[item.slot],
+      };
+    }),
+    ...STATS.map((stat) => ({ stat, value: stats[stat] })),
+  ];
+  const flatMaxHp = otherMaxHp + sumStats(lines).maxHp;
+  lines.push({ stat: "maxHp", value: flatMaxHp * resonance.maxHpPct });
+  return { id: "ring", label: "Vòng & Cộng hưởng", lines, notes };
 }
 
 function potionSource(inventory: RunInventory): StatSource {
@@ -224,11 +217,15 @@ function potionSource(inventory: RunInventory): StatSource {
 }
 
 function legendarySource(inventory: RunInventory): StatSource {
+  const effects = equippedLegendaryEffects(inventory);
+  const { lifeStealPct } = LEGENDARY_SPECS_BY_ID.huyetTamY.params;
   return {
     id: "legendary",
     label: "Truyền Thuyết",
-    lines: [],
-    notes: [...equippedLegendaryEffects(inventory)].map((effectId) => {
+    lines: effects.has("huyetTamY")
+      ? [{ stat: "lifeStealPct", value: lifeStealPct }]
+      : [],
+    notes: [...effects].map((effectId) => {
       const { name, mechanic } = LEGENDARY_SPECS_BY_ID[effectId];
       return `${name}: ${mechanic}`;
     }),
@@ -237,16 +234,18 @@ function legendarySource(inventory: RunInventory): StatSource {
 
 export function statSources(inventory: RunInventory): StatSource[] {
   const items = equippedItems(inventory);
-  return [
+  const beforeRing = [
     baseSource(),
     gearSource(items, inventory),
     enhanceSource(items, inventory),
     gemSource(items),
     setSource(items),
-    ringSource(items, inventory),
-    potionSource(inventory),
-    legendarySource(inventory),
   ];
+  const afterRing = [potionSource(inventory), legendarySource(inventory)];
+  const { maxHp } = sumStats(
+    [...beforeRing, ...afterRing].flatMap((source) => source.lines),
+  );
+  return [...beforeRing, ringSource(items, inventory, maxHp), ...afterRing];
 }
 
 export function sumStats(lines: readonly StatLine[]): Record<StatId, number> {

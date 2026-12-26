@@ -35,8 +35,8 @@ function SkillIndicator({ slot }: { slot: Readonly<SkillSlotVm> }) {
       <span>{slot.glyph}</span>
       <small class="skill-level">{slot.level}</small>
       {slot.variant && <small class="skill-variant">{slot.variant}</small>}
-      {slot.seal && <LegendarySeal />}
       <Cooldown cooldown={slot} />
+      {slot.seal && <LegendarySeal />}
     </li>
   );
 }
@@ -67,8 +67,8 @@ function BuffButton({
       )}
       <span>{slot.glyph || "—"}</span>
       {keyName && <kbd>{keyName}</kbd>}
-      {slot.seal && <LegendarySeal />}
       <Cooldown cooldown={slot} />
+      {slot.seal && <LegendarySeal />}
     </button>
   );
 }

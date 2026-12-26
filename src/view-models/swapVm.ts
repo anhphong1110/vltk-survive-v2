@@ -32,6 +32,7 @@ export interface StatChangeVm {
   readonly label: string;
   readonly from: string;
   readonly to: string;
+  readonly trend: "up" | "down" | null;
 }
 
 export interface SwapVm {
@@ -68,7 +69,6 @@ function wearing(
 function legendaryWarnings(
   before: RunInventory,
   after: RunInventory,
-  slot: GearSlot,
   next: GearInstance | null,
 ): string[] {
   const kept = equippedLegendaryEffects(after);
@@ -81,14 +81,7 @@ function legendaryWarnings(
   if (next === null) return warnings;
   const effect = legendaryEffectOf(next.defId);
   if (effect === null) return warnings;
-  const replacedId = before.equipped[slot];
-  const replaced =
-    replacedId === null ? undefined : findGear(before, replacedId);
-  const clash = duplicateLegendarySlot(before, next);
-  if (
-    clash !== null ||
-    (replaced && legendaryEffectOf(replaced.defId) === effect)
-  ) {
+  if (duplicateLegendarySlot(before, next) !== null) {
     warnings.push(
       `Trùng hiệu ứng ${LEGENDARY_SPECS_BY_ID[effect].name}: chỉ một bản có tác dụng`,
     );
@@ -142,12 +135,13 @@ function statChanges(
     sumStats(statSources(inventory).flatMap((source) => source.lines));
   const from = totals(before);
   const to = totals(after);
-  const changes = STATS.filter(
+  const changes: StatChangeVm[] = STATS.filter(
     (stat) => Math.abs(to[stat] - from[stat]) > 1e-9,
   ).map((stat) => ({
     label: STAT_LABELS[stat],
     from: statTotal(stat, from[stat]),
     to: statTotal(stat, to[stat]),
+    trend: to[stat] > from[stat] ? "up" : "down",
   }));
   const elements = [weaponElement(before), weaponElement(after)] as const;
   if (elements[0] !== elements[1]) {
@@ -155,6 +149,7 @@ function statChanges(
       label: "Hành vũ khí",
       from: elements[0],
       to: elements[1],
+      trend: null,
     });
   }
   return changes;
@@ -184,7 +179,7 @@ export function swapPreview(
     slotLabel: SLOT_LABELS[slot],
     kept: `+${level} thuộc ô, được giữ${resonance}${replaced.length ? ` · Thay ${replaced.join(", ")}` : ""}`,
     warnings: [
-      ...legendaryWarnings(inventory, after, slot, next),
+      ...legendaryWarnings(inventory, after, next),
       ...setWarnings(inventory, after),
       ...ringWarnings(inventory, after),
     ],

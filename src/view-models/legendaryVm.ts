@@ -6,7 +6,10 @@ import type {
   SkillId,
   SkillTag,
 } from "../contracts/skills.ts";
-import { LEGENDARY_SPECS_BY_ID } from "../data/gear/legendaries.ts";
+import {
+  LEGENDARY_SKILL_SCOPES,
+  LEGENDARY_SPECS_BY_ID,
+} from "../data/gear/legendaries.ts";
 import type { LegendaryEffectSpec, LegendaryTrigger } from "../data/schema.ts";
 import { equippedLegendaryEffects } from "../rules/gearInventory.ts";
 import { percentText } from "./gearLabels.ts";
@@ -57,10 +60,74 @@ const BEFORE_TEXT: Readonly<Record<LegendaryEffectId, string>> = {
   amDuongBoi: "Đổi hành hay đổi kiểu chiêu không được thưởng.",
 };
 
+const NEUTRAL_ACCENT = "legendary";
+
 const NON_SKILL_TARGETS: Partial<Record<LegendaryEffectId, string>> = {
   huyetTamY: "Hút máu (nhân vật)",
   ungCuoiGio: "Lướt (nhân vật)",
   hanBangLy: "Di chuyển (nhân vật)",
+};
+
+function withParams<Params>(
+  { params }: { readonly params: Params },
+  text: (params: Params) => string,
+): string {
+  return text(params);
+}
+
+const SPECS = LEGENDARY_SPECS_BY_ID;
+
+const AFTER_TEXT: Readonly<Record<LegendaryEffectId, string>> = {
+  canLongVan: withParams(
+    SPECS.canLongVan,
+    (p) =>
+      `Mục tiêu trúng đầu tiên nhận thêm ${p.extraHits} đòn, mỗi đòn ${percentText(p.damagePct)} sát thương.`,
+  ),
+  doanHonDao: withParams(
+    SPECS.doanHonDao,
+    (p) =>
+      `Chí mạng nạp ${p.charges} lần: chiêu kế +${percentText(p.armorPenBonus)} phá giáp, gây chảy máu ${percentText(p.bleedDamagePct)} sát thương đòn trong ${p.bleedSeconds}s.`,
+  ),
+  giapVayDong: withParams(
+    SPECS.giapVayDong,
+    (p) =>
+      `Phát nova ${p.novaRadius} su gây ${percentText(p.novaDamagePct)} sát thương chiêu mạnh nhất, hồi ${percentText(p.buffCooldownRefundPct)} thời gian hồi buff thủ.`,
+  ),
+  huyetTamY: withParams(
+    SPECS.huyetTamY,
+    (p) =>
+      `+${percentText(p.lifeStealPct)} hút máu; máu hút dư thành Khiên Huyết, tối đa ${percentText(p.shieldMaxHpPct)} máu trong ${p.shieldSeconds}s.`,
+  ),
+  muLongHac: withParams(
+    SPECS.muLongHac,
+    (p) =>
+      `Trong ${p.windowSeconds}s sau khi lướt, chiêu kế +${percentText(p.rangePct)} tầm và nhắm Tinh Anh hoặc Trùm.`,
+  ),
+  voAnhQuan: withParams(
+    SPECS.voAnhQuan,
+    (p) =>
+      `Đứng yên quá ${p.stillSeconds}s thì chiêu kế nổ phụ ${percentText(p.damagePct)} sát thương.`,
+  ),
+  ungCuoiGio: withParams(
+    SPECS.ungCuoiGio,
+    (p) =>
+      `Lướt xuyên nguy hiểm (${p.graceSeconds}s cuối) hồi ${percentText(p.dashCooldownRefundPct)} lướt, +${percentText(p.attackSpeedPct)} tốc đánh trong ${p.hasteSeconds}s.`,
+  ),
+  hanBangLy: withParams(
+    SPECS.hanBangLy,
+    (p) =>
+      `Vệt chạy ${p.trailRadius} su trong ${p.trailSeconds}s làm chậm ${percentText(1 - p.speedMultiplier)}; quái chết trong vệt nổ ${p.burstRadius} su, ${percentText(p.burstDamagePct)} sát thương.`,
+  ),
+  ngocBoiSongNgu: withParams(
+    SPECS.ngocBoiSongNgu,
+    (p) =>
+      `Kích buff thì thi triển miễn phí chiêu ô 1: ${percentText(p.damagePct)} sát thương, +${percentText(p.radiusPct)} bán kính.`,
+  ),
+  amDuongBoi: withParams(
+    SPECS.amDuongBoi,
+    (p) =>
+      `Luân phiên hành hoặc kiểu chiêu: +${percentText(p.damagePct)} sát thương kèm hiệu ứng hành vũ khí.`,
+  ),
 };
 
 type TriggerText = (spec: LegendaryEffectSpec) => string;
@@ -124,28 +191,23 @@ export function modifiedSkills(
 ): SkillId[] {
   const { triggerTags } = LEGENDARY_SPECS_BY_ID[effectId];
   const actives = hero.activeSkills.map(({ skillId }) => skillId);
-  switch (effectId) {
-    case "canLongVan":
-    case "doanHonDao":
-    case "voAnhQuan":
+  switch (LEGENDARY_SKILL_SCOPES[effectId]) {
+    case "triggerTags":
       return hero.activeSkills
         .filter((skill) =>
           skillTags(skill).some((tag) => triggerTags.includes(tag)),
         )
         .map(({ skillId }) => skillId);
-    case "muLongHac":
-    case "amDuongBoi":
+    case "allActives":
       return actives;
-    case "ngocBoiSongNgu":
+    case "firstActiveAndBuffs":
       return [
         ...actives.slice(0, 1),
         ...hero.buffSkills.map(({ skillId }) => skillId),
       ];
-    case "giapVayDong":
+    case "strongestActiveAndDefense":
       return [...strongestSkill(hero), ...defenseBuffs(hero)];
-    case "huyetTamY":
-    case "ungCuoiGio":
-    case "hanBangLy":
+    case "character":
       return [];
   }
 }
@@ -174,7 +236,7 @@ function affectedSkills(
         skillId: null,
         name: target,
         glyph: skillGlyph(target),
-        elementId: "kim",
+        elementId: NEUTRAL_ACCENT,
         learned: true,
       },
     ];
@@ -184,7 +246,7 @@ function affectedSkills(
       skillId: null,
       name: "Chưa có chiêu phù hợp",
       glyph: "?",
-      elementId: "kim",
+      elementId: NEUTRAL_ACCENT,
       learned: false,
     },
   ];
@@ -200,7 +262,7 @@ export function legendaryBlock(
     name: spec.name,
     skills: affectedSkills(effectId, hero),
     before: BEFORE_TEXT[effectId],
-    after: spec.mechanic,
+    after: AFTER_TEXT[effectId],
     condition: TRIGGER_TEXT[spec.trigger](spec),
     cooldown:
       spec.cooldownSeconds > 0

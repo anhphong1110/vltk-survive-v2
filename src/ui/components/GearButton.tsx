@@ -8,7 +8,7 @@ export interface GearButtonProps {
   readonly caption?: string;
   readonly selected?: boolean;
   readonly onOpen: (opener: HTMLElement) => void;
-  readonly onPeek?: (peeking: boolean) => void;
+  readonly onPeek?: (peeking: boolean, next?: EventTarget | null) => void;
 }
 
 export function GearButton({
@@ -54,9 +54,11 @@ export function GearButton({
         onOpen(event.currentTarget);
       }}
       onMouseEnter={() => onPeek?.(true)}
-      onMouseLeave={() => onPeek?.(false)}
+      onMouseLeave={(event) => {
+        if (document.activeElement !== event.currentTarget) onPeek?.(false);
+      }}
       onFocus={() => onPeek?.(true)}
-      onBlur={() => onPeek?.(false)}
+      onBlur={(event) => onPeek?.(false, event.relatedTarget)}
     >
       <GearTile item={item} />
       <RarityBadge rarity={item.rarity} />

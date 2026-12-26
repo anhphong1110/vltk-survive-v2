@@ -12,7 +12,11 @@ import {
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
-import { HoldPress, isCloseSwipe } from "../../src/ui/components/gestures.ts";
+import {
+  closesSheet,
+  HoldPress,
+  isCloseSwipe,
+} from "../../src/ui/components/gestures.ts";
 import { rarityVm } from "../../src/view-models/gearLabels.ts";
 import { inventoryVm } from "../../src/view-models/inventoryVm.ts";
 import { itemDetail } from "../../src/view-models/itemVm.ts";
@@ -23,7 +27,10 @@ import {
   sumStats,
 } from "../../src/view-models/statsVm.ts";
 import { swapPreview } from "../../src/view-models/swapVm.ts";
-import { GearToasts } from "../../src/view-models/toastVm.ts";
+import {
+  GearToasts,
+  MAX_QUEUED_TOASTS,
+} from "../../src/view-models/toastVm.ts";
 import { fullRing, gear, inventoryWith } from "./inventory.fixtures.ts";
 import { runState } from "./runState.fixtures.ts";
 
@@ -156,12 +163,43 @@ describe("total stats", () => {
     });
     const fromGear = sumStats(
       sources
-        .filter(({ id }) => id !== "base" && id !== "potions")
+        .filter(({ id }) => !["base", "potions", "legendary"].includes(id))
         .flatMap((source) => source.lines),
     );
     for (const stat of STATS) {
       expect(fromGear[stat], stat).toBeCloseTo(stats[stat]);
     }
+  });
+
+  test("adds the Huyết Tằm Y life steal to its source and the totals", () => {
+    expect(sumStats(bySource.legendary!.lines).lifeStealPct).toBeCloseTo(0.03);
+    expect(statsVm(inventory).totals).toContainEqual({
+      label: "Hút máu",
+      value: "3%",
+    });
+  });
+
+  test("adds Robe +8 max HP to the resonance source and swap preview", () => {
+    const slotEnhance = { ...NO_ENHANCE, robe: 8 as const };
+    const worn = gear(1, "gear:voBao", "thuy");
+    const next = gear(2, "gear:voBao", "thuy", "uncommon");
+    const wearing = inventoryWith([worn], [next], { slotEnhance });
+    const robeSources = statSources(wearing);
+    const flat = sumStats(
+      robeSources
+        .filter(({ id }) => id !== "ring")
+        .flatMap((source) => source.lines),
+    ).maxHp;
+    const ring = robeSources.find(({ id }) => id === "ring")!;
+    expect(sumStats(ring.lines).maxHp).toBeCloseTo(flat * 0.15);
+    expect(statsVm(wearing).totals[0]!.value).toBe("207.9");
+    const after = statsVm(inventoryWith([next], [], { slotEnhance }));
+    expect(swapPreview(wearing, "robe", next).changes).toContainEqual({
+      label: "Máu tối đa",
+      from: "207.9",
+      to: after.totals[0]!.value,
+      trend: "up",
+    });
   });
 });
 
@@ -180,15 +218,16 @@ describe("swap preview", () => {
     );
   });
 
-  test("warns about a duplicate legendary effect", () => {
+  test("warns about a duplicate legendary effect only across slots", () => {
+    const worn = gear(1, "gear:canLongVan", "kim", "legendary");
     const copy = gear(2, "gear:canLongVan", "moc", "legendary");
-    const inventory = inventoryWith(
-      [gear(1, "gear:canLongVan", "kim", "legendary")],
-      [copy],
-    );
-    expect(swapPreview(inventory, "weapon", copy).warnings).toEqual([
-      "Trùng hiệu ứng Cán Long Văn: chỉ một bản có tác dụng",
-    ]);
+    const inventory = inventoryWith([worn], [copy]);
+    expect(swapPreview(inventory, "weapon", copy).warnings).toEqual([]);
+    const elsewhere = { ...copy, slot: "charm" as const };
+    expect(
+      swapPreview(inventoryWith([worn], [elsewhere]), "charm", elsewhere)
+        .warnings,
+    ).toContain("Trùng hiệu ứng Cán Long Văn: chỉ một bản có tác dụng");
   });
 
   test("warns about a lost set milestone", () => {
@@ -285,10 +324,29 @@ describe("gear toasts and results", () => {
     toasts.observe(owner);
     expect(toasts.current?.rarity.id).toBe("common");
     toasts.dismiss(1);
-    expect(toasts.current?.text).toBe("Nhận [THƯỜNG] Võ Bào");
+    expect(toasts.current?.text).toBe("Nhận Võ Bào");
     toasts.dismiss(0);
-    expect(toasts.current?.text).toBe("Nhận [TRUYỀN THUYẾT] Cán Long Văn");
+    expect(toasts.current?.text).toBe("Nhận Cán Long Văn");
     expect(toasts.observe(owner)).toBe(false);
+  });
+
+  test("caps the queue, dropping the oldest pending gains", () => {
+    const toasts = new GearToasts();
+    const owner = { inventory: inventoryWith([]) };
+    toasts.observe(owner);
+    owner.inventory = inventoryWith(
+      [],
+      Array.from({ length: MAX_QUEUED_TOASTS + 3 }, (_, id) =>
+        gear(id, "gear:voBao", "kim"),
+      ),
+    );
+    toasts.observe(owner);
+    const shown: number[] = [];
+    while (toasts.current) {
+      shown.push(toasts.current.id);
+      toasts.dismiss(toasts.current.id);
+    }
+    expect(shown).toEqual([0, 4, 5, 6, 7]);
   });
 
   test("announces only gear gained during the watched run", () => {
@@ -302,24 +360,29 @@ describe("gear toasts and results", () => {
       [...owner.inventory.gear, gear(1, "gear:thietKiem", "hoa", "rare")],
     );
     expect(toasts.observe(owner)).toBe(true);
-    expect(toasts.current?.text).toBe("Nhận [HIẾM] Thiết Kiếm");
+    expect(toasts.current?.text).toBe("Nhận Thiết Kiếm");
     toasts.dismiss(toasts.current!.id);
     expect(toasts.current).toBeNull();
     expect(toasts.observe({ inventory: owner.inventory })).toBe(false);
     expect(toasts.current).toBeNull();
   });
 
-  test("lists equipped gear before the rest on results", () => {
+  test("sorts results gear by rarity, then equipped first", () => {
     const run = createRun();
-    run.inventory = inventoryWith(
-      [gear(2, "gear:thietKiem", "kim", "rare")],
-      [gear(1, "gear:voBao", "moc")],
-    );
+    const common = gear(1, "gear:voBao", "moc");
+    const bagRare = gear(2, "gear:thietKiem", "kim", "rare");
+    const wornRare = gear(3, "gear:nonLa", "kim", "rare");
+    const legendary = gear(4, "gear:canLongVan", "hoa", "legendary");
+    run.inventory = inventoryWith([common, wornRare], [bagRare, legendary], {
+      gear: [common, bagRare, wornRare, legendary],
+    });
     expect(
       resultVm(run).gear.map(({ rarity, equipped }) => [rarity.id, equipped]),
     ).toEqual([
+      ["legendary", false],
       ["rare", true],
-      ["common", false],
+      ["rare", false],
+      ["common", true],
     ]);
   });
 });
@@ -329,17 +392,17 @@ describe("tooltip gestures", () => {
     vi.useRealTimers();
   });
 
-  test("opens after a 350ms hold and cancels on drag", () => {
+  test("opens after a 400ms hold and cancels on drag", () => {
     vi.useFakeTimers();
     const open = vi.fn();
     const press = new HoldPress(open);
     press.down(0, 0);
-    press.move(11, 0);
-    vi.advanceTimersByTime(400);
+    press.move(9, 0);
+    vi.advanceTimersByTime(450);
     expect(open).not.toHaveBeenCalled();
     press.down(0, 0);
     press.move(8, 0);
-    vi.advanceTimersByTime(349);
+    vi.advanceTimersByTime(399);
     expect(open).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(open).toHaveBeenCalledOnce();
@@ -347,10 +410,19 @@ describe("tooltip gestures", () => {
     expect(press.consumeClick()).toBe(false);
   });
 
-  test("closes on a swipe down or sideways past 56px", () => {
-    expect(isCloseSwipe(0, 57)).toBe(true);
-    expect(isCloseSwipe(-57, 0)).toBe(true);
+  test("closes on a swipe down or sideways of at least 64px", () => {
+    expect(isCloseSwipe(0, 63)).toBe(false);
+    expect(isCloseSwipe(0, 64)).toBe(true);
+    expect(isCloseSwipe(-64, 0)).toBe(true);
     expect(isCloseSwipe(0, -80)).toBe(false);
     expect(isCloseSwipe(40, 40)).toBe(false);
+  });
+
+  test("closes from the sheet body only when pulled down from the top", () => {
+    expect(closesSheet(0, 80, false, 0)).toBe(true);
+    expect(closesSheet(0, 80, false, 12)).toBe(false);
+    expect(closesSheet(-80, 0, false, 0)).toBe(false);
+    expect(closesSheet(0, 80, true, 12)).toBe(true);
+    expect(closesSheet(-80, 0, true, 12)).toBe(true);
   });
 });

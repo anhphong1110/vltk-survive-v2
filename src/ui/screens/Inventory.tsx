@@ -33,6 +33,8 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
   const [focusSlot, setFocusSlot] = useState<GearSlot | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLDivElement>(null);
+  const returningFocus = useRef(false);
   useEffect(() => {
     if (focusSlot === null) return;
     const scope = root.current;
@@ -43,37 +45,68 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
     )?.focus();
     setFocusSlot(null);
   }, [focusSlot]);
-  if (!inventory) return null;
 
-  const shown = findShown(inventory, pinnedId ?? peekId);
-  const item =
-    shown?.kind === "slot" ? shown.slot.item : (shown?.entry.item ?? null);
   const open = (instanceId: number, element: HTMLElement) => {
     opener.current = element;
     setPinned(instanceId);
   };
+  const peek = (instanceId: number | null, next?: EventTarget | null) => {
+    if (instanceId === null && next instanceof Node) {
+      if (side.current?.contains(next)) return;
+    }
+    if (instanceId !== null && returningFocus.current) return;
+    setPeek(instanceId);
+  };
+  const pinPeeked = () => {
+    if (pinnedId !== null || peekId === null) return;
+    opener.current =
+      root.current?.querySelector<HTMLElement>(`[data-instance="${peekId}"]`) ??
+      null;
+    setPinned(peekId);
+  };
   const close = () => {
+    const active = document.activeElement;
+    const focusLost =
+      active === null ||
+      active === document.body ||
+      (side.current?.contains(active) ?? false);
     setPinned(null);
     setPeek(null);
-    if (opener.current?.isConnected) opener.current.focus();
+    if (pinnedId === null && !focusLost) return;
+    const target = opener.current?.isConnected
+      ? opener.current
+      : root.current?.querySelector<HTMLElement>("[data-primary]");
+    returningFocus.current = true;
+    target?.focus();
+    returningFocus.current = false;
   };
   const finish = (slot: GearSlot) => {
     setPinned(null);
     setPeek(null);
     setFocusSlot(slot);
   };
+  useEffect(() => {
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.code !== "Escape" || event.repeat) return;
+      if (root.current?.closest("[inert]")) return;
+      const sheet = side.current?.querySelector(".item-sheet");
+      if (!sheet?.getClientRects().length) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  });
+  if (!inventory) return null;
+
+  const shown = findShown(inventory, pinnedId ?? peekId);
+  const item =
+    shown?.kind === "slot" ? shown.slot.item : (shown?.entry.item ?? null);
 
   return (
     <Screen label="Túi đồ" variant="inventory">
-      <div
-        ref={root}
-        onKeyDown={(event) => {
-          if (event.code !== "Escape" || pinnedId === null) return;
-          event.preventDefault();
-          event.stopPropagation();
-          close();
-        }}
-      >
+      <div ref={root}>
         <header class="inv-head">
           <h1>Túi đồ</h1>
           <button
@@ -94,7 +127,7 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
                 edges={inventory.edges}
                 pinnedId={pinnedId}
                 onOpen={open}
-                onPeek={setPeek}
+                onPeek={peek}
               />
               <p class="ring-summary">{inventory.ringSummary}</p>
             </section>
@@ -114,14 +147,21 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
                       caption={bagItem.slotLabel}
                       selected={pinnedId === bagItem.instanceId}
                       onOpen={(element) => open(bagItem.instanceId, element)}
-                      onPeek={(on) => setPeek(on ? bagItem.instanceId : null)}
+                      onPeek={(on, next) =>
+                        peek(on ? bagItem.instanceId : null, next)
+                      }
                     />
                   ))}
                 </div>
               )}
             </section>
           </div>
-          <div class="inv-side">
+          <div class="inv-side" ref={side} onFocusCapture={pinPeeked}>
+            {!(item && shown) && (
+              <p class="hint side-hint">
+                Chọn hoặc rê vào một món để xem chi tiết.
+              </p>
+            )}
             {item && shown && (
               <ItemTooltip
                 key={item.instanceId}
@@ -163,8 +203,8 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
                 )}
               </ItemTooltip>
             )}
-            <StatsPanel stats={inventory.stats} />
           </div>
+          <StatsPanel stats={inventory.stats} />
         </div>
       </div>
     </Screen>

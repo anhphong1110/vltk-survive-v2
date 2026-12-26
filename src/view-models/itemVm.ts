@@ -11,10 +11,12 @@ import { zoneOfWave } from "../contracts/waves.ts";
 import {
   gearTemplate,
   gemStat,
+  rareTagPassive,
   scaledBaseStats,
 } from "../data/gear/aggregate.ts";
 import { GEM_SPECS } from "../data/gear/gems.ts";
 import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
+import { duplicateLegendarySlot } from "../rules/equip.ts";
 import {
   isEquipped,
   ringWearing,
@@ -186,26 +188,17 @@ function socketLockText(item: GearInstance, wave: number): string | null {
 }
 
 function passiveText(item: GearInstance): string | null {
-  const { tagPassive } = gearTemplate(item.defId);
-  if (item.rarity !== "rare" || tagPassive === null) return null;
-  return effectText({
-    kind: "tagDamage",
-    tag: tagPassive.tag,
-    damagePct: tagPassive.effectPct,
-  });
+  const passive = rareTagPassive(item);
+  return passive && effectText(passive);
 }
 
 function duplicateText(
   item: GearInstance,
   inventory: RunInventory,
 ): string | null {
-  const { legendaryEffectId } = gearTemplate(item.defId);
-  if (legendaryEffectId === null) return null;
-  const copies = inventory.gear.filter(
-    (other) =>
-      gearTemplate(other.defId).legendaryEffectId === legendaryEffectId,
-  );
-  return copies.length > 1 ? "Trùng hiệu ứng: chỉ một bản có tác dụng" : null;
+  return duplicateLegendarySlot(inventory, item) === null
+    ? null
+    : "Trùng hiệu ứng: chỉ một bản có tác dụng";
 }
 
 export function itemDetail(

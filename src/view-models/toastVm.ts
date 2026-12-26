@@ -2,6 +2,8 @@ import type { RunInventory } from "../contracts/run.ts";
 import { gearTemplate } from "../data/gear/aggregate.ts";
 import { rarityVm, type RarityVm } from "./gearLabels.ts";
 
+export const MAX_QUEUED_TOASTS = 5;
+
 export interface GearToastVm {
   readonly id: number;
   readonly text: string;
@@ -35,13 +37,14 @@ export class GearToasts {
     );
     this.nextId = inventory.nextGearInstanceId;
     for (const item of added) {
-      const rarity = rarityVm(item.rarity);
       this.queue.push({
         id: item.instanceId,
-        text: `Nhận ${rarity.tag} ${gearTemplate(item.defId).name}`,
-        rarity,
+        text: `Nhận ${gearTemplate(item.defId).name}`,
+        rarity: rarityVm(item.rarity),
       });
     }
+    const overflow = this.queue.length - MAX_QUEUED_TOASTS;
+    if (overflow > 0) this.queue.splice(1, overflow);
     return added.length > 0;
   }
 

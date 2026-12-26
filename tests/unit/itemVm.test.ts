@@ -115,13 +115,15 @@ describe("item tooltip", () => {
     expect(resale).toEqual([40, 96, 192, 340]);
   });
 
-  test("flags a second copy of a legendary effect", () => {
+  test("flags a second copy of a legendary effect only across slots", () => {
     const worn = gear(1, "gear:canLongVan", "kim", "legendary");
     const spare = gear(2, "gear:canLongVan", "moc", "legendary");
     expect(detailOf(worn).duplicate).toBeNull();
-    expect(detailOf(spare, inventoryWith([worn], [spare])).duplicate).toBe(
-      "Trùng hiệu ứng: chỉ một bản có tác dụng",
-    );
+    expect(detailOf(spare, inventoryWith([worn], [spare])).duplicate).toBeNull();
+    const elsewhere = { ...spare, slot: "charm" as const };
+    expect(
+      detailOf(elsewhere, inventoryWith([worn], [elsewhere])).duplicate,
+    ).toBe("Trùng hiệu ứng: chỉ một bản có tác dụng");
   });
 });
 
@@ -135,7 +137,8 @@ describe("legendary block", () => {
     expect(block).toMatchObject({
       name: "Mũ Lông Hạc",
       before: "Sau khi lướt, chiêu kế nhắm và đánh như thường.",
-      after: "Sau khi lướt, chiêu kế xa hơn và nhắm Tinh Anh hoặc Trùm.",
+      after:
+        "Trong 4s sau khi lướt, chiêu kế +35% tầm và nhắm Tinh Anh hoặc Trùm.",
       condition: "Khi kết thúc lướt",
       cooldown: "Không hồi chiêu",
     });
