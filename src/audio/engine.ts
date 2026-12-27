@@ -67,7 +67,7 @@ export class WebAudioEngine implements AudioPort {
 
   play(id: SfxId): void {
     const { graph } = this;
-    if (graph?.context.state !== "running") return;
+    if (this.settings?.muted || graph?.context.state !== "running") return;
     const slot = this.mixer.request(id, graph.context.currentTime * 1000);
     if (slot >= 0) graph.startVoice(slot, id, this.mixer.rate);
   }

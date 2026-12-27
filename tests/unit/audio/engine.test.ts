@@ -141,6 +141,34 @@ describe("WebAudioEngine mix", () => {
     expect(bus.master.gain.value).toBe(0.5);
   });
 
+  test("creates no source for sounds while muted", () => {
+    const audio = setup();
+    const settings = { masterVolume: 1, musicVolume: 1, sfxVolume: 1 };
+    audio.engine.applySettings({ ...settings, muted: true });
+    audio.gesture();
+    audio.engine.play("levelUp");
+    expect(audio.context.shots).toHaveLength(0);
+    audio.engine.applySettings({ ...settings, muted: false });
+    audio.engine.play("levelUp");
+    expect(audio.context.shots).toHaveLength(1);
+  });
+
+  test("routes the whole mix through one output limiter", () => {
+    const audio = setup();
+    audio.gesture();
+    expect(audio.context.compressors).toHaveLength(1);
+    const [limiter] = audio.context.compressors;
+    expect(buses(audio.context).mute.output).toBe(limiter);
+    expect(limiter!.output).toBe(audio.context.destination);
+  });
+
+  test("connects straight to the output without a compressor", () => {
+    const audio = setup();
+    delete audio.context.createDynamicsCompressor;
+    audio.gesture();
+    expect(buses(audio.context).mute.output).toBe(audio.context.destination);
+  });
+
   test("ducks music and combat sounds for big moments only", () => {
     const audio = setup();
     audio.gesture();

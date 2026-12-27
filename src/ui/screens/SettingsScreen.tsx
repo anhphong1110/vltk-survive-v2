@@ -1,5 +1,6 @@
 import { useRef, useState } from "preact/hooks";
 import { Screen } from "../components/Screen.tsx";
+import { moveVerticalFocus } from "../components/arrowNav.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { AppAction } from "../../view-models/appModel.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
@@ -13,8 +14,6 @@ function change(dispatch: Dispatch, patch: Partial<SettingsSave>): void {
 const SLIDER_KEYS: ReadonlySet<string> = new Set([
   "ArrowLeft",
   "ArrowRight",
-  "ArrowUp",
-  "ArrowDown",
   "Home",
   "End",
   "PageUp",
@@ -106,81 +105,93 @@ export function SettingsScreen({
   return (
     <Screen label="Cài đặt" variant="settings">
       <h1>Cài đặt</h1>
-      <Toggle
-        label="Tắt tiếng (Mute)"
-        checked={muted}
-        onChange={(muted) => change(dispatch, { muted })}
-      />
-      <Volume
-        label="Âm lượng tổng"
-        value={settings.masterVolume}
-        muted={muted}
-        onChange={(masterVolume) => change(dispatch, { masterVolume })}
-      />
-      <Volume
-        label="Nhạc"
-        value={settings.musicVolume}
-        muted={muted}
-        onChange={(musicVolume) => change(dispatch, { musicVolume })}
-      />
-      <Volume
-        label="Hiệu ứng âm thanh"
-        value={settings.sfxVolume}
-        muted={muted}
-        onChange={(sfxVolume) => change(dispatch, { sfxVolume })}
-        onRelease={onTestSfx}
-      />
-      <label class="setting">
-        <span>Chất lượng đồ họa</span>
-        <select
-          value={settings.graphicsQuality}
-          onChange={(event) =>
-            change(dispatch, {
-              graphicsQuality: event.currentTarget
-                .value as SettingsSave["graphicsQuality"],
-            })
-          }
-        >
-          <option value="low">Thấp</option>
-          <option value="medium">Vừa</option>
-          <option value="high">Cao</option>
-        </select>
-      </label>
-      <Toggle
-        label="Tự ngắm mặc định"
-        checked={settings.autoAim}
-        onChange={(autoAim) => change(dispatch, { autoAim })}
-      />
-      <Toggle
-        label="Rung màn"
-        checked={settings.screenShake}
-        onChange={(screenShake) => change(dispatch, { screenShake })}
-      />
-      <Toggle
-        label="Giảm chuyển động"
-        checked={settings.reducedMotion ?? false}
-        onChange={(reducedMotion) => change(dispatch, { reducedMotion })}
-      />
-      <Toggle
-        label="Hiện FPS / draw call"
-        checked={settings.showPerf ?? false}
-        onChange={(showPerf) => change(dispatch, { showPerf })}
-      />
-      {vm.error && <p role="alert">{vm.error}</p>}
-      <div class="actions">
-        <button type="button" onClick={() => dispatch({ type: "resetAudio" })}>
-          Mặc định âm thanh
-        </button>
-        <button type="button" onClick={() => dispatch({ type: "openCredits" })}>
-          Ghi công
-        </button>
-        <button
-          type="button"
-          data-primary
-          onClick={() => dispatch({ type: "back" })}
-        >
-          Quay lại
-        </button>
+      <div
+        onKeyDown={(event) =>
+          moveVerticalFocus(event, "input, select, button")
+        }
+      >
+        <Toggle
+          label="Tắt tiếng (Mute)"
+          checked={muted}
+          onChange={(muted) => change(dispatch, { muted })}
+        />
+        <Volume
+          label="Âm lượng tổng"
+          value={settings.masterVolume}
+          muted={muted}
+          onChange={(masterVolume) => change(dispatch, { masterVolume })}
+        />
+        <Volume
+          label="Nhạc"
+          value={settings.musicVolume}
+          muted={muted}
+          onChange={(musicVolume) => change(dispatch, { musicVolume })}
+        />
+        <Volume
+          label="Hiệu ứng âm thanh"
+          value={settings.sfxVolume}
+          muted={muted}
+          onChange={(sfxVolume) => change(dispatch, { sfxVolume })}
+          onRelease={onTestSfx}
+        />
+        <label class="setting">
+          <span>Chất lượng đồ họa</span>
+          <select
+            value={settings.graphicsQuality}
+            onChange={(event) =>
+              change(dispatch, {
+                graphicsQuality: event.currentTarget
+                  .value as SettingsSave["graphicsQuality"],
+              })
+            }
+          >
+            <option value="low">Thấp</option>
+            <option value="medium">Vừa</option>
+            <option value="high">Cao</option>
+          </select>
+        </label>
+        <Toggle
+          label="Tự ngắm mặc định"
+          checked={settings.autoAim}
+          onChange={(autoAim) => change(dispatch, { autoAim })}
+        />
+        <Toggle
+          label="Rung màn"
+          checked={settings.screenShake}
+          onChange={(screenShake) => change(dispatch, { screenShake })}
+        />
+        <Toggle
+          label="Giảm chuyển động"
+          checked={settings.reducedMotion ?? false}
+          onChange={(reducedMotion) => change(dispatch, { reducedMotion })}
+        />
+        <Toggle
+          label="Hiện FPS / draw call"
+          checked={settings.showPerf ?? false}
+          onChange={(showPerf) => change(dispatch, { showPerf })}
+        />
+        {vm.error && <p role="alert">{vm.error}</p>}
+        <div class="actions">
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "resetAudio" })}
+          >
+            Mặc định âm thanh
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "openCredits" })}
+          >
+            Ghi công
+          </button>
+          <button
+            type="button"
+            data-primary
+            onClick={() => dispatch({ type: "back" })}
+          >
+            Quay lại
+          </button>
+        </div>
       </div>
     </Screen>
   );

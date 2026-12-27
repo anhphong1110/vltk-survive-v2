@@ -23,6 +23,15 @@ export function moveArrowFocus(event: KeyboardEvent, selector: string): void {
   items[next]!.focus();
 }
 
+export function moveVerticalFocus(
+  event: KeyboardEvent,
+  selector: string,
+): void {
+  if (event.code !== "ArrowUp" && event.code !== "ArrowDown") return;
+  if ((event.target as Element).tagName === "SELECT") return;
+  moveArrowFocus(event, selector);
+}
+
 export function moveChoiceFocus(event: KeyboardEvent, selector: string): void {
   if (event.repeat && (event.code === "Space" || event.code === "Enter")) {
     event.preventDefault();

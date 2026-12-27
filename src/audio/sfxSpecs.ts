@@ -26,9 +26,9 @@ function spec(
 }
 
 export const SFX_SPECS: Readonly<Record<SfxId, SfxSpec>> = {
-  telegraph: spec(1, 550, { ducks: true }),
+  telegraph: spec(1, 550, { cooldownMs: 100, maxVoices: 3, ducks: true }),
   bossPhase: spec(1, 1400, { ducks: true }),
-  lowHp: spec(1, 650, { cooldownMs: 2000, maxVoices: 1 }),
+  lowHp: spec(1, 650, { cooldownMs: 2000, maxVoices: 1, ducks: true }),
   shieldBreak: spec(1, 600, { ducks: true }),
   heroDied: spec(1, 1600, { maxVoices: 1, ducks: true }),
   levelUp: spec(2, 800, { ducks: true }),

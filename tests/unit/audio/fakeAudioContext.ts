@@ -34,6 +34,14 @@ export class FakeGain extends FakeNode {
   readonly gain = new FakeParam();
 }
 
+export class FakeCompressor extends FakeNode {
+  readonly threshold = new FakeParam(-24);
+  readonly knee = new FakeParam(30);
+  readonly ratio = new FakeParam(12);
+  readonly attack = new FakeParam(0.003);
+  readonly release = new FakeParam(0.25);
+}
+
 export class FakeSource extends FakeNode {
   buffer: { readonly length: number } | null = null;
   loop = false;
@@ -56,9 +64,17 @@ export class FakeAudioContext {
   currentTime = 0;
   state: "suspended" | "running" | "closed" = "suspended";
 
+  readonly compressors: FakeCompressor[] = [];
+
   createGain(): FakeGain {
     return new FakeGain();
   }
+
+  createDynamicsCompressor?: () => FakeCompressor = () => {
+    const compressor = new FakeCompressor();
+    this.compressors.push(compressor);
+    return compressor;
+  };
 
   createBufferSource(): FakeSource {
     const source = new FakeSource();

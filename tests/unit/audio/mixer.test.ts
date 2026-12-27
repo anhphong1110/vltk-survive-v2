@@ -51,6 +51,13 @@ describe("SfxMixer tiers", () => {
     expect(tiers(3)).toEqual(["crit", "kill", "hit"]);
   });
 
+  test("every tier 1 warning ducks the mix", () => {
+    const silent = SFX_IDS.filter(
+      (id) => SFX_SPECS[id].tier === 1 && !SFX_SPECS[id].ducks,
+    );
+    expect(silent).toEqual([]);
+  });
+
   test("never drops tier 1: it evicts the oldest combat voice at cap", () => {
     const mixer = new SfxMixer(() => 0.5);
     fillWithCombatAndRewards(mixer);
@@ -82,7 +89,6 @@ describe("SfxMixer tiers", () => {
   test("a full bus rejects new combat sounds", () => {
     const mixer = new SfxMixer();
     for (let step = 0; step < MAX_VOICES; step += 1) {
-      mixer.request("telegraph", step);
       mixer.request("shopBuy", step);
       mixer.request("gemSocket", step);
       mixer.request("levelUp", step);
@@ -91,8 +97,10 @@ describe("SfxMixer tiers", () => {
       mixer.request("bossPhase", step);
       mixer.request("forgeEnhance", step);
     }
+    mixer.request("telegraph", 100);
+    mixer.request("telegraph", 200);
     expect(voices(mixer)).toHaveLength(MAX_VOICES);
-    expect(mixer.request("crit", 100)).toBe(-1);
+    expect(mixer.request("crit", 200)).toBe(-1);
   });
 });
 
@@ -103,6 +111,7 @@ describe("SfxMixer limits", () => {
     ["gold", 40],
     ["crit", 70],
     ["lowHp", 2000],
+    ["telegraph", 100],
   ] as const)("%s waits %i ms between starts", (id, cooldown) => {
     const mixer = new SfxMixer();
     expect(mixer.request(id, 0)).toBeGreaterThanOrEqual(0);

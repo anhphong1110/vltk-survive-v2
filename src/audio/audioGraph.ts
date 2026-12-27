@@ -13,6 +13,13 @@ import { renderSfx } from "./sfxSynth.ts";
 import { SFX_IDS, type AudioSettings, type SfxId } from "./types.ts";
 
 const SCENE_FADE_SECONDS = 0.4;
+const LIMITER = {
+  threshold: -3,
+  knee: 0,
+  ratio: 20,
+  attack: 0.003,
+  release: 0.25,
+} as const;
 
 export class AudioGraph {
   readonly music: MusicPlayer;
@@ -30,7 +37,7 @@ export class AudioGraph {
   private intermission = false;
 
   constructor(readonly context: AudioContext) {
-    this.mute = this.bus(context.destination);
+    this.mute = this.bus(this.limitedOutput());
     this.master = this.bus(this.mute);
     this.musicBus = this.bus(this.master);
     this.musicScene = this.bus(this.musicBus);
@@ -83,6 +90,21 @@ export class AudioGraph {
     const now = this.context.currentTime;
     scheduleDuck(this.musicDuck.gain, MUSIC_DUCK_GAIN, now);
     scheduleDuck(this.combatDuck.gain, COMBAT_DUCK_GAIN, now);
+  }
+
+  private limitedOutput(): AudioNode {
+    const { context } = this;
+    if (typeof context.createDynamicsCompressor !== "function") {
+      return context.destination;
+    }
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = LIMITER.threshold;
+    limiter.knee.value = LIMITER.knee;
+    limiter.ratio.value = LIMITER.ratio;
+    limiter.attack.value = LIMITER.attack;
+    limiter.release.value = LIMITER.release;
+    limiter.connect(context.destination);
+    return limiter;
   }
 
   private bus(output: AudioNode): GainNode {

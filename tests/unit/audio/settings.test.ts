@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { SAVE_KEYS } from "../../../src/contracts/index.ts";
 import { WaveSession } from "../../../src/render/loop/waveSession.ts";
 import {
@@ -11,6 +11,7 @@ import {
   createGameContent,
   createSimulatedGear,
 } from "../../../src/sim/index.ts";
+import { moveVerticalFocus } from "../../../src/ui/components/arrowNav.ts";
 import { CREDIT_SECTIONS } from "../../../src/ui/screens/credits.ts";
 import { AppModel } from "../../../src/view-models/appModel.ts";
 import { flowAt, nextFlow } from "../../../src/view-models/screenFlow.ts";
@@ -129,12 +130,66 @@ describe("credits navigation", () => {
       "assets-provenance/ASSETS-LICENSES.md",
       "utf8",
     );
-    for (const { entries } of CREDIT_SECTIONS) {
-      for (const { title, author, license, source } of entries) {
-        expect(registry).toContain(
-          `| ${title} | ${author} | ${license} | \`${source}\` |`,
-        );
-      }
+    const credits = CREDIT_SECTIONS.flatMap(({ entries }) => entries);
+    for (const { title, author, license, source } of credits) {
+      expect(registry).toContain(
+        `| ${title} | ${author} | ${license} | \`${source}\` |`,
+      );
     }
+    const assetRows = registry
+      .split("\n")
+      .filter((line) => line.startsWith("|") && !/^\| (Title|---) /.test(line));
+    expect(assetRows).toHaveLength(credits.length);
+  });
+});
+
+function settingsKey(code: string, tagName: string) {
+  const items = [0, 1, 2].map(() => {
+    const item = {
+      tagName,
+      focus: vi.fn(),
+      contains: (target: unknown) => target === item,
+    };
+    return item;
+  });
+  const preventDefault = vi.fn();
+  const event = {
+    code,
+    repeat: false,
+    preventDefault,
+    target: items[0],
+    currentTarget: { querySelectorAll: () => items },
+  };
+  moveVerticalFocus(event as unknown as KeyboardEvent, "input");
+  return {
+    focused: items.map((item) => item.focus.mock.calls.length),
+    consumed: preventDefault.mock.calls.length > 0,
+  };
+}
+
+describe("settings keyboard navigation", () => {
+  test.each(["INPUT", "BUTTON"])("Up and Down move between %s", (tag) => {
+    expect(settingsKey("ArrowDown", tag)).toEqual({
+      focused: [0, 1, 0],
+      consumed: true,
+    });
+    expect(settingsKey("ArrowUp", tag)).toEqual({
+      focused: [0, 0, 1],
+      consumed: true,
+    });
+  });
+
+  test.each([
+    ["ArrowUp", "SELECT"],
+    ["ArrowDown", "SELECT"],
+    ["ArrowLeft", "INPUT"],
+    ["ArrowRight", "INPUT"],
+    ["Home", "INPUT"],
+    ["End", "INPUT"],
+  ])("leaves %s on %s to the control", (code, tag) => {
+    expect(settingsKey(code, tag)).toEqual({
+      focused: [0, 0, 0],
+      consumed: false,
+    });
   });
 });
