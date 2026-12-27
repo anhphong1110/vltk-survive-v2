@@ -1,7 +1,6 @@
-import type { ElementId } from "../contracts/elements.ts";
-import type { GearRarity, GearSlot } from "../contracts/gear.ts";
-import type { StatId, StatLine } from "../contracts/stats.ts";
-import { RARITY_COLORS } from "../data/gear/rarity.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import type { GearRarity, GearSlot } from "../../contracts/gear.ts";
+import type { StatId, StatLine } from "../../contracts/stats.ts";
 
 export type RarityShape = "dot" | "twinDots" | "star" | "seal";
 
@@ -63,9 +62,18 @@ export const STAT_LABELS: Readonly<Record<StatId, string>> = {
 
 const FLAT_STATS: ReadonlySet<StatId> = new Set(["maxHp", "armor"]);
 
+const RARITY_TOKENS: Readonly<
+  Record<GearRarity, { frame: string; inner: string | null }>
+> = {
+  common: { frame: "var(--rarity-common)", inner: null },
+  uncommon: { frame: "var(--rarity-uncommon)", inner: null },
+  rare: { frame: "var(--legend)", inner: null },
+  legendary: { frame: "var(--legend)", inner: "var(--legend-accent)" },
+};
+
 export function rarityVm(rarity: GearRarity): RarityVm {
   const { label, shape } = RARITY_TEXT[rarity];
-  const { frame, inner } = RARITY_COLORS[rarity];
+  const { frame, inner } = RARITY_TOKENS[rarity];
   return {
     id: rarity,
     label,

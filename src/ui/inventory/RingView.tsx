@@ -4,7 +4,7 @@ import type {
   RingEdgeVm,
   RingSlotVm,
   RingStatusVm,
-} from "../../view-models/inventoryVm.ts";
+} from "../../view-models/inventory/inventoryVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import { EmptyTile, GearTile } from "../components/GearTile.tsx";

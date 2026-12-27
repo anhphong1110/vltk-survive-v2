@@ -4,7 +4,7 @@ import type {
   BagEntryVm,
   InventoryVm,
   RingSlotVm,
-} from "../../view-models/inventoryVm.ts";
+} from "../../view-models/inventory/inventoryVm.ts";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { Screen } from "../components/Screen.tsx";
 import { ItemTooltip } from "../components/Tooltip.tsx";

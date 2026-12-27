@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import type { AppAction } from "../../view-models/appModel.ts";
+import type { AppAction } from "../../view-models/app/appModel.ts";
 
 export function CampHeader({
   title,

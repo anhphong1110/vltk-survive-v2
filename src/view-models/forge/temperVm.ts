@@ -11,9 +11,9 @@ import {
   reforgeInfo,
 } from "../../rules/forge.ts";
 import { findGear, forgeCountersOf } from "../../rules/gearInventory.ts";
-import { elementVm, rarityVm, statText, type ElementVm } from "../gearLabels.ts";
-import { itemTile, type ItemTileVm } from "../itemVm.ts";
-import { priceVm, type PriceVm } from "../priceVm.ts";
+import { elementVm, rarityVm, statText, type ElementVm } from "../shared/gearLabels.ts";
+import { itemTile, type ItemTileVm } from "../inventory/itemVm.ts";
+import { priceVm, type PriceVm } from "../shared/priceVm.ts";
 import { ringPreviewVm, type RingPreviewVm } from "./ringPreviewVm.ts";
 
 export interface TemperVm {

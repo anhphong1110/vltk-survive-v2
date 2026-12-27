@@ -3,10 +3,10 @@ import {
   SECT_SPECS,
   type SectId,
   type SkillId,
-} from "../contracts/skills.ts";
-import type { ElementId } from "../contracts/elements.ts";
-import type { MetaSave } from "../contracts/storage.ts";
-import { SECT_NAMES, skillName } from "./labels.ts";
+} from "../../contracts/skills.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import type { MetaSave } from "../../contracts/storage.ts";
+import { SECT_NAMES, skillName } from "../shared/labels.ts";
 
 export const PLAYABLE_SECTS: readonly SectId[] = ["huyenLoi", "lietHoa"];
 

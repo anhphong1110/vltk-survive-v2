@@ -1,5 +1,5 @@
 import { Screen } from "../components/Screen.tsx";
-import type { ConfirmKind } from "../../view-models/screenFlow.ts";
+import type { ConfirmKind } from "../../view-models/app/screenFlow.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 const MESSAGES: Readonly<Record<ConfirmKind, string>> = {

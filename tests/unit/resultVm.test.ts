@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { rerollShop } from "../../src/rules/shop.ts";
-import { resultVm } from "../../src/view-models/resultVm.ts";
+import { resultVm } from "../../src/view-models/report/resultVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 import { createRun, waveResult } from "./report.fixtures.ts";
 

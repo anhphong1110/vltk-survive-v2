@@ -1,8 +1,8 @@
-import type { SectId } from "../contracts/skills.ts";
-import type { SettingsSave } from "../contracts/storage.ts";
-import type { ActionResult } from "../rules/actions.ts";
-import { defaultSettings } from "../save/codecs.ts";
-import type { Run } from "../sim/run.ts";
+import type { SectId } from "../../contracts/skills.ts";
+import type { SettingsSave } from "../../contracts/storage.ts";
+import type { ActionResult } from "../../rules/actions.ts";
+import { defaultSettings } from "../../save/codecs.ts";
+import type { Run } from "../../sim/run.ts";
 import type {
   AppAction,
   AppModelOptions,
@@ -10,21 +10,21 @@ import type {
   FrameStats,
 } from "./appTypes.ts";
 import { GameSaves } from "./gameSaves.ts";
-import { HudChangeDetector } from "./hudChanges.ts";
-import { createHudVm, updateHudVm } from "./hudVm.ts";
+import { HudChangeDetector } from "../hud/hudChanges.ts";
+import { createHudVm, updateHudVm } from "../hud/hudVm.ts";
 import {
   applyIntermissionAction,
   type IntermissionAction,
 } from "./intermissionCommands.ts";
-import { inventoryVm, type InventoryVm } from "./inventoryVm.ts";
+import { inventoryVm, type InventoryVm } from "../inventory/inventoryVm.ts";
 import {
   JourneyFlow,
   NO_JOURNEY,
   type JourneyAction,
-} from "./journey/journeyFlow.ts";
-import { levelUpVm } from "./levelUpVm.ts";
+} from "../journey/journeyFlow.ts";
+import { levelUpVm } from "../journey/levelUpVm.ts";
 import { menuVms, NO_MENU, type MenuVms } from "./menuVms.ts";
-import { pauseVm, resultVm } from "./resultVm.ts";
+import { pauseVm, resultVm } from "../report/resultVm.ts";
 import {
   flowAt,
   isFlowLive,
@@ -38,8 +38,8 @@ import {
   forgeVm,
   shopVm,
   type ForgeSelection,
-} from "./shopForgeVm.ts";
-import { GearToasts } from "./toastVm.ts";
+} from "../shop/shopForgeVm.ts";
+import { GearToasts } from "../hud/toastVm.ts";
 
 export type {
   AppAction,

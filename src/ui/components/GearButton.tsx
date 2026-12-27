@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "preact/hooks";
-import type { ItemTileVm } from "../../view-models/inventoryVm.ts";
+import type { ItemTileVm } from "../../view-models/inventory/inventoryVm.ts";
 import { GearTile, RarityBadge, type TileItem } from "./GearTile.tsx";
 import { HoldPress } from "./gestures.ts";
 

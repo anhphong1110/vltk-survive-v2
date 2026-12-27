@@ -5,14 +5,14 @@ import {
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
-import { HudChangeDetector } from "../../src/view-models/hudChanges.ts";
+import { HudChangeDetector } from "../../src/view-models/hud/hudChanges.ts";
 import {
   buffActiveRatio,
   createHudVm,
   updateHudVm,
   type HudVm,
-} from "../../src/view-models/hudVm.ts";
-import { skillSpec } from "../../src/view-models/labels.ts";
+} from "../../src/view-models/hud/hudVm.ts";
+import { skillSpec } from "../../src/view-models/shared/labels.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 
 const TIMER_NAMES = /elapsed|timer|countdown|waveSeconds|clearSeconds/i;

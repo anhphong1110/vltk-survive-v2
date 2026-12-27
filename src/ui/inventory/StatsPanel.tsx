@@ -1,4 +1,4 @@
-import type { StatsVm } from "../../view-models/inventoryVm.ts";
+import type { StatsVm } from "../../view-models/inventory/inventoryVm.ts";
 
 export function StatsPanel({ stats }: { stats: StatsVm }) {
   return (

@@ -8,8 +8,8 @@ import {
   socketLockInfo,
   type SocketPreview,
 } from "../../rules/forgeSockets.ts";
-import { rarityVm } from "../gearLabels.ts";
-import { priceVm, type PriceVm } from "../priceVm.ts";
+import { rarityVm } from "../shared/gearLabels.ts";
+import { priceVm, type PriceVm } from "../shared/priceVm.ts";
 import { gemLabel } from "../shop/shelfVm.ts";
 import { ringPreviewVm, type RingPreviewVm } from "./ringPreviewVm.ts";
 

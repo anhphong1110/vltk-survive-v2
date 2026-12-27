@@ -9,15 +9,15 @@ import type { RunState } from "../../contracts/run.ts";
 import { scaledBaseStats } from "../../data/gear/aggregate.ts";
 import { canEnhanceSlot, previewEnhanceSlot } from "../../rules/forge.ts";
 import { findGear } from "../../rules/gearInventory.ts";
-import { resonanceText } from "../effectText.ts";
+import { resonanceText } from "../shared/effectText.ts";
 import {
   percentText,
   SLOT_LABELS,
   STAT_LABELS,
   statValue,
-} from "../gearLabels.ts";
-import { itemTile, type ItemTileVm } from "../itemVm.ts";
-import { priceVm, type PriceVm } from "../priceVm.ts";
+} from "../shared/gearLabels.ts";
+import { itemTile, type ItemTileVm } from "../inventory/itemVm.ts";
+import { priceVm, type PriceVm } from "../shared/priceVm.ts";
 
 export interface StatStepVm {
   readonly label: string;

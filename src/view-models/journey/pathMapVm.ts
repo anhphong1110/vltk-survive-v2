@@ -2,12 +2,14 @@ import {
   MEDITATE_MAX_HP_PCT,
   ROUTE_FORKS,
   type RouteBranchIndex,
+  type RouteOffer,
 } from "../../contracts/routes.ts";
 import type { DensityMorphology } from "../../contracts/waves.ts";
 import { routeSpecAfter } from "../../data/routes.ts";
 import type {
   RewardOutcome,
   RouteBranchSpec,
+  RouteSpec,
 } from "../../data/schema/routes.ts";
 import {
   isFullHp,
@@ -16,7 +18,7 @@ import {
   rewardGoldAmount,
 } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
-import { percentText, SLOT_LABELS } from "../gearLabels.ts";
+import { percentText, SLOT_LABELS } from "../shared/gearLabels.ts";
 import { vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 
 export type NodeIconId =
@@ -114,6 +116,14 @@ function rewardPreviews(
   return [...previews, { icon: "event", text: "1 Biến cố ?" }];
 }
 
+function displayOrder(
+  offer: RouteOffer,
+  spec: RouteSpec,
+): readonly RouteBranchIndex[] {
+  const swapped = offer.branches[0].morphology === spec.branches[1]?.morphology;
+  return swapped ? [1, 0] : [0, 1];
+}
+
 export function pathMapVm(run: Run): PathMapVm | null {
   const offer = run.journey.routeOffer;
   const spec = offer && routeSpecAfter(offer.afterWave);
@@ -123,14 +133,17 @@ export function pathMapVm(run: Run): PathMapVm | null {
     ...vitalsVm(run),
     waves: `M${fork.firstWave}–${fork.lastWave}`,
     destination: `Trùm M${fork.bossWave}`,
-    branches: spec.branches.map((branch, index) => ({
-      index: index as RouteBranchIndex,
-      name: branch.name,
-      morphology: {
-        icon: branch.morphology,
-        label: MORPHOLOGY_LABELS[branch.morphology],
-      },
-      rewards: rewardPreviews(run, branch),
-    })),
+    branches: displayOrder(offer, spec).map((index) => {
+      const branch = spec.branches[index]!;
+      return {
+        index,
+        name: branch.name,
+        morphology: {
+          icon: branch.morphology,
+          label: MORPHOLOGY_LABELS[branch.morphology],
+        },
+        rewards: rewardPreviews(run, branch),
+      };
+    }),
   };
 }

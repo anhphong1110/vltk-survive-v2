@@ -1,5 +1,5 @@
-import { SECTS, type SectId } from "../contracts/skills.ts";
-import type { RunHistoryEntry } from "../contracts/storage.ts";
+import { SECTS, type SectId } from "../../contracts/skills.ts";
+import type { RunHistoryEntry } from "../../contracts/storage.ts";
 import {
   durationText,
   playedSeconds,

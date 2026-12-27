@@ -18,7 +18,6 @@ import {
   HUYEN_LOI_SKILL_SPECS,
   isManualEligible,
   MANUAL_SPECS,
-  RARITY_COLORS,
   relicEffects,
   runModifierTotals,
   scaledBaseStats,
@@ -68,19 +67,6 @@ function enhanced(slot: keyof SlotEnhance, level: EnhanceLevel): SlotEnhance {
 }
 
 describe("rarity", () => {
-  it("colours uncommon blue, rare gold and legendary in two tones", () => {
-    expect(RARITY_COLORS.uncommon.frame).toBe("#4F8DFF");
-    expect(RARITY_COLORS.rare.frame).toBe("#FFD05B");
-    expect(RARITY_COLORS.legendary.inner).toBe("#E5484D");
-    expect(RARITY_COLORS.legendary.frame).not.toBe("#E5484D");
-    const frames = [
-      RARITY_COLORS.common,
-      RARITY_COLORS.uncommon,
-      RARITY_COLORS.rare,
-    ].map((color) => color.frame);
-    expect(new Set(frames).size).toBe(3);
-  });
-
   it("gives rare gear one socket in zones 1-2 and two in zones 3-4", () => {
     expect(([1, 2, 3, 4] as const).map((z) => socketCount("rare", z))).toEqual([
       1, 1, 2, 2,

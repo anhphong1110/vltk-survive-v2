@@ -2,7 +2,7 @@ import { useRef, useState } from "preact/hooks";
 import { Screen } from "../components/Screen.tsx";
 import { moveVerticalFocus } from "../components/arrowNav.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
-import type { AppAction } from "../../view-models/appModel.ts";
+import type { AppAction } from "../../view-models/app/appModel.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 type Dispatch = (action: AppAction) => void;

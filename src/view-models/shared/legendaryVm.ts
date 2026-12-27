@@ -1,17 +1,17 @@
-import type { GearSlot, LegendaryEffectId } from "../contracts/gear.ts";
-import type { HeroState } from "../contracts/hero.ts";
-import type { RunInventory } from "../contracts/run.ts";
+import type { GearSlot, LegendaryEffectId } from "../../contracts/gear.ts";
+import type { HeroState } from "../../contracts/hero.ts";
+import type { RunInventory } from "../../contracts/run.ts";
 import type {
   LearnedActiveSkill,
   SkillId,
   SkillTag,
-} from "../contracts/skills.ts";
+} from "../../contracts/skills.ts";
 import {
   LEGENDARY_SKILL_SCOPES,
   LEGENDARY_SPECS_BY_ID,
-} from "../data/gear/legendaries.ts";
-import type { LegendaryEffectSpec, LegendaryTrigger } from "../data/schema.ts";
-import { equippedLegendaryEffects } from "../rules/gearInventory.ts";
+} from "../../data/gear/legendaries.ts";
+import type { LegendaryEffectSpec, LegendaryTrigger } from "../../data/schema.ts";
+import { equippedLegendaryEffects } from "../../rules/gearInventory.ts";
 import { percentText } from "./gearLabels.ts";
 import {
   SKILL_CATALOG,

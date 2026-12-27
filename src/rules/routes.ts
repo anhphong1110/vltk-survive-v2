@@ -1,3 +1,4 @@
+import { createRng, type RngState } from "../contracts/rng.ts";
 import {
   ROUTE_FORKS,
   type RouteBranchIndex,
@@ -25,6 +26,21 @@ export function routeOfferAfter(wave: number): RouteOffer | null {
     nodeTypes,
   }));
   return { afterWave: wave, branches: [first!, second!] };
+}
+
+export function offerRoute(
+  wave: number,
+  routeState: RngState,
+): { offer: RouteOffer | null; rng: RngState } {
+  const offer = routeOfferAfter(wave);
+  if (offer === null) return { offer, rng: routeState };
+  const rng = createRng(routeState);
+  const [first, second] = offer.branches;
+  const swapped = rng.nextInt(0, 2) === 1;
+  return {
+    offer: swapped ? { ...offer, branches: [second, first] } : offer,
+    rng: rng.snapshot(),
+  };
 }
 
 export function routeMorphologyFor(

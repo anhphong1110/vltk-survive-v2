@@ -14,7 +14,7 @@ export {
 } from "./manualDraw.ts";
 export { MANUAL_SPECS } from "./manuals.ts";
 export { POTION_CATALOG } from "./potions.ts";
-export { RARITY_COLORS, socketCount, type RarityColor } from "./rarity.ts";
+export { socketCount } from "../../rules/economy.ts";
 export { RELIC_SPECS } from "./relics.ts";
 export { GEAR_SET_SPECS } from "./sets.ts";
 export { REGULAR_TEMPLATE_SPECS, SET_TEMPLATE_SPECS } from "./templates.ts";

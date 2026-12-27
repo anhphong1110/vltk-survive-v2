@@ -1,5 +1,5 @@
 import { useEffect } from "preact/hooks";
-import type { GearToastVm } from "../../view-models/toastVm.ts";
+import type { GearToastVm } from "../../view-models/hud/toastVm.ts";
 import { RarityBadge, rarityStyle } from "./GearTile.tsx";
 
 export const TOAST_MS = 2600;

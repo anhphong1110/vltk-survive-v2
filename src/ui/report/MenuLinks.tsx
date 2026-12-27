@@ -1,4 +1,4 @@
-import type { AppAction } from "../../view-models/appModel.ts";
+import type { AppAction } from "../../view-models/app/appModel.ts";
 
 export function MenuLinks({
   dispatch,

@@ -12,7 +12,7 @@ import {
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { GameShell } from "../../src/render/shell.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
-import type { AppVm } from "../../src/view-models/appModel.ts";
+import type { AppVm } from "../../src/view-models/app/appModel.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 
 const STEP_MS = FIXED_DT_SECONDS * 1000;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "preact/hooks";
-import type { PendingReforgeVm } from "../../view-models/shopForgeVm.ts";
+import type { PendingReforgeVm } from "../../view-models/shop/shopForgeVm.ts";
 import { GearTile, RarityBadge } from "../components/GearTile.tsx";
 
 const CHOICE_GUARD_MS = 250;

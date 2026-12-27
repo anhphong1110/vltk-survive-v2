@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import type { GearSlot } from "../../contracts/gear.ts";
-import type { RarityShape } from "../../view-models/inventoryVm.ts";
+import type { RarityShape } from "../../view-models/inventory/inventoryVm.ts";
 
 const SLOT_PATHS: Readonly<Record<GearSlot, string>> = {
   weapon: "M19 2h3v3L10 17l-3-3zM6 14l4 4-2 1-1-1-3 4-2-2 4-3-1-1z",

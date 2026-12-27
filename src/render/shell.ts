@@ -12,8 +12,8 @@ import {
   type AppAction,
   type AppVm,
   type FrameStats,
-} from "../view-models/appModel.ts";
-import { HUD_INTERVAL_MS } from "../view-models/hudVm.ts";
+} from "../view-models/app/appModel.ts";
+import { HUD_INTERVAL_MS } from "../view-models/hud/hudVm.ts";
 import type { RenderEngine } from "./engine.ts";
 import { showCombatEffect } from "./loop/combatEffects.ts";
 import { FixedStepClock } from "./loop/fixedStep.ts";

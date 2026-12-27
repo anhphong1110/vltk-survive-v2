@@ -20,7 +20,7 @@ import {
   weaponRarityAt,
 } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
-import { rarityVm, SLOT_LABELS } from "../gearLabels.ts";
+import { rarityVm, SLOT_LABELS } from "../shared/gearLabels.ts";
 import { maxHpDelta, vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 
 const LOW_HP_RATIO = 0.25;

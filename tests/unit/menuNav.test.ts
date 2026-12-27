@@ -5,9 +5,9 @@ import {
   createGameContent,
   createSimulatedGear,
 } from "../../src/sim/index.ts";
-import type { AppAction } from "../../src/view-models/appModel.ts";
-import { AppModel } from "../../src/view-models/appModel.ts";
-import { flowAt, nextFlow } from "../../src/view-models/screenFlow.ts";
+import type { AppAction } from "../../src/view-models/app/appModel.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
+import { flowAt, nextFlow } from "../../src/view-models/app/screenFlow.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
 

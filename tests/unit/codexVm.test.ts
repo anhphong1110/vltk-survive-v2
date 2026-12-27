@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { CodexSave, MetaSave } from "../../src/contracts/index.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
-import { codexVm, UNKNOWN_NAME } from "../../src/view-models/codexVm.ts";
+import { codexVm, UNKNOWN_NAME } from "../../src/view-models/codex/codexVm.ts";
 import { historyEntry, waveResult } from "./report.fixtures.ts";
 
 const store = createSaveStore(new MemoryStorageAdapter());

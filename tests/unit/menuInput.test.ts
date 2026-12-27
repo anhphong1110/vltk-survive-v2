@@ -2,7 +2,7 @@ import type { VNode } from "preact";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { moveArrowFocus } from "../../src/ui/components/arrowNav.ts";
 import { LevelUpScreen } from "../../src/ui/screens/LevelUpScreen.tsx";
-import type { AppVm } from "../../src/view-models/appModel.ts";
+import type { AppVm } from "../../src/view-models/app/appModel.ts";
 
 vi.mock("preact/hooks", () => ({
   useRef: <T>(current: T) => ({ current }),

@@ -5,10 +5,13 @@ import {
   seedRngStreamStates,
   type SectId,
 } from "../../src/contracts/index.ts";
+import { offerRoute, routeOfferAfter } from "../../src/rules/routes.ts";
 import {
+  decide,
   newRun,
   playRun,
   reloadThroughStorage,
+  restoreRun,
   type Reload,
 } from "./qa.harness.ts";
 
@@ -27,10 +30,46 @@ function outcome(seed: number, sect: SectId, reload?: Reload) {
   };
 }
 
+describe("route stream", () => {
+  const offered = (seed: number) =>
+    offerRoute(2, seedRngStreamStates(seed).route).offer!.branches.map(
+      (branch) => branch.morphology,
+    );
+
+  test("shuffles the fork order by seed", () => {
+    const orders = new Set(
+      Array.from({ length: 16 }, (_, seed) => offered(seed).join()),
+    );
+    expect([...orders].sort()).toEqual(["elite,swarm", "swarm,elite"]);
+    expect(offered(SEED)).toEqual(offered(SEED));
+  });
+
+  test("an old runInProgress checkpoint at a fork still loads", () => {
+    let run = newRun(SEED, SECTS[0]);
+    while (run.phase !== "pathMap") run = decide(run, COMBAT_TICKS);
+    const state = run.state();
+    const untouched = seedRngStreamStates(SEED).route;
+    const old = restoreRun({
+      ...state,
+      routeOffer: routeOfferAfter(state.wave),
+      rng: { ...state.rng, route: untouched },
+    });
+
+    const loaded = reloadThroughStorage(old);
+
+    expect(loaded.state()).toEqual(old.state());
+    expect(loaded.chooseRoute(1).ok).toBe(true);
+    expect(loaded.state().routeChoices.at(-1)!.branch).toEqual(
+      routeOfferAfter(state.wave)!.branches[1],
+    );
+    expect(loaded.state().rng.route).toEqual(untouched);
+  });
+});
+
 describe.each(SECTS)("seed determinism as %s", (sect) => {
   const first = outcome(SEED, sect);
 
-  test("forks, events, rests, shops and level-ups; route stream reserved (0 draws)", () => {
+  test("forks, events, rests, shops and level-ups draw from every stream", () => {
     expect(first.state.phase).toBe("victory");
     expect([...first.phases]).toEqual(
       expect.arrayContaining([
@@ -47,7 +86,7 @@ describe.each(SECTS)("seed determinism as %s", (sect) => {
       (stream) =>
         JSON.stringify(first.rng[stream]) !== JSON.stringify(seeded[stream]),
     );
-    expect(drawn).toEqual(["combat", "loot", "shop", "event", "forge"]);
+    expect(drawn).toEqual([...RNG_STREAMS]);
   });
 
   test("the same seed and commands repeat the run exactly", () => {

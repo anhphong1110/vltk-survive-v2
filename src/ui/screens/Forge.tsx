@@ -1,4 +1,4 @@
-import type { ForgeTab } from "../../view-models/shopForgeVm.ts";
+import type { ForgeTab } from "../../view-models/shop/shopForgeVm.ts";
 import { CampHeader } from "../components/CampHeader.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { Screen } from "../components/Screen.tsx";

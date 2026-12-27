@@ -1,4 +1,4 @@
-import type { LegendaryBlockVm } from "../../view-models/inventoryVm.ts";
+import type { LegendaryBlockVm } from "../../view-models/inventory/inventoryVm.ts";
 import { LegendarySeal } from "./gearIcons.tsx";
 
 export function LegendaryBlock({ block }: { block: LegendaryBlockVm }) {

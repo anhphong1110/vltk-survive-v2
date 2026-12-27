@@ -1,24 +1,24 @@
-import type { GearSlot } from "../contracts/gear.ts";
-import type { RunState } from "../contracts/run.ts";
-import type { SectId } from "../contracts/skills.ts";
-import type { SettingsSave } from "../contracts/storage.ts";
-import type { SaveStore } from "../save/store.ts";
-import type { Run } from "../sim/run.ts";
-import type { HudVm } from "./hudVm.ts";
+import type { GearSlot } from "../../contracts/gear.ts";
+import type { RunState } from "../../contracts/run.ts";
+import type { SectId } from "../../contracts/skills.ts";
+import type { SettingsSave } from "../../contracts/storage.ts";
+import type { SaveStore } from "../../save/store.ts";
+import type { Run } from "../../sim/run.ts";
+import type { HudVm } from "../hud/hudVm.ts";
 import type { IntermissionAction } from "./intermissionCommands.ts";
-import type { InventoryVm } from "./inventoryVm.ts";
-import type { JourneyAction, JourneyVm } from "./journey/journeyFlow.ts";
-import type { LevelUpVm } from "./levelUpVm.ts";
+import type { InventoryVm } from "../inventory/inventoryVm.ts";
+import type { JourneyAction, JourneyVm } from "../journey/journeyFlow.ts";
+import type { LevelUpVm } from "../journey/levelUpVm.ts";
 import type { MenuVms } from "./menuVms.ts";
-import type { PauseVm, ResultVm } from "./resultVm.ts";
+import type { PauseVm, ResultVm } from "../report/resultVm.ts";
 import type {
   ConfirmKind,
   Overlay,
   Screen,
   SessionPhase,
 } from "./screenFlow.ts";
-import type { ForgeSelection, ForgeVm, ShopVm } from "./shopForgeVm.ts";
-import type { GearToastVm } from "./toastVm.ts";
+import type { ForgeSelection, ForgeVm, ShopVm } from "../shop/shopForgeVm.ts";
+import type { GearToastVm } from "../hud/toastVm.ts";
 
 export interface RunSessionPort {
   readonly run: Run;

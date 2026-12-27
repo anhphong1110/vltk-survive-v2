@@ -2,10 +2,10 @@ import {
   GEAR_SLOTS,
   type GearInstance,
   type RingBonusId,
-} from "../contracts/gear.ts";
-import type { ManualId } from "../contracts/index.ts";
-import type { RunBoons, RunInventory, RunJourney } from "../contracts/run.ts";
-import { STATS, type StatId, type StatLine } from "../contracts/stats.ts";
+} from "../../contracts/gear.ts";
+import type { ManualId } from "../../contracts/index.ts";
+import type { RunBoons, RunInventory, RunJourney } from "../../contracts/run.ts";
+import { STATS, type StatId, type StatLine } from "../../contracts/stats.ts";
 import {
   aggregateGearBonuses,
   gearTemplate,
@@ -14,20 +14,20 @@ import {
   scaledBaseStats,
   setBonusEffects,
   setBonusIdsFor,
-} from "../data/gear/aggregate.ts";
-import { LEGENDARY_SPECS_BY_ID } from "../data/gear/legendaries.ts";
-import { MANUAL_SPECS } from "../data/gear/manuals.ts";
-import { POTION_CATALOG } from "../data/gear/potions.ts";
-import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
+} from "../../data/gear/aggregate.ts";
+import { LEGENDARY_SPECS_BY_ID } from "../../data/gear/legendaries.ts";
+import { MANUAL_SPECS } from "../../data/gear/manuals.ts";
+import { POTION_CATALOG } from "../../data/gear/potions.ts";
+import { GEAR_SET_SPECS } from "../../data/gear/sets.ts";
 import {
   equippedLegendaryEffects,
   ringWearing,
   slotResonanceInfo,
-} from "../rules/gearInventory.ts";
-import { ringDamageMultiplier } from "../rules/gearRing.ts";
-import { boostedMaxHp } from "../rules/journey.ts";
-import { RUN_BASE_STATS } from "../sim/run/heroStart.ts";
-import { effectText, resonanceText } from "./effectText.ts";
+} from "../../rules/gearInventory.ts";
+import { ringDamageMultiplier } from "../../rules/gearRing.ts";
+import { boostedMaxHp } from "../../rules/journey.ts";
+import { RUN_BASE_STATS } from "../../sim/run/heroStart.ts";
+import { effectText, resonanceText } from "../shared/effectText.ts";
 import {
   percentText,
   SLOT_LABELS,
@@ -35,7 +35,7 @@ import {
   statRow,
   statTotal,
   type StatRowVm,
-} from "./gearLabels.ts";
+} from "../shared/gearLabels.ts";
 import { equippedItems } from "./itemVm.ts";
 
 export type StatSourceId =

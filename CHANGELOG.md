@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Economy tune: route and event bonus gold is capped at 650g in the worst case; potion caps drop to 12 with steeper prices.
 - Reforge and element changes are cheaper; Reforge rolls in the top 70% of the range and never repeats the current stat.
+- Fork branch display order now varies deterministically by seed via the `route` RNG stream.
 
 ## [2.0.0-rc.1] - 2026-12-27
 

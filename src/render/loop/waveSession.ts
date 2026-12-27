@@ -7,8 +7,8 @@ import { createGameContent } from "../../sim/run/content.ts";
 import { createRealGear } from "../../sim/run/realGear.ts";
 import type { LoadoutProvider } from "../../sim/run/simulatedGear.ts";
 import type { WorldSim } from "../../sim/world.ts";
-import type { RunSessionPort } from "../../view-models/appModel.ts";
-import type { SessionPhase } from "../../view-models/screenFlow.ts";
+import type { RunSessionPort } from "../../view-models/app/appModel.ts";
+import type { SessionPhase } from "../../view-models/app/screenFlow.ts";
 
 export type SimEventVisitor = (event: SimEvent) => void;
 

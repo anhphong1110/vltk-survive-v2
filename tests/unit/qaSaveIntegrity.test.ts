@@ -17,9 +17,9 @@ import {
   defaultCodex,
   MemoryStorageAdapter,
 } from "../../src/save/index.ts";
-import { AppModel } from "../../src/view-models/appModel.ts";
-import { SAVE_ERROR_TEXT } from "../../src/view-models/gameSaves.ts";
-import { historyEntry, mergeCodex } from "../../src/view-models/runRecord.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
+import { SAVE_ERROR_TEXT } from "../../src/view-models/app/gameSaves.ts";
+import { historyEntry, mergeCodex } from "../../src/view-models/app/runRecord.ts";
 import { fullyUnlockedStore } from "../balance/powerCreep.ts";
 import {
   decide,

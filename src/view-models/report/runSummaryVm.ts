@@ -1,17 +1,17 @@
-import type { WaveResult } from "../contracts/run.ts";
+import type { WaveResult } from "../../contracts/run.ts";
 import type {
   SectId,
   SkillId,
   SkillVariantId,
-} from "../contracts/skills.ts";
-import { elementVm, type ElementVm } from "./gearLabels.ts";
+} from "../../contracts/skills.ts";
+import { elementVm, type ElementVm } from "../shared/gearLabels.ts";
 import {
   SECT_NAMES,
   skillElement,
   skillName,
   skillSpec,
   variantSpec,
-} from "./labels.ts";
+} from "../shared/labels.ts";
 
 export type StageMark = "fastest" | "slowest" | "died" | null;
 

@@ -4,8 +4,8 @@ import { GEAR_SELL_RATE } from "../../contracts/economy.ts";
 import {
   percentText,
   type ItemDetailVm,
-} from "../../view-models/inventoryVm.ts";
-import type { TemplateDetailVm } from "../../view-models/templateVm.ts";
+} from "../../view-models/inventory/inventoryVm.ts";
+import type { TemplateDetailVm } from "../../view-models/inventory/templateVm.ts";
 import {
   GearTile,
   RarityBadge,

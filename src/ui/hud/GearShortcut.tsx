@@ -1,4 +1,4 @@
-import type { LegendaryBadgeVm } from "../../view-models/hudVm.ts";
+import type { LegendaryBadgeVm } from "../../view-models/hud/hudVm.ts";
 import { BagIcon, RarityShapeIcon } from "../components/gearIcons.tsx";
 import { keepFocus } from "./keepFocus.ts";
 

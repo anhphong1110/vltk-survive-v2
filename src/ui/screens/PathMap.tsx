@@ -8,16 +8,18 @@ import "../styles/journey.css";
 
 function Branch({
   branch,
+  position,
   onChoose,
 }: {
   branch: BranchVm;
+  position: number;
   onChoose: () => void;
 }) {
   const rewardsId = `path-rewards-${branch.index}`;
   return (
     <li class="path-branch">
       <h2>
-        Nhánh {branch.index} · {branch.name}
+        Nhánh {position} · {branch.name}
       </h2>
       <p class="path-density">
         <NodeIcon id={branch.morphology.icon} /> Mật độ:{" "}
@@ -34,12 +36,12 @@ function Branch({
       <button
         type="button"
         class="path-choose"
-        data-primary={branch.index === 0 ? true : undefined}
-        aria-label={`Chọn nhánh ${branch.index}: ${branch.name}`}
+        data-primary={position === 0 ? true : undefined}
+        aria-label={`Chọn nhánh ${position}: ${branch.name}`}
         aria-describedby={rewardsId}
         onClick={onChoose}
       >
-        Chọn nhánh {branch.index}
+        Chọn nhánh {position}
       </button>
     </li>
   );
@@ -61,10 +63,11 @@ export function PathMapScreen({ vm, dispatch }: ScreenViewProps) {
         class="path-branches"
         onKeyDown={(event) => moveChoiceFocus(event, ".path-choose")}
       >
-        {map.branches.map((branch) => (
+        {map.branches.map((branch, position) => (
           <Branch
             key={branch.index}
             branch={branch}
+            position={position}
             onChoose={() =>
               dispatch({ type: "chooseRoute", branchIndex: branch.index })
             }

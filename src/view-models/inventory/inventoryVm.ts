@@ -1,4 +1,4 @@
-import { ELEMENTS, type ElementId } from "../contracts/elements.ts";
+import { ELEMENTS, type ElementId } from "../../contracts/elements.ts";
 import {
   GEAR_RARITIES,
   GEAR_SLOTS,
@@ -7,26 +7,26 @@ import {
   type GearSlot,
   type RingBonusId,
   type RingState,
-} from "../contracts/gear.ts";
-import type { HeroState } from "../contracts/hero.ts";
-import type { RunInventory, RunPhase } from "../contracts/run.ts";
-import { INTERMISSION_PHASES } from "../rules/actions.ts";
-import { canEquipGear, canUnequipGear } from "../rules/equip.ts";
+} from "../../contracts/gear.ts";
+import type { HeroState } from "../../contracts/hero.ts";
+import type { RunInventory, RunPhase } from "../../contracts/run.ts";
+import { INTERMISSION_PHASES } from "../../rules/actions.ts";
+import { canEquipGear, canUnequipGear } from "../../rules/equip.ts";
 import {
   findGear,
   isEquipped,
   ringWearing,
   slotResonanceInfo,
-} from "../rules/gearInventory.ts";
-import { previousRingSlot, ringDamageMultiplier } from "../rules/gearRing.ts";
+} from "../../rules/gearInventory.ts";
+import { previousRingSlot, ringDamageMultiplier } from "../../rules/gearRing.ts";
 import {
   ELEMENT_NAMES,
   percentText,
   rarityVm,
   SLOT_LABELS,
-} from "./gearLabels.ts";
+} from "../shared/gearLabels.ts";
 import { itemDetail, type GearContext, type ItemDetailVm } from "./itemVm.ts";
-import { REJECTION_TEXT } from "./priceVm.ts";
+import { REJECTION_TEXT } from "../shared/priceVm.ts";
 import {
   RING_BONUS_NAMES,
   statsVm,
@@ -35,8 +35,8 @@ import {
 } from "./statsVm.ts";
 import { swapPreview, type SwapVm } from "./swapVm.ts";
 
-export * from "./gearLabels.ts";
-export type { LegendaryBlockVm } from "./legendaryVm.ts";
+export * from "../shared/gearLabels.ts";
+export type { LegendaryBlockVm } from "../shared/legendaryVm.ts";
 export type { ItemDetailVm, ItemTileVm } from "./itemVm.ts";
 export type { StatsVm, StatSourceVm } from "./statsVm.ts";
 export type { SwapVm } from "./swapVm.ts";

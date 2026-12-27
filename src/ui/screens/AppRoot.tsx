@@ -1,6 +1,6 @@
 import "./screenStyles.ts";
 import { render } from "preact";
-import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import type { AppAction, AppVm } from "../../view-models/app/appModel.ts";
 import { createFocusKeeper } from "../components/focusKeeper.ts";
 import { GearToast } from "../components/GearToast.tsx";
 import { createLeaveAnimator } from "../components/leaveAnimator.ts";

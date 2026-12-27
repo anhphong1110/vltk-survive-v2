@@ -5,7 +5,7 @@ import {
   NO_BAG_FILTER,
   type BagEntryVm,
   type BagFilter,
-} from "../../view-models/inventoryVm.ts";
+} from "../../view-models/inventory/inventoryVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import type { RingActions } from "./RingView.tsx";

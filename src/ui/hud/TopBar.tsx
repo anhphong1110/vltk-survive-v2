@@ -1,4 +1,4 @@
-import type { BossVm, HudVm } from "../../view-models/hudVm.ts";
+import type { BossVm, HudVm } from "../../view-models/hud/hudVm.ts";
 import { CoinIcon, ScrollIcon, ShieldIcon } from "../components/icons.tsx";
 import { AutoAimButton } from "./AutoAimButton.tsx";
 import { GearShortcut } from "./GearShortcut.tsx";

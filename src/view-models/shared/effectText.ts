@@ -2,7 +2,7 @@ import type {
   ContentEffect,
   EffectTrigger,
   TriggeredAction,
-} from "../data/schema.ts";
+} from "../../data/schema.ts";
 import { percentText, statText } from "./gearLabels.ts";
 import { TAG_NAMES } from "./labels.ts";
 

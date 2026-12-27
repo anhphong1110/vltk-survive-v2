@@ -4,8 +4,8 @@ import type {
   CodexTabId,
   CodexTabVm,
   CodexVm,
-} from "../../view-models/codexVm.ts";
-import type { RecordsVm } from "../../view-models/recordsVm.ts";
+} from "../../view-models/codex/codexVm.ts";
+import type { RecordsVm } from "../../view-models/report/recordsVm.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import { ElementDisc } from "../components/GearTile.tsx";
 import { Screen } from "../components/Screen.tsx";

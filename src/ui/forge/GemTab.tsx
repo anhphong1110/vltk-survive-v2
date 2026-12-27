@@ -3,7 +3,7 @@ import type {
   GemBenchVm,
   SocketRequest,
   SocketVm,
-} from "../../view-models/shopForgeVm.ts";
+} from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { PriceButton } from "../components/PriceButton.tsx";
 import type { ForgeTabProps } from "./forgeProps.ts";

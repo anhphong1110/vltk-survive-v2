@@ -1,15 +1,15 @@
-import type { ElementId } from "../contracts/elements.ts";
-import type { HeroState } from "../contracts/hero.ts";
-import type { LevelUpOption, RunInventory } from "../contracts/run.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import type { HeroState } from "../../contracts/hero.ts";
+import type { LevelUpOption, RunInventory } from "../../contracts/run.ts";
 import {
   SECT_SPECS,
   SKILL_VARIANT_LEVEL,
   type SkillId,
   type SkillTag,
   type SkillVariantId,
-} from "../contracts/skills.ts";
-import type { SkillSpec } from "../data/schema/skills.ts";
-import { applyLevelUp } from "../sim/run/levelUp.ts";
+} from "../../contracts/skills.ts";
+import type { SkillSpec } from "../../data/schema/skills.ts";
+import { applyLevelUp } from "../../sim/run/levelUp.ts";
 import {
   SKILL_CATALOG,
   TAG_NAMES,
@@ -17,8 +17,8 @@ import {
   skillGlyph,
   variantLetter,
   type SkillCatalog,
-} from "./labels.ts";
-import { legendarySeals } from "./legendaryVm.ts";
+} from "../shared/labels.ts";
+import { legendarySeals } from "../shared/legendaryVm.ts";
 import {
   activeForm,
   buffUpgradeDetails,
@@ -26,7 +26,7 @@ import {
   skillDamage,
   skillDetails,
   type DetailLineVm,
-} from "./skillText.ts";
+} from "../shared/skillText.ts";
 
 export interface LevelUpCardVm {
   readonly key: string;
