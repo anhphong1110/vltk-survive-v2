@@ -4,11 +4,11 @@ import {
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
-import { createHudVm, updateHudVm } from "../../src/view-models/hudVm.ts";
-import { itemDetail } from "../../src/view-models/itemVm.ts";
-import { skillName } from "../../src/view-models/labels.ts";
-import { legendaryBlock } from "../../src/view-models/legendaryVm.ts";
-import { levelUpCard, levelUpVm } from "../../src/view-models/levelUpVm.ts";
+import { createHudVm, updateHudVm } from "../../src/view-models/hud/hudVm.ts";
+import { itemDetail } from "../../src/view-models/inventory/itemVm.ts";
+import { skillName } from "../../src/view-models/shared/labels.ts";
+import { legendaryBlock } from "../../src/view-models/shared/legendaryVm.ts";
+import { levelUpCard, levelUpVm } from "../../src/view-models/journey/levelUpVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 
 function createRun(): Run {

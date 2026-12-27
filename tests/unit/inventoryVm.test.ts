@@ -17,25 +17,25 @@ import {
   HoldPress,
   isCloseSwipe,
 } from "../../src/ui/components/gestures.ts";
-import { rarityVm } from "../../src/view-models/gearLabels.ts";
+import { rarityVm } from "../../src/view-models/shared/gearLabels.ts";
 import {
   filterBag,
   inventoryVm,
   NO_BAG_FILTER,
   type BagFilter,
-} from "../../src/view-models/inventoryVm.ts";
-import { itemDetail } from "../../src/view-models/itemVm.ts";
-import { resultVm } from "../../src/view-models/resultVm.ts";
+} from "../../src/view-models/inventory/inventoryVm.ts";
+import { itemDetail } from "../../src/view-models/inventory/itemVm.ts";
+import { resultVm } from "../../src/view-models/report/resultVm.ts";
 import {
   statSources,
   statsVm,
   sumStats,
-} from "../../src/view-models/statsVm.ts";
-import { swapPreview } from "../../src/view-models/swapVm.ts";
+} from "../../src/view-models/inventory/statsVm.ts";
+import { swapPreview } from "../../src/view-models/inventory/swapVm.ts";
 import {
   GearToasts,
   MAX_QUEUED_TOASTS,
-} from "../../src/view-models/toastVm.ts";
+} from "../../src/view-models/hud/toastVm.ts";
 import { fullRing, gear, inventoryWith } from "./inventory.fixtures.ts";
 import { runState } from "./runState.fixtures.ts";
 
@@ -62,10 +62,10 @@ describe("rarity metadata", () => {
     ]);
     expect(new Set(tiers.map((tier) => tier.shape)).size).toBe(4);
     expect(tiers.map(({ frame, inner }) => [frame, inner])).toEqual([
-      ["#B7C4CC", null],
-      ["#4F8DFF", null],
-      ["#FFD05B", null],
-      ["#FFD05B", "#E5484D"],
+      ["var(--rarity-common)", null],
+      ["var(--rarity-uncommon)", null],
+      ["var(--legend)", null],
+      ["var(--legend)", "var(--legend-accent)"],
     ]);
   });
 

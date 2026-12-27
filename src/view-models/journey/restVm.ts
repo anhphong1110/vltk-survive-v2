@@ -7,7 +7,7 @@ import {
 import { canRest, meditatedBoons } from "../../rules/rest.ts";
 import { restHeal } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
-import { percentText } from "../gearLabels.ts";
+import { percentText } from "../shared/gearLabels.ts";
 import { vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 
 export interface RestOptionVm {

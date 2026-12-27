@@ -2,12 +2,12 @@ import {
   SET_BONUS_PIECES,
   type GearSlot,
   type SlotEnhance,
-} from "../contracts/gear.ts";
-import { scaledBaseStats } from "../data/gear/aggregate.ts";
-import { LEGENDARY_SPECS_BY_ID } from "../data/gear/legendaries.ts";
-import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
-import type { GearTemplateSpec } from "../data/schema.ts";
-import { effectText } from "./effectText.ts";
+} from "../../contracts/gear.ts";
+import { scaledBaseStats } from "../../data/gear/aggregate.ts";
+import { LEGENDARY_SPECS_BY_ID } from "../../data/gear/legendaries.ts";
+import { GEAR_SET_SPECS } from "../../data/gear/sets.ts";
+import type { GearTemplateSpec } from "../../data/schema.ts";
+import { effectText } from "../shared/effectText.ts";
 import {
   rarityVm,
   SLOT_LABELS,
@@ -15,7 +15,7 @@ import {
   statText,
   type RarityVm,
   type StatRowVm,
-} from "./gearLabels.ts";
+} from "../shared/gearLabels.ts";
 
 export const TEMPLATE_LABEL = "Mẫu";
 

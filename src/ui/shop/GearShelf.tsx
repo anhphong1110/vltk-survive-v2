@@ -1,10 +1,10 @@
-import type { AppAction } from "../../view-models/appModel.ts";
+import type { AppAction } from "../../view-models/app/appModel.ts";
 import type {
   SellEntryVm,
   ShopCardVm,
   ShopGearCardVm,
   ShopVm,
-} from "../../view-models/shopForgeVm.ts";
+} from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { ItemTooltip } from "../components/Tooltip.tsx";

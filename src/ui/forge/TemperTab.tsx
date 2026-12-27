@@ -1,5 +1,5 @@
 import { useRef } from "preact/hooks";
-import type { TemperVm } from "../../view-models/shopForgeVm.ts";
+import type { TemperVm } from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { ElementMark } from "../components/icons.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";

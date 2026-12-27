@@ -1,5 +1,5 @@
 import type { ResultRowVm } from "../../view-models/journey/eventResultVm.ts";
-import type { ItemDetailVm } from "../../view-models/inventoryVm.ts";
+import type { ItemDetailVm } from "../../view-models/inventory/inventoryVm.ts";
 import { ElementDisc, GearTile, RarityBadge } from "./GearTile.tsx";
 import { ItemFacts } from "./Tooltip.tsx";
 import "../styles/inventory.css";

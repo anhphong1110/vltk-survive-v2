@@ -1,11 +1,11 @@
-import { GEAR_SLOTS } from "../contracts/gear.ts";
-import type { HeroState } from "../contracts/hero.ts";
-import type { LearnedActiveSkill, LearnedBuffSkill } from "../contracts/skills.ts";
-import type { HistorySave, RunHistoryEntry } from "../contracts/storage.ts";
-import { emptyInventory } from "../sim/run/inventory.ts";
-import { startingHero } from "../sim/run/heroStart.ts";
-import { itemDetail, type ItemDetailVm } from "./itemVm.ts";
-import { skillSpec } from "./labels.ts";
+import { GEAR_SLOTS } from "../../contracts/gear.ts";
+import type { HeroState } from "../../contracts/hero.ts";
+import type { LearnedActiveSkill, LearnedBuffSkill } from "../../contracts/skills.ts";
+import type { HistorySave, RunHistoryEntry } from "../../contracts/storage.ts";
+import { emptyInventory } from "../../sim/run/inventory.ts";
+import { startingHero } from "../../sim/run/heroStart.ts";
+import { itemDetail, type ItemDetailVm } from "../inventory/itemVm.ts";
+import { skillSpec } from "../shared/labels.ts";
 import {
   damageBySkill,
   sectName,

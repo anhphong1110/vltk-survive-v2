@@ -1,5 +1,5 @@
-import type { CommandRejection } from "../contracts/commands.ts";
-import type { ActionCheck } from "../rules/actions.ts";
+import type { CommandRejection } from "../../contracts/commands.ts";
+import type { ActionCheck } from "../../rules/actions.ts";
 
 export type RejectionTexts = Partial<Record<CommandRejection, string>>;
 

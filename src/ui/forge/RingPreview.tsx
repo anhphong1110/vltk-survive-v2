@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "preact/hooks";
-import type { RingPreviewVm } from "../../view-models/shopForgeVm.ts";
+import type { RingPreviewVm } from "../../view-models/shop/shopForgeVm.ts";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { RingView } from "../inventory/RingView.tsx";
 import { StatChangeList } from "../inventory/StatChangeList.tsx";

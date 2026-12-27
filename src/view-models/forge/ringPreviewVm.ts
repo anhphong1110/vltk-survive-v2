@@ -5,11 +5,11 @@ import {
   replaceGear,
   slotResonanceInfo,
 } from "../../rules/gearInventory.ts";
-import { resonanceText } from "../effectText.ts";
-import { SLOT_LABELS } from "../gearLabels.ts";
-import { ringView, type RingViewVm } from "../inventoryVm.ts";
-import type { PriceVm } from "../priceVm.ts";
-import { statChanges, type StatChangeVm } from "../swapVm.ts";
+import { resonanceText } from "../shared/effectText.ts";
+import { SLOT_LABELS } from "../shared/gearLabels.ts";
+import { ringView, type RingViewVm } from "../inventory/inventoryVm.ts";
+import type { PriceVm } from "../shared/priceVm.ts";
+import { statChanges, type StatChangeVm } from "../inventory/swapVm.ts";
 
 export interface RingPreviewVm extends RingViewVm {
   readonly title: string;

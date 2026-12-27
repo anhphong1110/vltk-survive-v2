@@ -1,7 +1,7 @@
-import type { PotionId } from "../contracts/economy.ts";
-import type { ElementId } from "../contracts/elements.ts";
-import type { GearSlot, GemId } from "../contracts/gear.ts";
-import type { Run } from "../sim/run.ts";
+import type { PotionId } from "../../contracts/economy.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import type { GearSlot, GemId } from "../../contracts/gear.ts";
+import type { Run } from "../../sim/run.ts";
 
 export type IntermissionAction =
   | { readonly type: "buyOffer"; readonly index: number }

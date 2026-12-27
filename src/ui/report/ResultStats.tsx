@@ -1,4 +1,4 @@
-import type { ResultVm } from "../../view-models/resultVm.ts";
+import type { ResultVm } from "../../view-models/report/resultVm.ts";
 import { SkillName, StageList } from "./RunLists.tsx";
 
 function percent(share: number): string {

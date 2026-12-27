@@ -1,15 +1,15 @@
-import type { ElementId } from "../contracts/elements.ts";
-import { xpToNext } from "../contracts/hero.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import { xpToNext } from "../../contracts/hero.ts";
 import {
   MAX_ACTIVE_SKILL_SLOTS,
   MAX_BUFF_SKILL_SLOTS,
   SECT_SPECS,
   type SkillId,
   type SkillVariantId,
-} from "../contracts/skills.ts";
-import { ENTITY_FLAGS, type WorldSnapshot } from "../contracts/snapshot.ts";
-import { ALL_BOSSES } from "../data/roster.ts";
-import type { Run } from "../sim/run.ts";
+} from "../../contracts/skills.ts";
+import { ENTITY_FLAGS, type WorldSnapshot } from "../../contracts/snapshot.ts";
+import { ALL_BOSSES } from "../../data/roster.ts";
+import type { Run } from "../../sim/run.ts";
 import {
   skillElement,
   skillGlyph,
@@ -17,8 +17,8 @@ import {
   skillSpec,
   variantLetter,
   zoneName,
-} from "./labels.ts";
-import { LegendaryMemo, type LegendaryBadgeVm } from "./legendaryVm.ts";
+} from "../shared/labels.ts";
+import { LegendaryMemo, type LegendaryBadgeVm } from "../shared/legendaryVm.ts";
 
 export type { LegendaryBadgeVm };
 

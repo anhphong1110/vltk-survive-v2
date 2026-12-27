@@ -1,24 +1,24 @@
-import { GEAR_RARITIES, type GearInstance } from "../contracts/gear.ts";
-import type { RingStatusVm } from "./inventoryVm.ts";
+import { GEAR_RARITIES, type GearInstance } from "../../contracts/gear.ts";
+import type { RingStatusVm } from "../inventory/inventoryVm.ts";
 import {
   DAMAGE_SOURCES,
   GOLD_SINKS,
   type DamageSource,
   type GoldSink,
-} from "../contracts/run.ts";
+} from "../../contracts/run.ts";
 import type {
   LearnedActiveSkill,
   LearnedBuffSkill,
   SectId,
-} from "../contracts/skills.ts";
-import { EVENT_SPECS_BY_ID } from "../data/events.ts";
-import { MANUAL_SPECS } from "../data/gear/manuals.ts";
-import { RELIC_SPECS } from "../data/gear/relics.ts";
-import { routeSpecAfter } from "../data/routes.ts";
-import type { Run } from "../sim/run.ts";
-import { rarityVm, type RarityVm } from "./gearLabels.ts";
-import { ringStatus } from "./inventoryVm.ts";
-import { itemDetail, type ItemDetailVm } from "./itemVm.ts";
+} from "../../contracts/skills.ts";
+import { EVENT_SPECS_BY_ID } from "../../data/events.ts";
+import { MANUAL_SPECS } from "../../data/gear/manuals.ts";
+import { RELIC_SPECS } from "../../data/gear/relics.ts";
+import { routeSpecAfter } from "../../data/routes.ts";
+import type { Run } from "../../sim/run.ts";
+import { rarityVm, type RarityVm } from "../shared/gearLabels.ts";
+import { ringStatus } from "../inventory/inventoryVm.ts";
+import { itemDetail, type ItemDetailVm } from "../inventory/itemVm.ts";
 import {
   SECT_NAMES,
   hostileName,
@@ -26,8 +26,8 @@ import {
   skillSpec,
   variantSpec,
   zoneName,
-} from "./labels.ts";
-import { contentEffectText, relicCard, type RelicCardVm } from "./relicText.ts";
+} from "../shared/labels.ts";
+import { contentEffectText, relicCard, type RelicCardVm } from "../shared/relicText.ts";
 import {
   playedSeconds,
   damageBySkill,
@@ -36,7 +36,7 @@ import {
   type SkillCardVm,
   type StageTimesVm,
 } from "./runSummaryVm.ts";
-import { skillDetails } from "./skillText.ts";
+import { skillDetails } from "../shared/skillText.ts";
 
 export interface BuildLineVm {
   readonly name: string;

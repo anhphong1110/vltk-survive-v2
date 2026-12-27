@@ -3,7 +3,7 @@ import type {
   ElementVm,
   ItemTileVm,
   RarityVm,
-} from "../../view-models/inventoryVm.ts";
+} from "../../view-models/inventory/inventoryVm.ts";
 import { RarityShapeIcon, SlotIcon } from "./gearIcons.tsx";
 import { ElementMark } from "./icons.tsx";
 import "../styles/gear.css";

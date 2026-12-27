@@ -4,26 +4,26 @@ import {
   type GearInstance,
   type GearSlot,
   type RingBonusId,
-} from "../contracts/gear.ts";
-import type { RunInventory } from "../contracts/run.ts";
-import { STATS } from "../contracts/stats.ts";
-import { gearTemplate, setBonusIdsFor } from "../data/gear/aggregate.ts";
-import { LEGENDARY_SPECS_BY_ID } from "../data/gear/legendaries.ts";
-import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
-import { duplicateLegendarySlot } from "../rules/equip.ts";
+} from "../../contracts/gear.ts";
+import type { RunInventory } from "../../contracts/run.ts";
+import { STATS } from "../../contracts/stats.ts";
+import { gearTemplate, setBonusIdsFor } from "../../data/gear/aggregate.ts";
+import { LEGENDARY_SPECS_BY_ID } from "../../data/gear/legendaries.ts";
+import { GEAR_SET_SPECS } from "../../data/gear/sets.ts";
+import { duplicateLegendarySlot } from "../../rules/equip.ts";
 import {
   equippedLegendaryEffects,
   findGear,
   legendaryEffectOf,
   ringWearing,
-} from "../rules/gearInventory.ts";
-import { previousRingSlot } from "../rules/gearRing.ts";
+} from "../../rules/gearInventory.ts";
+import { previousRingSlot } from "../../rules/gearRing.ts";
 import {
   elementVm,
   SLOT_LABELS,
   STAT_LABELS,
   statTotal,
-} from "./gearLabels.ts";
+} from "../shared/gearLabels.ts";
 import { equippedItems } from "./itemVm.ts";
 import { RING_BONUS_NAMES, statSources, sumStats } from "./statsVm.ts";
 

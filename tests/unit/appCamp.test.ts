@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import type { RunState } from "../../src/contracts/index.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
-import { AppModel, type AppAction } from "../../src/view-models/appModel.ts";
+import { AppModel, type AppAction } from "../../src/view-models/app/appModel.ts";
 import { campState } from "./camp.fixtures.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };

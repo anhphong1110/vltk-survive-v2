@@ -3,7 +3,7 @@ import type {
   CooldownVm,
   HudVm,
   SkillSlotVm,
-} from "../../view-models/hudVm.ts";
+} from "../../view-models/hud/hudVm.ts";
 import { LegendarySeal } from "../components/gearIcons.tsx";
 import { AutoAimButton } from "./AutoAimButton.tsx";
 import { pointerAction } from "./keepFocus.ts";

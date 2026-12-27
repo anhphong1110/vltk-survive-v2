@@ -3,10 +3,10 @@ import type { ManualId } from "../../contracts/index.ts";
 import { MANUAL_SPECS } from "../../data/gear/manuals.ts";
 import { POTION_CATALOG } from "../../data/gear/potions.ts";
 import type { Run } from "../../sim/run.ts";
-import { effectText } from "../effectText.ts";
-import { SLOT_LABELS } from "../gearLabels.ts";
-import { itemDetail, type ItemDetailVm } from "../itemVm.ts";
-import { TAG_NAMES } from "../labels.ts";
+import { effectText } from "../shared/effectText.ts";
+import { SLOT_LABELS } from "../shared/gearLabels.ts";
+import { itemDetail, type ItemDetailVm } from "../inventory/itemVm.ts";
+import { TAG_NAMES } from "../shared/labels.ts";
 import { gemLabel } from "../shop/shelfVm.ts";
 import { maxHpDelta, vitalsVm, type VitalsVm } from "./vitalsVm.ts";
 

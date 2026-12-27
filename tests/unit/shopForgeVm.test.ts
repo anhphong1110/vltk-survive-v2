@@ -6,7 +6,7 @@ import {
   forgeVm,
   shopVm,
   type ForgeSelection,
-} from "../../src/view-models/shopForgeVm.ts";
+} from "../../src/view-models/shop/shopForgeVm.ts";
 import { campState } from "./camp.fixtures.ts";
 import { gear } from "./inventory.fixtures.ts";
 

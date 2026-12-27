@@ -5,8 +5,8 @@ import type { SimEvent } from "../contracts/simEvents.ts";
 import { ENTITY_FLAGS, type EnemyBuffer } from "../contracts/snapshot.ts";
 import type { SettingsSave } from "../contracts/storage.ts";
 import { isBossWave, zoneOfWave } from "../contracts/waves.ts";
-import type { AppAction } from "../view-models/appTypes.ts";
-import type { Screen } from "../view-models/screenFlow.ts";
+import type { AppAction } from "../view-models/app/appTypes.ts";
+import type { Screen } from "../view-models/app/screenFlow.ts";
 import {
   ZONE_TRACKS,
   type AudioPort,

@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import {
   visibleRuns,
   type HistoryCardVm,
-} from "../../view-models/historyVm.ts";
+} from "../../view-models/report/historyVm.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import { Screen } from "../components/Screen.tsx";
 import { ItemTooltip } from "../components/Tooltip.tsx";

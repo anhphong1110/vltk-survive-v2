@@ -2,7 +2,7 @@ import type { SimInput } from "../../src/contracts/index.ts";
 import { RenderEngine } from "../../src/render/index.ts";
 import { GameShell } from "../../src/render/shell.ts";
 import type { SaveStore } from "../../src/save/index.ts";
-import type { AppVm } from "../../src/view-models/appModel.ts";
+import type { AppVm } from "../../src/view-models/app/appModel.ts";
 
 export const FRAME_MS = 1000 / 60;
 

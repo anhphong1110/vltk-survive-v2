@@ -1,25 +1,25 @@
-import type { CodexSave, HistorySave, MetaSave } from "../contracts/storage.ts";
-import { SECT_SPECS, SECTS } from "../contracts/skills.ts";
-import { EVENT_SPECS } from "../data/events.ts";
-import { ELITE_AFFIX_SPECS } from "../data/enemies/affixes.ts";
-import { GEAR_TEMPLATE_SPECS } from "../data/gear/aggregate.ts";
-import { RELIC_SPECS } from "../data/gear/relics.ts";
-import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
-import { ALL_BOSSES, ALL_ENEMIES } from "../data/roster.ts";
-import type { BossSpec, EnemySpec, SkillSpec } from "../data/schema.ts";
-import type { RelicSpec } from "../data/schema/progression.ts";
-import { elementVm, type ElementVm } from "./gearLabels.ts";
-import { skillName, skillSpec, zoneName } from "./labels.ts";
-import { recordsVm, type RecordsVm } from "./recordsVm.ts";
-import { relicCard } from "./relicText.ts";
-import { sectName } from "./runSummaryVm.ts";
-import { skillDetails } from "./skillText.ts";
+import type { CodexSave, HistorySave, MetaSave } from "../../contracts/storage.ts";
+import { SECT_SPECS, SECTS } from "../../contracts/skills.ts";
+import { EVENT_SPECS } from "../../data/events.ts";
+import { ELITE_AFFIX_SPECS } from "../../data/enemies/affixes.ts";
+import { GEAR_TEMPLATE_SPECS } from "../../data/gear/aggregate.ts";
+import { RELIC_SPECS } from "../../data/gear/relics.ts";
+import { GEAR_SET_SPECS } from "../../data/gear/sets.ts";
+import { ALL_BOSSES, ALL_ENEMIES } from "../../data/roster.ts";
+import type { BossSpec, EnemySpec, SkillSpec } from "../../data/schema.ts";
+import type { RelicSpec } from "../../data/schema/progression.ts";
+import { elementVm, type ElementVm } from "../shared/gearLabels.ts";
+import { skillName, skillSpec, zoneName } from "../shared/labels.ts";
+import { recordsVm, type RecordsVm } from "../report/recordsVm.ts";
+import { relicCard } from "../shared/relicText.ts";
+import { sectName } from "../report/runSummaryVm.ts";
+import { skillDetails } from "../shared/skillText.ts";
 import {
   legendaryInfo,
   setMilestones,
   templateDetail,
   type TemplateDetailVm,
-} from "./templateVm.ts";
+} from "../inventory/templateVm.ts";
 
 export const UNKNOWN_NAME = "???";
 

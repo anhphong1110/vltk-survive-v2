@@ -16,9 +16,9 @@ import {
   statText,
   type ElementVm,
   type RarityVm,
-} from "../gearLabels.ts";
-import { itemDetail, type ItemDetailVm } from "../itemVm.ts";
-import { priceVm, type PriceVm } from "../priceVm.ts";
+} from "../shared/gearLabels.ts";
+import { itemDetail, type ItemDetailVm } from "../inventory/itemVm.ts";
+import { priceVm, type PriceVm } from "../shared/priceVm.ts";
 
 export interface ShopGearCardVm {
   readonly kind: "gear";

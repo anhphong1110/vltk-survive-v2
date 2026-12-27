@@ -11,8 +11,8 @@ import {
   createGameContent,
   createSimulatedGear,
 } from "../../src/sim/index.ts";
-import { AppModel } from "../../src/view-models/appModel.ts";
-import { codexVm } from "../../src/view-models/codexVm.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
+import { codexVm } from "../../src/view-models/codex/codexVm.ts";
 
 const LOWER_IS_BETTER: ReadonlySet<RunModifier> = new Set([
   "rerollCostPct",

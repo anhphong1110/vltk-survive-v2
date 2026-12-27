@@ -20,8 +20,8 @@ import {
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
-import { AppModel } from "../../src/view-models/appModel.ts";
-import { statsVm } from "../../src/view-models/statsVm.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
+import { statsVm } from "../../src/view-models/inventory/statsVm.ts";
 import { runState, SEED } from "./runState.fixtures.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
@@ -95,6 +95,24 @@ describe("path map view", () => {
     expect(app.vm().pathMap!.branches[1]!.rewards[0]!.text).toBe(
       "Hồi +25% HP (hoặc Tĩnh tọa +5% Max HP)",
     );
+  });
+
+  test("lists a shuffled offer in its order with the spec's indexes", () => {
+    const offer = routeOfferAfter(2)!;
+    const [first, second] = offer.branches;
+    const routeOffer = { ...offer, branches: [second, first] as const };
+
+    const { vm } = createApp({ phase: "pathMap", wave: 2, routeOffer });
+
+    expect(
+      vm().pathMap!.branches.map(({ index, morphology }) => [
+        index,
+        morphology.icon,
+      ]),
+    ).toEqual([
+      [1, second.morphology],
+      [0, first.morphology],
+    ]);
   });
 
   test("opens the next screen after a branch is chosen", () => {

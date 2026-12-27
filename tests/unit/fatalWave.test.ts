@@ -13,9 +13,9 @@ import {
   startingHero,
 } from "../../src/sim/index.ts";
 import { StageList } from "../../src/ui/report/RunLists.tsx";
-import { GameSaves } from "../../src/view-models/gameSaves.ts";
-import { historyVm } from "../../src/view-models/historyVm.ts";
-import { resultVm } from "../../src/view-models/resultVm.ts";
+import { GameSaves } from "../../src/view-models/app/gameSaves.ts";
+import { historyVm } from "../../src/view-models/report/historyVm.ts";
+import { resultVm } from "../../src/view-models/report/resultVm.ts";
 import {
   createRun,
   historyEntry,

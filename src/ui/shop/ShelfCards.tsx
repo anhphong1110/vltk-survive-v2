@@ -1,11 +1,11 @@
 import { GEAR_SELL_RATE } from "../../contracts/economy.ts";
-import { percentText } from "../../view-models/inventoryVm.ts";
+import { percentText } from "../../view-models/inventory/inventoryVm.ts";
 import type {
   SellEntryVm,
   ShopGearCardVm,
   ShopGemCardVm,
   ShopLockedCardVm,
-} from "../../view-models/shopForgeVm.ts";
+} from "../../view-models/shop/shopForgeVm.ts";
 import { ConfirmAction } from "../components/ConfirmAction.tsx";
 import { GearButton } from "../components/GearButton.tsx";
 import {

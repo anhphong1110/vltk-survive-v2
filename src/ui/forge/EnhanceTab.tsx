@@ -1,4 +1,4 @@
-import type { EnhanceRowVm } from "../../view-models/shopForgeVm.ts";
+import type { EnhanceRowVm } from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { EmptyTile, GearTile } from "../components/GearTile.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";

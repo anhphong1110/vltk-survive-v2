@@ -8,7 +8,7 @@ import { EVENT_SPECS, EVENT_SPECS_BY_ID } from "../../src/data/events.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import { startingHero } from "../../src/sim/run/heroStart.ts";
-import { AppModel } from "../../src/view-models/appModel.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
 import { runState } from "./runState.fixtures.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };

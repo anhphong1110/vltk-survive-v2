@@ -28,7 +28,7 @@ import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
 import { LAUNCH_PHASES, noGoldSpent } from "../rules/actions.ts";
 import { nextAfterEvent } from "../rules/events.ts";
 import { boostedMaxHp, emptyJourney, journeyOf } from "../rules/journey.ts";
-import { routeMorphologyFor, routeOfferAfter } from "../rules/routes.ts";
+import { offerRoute, routeMorphologyFor } from "../rules/routes.ts";
 import type { JourneyContext } from "../rules/rewards.ts";
 import { openShop } from "../rules/shop.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
@@ -449,10 +449,9 @@ export class Run extends JourneyCommands {
       this.phase = "victory";
       return;
     }
-    this.journey = {
-      ...this.journey,
-      routeOffer: routeOfferAfter(this.wave),
-    };
+    const fork = offerRoute(this.wave, this.rng.route);
+    this.rng = { ...this.rng, route: fork.rng };
+    this.journey = { ...this.journey, routeOffer: fork.offer };
     const next = this.journey.routeOffer === null ? "shop" : "pathMap";
     this.phase = next;
     this.offerLevelUp(next);

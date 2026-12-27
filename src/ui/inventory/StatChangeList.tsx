@@ -1,4 +1,4 @@
-import type { StatChangeVm } from "../../view-models/swapVm.ts";
+import type { StatChangeVm } from "../../view-models/inventory/swapVm.ts";
 
 function TrendArrow({ trend }: { trend: "up" | "down" }) {
   return (

@@ -1,60 +1,60 @@
-import type { ElementId } from "../contracts/elements.ts";
+import type { ElementId } from "../../contracts/elements.ts";
 import {
   GEAR_SLOTS,
   type GearInstance,
   type GearSlot,
-} from "../contracts/gear.ts";
-import type { RunState } from "../contracts/run.ts";
-import { findGear, isEquipped } from "../rules/gearInventory.ts";
-import { canRerollShop, nextRerollPrice } from "../rules/shop.ts";
-import { enhanceRows, type EnhanceRowVm } from "./forge/enhanceVm.ts";
-import type { RingPreviewVm } from "./forge/ringPreviewVm.ts";
+} from "../../contracts/gear.ts";
+import type { RunState } from "../../contracts/run.ts";
+import { findGear, isEquipped } from "../../rules/gearInventory.ts";
+import { canRerollShop, nextRerollPrice } from "../../rules/shop.ts";
+import { enhanceRows, type EnhanceRowVm } from "../forge/enhanceVm.ts";
+import type { RingPreviewVm } from "../forge/ringPreviewVm.ts";
 import {
   gemBench,
   socketPreviewVm,
   type GemBenchVm,
   type SocketRequest,
-} from "./forge/socketVm.ts";
+} from "../forge/socketVm.ts";
 import {
   elementPreviewVm,
   pendingReforgeVm,
   temperVm,
   type PendingReforgeVm,
   type TemperVm,
-} from "./forge/temperVm.ts";
+} from "../forge/temperVm.ts";
 import {
   itemDetail,
   itemTile,
   type ItemDetailVm,
   type ItemTileVm,
-} from "./itemVm.ts";
-import { priceVm, type PriceVm } from "./priceVm.ts";
-import { pillCards, type PillCardVm } from "./shop/pillsVm.ts";
+} from "../inventory/itemVm.ts";
+import { priceVm, type PriceVm } from "../shared/priceVm.ts";
+import { pillCards, type PillCardVm } from "./pillsVm.ts";
 import {
   sellEntries,
   shopCards,
   type SellEntryVm,
   type ShopCardVm,
-} from "./shop/shelfVm.ts";
-import { statsVm, type StatsVm } from "./statsVm.ts";
+} from "./shelfVm.ts";
+import { statsVm, type StatsVm } from "../inventory/statsVm.ts";
 
-export type { EnhanceRowVm } from "./forge/enhanceVm.ts";
-export type { RingPreviewVm } from "./forge/ringPreviewVm.ts";
+export type { EnhanceRowVm } from "../forge/enhanceVm.ts";
+export type { RingPreviewVm } from "../forge/ringPreviewVm.ts";
 export type {
   GemBenchVm,
   SocketRequest,
   SocketVm,
-} from "./forge/socketVm.ts";
-export type { PendingReforgeVm, TemperVm } from "./forge/temperVm.ts";
-export type { PriceVm } from "./priceVm.ts";
-export type { PillCardVm } from "./shop/pillsVm.ts";
+} from "../forge/socketVm.ts";
+export type { PendingReforgeVm, TemperVm } from "../forge/temperVm.ts";
+export type { PriceVm } from "../shared/priceVm.ts";
+export type { PillCardVm } from "./pillsVm.ts";
 export type {
   SellEntryVm,
   ShopCardVm,
   ShopGearCardVm,
   ShopGemCardVm,
   ShopLockedCardVm,
-} from "./shop/shelfVm.ts";
+} from "./shelfVm.ts";
 
 export interface ShopVm {
   readonly gold: number;

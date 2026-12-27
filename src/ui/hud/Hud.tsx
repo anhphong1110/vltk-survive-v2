@@ -1,4 +1,4 @@
-import type { HudVm } from "../../view-models/hudVm.ts";
+import type { HudVm } from "../../view-models/hud/hudVm.ts";
 import { ActionBar, type ActionHandlers } from "./ActionBar.tsx";
 import { TopBar } from "./TopBar.tsx";
 import "./hud.css";

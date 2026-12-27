@@ -2,7 +2,7 @@ import { moveArrowFocus } from "../components/arrowNav.ts";
 import { ElementMark } from "../components/icons.tsx";
 import { Screen } from "../components/Screen.tsx";
 import type { SectId } from "../../contracts/skills.ts";
-import type { SectCardVm } from "../../view-models/sectSelectVm.ts";
+import type { SectCardVm } from "../../view-models/app/sectSelectVm.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 function SectCard({

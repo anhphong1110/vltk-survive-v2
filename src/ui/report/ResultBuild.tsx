@@ -1,5 +1,5 @@
-import type { ItemDetailVm } from "../../view-models/inventoryVm.ts";
-import type { ResultVm } from "../../view-models/resultVm.ts";
+import type { ItemDetailVm } from "../../view-models/inventory/inventoryVm.ts";
+import type { ResultVm } from "../../view-models/report/resultVm.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import { SkillList } from "./RunLists.tsx";
 

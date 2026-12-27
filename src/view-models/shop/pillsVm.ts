@@ -11,9 +11,9 @@ import {
   STAT_LABELS,
   statTotal,
   statValue,
-} from "../gearLabels.ts";
-import { priceVm, type PriceVm } from "../priceVm.ts";
-import { statSources, sumStats } from "../statsVm.ts";
+} from "../shared/gearLabels.ts";
+import { priceVm, type PriceVm } from "../shared/priceVm.ts";
+import { statSources, sumStats } from "../inventory/statsVm.ts";
 
 export interface PillCardVm {
   readonly potionId: PotionId;

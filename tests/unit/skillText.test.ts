@@ -5,13 +5,13 @@ import type {
   BuffSkillSpec,
 } from "../../src/data/schema/skills.ts";
 import { HUYEN_LOI_SKILL_SPECS } from "../../src/data/skills/huyenLoi.ts";
-import { createSkillCatalog } from "../../src/view-models/labels.ts";
-import { levelUpCard } from "../../src/view-models/levelUpVm.ts";
+import { createSkillCatalog } from "../../src/view-models/shared/labels.ts";
+import { levelUpCard } from "../../src/view-models/journey/levelUpVm.ts";
 import {
   buffUpgradeDetails,
   skillDetails,
   type DetailLineVm,
-} from "../../src/view-models/skillText.ts";
+} from "../../src/view-models/shared/skillText.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 
 const texts = (lines: readonly DetailLineVm[]) => lines.map(({ text }) => text);

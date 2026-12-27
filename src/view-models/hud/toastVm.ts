@@ -1,6 +1,6 @@
-import type { RunInventory } from "../contracts/run.ts";
-import { gearTemplate } from "../data/gear/aggregate.ts";
-import { rarityVm, type RarityVm } from "./gearLabels.ts";
+import type { RunInventory } from "../../contracts/run.ts";
+import { gearTemplate } from "../../data/gear/aggregate.ts";
+import { rarityVm, type RarityVm } from "../shared/gearLabels.ts";
 
 export const MAX_QUEUED_TOASTS = 5;
 

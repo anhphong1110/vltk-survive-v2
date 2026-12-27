@@ -2,7 +2,7 @@ import type { PotionId } from "../../contracts/economy.ts";
 import type {
   PillCardVm,
   ShopVm,
-} from "../../view-models/shopForgeVm.ts";
+} from "../../view-models/shop/shopForgeVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { StatsPanel } from "../inventory/StatsPanel.tsx";

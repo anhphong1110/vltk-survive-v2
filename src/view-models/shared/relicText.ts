@@ -1,5 +1,5 @@
-import type { ContentEffect, RunModifier } from "../data/schema/effects.ts";
-import type { RelicSpec } from "../data/schema/progression.ts";
+import type { ContentEffect, RunModifier } from "../../data/schema/effects.ts";
+import type { RelicSpec } from "../../data/schema/progression.ts";
 import { effectText } from "./effectText.ts";
 import { percentText } from "./gearLabels.ts";
 

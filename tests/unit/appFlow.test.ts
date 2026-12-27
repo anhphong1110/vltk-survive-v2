@@ -6,18 +6,18 @@ import {
   createGameContent,
   createSimulatedGear,
 } from "../../src/sim/index.ts";
-import { AppModel } from "../../src/view-models/appModel.ts";
+import { AppModel } from "../../src/view-models/app/appModel.ts";
 import {
   GameSaves,
   UNUSABLE_SAVE_TEXT,
-} from "../../src/view-models/gameSaves.ts";
-import { levelUpCard, levelUpVm } from "../../src/view-models/levelUpVm.ts";
+} from "../../src/view-models/app/gameSaves.ts";
+import { levelUpCard, levelUpVm } from "../../src/view-models/journey/levelUpVm.ts";
 import {
   flowAt,
   isFlowLive,
   nextFlow,
-} from "../../src/view-models/screenFlow.ts";
-import { sectSelectVm } from "../../src/view-models/sectSelectVm.ts";
+} from "../../src/view-models/app/screenFlow.ts";
+import { sectSelectVm } from "../../src/view-models/app/sectSelectVm.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 

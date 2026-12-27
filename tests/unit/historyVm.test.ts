@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
-import { GameSaves } from "../../src/view-models/gameSaves.ts";
-import { historyVm, visibleRuns } from "../../src/view-models/historyVm.ts";
+import { GameSaves } from "../../src/view-models/app/gameSaves.ts";
+import { historyVm, visibleRuns } from "../../src/view-models/report/historyVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 import { createRun, historyEntry, storeWith } from "./report.fixtures.ts";
 

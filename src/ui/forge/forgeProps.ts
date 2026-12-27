@@ -1,5 +1,5 @@
-import type { AppAction } from "../../view-models/appModel.ts";
-import type { ForgeVm } from "../../view-models/shopForgeVm.ts";
+import type { AppAction } from "../../view-models/app/appModel.ts";
+import type { ForgeVm } from "../../view-models/shop/shopForgeVm.ts";
 
 export interface ForgeTabProps {
   readonly forge: ForgeVm;

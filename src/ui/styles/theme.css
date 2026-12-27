@@ -33,6 +33,8 @@
   --legend: #ffd05b;
   --legend-accent: #e5484d;
   --legend-glint: var(--focus);
+  --rarity-common: var(--text-2);
+  --rarity-uncommon: #4f8dff;
   --node-gem: #73b9ff;
   --node-event: #e0a0ff;
   --node-rest: #76e2b0;

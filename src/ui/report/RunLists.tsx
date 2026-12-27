@@ -2,7 +2,7 @@ import type {
   SkillCardVm,
   StageMark,
   StageTimesVm,
-} from "../../view-models/runSummaryVm.ts";
+} from "../../view-models/report/runSummaryVm.ts";
 
 const MARK_TEXT: Readonly<Record<NonNullable<StageMark>, string>> = {
   fastest: "Nhanh nhất",

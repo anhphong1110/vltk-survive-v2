@@ -1,6 +1,6 @@
-import { codexVm, type CodexVm } from "./codexVm.ts";
+import { codexVm, type CodexVm } from "../codex/codexVm.ts";
 import type { GameSaves } from "./gameSaves.ts";
-import { historyVm, type HistoryVm } from "./historyVm.ts";
+import { historyVm, type HistoryVm } from "../report/historyVm.ts";
 import type { Screen } from "./screenFlow.ts";
 import { sectSelectVm, type SectCardVm } from "./sectSelectVm.ts";
 

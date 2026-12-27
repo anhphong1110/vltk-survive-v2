@@ -3,7 +3,7 @@ import { LegendarySeal } from "../components/gearIcons.tsx";
 import "../styles/gear.css";
 import { Screen } from "../components/Screen.tsx";
 import { useOpenGuard } from "../components/useOpenGuard.ts";
-import type { LevelUpCardVm } from "../../view-models/levelUpVm.ts";
+import type { LevelUpCardVm } from "../../view-models/journey/levelUpVm.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 function Card({

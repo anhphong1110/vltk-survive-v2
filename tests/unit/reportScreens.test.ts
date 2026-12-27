@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { Screen } from "../../src/ui/components/Screen.tsx";
 import { CodexScreen } from "../../src/ui/screens/CodexScreen.tsx";
 import { HistoryScreen } from "../../src/ui/screens/HistoryScreen.tsx";
-import type { AppVm } from "../../src/view-models/appModel.ts";
+import type { AppVm } from "../../src/view-models/app/appModel.ts";
 
 vi.mock("preact/hooks", () => ({
   useState: <T>(initial: T) => [initial, () => undefined],

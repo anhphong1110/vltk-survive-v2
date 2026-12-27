@@ -5,14 +5,14 @@ import {
   type SkillId,
   type SkillTag,
   type SkillVariantId,
-} from "../contracts/skills.ts";
-import type { ElementId } from "../contracts/elements.ts";
-import type { HostileKindId } from "../contracts/enemies.ts";
-import { zoneOfWave, type ZoneId } from "../contracts/waves.ts";
-import { ALL_BOSSES, ALL_ENEMIES } from "../data/roster.ts";
-import { HUYEN_LOI_SKILL_SPECS } from "../data/skills/huyenLoi.ts";
-import { LIET_HOA_SKILL_SPECS } from "../data/skills/lietHoa.ts";
-import type { SkillSpec } from "../data/schema/skills.ts";
+} from "../../contracts/skills.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import type { HostileKindId } from "../../contracts/enemies.ts";
+import { zoneOfWave, type ZoneId } from "../../contracts/waves.ts";
+import { ALL_BOSSES, ALL_ENEMIES } from "../../data/roster.ts";
+import { HUYEN_LOI_SKILL_SPECS } from "../../data/skills/huyenLoi.ts";
+import { LIET_HOA_SKILL_SPECS } from "../../data/skills/lietHoa.ts";
+import type { SkillSpec } from "../../data/schema/skills.ts";
 
 export const SECT_NAMES: Readonly<Record<SectId, string>> = {
   huyenLoi: "Huyền Lôi Tông",

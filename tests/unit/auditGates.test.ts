@@ -260,4 +260,16 @@ describe("source audit", () => {
     );
     expect(hardcoded).toEqual([]);
   });
+
+  test("view-model color tokens are all defined in the theme", () => {
+    const theme = linesOf(THEME).join("\n");
+    const undefinedTokens = sourceFiles()
+      .filter((file) => file.startsWith("view-models/"))
+      .flatMap((file) => [
+        ...linesOf(file).join("\n").matchAll(/var\((--[\w-]+)\)/g),
+      ])
+      .map(([, token]) => token)
+      .filter((token) => !theme.includes(`${token}:`));
+    expect(undefinedTokens).toEqual([]);
+  });
 });

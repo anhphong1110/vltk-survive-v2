@@ -1,4 +1,4 @@
-import type { SwapVm } from "../../view-models/inventoryVm.ts";
+import type { SwapVm } from "../../view-models/inventory/inventoryVm.ts";
 import { ConfirmAction } from "../components/ConfirmAction.tsx";
 import { StatChangeList } from "./StatChangeList.tsx";
 

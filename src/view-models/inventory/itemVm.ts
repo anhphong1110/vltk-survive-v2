@@ -4,27 +4,27 @@ import {
   SET_BONUS_PIECES,
   type GearInstance,
   type GearSlot,
-} from "../contracts/gear.ts";
-import type { HeroState } from "../contracts/hero.ts";
-import type { RunInventory } from "../contracts/run.ts";
-import { zoneOfWave } from "../contracts/waves.ts";
+} from "../../contracts/gear.ts";
+import type { HeroState } from "../../contracts/hero.ts";
+import type { RunInventory } from "../../contracts/run.ts";
+import { zoneOfWave } from "../../contracts/waves.ts";
 import {
   gearTemplate,
   gemStat,
   rareTagPassive,
   scaledBaseStats,
-} from "../data/gear/aggregate.ts";
-import { GEM_SPECS } from "../data/gear/gems.ts";
-import { GEAR_SET_SPECS } from "../data/gear/sets.ts";
-import { duplicateLegendarySlot } from "../rules/equip.ts";
+} from "../../data/gear/aggregate.ts";
+import { GEM_SPECS } from "../../data/gear/gems.ts";
+import { GEAR_SET_SPECS } from "../../data/gear/sets.ts";
+import { duplicateLegendarySlot } from "../../rules/equip.ts";
 import {
   isEquipped,
   ringWearing,
   slotResonanceInfo,
-} from "../rules/gearInventory.ts";
-import { previousRingSlot, nextRingSlot } from "../rules/gearRing.ts";
-import { socketLockInfo } from "../rules/forgeSockets.ts";
-import { gearResaleValue } from "../rules/shop.ts";
+} from "../../rules/gearInventory.ts";
+import { previousRingSlot, nextRingSlot } from "../../rules/gearRing.ts";
+import { socketLockInfo } from "../../rules/forgeSockets.ts";
+import { gearResaleValue } from "../../rules/shop.ts";
 import {
   elementVm,
   percentText,
@@ -35,9 +35,9 @@ import {
   type ElementVm,
   type RarityVm,
   type StatRowVm,
-} from "./gearLabels.ts";
-import { legendaryBlock, type LegendaryBlockVm } from "./legendaryVm.ts";
-import { effectText, resonanceText } from "./effectText.ts";
+} from "../shared/gearLabels.ts";
+import { legendaryBlock, type LegendaryBlockVm } from "../shared/legendaryVm.ts";
+import { effectText, resonanceText } from "../shared/effectText.ts";
 
 export interface ItemTileVm {
   readonly instanceId: number;

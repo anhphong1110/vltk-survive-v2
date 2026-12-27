@@ -1,15 +1,15 @@
-import type { ElementId } from "../contracts/elements.ts";
-import type { SkillVariantId } from "../contracts/skills.ts";
+import type { ElementId } from "../../contracts/elements.ts";
+import type { SkillVariantId } from "../../contracts/skills.ts";
 import {
   variantLevelValue,
   type SkillDelivery,
-} from "../data/schema/skillDelivery.ts";
+} from "../../data/schema/skillDelivery.ts";
 import type {
   BuffModifierSpec,
   BuffSkillSpec,
   SkillEffect,
   SkillSpec,
-} from "../data/schema/skills.ts";
+} from "../../data/schema/skills.ts";
 
 export interface DetailLineVm {
   readonly text: string;

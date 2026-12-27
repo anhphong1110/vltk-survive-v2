@@ -1,5 +1,5 @@
 import { Screen } from "../components/Screen.tsx";
-import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import type { AppAction, AppVm } from "../../view-models/app/appModel.ts";
 import { MenuLinks } from "../report/MenuLinks.tsx";
 import { TitleArt } from "./TitleArt.tsx";
 

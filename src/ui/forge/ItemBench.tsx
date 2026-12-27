@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import type { ItemDetailVm } from "../../view-models/inventoryVm.ts";
+import type { ItemDetailVm } from "../../view-models/inventory/inventoryVm.ts";
 import { moveArrowFocus } from "../components/arrowNav.ts";
 import { GearButton } from "../components/GearButton.tsx";
 import { ItemTooltip } from "../components/Tooltip.tsx";
