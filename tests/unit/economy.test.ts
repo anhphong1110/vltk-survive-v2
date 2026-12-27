@@ -216,28 +216,28 @@ describe("sink 3: gems", () => {
 });
 
 describe("sink 4: forge", () => {
-  test("element changes cost 120, 200 then stay at 280", () => {
-    expect([0, 1, 2, 3].map(elementChangeCost)).toEqual([120, 200, 280, 280]);
-    expect(quoteElementChange(gear(), "hoa", 1, RICH)).toEqual(ok(200));
+  test("element changes cost 90, 150 then stay at 220", () => {
+    expect([0, 1, 2, 3].map(elementChangeCost)).toEqual([90, 150, 220, 220]);
+    expect(quoteElementChange(gear(), "hoa", 1, RICH)).toEqual(ok(150));
     expect(quoteElementChange(gear(), "tho", 0, RICH)).toEqual(
       rejected("invalidTarget"),
     );
   });
 
   test("forge operations stop at their per-item limits", () => {
-    expect(quoteElementChange(gear(), "hoa", 2, RICH)).toEqual(ok(280));
+    expect(quoteElementChange(gear(), "hoa", 2, RICH)).toEqual(ok(220));
     expect(quoteElementChange(gear(), "hoa", 3, RICH)).toEqual(
       rejected("capReached"),
     );
-    expect(quoteReforge(gear(), 4, false, RICH)).toEqual(ok(260));
+    expect(quoteReforge(gear(), 4, false, RICH)).toEqual(ok(190));
     expect(quoteReforge(gear(), 5, false, RICH)).toEqual(
       rejected("capReached"),
     );
   });
 
-  test("reforging climbs by 40g and needs a reforge line", () => {
-    expect([0, 1, 2].map(reforgeCost)).toEqual([100, 140, 180]);
-    expect(quoteReforge(gear(), 1, false, RICH)).toEqual(ok(140));
+  test("reforging climbs by 30g and needs a reforge line", () => {
+    expect([0, 1, 2].map(reforgeCost)).toEqual([70, 100, 130]);
+    expect(quoteReforge(gear(), 1, false, RICH)).toEqual(ok(100));
     expect(quoteReforge(gear(), 0, true, RICH)).toEqual(
       rejected("reforgePending"),
     );
@@ -248,12 +248,18 @@ describe("sink 4: forge", () => {
 });
 
 describe("sink 5: stat shop", () => {
-  test("each purchase costs 30% more", () => {
-    expect([0, 1, 2, 3, 4, 5].map((n) => potionCost("lucDan", n))).toEqual([
-      120, 156, 203, 264, 343, 446,
+  test("each purchase costs 35% more", () => {
+    expect([0, 1, 2].map((n) => potionCost("lucDan", n))).toEqual([
+      120, 162, 219,
     ]);
-    expect([0, 1].map((n) => potionCost("tocDan", n))).toEqual([120, 156]);
-    expect(potionCost("tamDan", 1)).toBe(143);
+    expect([0, 1].map((n) => potionCost("tocDan", n))).toEqual([120, 162]);
+    expect(potionCost("tamDan", 1)).toBe(149);
+  });
+
+  test("the 12 potions of a full run cost 1,685g", () => {
+    expect(Object.values(STAT_SHOP_CAPS)).toEqual([3, 3, 2, 2, 2]);
+    expect(sinkDemand({ ...P50_DEMAND_PLAN, potions: STAT_SHOP_CAPS }).potions)
+      .toBe(1685);
   });
 
   test.each(POTIONS)("%s respects zone and hard caps", (potion) => {
@@ -277,7 +283,7 @@ describe("sink 5: stat shop", () => {
       "maxHp",
       "armor",
     ]);
-    [0.2, 0.2, 0.06, 60, 2].forEach((value, index) => {
+    [0.15, 0.15, 0.06, 60, 4].forEach((value, index) => {
       expect(stats[index]!.value).toBeCloseTo(value, 10);
     });
   });
@@ -299,10 +305,10 @@ describe("demand against usable gold", () => {
   test("each sink matches the GDD spend estimate", () => {
     expect(sinkDemand()).toEqual({
       gear: 2890,
-      enhance: 4170,
+      enhance: 4430,
       gems: 1700,
-      forge: 1000,
-      potions: 2036,
+      forge: 730,
+      potions: 1685,
       event: 0,
     });
   });

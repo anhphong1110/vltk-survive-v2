@@ -107,7 +107,11 @@ export function runUnconstrainedP50(
 ): CampaignRun {
   const content = options.pack.createContent();
   const { hero } = createSectBench(options, content, sectId);
-  const shopper = { ...SHOPPER_PROFILES.p50, sinkPlan: null };
+  const shopper = {
+    ...SHOPPER_PROFILES.p50,
+    sinkPlan: null,
+    swapsElements: true,
+  };
   return runCampaign({
     options,
     content,

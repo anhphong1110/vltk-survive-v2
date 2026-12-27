@@ -49,7 +49,11 @@ export type EventCost =
   | { readonly kind: "hp"; readonly maxHpPct: number };
 
 export type RewardOutcome =
-  | { readonly kind: "gold"; readonly budgetPct: number }
+  | {
+      readonly kind: "gold";
+      readonly budgetPct: number;
+      readonly maxGold?: number;
+    }
   | {
       readonly kind: "heal";
       readonly maxHpPct: number;
@@ -110,7 +114,7 @@ const costRule = byKind<EventCost>({
 });
 
 export const rewardOutcomeRule = byKind<RewardOutcome>({
-  gold: { budgetPct: positiveUpTo(1.5) },
+  gold: { budgetPct: positiveUpTo(1.5), maxGold: optional(positive) },
   heal: { maxHpPct: fraction, fullHpMaxHpBonus: optional(positive) },
   levelUp: { count: integerBetween(1, 2) },
   gear: { rarity: rarityRule, slot: nullable(slotRule) },

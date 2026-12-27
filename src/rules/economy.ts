@@ -301,7 +301,7 @@ export interface DemandPlan {
 export const P50_DEMAND_PLAN: DemandPlan = {
   gear: { common: 2, uncommon: 3, rare: 2, legendary: 1 },
   intermissionsWithOneReroll: 4,
-  enhance: { weapon: 8, robe: 5, hat: 3, boots: 0, charm: 0 },
+  enhance: { weapon: 8, robe: 5, hat: 4, boots: 0, charm: 0 },
   gems: { 1: 3, 2: 2, 3: 1 },
   gemRemovals: 1,
   forgedItems: [
@@ -309,7 +309,7 @@ export const P50_DEMAND_PLAN: DemandPlan = {
     { elementChanges: 1, reforges: 1 },
     { elementChanges: 1, reforges: 1 },
   ],
-  potions: { lucDan: 4, tocDan: 4, tamDan: 2, huyetDan: 2, thietDan: 1 },
+  potions: { lucDan: 3, tocDan: 3, tamDan: 2, huyetDan: 2, thietDan: 2 },
   eventGold: 0,
 };
 

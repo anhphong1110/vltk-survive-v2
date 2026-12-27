@@ -284,7 +284,7 @@ Nút `rest` cho chọn một trong hai:
 | --- | --- | --- | --- | --- | --- |
 | M2 | M3–4 → M5 | 0: Trúc Kính | `swarm` | `gold` `forge` | +25% `goldBudget` (35g); +1 cường hóa ô thấp nhất |
 |  |  | 1: Sơn Trại Tiền Đồn | `elite` | `event` `rest` | Nghỉ dưỡng |
-| M5 | M6–9 → M10 | 0: Quan Đạo | `standard` | `gold` `rest` | +50% `goldBudget` (85g); Nghỉ dưỡng |
+| M5 | M6–9 → M10 | 0: Quan Đạo | `standard` | `gold` `rest` | +40% `goldBudget` (68g); Nghỉ dưỡng |
 |  |  | 1: Hẻm Đèn Tắt | `elite` | `gem` `event` | 1 ngọc bậc 1 |
 | M10 | M11–14 → M15 | 0: Chợ Đêm | `swarm` | `gold` `event` | +25% `goldBudget` (64g) |
 |  |  | 1: Võ Quán Cũ | `elite` | `forge` `rest` | +1 cường hóa ô thấp nhất; Nghỉ dưỡng |
@@ -306,13 +306,13 @@ Chọn bằng RNG stream `event` từ các Biến cố đã đủ điều kiện
 | --- | --- | --- | --- | --- | --- |
 | `thuongNhanHacThi` | Thương Nhân Hắc Thị | M10 | `muaDo` Mua món đồ giấu dưới sạp: 70% `goldBudget` (tối đa 340g) và 10% Max HP → **1 món `rare`** | `muaNgoc` Mua viên ngọc không rõ nguồn: 50% `goldBudget` (tối đa 220g) → **1 ngọc bậc 2** | `tuChoi` Từ chối |
 | `tanQuyenCamThuat` | Tàn Quyển Cấm Thuật | M2 | `luyen` Luyện theo tàn quyển: 35% Max HP → **+1 cấp** | `banQuyen` Bán lại tàn quyển: không mất gì → **+20% `goldBudget`** | `tuChoi` Từ chối |
-| `hoTongTieuCuc` | Hộ Tống Tiêu Cục | M2 | `duongHiem` Nhận đường hiểm: 30% Max HP → **+70% `goldBudget`** | `duongVong` Đi đường vòng: 10% Max HP → **+30% `goldBudget`** | `tuChoi` Từ chối |
+| `hoTongTieuCuc` | Hộ Tống Tiêu Cục | M2 | `duongHiem` Nhận đường hiểm: 30% Max HP → **+70% `goldBudget` (tối đa 175g)** | `duongVong` Đi đường vòng: 10% Max HP → **+30% `goldBudget`** | `tuChoi` Từ chối |
 | `tyThiCaoNhan` | Tỷ Thí Cao Nhân | M2 | `tyVo` Tỷ thí toàn lực: 35% Max HP → **1 món ô `weapon`** (`uncommon` ở màn 1–15, `rare` ở màn 16–30) | `xinChiDiem` Xin chỉ điểm: 20% Max HP → **+1 cường hóa ô thấp nhất** | `tuChoi` Từ chối |
 | `batQuaiTran` | Bát Quái Trận | M2 | `sinhMon` Đi cửa Sinh: 20% Max HP → **1 `huyetDan`** | `kinhMon` Đi cửa Kinh: 35% Max HP → **1 ngọc bậc 1** | `tuChoi` Từ chối |
 | `suoiLinhDuoc` | Suối Linh Dược | M2 | `uongNuoc` Uống nước suối: không mất gì → **hồi 30% Max HP** (đã đầy máu thì **+30 Max HP** vĩnh viễn) | `luyenDan` Thuê luyện đan: 20% `goldBudget` → **1 `thietDan`** | `tuChoi` Từ chối |
 | `homDoBiNguyen` | Hòm Đồ Bị Nguyền | M10 | `phaAn` Phá ấn mở hòm: 45% Max HP → **1 món `rare`** | `thaoDai` Tháo đai sắt quanh hòm: 25% Max HP → **+1 cường hóa ô thấp nhất** | `tuChoi` Từ chối |
 | `anSiTruyenCong` | Ẩn Sĩ Truyền Công | M10 | `baiSu` Dâng lễ bái sư: 55% `goldBudget` (tối đa 240g) → **+1 cấp** | `thienDinh` Nhập định cùng ẩn sĩ: 50% Max HP → **1 Bí Kíp ngẫu nhiên** | `tuChoi` Từ chối |
-| `khoBauHoangPhe` | Kho Báu Hoang Phế | M15 | `xongVao` Xông vào mật thất: 50% Max HP và 35% `goldBudget` → **1 món `legendary`** | `nhatNgoai` Nhặt vàng ngoài sảnh: 15% Max HP → **+55% `goldBudget`** | `tuChoi` Từ chối |
+| `khoBauHoangPhe` | Kho Báu Hoang Phế | M15 | `xongVao` Xông vào mật thất: 50% Max HP và 35% `goldBudget` → **1 món `legendary`** | `nhatNgoai` Nhặt vàng ngoài sảnh: 15% Max HP → **+55% `goldBudget` (tối đa 74g)** | `tuChoi` Từ chối |
 
 Luật áp dụng:
 
@@ -478,13 +478,13 @@ Sau M5, M10, M15, M20, M25 rút 3 thẻ khác nhau theo trọng số, chỉ từ
 ### 7.2. Đan Dược
 | ID | Tên | Mỗi lần | Giá đầu | Trần V1 | V2 | V3 | V4 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `lucDan` | Lực Đan | +5% `damagePct` | 120g | 2 | 3 | 6 | 6 |
-| `tocDan` | Tốc Đan | +5% `attackSpeedPct` | 120g | 2 | 3 | 5 | 5 |
-| `tamDan` | Tâm Đan | +3% `critChance` | 110g | 2 | 3 | 4 | 4 |
-| `huyetDan` | Huyết Đan | +30 `maxHp` | 90g | 2 | 3 | 4 | 4 |
-| `thietDan` | Thiết Đan | +2 `armor` | 90g | 2 | 3 | 4 | 4 |
+| `lucDan` | Lực Đan | +5% `damagePct` | 120g | 2 | 3 | 3 | 3 |
+| `tocDan` | Tốc Đan | +5% `attackSpeedPct` | 120g | 2 | 3 | 3 | 3 |
+| `tamDan` | Tâm Đan | +3% `critChance` | 110g | 2 | 2 | 2 | 2 |
+| `huyetDan` | Huyết Đan | +30 `maxHp` | 90g | 2 | 2 | 2 | 2 |
+| `thietDan` | Thiết Đan | +2 `armor` | 90g | 2 | 2 | 2 | 2 |
 
-Giá lần kế = giá trước ×1.3. Trần là **tổng đã dùng cả ván**, không phải mỗi vùng.
+Giá lần kế = giá trước ×1.35. Trần là **tổng đã dùng cả ván**, không phải mỗi vùng.
 
 ### 7.3. Bảo vật khởi đầu (`relic:*`)
 | ID | Tên | Mở khóa | Lợi | Hại |
@@ -506,7 +506,7 @@ Chọn đúng một khi bắt đầu ván, không đổi giữa ván. `waveHealP
 | M30 EHP | 880 | ~860 |
 | Cấp cuối M30 | — | 28; đủ 4 chiêu Lv6 và khoảng 4 điểm cho buff |
 
-Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `huyetDan`, 4 `thietDan`, 3 ngọc `hoa` B3, 2 ngọc `kim` B3, 2 ngọc `thuy` B3, Tam Tài, `quyTucCong` và `thietBoSam`, 80% đòn trúng, Trùm 42 giáp (trị số cũ; M30 nay giáp 32) với +20% phá giáp. Tổng: +162.8% sát thương, 54% chí mạng, +25% tốc đánh, 605 HP, 30 giáp, cộng ~10% EHP từ khiên buff thủ. Chưa tính buff công, Truyền Thuyết, bộ đồ và khắc hành, nên ước tính còn thấp hơn mục tiêu 12.1% (Liệt Hỏa) và 20% (Huyền Lôi); T25 phải xác nhận các nguồn đó bù đủ. Đây là phép tính tay, **không thay cho bot**. Bảng thời gian mục tiêu, HP màn và ngân sách vàng vẫn do `src/contracts/powerCurve.ts` quyết định. Nội dung không đặt lại các trị số đó.
+Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `huyetDan`, 4 `thietDan`, 3 ngọc `hoa` B3, 2 ngọc `kim` B3, 2 ngọc `thuy` B3, Tam Tài, `quyTucCong` và `thietBoSam`, 80% đòn trúng, Trùm 42 giáp (trị số cũ; M30 nay giáp 32) với +20% phá giáp. Tổng: +162.8% sát thương, 54% chí mạng, +25% tốc đánh, 605 HP, 30 giáp, cộng ~10% EHP từ khiên buff thủ. Chưa tính buff công, Truyền Thuyết, bộ đồ và khắc hành, nên ước tính còn thấp hơn mục tiêu 12.1% (Liệt Hỏa) và 20% (Huyền Lôi); T25 phải xác nhận các nguồn đó bù đủ. Đây là phép tính tay, **không thay cho bot**. (Số đan trong giả định là trần trước T33.) Bảng thời gian mục tiêu, HP màn và ngân sách vàng vẫn do `src/contracts/powerCurve.ts` quyết định. Nội dung không đặt lại các trị số đó.
 
 ## 9. Schema và bàn giao
 - Mọi file dữ liệu import kiểu từ `src/data/index.ts` và phải qua validator tương ứng. Validator trả `ValidationIssue[]` (`path`, `code`, `message`); mảng rỗng là hợp lệ.
@@ -523,9 +523,13 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 | T22, T23 | Sim chưa có kênh làm chậm hero: `hanSuong` và băng của M20 chỉ gây sát thương. |
 | T23 | Điều kiện trước: `src/contracts/enemies.ts` và `src/data/schema/bosses.ts` phải hỗ trợ hành riêng cho từng thân Trùm (M15). |
 | T24 | `RunState` chưa lưu hiệu ứng cho màn sau, nên mọi thưởng/phạt đều áp ngay. |
-| T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~600g của GDD §5.1. |
+| T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~650g của GDD §5.1. |
 
 ## 10. Nhật ký thay đổi
+- **27/12/2026 — T33 (chỉnh kinh tế sau RC):**
+  - Trần vàng Biến cố `duongHiem` 175g, `nhatNgoai` 74g (không phải 145g: với 145g tổ hợp xấu nhất vẫn là 721g); M5 Quan Đạo 50% → 40%. Vàng thưởng xấu nhất 885g → 650g.
+  - Đan Dược tối đa 3/3/2/2/2, giá ×1.35; Đổi hành 90/150/220g; Tái luyện 70g (+30g), 70% trên của dải, không trùng chỉ số cũ.
+  - Giữ cổng 60–180s / p25 ≤ 168s: `dpsSingleP50` M25 601 → 583, M30 700 → 679; `hpScale` Trùm M15 0.89 → 0.86, Trùm M30 0.60 → 0.56, màn `standard` M24–29 0.63 → 0.62.
 - **27/12/2026 — T31b (cổng audit tự động `npm run test:audit`, không đổi dữ liệu game):**
   - Bot p50 chi tối đa 100% ví đã trừ tỉ lệ nhặt (tức ≤ 85% `GoldBudget`), chia theo kế hoạch nguồn chi: trang bị 41%, cường hóa 27%, ngọc 12%, thuốc 15%, tái luyện 5%, Biến cố 0%. Trước đó ví bị nhân 85% hai lần.
   - Cổng thời lượng cả ván cần ít nhất 3 seed; `test:balance` mặc định chạy seed 1–3.

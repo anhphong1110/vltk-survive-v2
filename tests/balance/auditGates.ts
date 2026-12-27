@@ -34,11 +34,12 @@ export interface Gate {
   readonly measured: string;
   readonly limit: string;
   readonly pass: boolean;
-  readonly advisory?: boolean;
 }
 
 const MAX_TOTAL_GOLD = 11_895;
-const BONUS_GOLD_ALLOWANCE = 600;
+const BONUS_GOLD_ALLOWANCE = 650;
+const MAX_UNCONSTRAINED_POTION_SHARE = 0.2;
+const MIN_UNCONSTRAINED_REFORGE_SHARE = 0.05;
 const P50_USABLE_GOLD = 9605;
 const MIN_P50_SPEND_RATIO = 0.9;
 const INTERSTAGE_SECONDS = { min: 8 * 60, max: 12 * 60 } as const;
@@ -128,15 +129,12 @@ function bonusGoldGates(result: BalanceResult): Gate[] {
       limit,
       received <= BONUS_GOLD_ALLOWANCE,
     ),
-    {
-      ...gate(
-        "Worst-case route + event bonus gold",
-        `${worst}g`,
-        limit,
-        worst <= BONUS_GOLD_ALLOWANCE,
-      ),
-      advisory: true,
-    },
+    gate(
+      "Worst-case route + event bonus gold",
+      `${worst}g`,
+      limit,
+      worst <= BONUS_GOLD_ALLOWANCE,
+    ),
   ];
 }
 
@@ -180,8 +178,7 @@ function sinkGates(result: BalanceResult): Gate[] {
   ];
 }
 
-interface Sample {
-  readonly value: number;
+interface Sample {  readonly value: number;
   readonly where: string;
 }
 
@@ -321,11 +318,44 @@ function deathGates(result: BalanceResult): Gate[] {
   });
 }
 
-export function evaluateGates(result: BalanceResult): Gate[] {
+function unconstrainedGates(runs: readonly CampaignRun[]): Gate[] {
+  const measure = (sink: GoldSink): { share: number; text: string } => {
+    const share = pooledShare(runs, sink);
+    const perRun = runs.map((run) => pooledShare([run], sink));
+    return {
+      share,
+      text:
+        `pooled ${pct(share)} across ${runs.length} runs ` +
+        `(per run ${pct(Math.min(...perRun))}-${pct(Math.max(...perRun))})`,
+    };
+  };
+  const potion = measure("potion");
+  const reforge = measure("reforge");
+  return [
+    gate(
+      "Unconstrained p50 potion share",
+      potion.text,
+      `<= ${pct(MAX_UNCONSTRAINED_POTION_SHARE)}`,
+      potion.share <= MAX_UNCONSTRAINED_POTION_SHARE,
+    ),
+    gate(
+      "Unconstrained p50 reforge share",
+      reforge.text,
+      `>= ${pct(MIN_UNCONSTRAINED_REFORGE_SHARE)}`,
+      reforge.share >= MIN_UNCONSTRAINED_REFORGE_SHARE,
+    ),
+  ];
+}
+
+export function evaluateGates(
+  result: BalanceResult,
+  unconstrained: readonly CampaignRun[],
+): Gate[] {
   return [
     ...powerCreepGates(),
     ...goldGates(result),
     ...sinkGates(result),
+    ...unconstrainedGates(unconstrained),
     dpsGate(result),
     ...clearRangeGates(result),
     normalP50Gate(result),

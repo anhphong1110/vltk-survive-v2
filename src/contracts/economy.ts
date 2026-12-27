@@ -50,9 +50,10 @@ export const GEM_TIER_SPECS: Readonly<Record<GemTier, GemTierSpec>> = {
 };
 export const GEM_REMOVE_COST = 60;
 
-export const ELEMENT_CHANGE_COSTS = [120, 200, 280] as const;
-export const REFORGE_BASE_COST = 100;
-export const REFORGE_COST_STEP = 40;
+export const ELEMENT_CHANGE_COSTS = [90, 150, 220] as const;
+export const REFORGE_BASE_COST = 70;
+export const REFORGE_COST_STEP = 30;
+export const REFORGE_ROLL_FLOOR_PCT = 30;
 export const MAX_ELEMENT_CHANGES_PER_ITEM = 3;
 export const MAX_REFORGES_PER_ITEM = 5;
 
@@ -78,17 +79,17 @@ export const POTION_SPECS: Readonly<Record<PotionId, PotionSpec>> = {
   huyetDan: { bonus: { stat: "maxHp", value: 30 }, baseCost: 90 },
   thietDan: { bonus: { stat: "armor", value: 2 }, baseCost: 90 },
 };
-export const POTION_COST_GROWTH = 1.3;
+export const POTION_COST_GROWTH = 1.35;
 
 export type StatShopCaps = PotionCounts;
 export type PotionZoneCaps = Readonly<Record<ZoneId, number>>;
 
 export const STAT_SHOP_CAPS: StatShopCaps = {
-  lucDan: 6,
-  tocDan: 5,
-  tamDan: 4,
-  huyetDan: 4,
-  thietDan: 4,
+  lucDan: 3,
+  tocDan: 3,
+  tamDan: 2,
+  huyetDan: 2,
+  thietDan: 2,
 };
 
 export const POTION_ZONE_CAPS: PotionZoneCaps = {

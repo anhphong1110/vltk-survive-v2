@@ -81,15 +81,15 @@ export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
   densityTuning("standard", 11, 14, 0.77, ZONE2_DAMAGE),
   densityTuning("standard", 16, 19, 0.78, ZONE3_EARLY_DAMAGE),
   densityTuning("standard", 21, 23, 0.77, ZONE3_LATE_DAMAGE),
-  densityTuning("standard", 24, 29, 0.63, ZONE4_DAMAGE),
+  densityTuning("standard", 24, 29, 0.62, ZONE4_DAMAGE),
   densityTuning("elite", 11, 14, 0.77, ZONE2_DAMAGE),
   densityTuning("elite", 16, 19, 0.72, ZONE3_EARLY_DAMAGE),
   densityTuning("elite", 21, 23, 0.66, ZONE3_LATE_DAMAGE),
   densityTuning("elite", 24, 29, 0.5, ZONE4_DAMAGE),
-  bossTuning(15, 0.89, ZONE3_EARLY_DAMAGE),
+  bossTuning(15, 0.86, ZONE3_EARLY_DAMAGE),
   bossTuning(20, 0.58, 0.22),
   bossTuning(25, 0.45, ZONE4_DAMAGE),
-  bossTuning(30, 0.6, 0.25),
+  bossTuning(30, 0.56, 0.25),
 ];
 
 export const WAVE_TABLES_11_30: readonly WaveTableSpec[] = [

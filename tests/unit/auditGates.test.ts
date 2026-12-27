@@ -53,6 +53,7 @@ interface Fixture {
   bonusGold: number;
   sinks: GoldSpentBySink;
   p90Dps: number;
+  unconstrainedSinks: GoldSpentBySink;
 }
 
 const PASSING: Fixture = {
@@ -60,9 +61,10 @@ const PASSING: Fixture = {
   status: () => "cleared",
   netSpent: 8645,
   earned: 11_895,
-  bonusGold: 600,
+  bonusGold: 650,
   sinks: PASSING_SINKS,
   p90Dps: 170,
+  unconstrainedSinks: { ...PASSING_SINKS, potion: 200, reforge: 50, gem: 100 },
 };
 
 function campaignRun(
@@ -126,8 +128,13 @@ function failedGates(change: Partial<Fixture>): string[] {
     ),
     rawDps: [],
   };
-  return evaluateGates(result)
-    .filter((gate) => !gate.pass && !gate.advisory)
+  const unconstrained = SECTS.map((sectId) => {
+    const run = campaignRun(fixture, sectId, "p50", 1);
+    const economy = { ...run.economy, sinks: fixture.unconstrainedSinks };
+    return { ...run, economy };
+  });
+  return evaluateGates(result, unconstrained)
+    .filter((gate) => !gate.pass)
     .map((gate) => gate.name);
 }
 
@@ -156,8 +163,30 @@ describe("audit gate failures", () => {
     ["wave gold", { earned: 11_896 }, ["30-stage wave/combat gold"]],
     [
       "bonus gold",
-      { bonusGold: 601 },
+      { bonusGold: 651 },
       ["Route + event bonus gold received"],
+    ],
+    [
+      "unconstrained potion share",
+      {
+        unconstrainedSinks: {
+          ...PASSING.unconstrainedSinks,
+          potion: 201,
+          gem: 99,
+        },
+      },
+      ["Unconstrained p50 potion share"],
+    ],
+    [
+      "unconstrained reforge share",
+      {
+        unconstrainedSinks: {
+          ...PASSING.unconstrainedSinks,
+          reforge: 49,
+          gem: 101,
+        },
+      },
+      ["Unconstrained p50 reforge share"],
     ],
     ["net spend", { netSpent: 8644 }, ["p50 spend ratio (median run)"]],
     [

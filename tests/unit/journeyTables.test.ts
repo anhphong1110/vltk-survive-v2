@@ -15,10 +15,10 @@ const price = (budgetPct: number, goldCap?: number): EventCost =>
     ? { kind: "gold", budgetPct }
     : { kind: "gold", budgetPct, goldCap };
 
-const gold = (budgetPct: number): RewardOutcome => ({
-  kind: "gold",
-  budgetPct,
-});
+const gold = (budgetPct: number, maxGold?: number): RewardOutcome =>
+  maxGold === undefined
+    ? { kind: "gold", budgetPct }
+    : { kind: "gold", budgetPct, maxGold };
 const gem = (tier: 1 | 2 | 3): RewardOutcome => ({
   kind: "gem",
   tier,
@@ -56,7 +56,7 @@ test("locks the six forks", () => {
     ],
     [
       5,
-      ["Quan Đạo", "standard", "gold rest", [gold(0.5), rest]],
+      ["Quan Đạo", "standard", "gold rest", [gold(0.4), rest]],
       ["Hẻm Đèn Tắt", "elite", "gem event", [gem(1)]],
     ],
     [
@@ -108,7 +108,7 @@ test("locks the nine events", () => {
     [
       "hoTongTieuCuc",
       2,
-      ["duongHiem", [hp(0.3)], [gold(0.7)]],
+      ["duongHiem", [hp(0.3)], [gold(0.7, 175)]],
       ["duongVong", [hp(0.1)], [gold(0.3)]],
       decline,
     ],
@@ -169,7 +169,7 @@ test("locks the nine events", () => {
         [hp(0.5), price(0.35)],
         [{ kind: "gear", rarity: "legendary", slot: null }],
       ],
-      ["nhatNgoai", [hp(0.15)], [gold(0.55)]],
+      ["nhatNgoai", [hp(0.15)], [gold(0.55, 74)]],
       decline,
     ],
   ]);

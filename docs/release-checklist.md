@@ -10,9 +10,10 @@ The audit must end with `AUDIT PASS`.
 
 - [ ] Permanent power creep: 0 starting-state differences from `CodexSave` + `MetaSave`; 5/5 relics are sidegrades.
 - [ ] 30-stage wave/combat gold (budget and bot maximum) `<= 11,895g`.
-- [ ] Route + event bonus gold tracked separately: bot maximum `<= 600g`. The worst-case figure is reported but non-blocking (`OVER`).
+- [ ] Route + event bonus gold tracked separately: bot maximum and worst case `<= 650g` (both blocking).
 - [ ] p50 usable gold is `9,605g`; median p50 net spend `>= 90%` of it.
 - [ ] Pooled p50 sink shares: gear 30–40%, enhance 25–35%, gem 12–20%, potion 10–18%, reforge 5–12%, event `<= 8%`; worst-case event gold `<= 8%` of usable gold.
+- [ ] Unconstrained p50 shopper (no sink plan, 10 seeds × 2 schools, pooled): potions `<= 20%` and reforge `>= 5%` of spend.
 - [ ] DPS p90/p25 `<= 1.70` on the worst stage and seed.
 - [ ] Every stage clears in 60–180 s (p25, p50, p90); slowest p25 stage `<= 168 s`.
 - [ ] Normal-stage p50 median clear time is 71–136 s.

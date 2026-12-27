@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type {
-  GearInstance,
-  PowerProfile,
-  RunState,
-  ShopOffer,
+import {
+  MAX_REFORGES_PER_ITEM,
+  type GearInstance,
+  type PowerProfile,
+  type RunState,
+  type ShopOffer,
 } from "../../src/contracts/index.ts";
 import { createGameContent } from "../../src/sim/index.ts";
 import { createRealShopper } from "../balance/realShopper.ts";
@@ -20,6 +21,11 @@ function offer(item: GearInstance, price: number): ShopOffer {
   return { kind: "gear", gear: item, price, sold: false };
 }
 
+const spentReforges = {
+  elementChanges: 0,
+  reforges: MAX_REFORGES_PER_ITEM,
+};
+
 function visit(
   overrides: Partial<RunState>,
   offers: readonly ShopOffer[],
@@ -33,6 +39,7 @@ function visit(
       nextGearInstanceId: 100,
       shop: { offers, rerollCount: 0 },
       ...overrides,
+      forgeCounters: { 1: spentReforges, 10: spentReforges },
     }),
   );
   const shopper = createRealShopper(createGameContent(), profile);

@@ -367,7 +367,7 @@ describe("potions", () => {
       potionId: "lucDan",
       owned: 0,
       zoneCap: 2,
-      hardCap: 6,
+      hardCap: 3,
       nextPrice: 120,
       canBuy: true,
       reason: null,
@@ -375,9 +375,9 @@ describe("potions", () => {
     expect(potionShopInfo(state, "tocDan").nextPrice).toBe(120);
     const first = buyPotion(deepFreeze(state), "lucDan");
     expect(first.state.gold).toBe(state.gold - 120);
-    expect(potionShopInfo(first.state, "lucDan").nextPrice).toBe(156);
+    expect(potionShopInfo(first.state, "lucDan").nextPrice).toBe(162);
     state = buyPotion(first.state, "lucDan").state;
-    expect(state.goldSpent).toBe(276);
+    expect(state.goldSpent).toBe(282);
     expect(potionShopInfo(state, "lucDan")).toMatchObject({
       owned: 2,
       canBuy: false,
@@ -388,17 +388,17 @@ describe("potions", () => {
 
   test("raises the cap by zone up to the hard cap", () => {
     expect(potionShopInfo(runState({ wave: 8 }), "lucDan").zoneCap).toBe(3);
-    expect(potionShopInfo(runState({ wave: 16 }), "lucDan").zoneCap).toBe(6);
+    expect(potionShopInfo(runState({ wave: 16 }), "lucDan").zoneCap).toBe(3);
     const maxed = runState({
       wave: 30,
-      potions: { ...runState().potions, lucDan: 6 },
+      potions: { ...runState().potions, lucDan: 3 },
     });
     expect(canBuyPotion(maxed, "lucDan")).toMatchObject({
       ok: false,
       reason: "capReached",
     });
     expect(potionShopInfo(maxed, "lucDan")).toMatchObject({
-      owned: 6,
+      owned: 3,
       nextPrice: null,
       canBuy: false,
     });

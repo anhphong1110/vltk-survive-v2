@@ -16,8 +16,10 @@ function gold(budgetPct: number, goldCap?: number): EventCost {
     : { kind: "gold", budgetPct, goldCap };
 }
 
-function goldGain(budgetPct: number): RewardOutcome {
-  return { kind: "gold", budgetPct };
+function goldGain(budgetPct: number, maxGold?: number): RewardOutcome {
+  return maxGold === undefined
+    ? { kind: "gold", budgetPct }
+    : { kind: "gold", budgetPct, maxGold };
 }
 
 function choice(
@@ -87,7 +89,7 @@ export const EVENT_SPECS: readonly EventSpec[] = [
     2,
     "Tiêu cục cần người hộ tống chuyến hàng quý.\nĐường càng hiểm, thù lao càng hậu.",
     [
-      choice("duongHiem", "Nhận đường hiểm", [hp(0.3)], goldGain(0.7)),
+      choice("duongHiem", "Nhận đường hiểm", [hp(0.3)], goldGain(0.7, 175)),
       choice("duongVong", "Đi đường vòng", [hp(0.1)], goldGain(0.3)),
     ],
   ),
@@ -174,7 +176,7 @@ export const EVENT_SPECS: readonly EventSpec[] = [
         rarity: "legendary",
         slot: null,
       }),
-      choice("nhatNgoai", "Nhặt vàng ngoài sảnh", [hp(0.15)], goldGain(0.55)),
+      choice("nhatNgoai", "Nhặt vàng ngoài sảnh", [hp(0.15)], goldGain(0.55, 74)),
     ],
   ),
 ];

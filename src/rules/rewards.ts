@@ -28,6 +28,14 @@ export function budgetGold(budgetPct: number, wave: number): number {
   return Math.round(budgetPct * goldBudget(wave));
 }
 
+export function rewardGoldAmount(
+  reward: Extract<RewardOutcome, { kind: "gold" }>,
+  wave: number,
+): number {
+  const amount = budgetGold(reward.budgetPct, wave);
+  return Math.min(reward.maxGold ?? Number.POSITIVE_INFINITY, amount);
+}
+
 export function healAmount(hp: number, maxHp: number, pct: number): number {
   return Math.max(0, Math.min(maxHp - hp, Math.round(maxHp * pct)));
 }
@@ -211,7 +219,7 @@ export function applyReward(
 ): Applied {
   switch (reward.kind) {
     case "gold":
-      return withGold(state, budgetGold(reward.budgetPct, state.wave));
+      return withGold(state, rewardGoldAmount(reward, state.wave));
     case "heal":
       return withHeal(state, reward, context);
     case "levelUp":
