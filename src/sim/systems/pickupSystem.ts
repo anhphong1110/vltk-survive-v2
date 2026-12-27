@@ -13,6 +13,7 @@ function collect(rt: SimRuntime, slot: number): void {
   if (kind === "xp") gainHeroXp(rt, amount);
   const event = rt.events.emit("pickupCollected");
   event.kind = kind;
+  event.rarityIndex = buffer.rarityIndex[slot]!;
   event.amount = amount;
   event.x = buffer.x[slot]!;
   event.z = buffer.z[slot]!;

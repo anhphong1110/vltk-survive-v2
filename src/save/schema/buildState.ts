@@ -34,6 +34,7 @@ import {
   arrayOf,
   dictionaryOf,
   integerIn,
+  isBoolean,
   isCount,
   isFiniteNumber,
   nullable,
@@ -121,4 +122,5 @@ export const isWaveResult = shape<WaveResult>({
   damageTaken: isFiniteNumber,
   damageBySkill: dictionaryOf(isSkillId, isFiniteNumber),
   damageTakenBySource: optional(recordOf(DAMAGE_SOURCES, isFiniteNumber)),
+  died: optional(isBoolean),
 });

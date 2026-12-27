@@ -283,6 +283,7 @@ export const GOLD_SINKS = [
   "gems",
   "forge",
   "potions",
+  "event",
 ] as const;
 export type GoldSink = (typeof GOLD_SINKS)[number];
 
@@ -294,6 +295,7 @@ export interface DemandPlan {
   readonly gemRemovals: number;
   readonly forgedItems: readonly ForgeCounters[];
   readonly potions: PotionCounts;
+  readonly eventGold: number;
 }
 
 export const P50_DEMAND_PLAN: DemandPlan = {
@@ -308,6 +310,7 @@ export const P50_DEMAND_PLAN: DemandPlan = {
     { elementChanges: 1, reforges: 1 },
   ],
   potions: { lucDan: 4, tocDan: 4, tamDan: 2, huyetDan: 2, thietDan: 1 },
+  eventGold: 0,
 };
 
 export function sinkDemand(
@@ -332,6 +335,7 @@ export function sinkDemand(
     potions: sum(POTIONS, (potion) =>
       sumOfFirst(plan.potions[potion], (owned) => potionCost(potion, owned)),
     ),
+    event: plan.eventGold,
   };
 }
 

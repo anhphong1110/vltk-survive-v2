@@ -2,6 +2,11 @@ import { MAX_BUFF_SKILL_SLOTS } from "../../contracts/skills.ts";
 import type { LegendarySpecOf } from "../../data/gear/index.ts";
 import type { ActiveSkillDefinition } from "../definitions.ts";
 import { resolveSkillParams } from "../loadout.ts";
+import {
+  activateCast,
+  announceCast,
+  type CastAnnouncement,
+} from "../skills/castAnnouncement.ts";
 import { SkillSlot } from "../skillSlot.ts";
 import type { SimRuntime } from "../state.ts";
 import { announceLegendary } from "./announce.ts";
@@ -47,9 +52,9 @@ export class EchoCaster {
     echo.phaseSeconds = 0;
     this.aim(echo);
     this.running[index] = 1;
-    this.announce(echo);
+    const announcement = this.announce(echo);
     this.rt.activeCast = REACTIVE_CAST;
-    echo.definition.onActivate(this.rt, echo);
+    activateCast(this.rt, echo, announcement);
     echo.definition.onActiveTick?.(this.rt, echo);
     this.rt.activeCast = 0;
   }
@@ -88,14 +93,11 @@ export class EchoCaster {
         : z[target]!;
   }
 
-  private announce(echo: SkillSlot<ActiveSkillDefinition>): void {
+  private announce(
+    echo: SkillSlot<ActiveSkillDefinition>,
+  ): CastAnnouncement {
     const { hero } = this.rt.snapshot;
     announceLegendary(this.rt, "ngocBoiSongNgu", hero.x, hero.z);
-    const event = this.rt.events.emit("skillPhaseStarted");
-    event.skillId = echo.definition.id;
-    event.phase = "active";
-    event.x = hero.x;
-    event.z = hero.z;
-    event.facingRadians = echo.facingRadians;
+    return announceCast(this.rt, echo, "active");
   }
 }

@@ -78,13 +78,14 @@ export function HistoryScreen({ vm, dispatch }: ScreenViewProps) {
     .find((run) => run.id === opened)
     ?.gear.find((item) => item.instanceId === sheet.pinnedId);
   return (
-    <Screen label="Lịch sử" variant="history" initialFocus="panel">
+    <Screen label="Lịch sử" variant="history">
       <div ref={sheet.root} class="report">
         <h1>Lịch sử</h1>
         <label class="setting">
           <span>Chỉ ván Thắng</span>
           <input
             type="checkbox"
+            data-primary
             checked={victoryOnly}
             onChange={(event) => {
               sheet.reset();

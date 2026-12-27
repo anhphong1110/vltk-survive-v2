@@ -30,6 +30,7 @@ const SWAP_BOSS_ID = "voDienTongSu";
 
 type EnemyDamaged = Extract<SimEvent, { type: "enemyDamaged" }>;
 type BossPhaseChanged = Extract<SimEvent, { type: "bossPhaseChanged" }>;
+type SkillPhaseStarted = Extract<SimEvent, { type: "skillPhaseStarted" }>;
 
 export type HeroBuild = Pick<HeroState, "activeSkills">;
 
@@ -173,6 +174,7 @@ function showSkillArea(
   x: number,
   z: number,
   nowMs: number,
+  radiusScale = 1,
 ): void {
   const spec = SKILL_VFX_SPECS[skillId];
   if (spec.kind === "projectile" || spec.kind === "ground") return;
@@ -183,11 +185,39 @@ function showSkillArea(
     nowMs,
     x,
     z,
-    radius,
+    radius * radiusScale,
     spec.element,
     spec.lifetimeMs,
     SKILL_CUES[skillId],
   );
+}
+
+function showSkillCast(
+  engine: RenderEngine,
+  build: HeroBuild,
+  event: SkillPhaseStarted,
+  nowMs: number,
+): void {
+  const { skillId, radiusScale } = event;
+  const spec = SKILL_VFX_SPECS[skillId];
+  if (event.coneHalfAngleRadians > 0) {
+    engine.spawnSector(
+      event.x,
+      event.z,
+      event.range,
+      ELEMENTS.indexOf(spec.element),
+      nowMs,
+      spec.lifetimeMs,
+      SKILL_CUES[skillId],
+      event.facingRadians,
+      event.coneHalfAngleRadians,
+    );
+    return;
+  }
+  const aimed = spec.anchor === "target";
+  const x = aimed ? event.targetX : event.x;
+  const z = aimed ? event.targetZ : event.z;
+  showSkillArea(engine, build, skillId, x, z, nowMs, radiusScale);
 }
 
 export function showCombatEffect(
@@ -231,7 +261,7 @@ export function showCombatEffect(
       break;
     case "skillPhaseStarted":
       if (event.phase !== "active") break;
-      showSkillArea(engine, build, event.skillId, event.x, event.z, nowMs);
+      showSkillCast(engine, build, event, nowMs);
       break;
     case "buffStarted":
       showSkillArea(engine, build, event.skillId, hero.x, hero.z, nowMs);

@@ -29,6 +29,7 @@ function playedRun() {
     gem: 50,
     potion: 30,
     reforge: 120,
+    event: 0,
   };
   return run;
 }
@@ -76,7 +77,7 @@ describe("result view model", () => {
     expect(lines[0]!.share).toBeCloseTo(0.4);
   });
 
-  test("reports the five gold sinks and flags untracked spending", () => {
+  test("reports the six gold sinks and flags untracked spending", () => {
     const run = playedRun();
     const gold = resultVm(run).gold;
     expect(gold).toMatchObject({ held: 200, earned: 900, spent: 500 });
@@ -86,6 +87,7 @@ describe("result view model", () => {
       ["Ngọc", 50],
       ["Đan Dược", 30],
       ["Tái luyện", 120],
+      ["Biến cố", 0],
     ]);
     run.goldSpent = 560;
     expect(resultVm(run).gold.sinks.at(-1)).toMatchObject({

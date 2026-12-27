@@ -7,6 +7,7 @@ import type {
   ActiveSkillId,
   SettingsSave,
   SimEvent,
+  SkillId,
   WorldSnapshot,
 } from "../../src/contracts/index.ts";
 import type { InstanceBatch, RenderEngine } from "../../src/render/index.ts";
@@ -47,6 +48,26 @@ export function damaged(
     skillId: "loiTrong",
     x: 100,
     z: 0,
+    ...overrides,
+  };
+}
+
+export function castEvent(
+  skillId: SkillId,
+  overrides: Partial<Extract<SimEvent, { type: "skillPhaseStarted" }>> = {},
+): SimEvent {
+  return {
+    type: "skillPhaseStarted",
+    skillId,
+    phase: "active",
+    x: 0,
+    z: 0,
+    facingRadians: 0,
+    targetX: 0,
+    targetZ: 0,
+    radiusScale: 1,
+    coneHalfAngleRadians: 0,
+    range: 0,
     ...overrides,
   };
 }

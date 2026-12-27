@@ -44,7 +44,8 @@ export function createWorstCaseWorld(): WorldSnapshot {
   pickups.count = pickups.capacity;
   for (let index = 0; index < pickups.capacity; index += 1) {
     pickups.uid[index] = index;
-    pickups.pickupKindIndex[index] = index % 2;
+    pickups.pickupKindIndex[index] = index % 3;
+    pickups.rarityIndex[index] = index % 3 === 2 ? index % 4 : 0;
   }
 
   return world;

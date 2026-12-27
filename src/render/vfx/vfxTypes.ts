@@ -30,8 +30,11 @@ export interface ElementVfxRhythm {
 export type SkillVfxKind = "projectile" | "aoe" | "buff" | "ground";
 export type ReducedMotionMode = "staticRing" | "fadeOnly";
 
+export type SkillVfxAnchor = "caster" | "target";
+
 export interface SkillVfxSpec {
   readonly skillId: SkillId;
+  readonly anchor: SkillVfxAnchor;
   readonly kind: SkillVfxKind;
   readonly element: ElementId;
   readonly layers: VfxLayers;

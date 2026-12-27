@@ -151,6 +151,10 @@ function smite(
   index: number,
 ): void {
   if (!aimImpact(ctx, cast, form, index)) return;
+  if (index === 0) {
+    cast.impactX = cast.memory[IMPACT_X]!;
+    cast.impactZ = cast.memory[IMPACT_Z]!;
+  }
   const radius = form.delivery.radius * cast.radiusScale;
   const count = orderFromImpact(ctx, cast, radius);
   const damage = cast.damage * form.damageMultiplier;

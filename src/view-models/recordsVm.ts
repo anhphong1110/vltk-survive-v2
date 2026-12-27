@@ -1,8 +1,8 @@
 import { SECTS, type SectId } from "../contracts/skills.ts";
 import type { RunHistoryEntry } from "../contracts/storage.ts";
 import {
-  clearedSeconds,
   durationText,
+  playedSeconds,
   sectName,
 } from "./runSummaryVm.ts";
 
@@ -26,7 +26,7 @@ export function recordsVm(runs: readonly RunHistoryEntry[]): RecordsVm {
     fastest: SECTS.map((sectId) => {
       const times = wins
         .filter((run) => run.sectId === sectId)
-        .map((run) => clearedSeconds(run.waveResults));
+        .map((run) => playedSeconds(run.waveResults));
       return {
         sectId,
         sectName: sectName(sectId),

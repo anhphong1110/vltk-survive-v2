@@ -4,7 +4,7 @@ import type { LegendaryEffectId } from "./gear.ts";
 import type { DamageSource } from "./run.ts";
 import type { BuffSkillId, SkillId, SkillPhase } from "./skills.ts";
 
-export const PICKUP_KINDS = ["xp", "gold"] as const;
+export const PICKUP_KINDS = ["xp", "gold", "gear"] as const;
 export type PickupKind = (typeof PICKUP_KINDS)[number];
 
 export type SimEvent =
@@ -69,6 +69,11 @@ export type SimEvent =
       readonly x: number;
       readonly z: number;
       readonly facingRadians: number;
+      readonly targetX: number;
+      readonly targetZ: number;
+      readonly radiusScale: number;
+      readonly coneHalfAngleRadians: number;
+      readonly range: number;
     }
   | { readonly type: "buffStarted"; readonly skillId: BuffSkillId }
   | { readonly type: "buffEnded"; readonly skillId: BuffSkillId }
@@ -92,6 +97,7 @@ export type SimEvent =
   | {
       readonly type: "pickupCollected";
       readonly kind: PickupKind;
+      readonly rarityIndex: number;
       readonly amount: number;
       readonly x: number;
       readonly z: number;

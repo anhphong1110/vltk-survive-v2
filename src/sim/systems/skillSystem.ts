@@ -4,7 +4,6 @@ import {
   SKILL_PHASES,
   type LearnedActiveSkill,
   type LearnedBuffSkill,
-  type SkillPhase,
 } from "../../contracts/skills.ts";
 import type { HeroBuildState } from "../../contracts/hero.ts";
 import type { SimInput } from "../../contracts/sim.ts";
@@ -15,6 +14,7 @@ import type {
 } from "../definitions.ts";
 import type { SkillRegistry } from "../registries.ts";
 import { resolveSkillParams, type TagParamEffect } from "../loadout.ts";
+import { activateCast, announceCast } from "../skills/castAnnouncement.ts";
 import { IDLE_PHASE, SkillSlot, type SkillBar } from "../skillSlot.ts";
 import type { SimRuntime } from "../state.ts";
 
@@ -69,19 +69,6 @@ export function buildSkillBar(
   return { active, buffs };
 }
 
-function emitPhase(
-  rt: SimRuntime,
-  slot: SkillSlot<ActiveSkillDefinition>,
-  phase: SkillPhase,
-): void {
-  const event = rt.events.emit("skillPhaseStarted");
-  event.skillId = slot.skillId;
-  event.phase = phase;
-  event.x = rt.snapshot.hero.x;
-  event.z = rt.snapshot.hero.z;
-  event.facingRadians = slot.facingRadians;
-}
-
 function aimCast(
   rt: SimRuntime,
   slot: SkillSlot<ActiveSkillDefinition>,
@@ -131,7 +118,7 @@ function tryBeginCast(
   slot.cooldownSeconds =
     (definition.cooldownSeconds * (1 + params.cooldownPct)) / rt.attackSpeed();
   hero.facingRadians = slot.facingRadians;
-  emitPhase(rt, slot, "windup");
+  announceCast(rt, slot, "windup");
 }
 
 function enterNextPhase(
@@ -141,10 +128,10 @@ function enterNextPhase(
   slot.phase =
     slot.phase >= SKILL_PHASES.length - 1 ? IDLE_PHASE : slot.phase + 1;
   if (slot.phase === IDLE_PHASE) return;
-  emitPhase(rt, slot, SKILL_PHASES[slot.phase]!);
+  const announcement = announceCast(rt, slot, SKILL_PHASES[slot.phase]!);
   if (SKILL_PHASES[slot.phase] === "active") {
     rt.activeCast = slot.castId;
-    slot.definition.onActivate(rt, slot);
+    activateCast(rt, slot, announcement);
     rt.activeCast = 0;
   }
 }

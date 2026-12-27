@@ -30,6 +30,8 @@ function placeZone(ctx: SimContext, cast: SkillCast, form: ZoneForm): void {
   const request = ctx.fieldRequest;
   request.x = clampX(cast.targetX);
   request.z = clampZ(cast.targetZ);
+  cast.impactX = request.x;
+  cast.impactZ = request.z;
   request.radius = radius;
   request.durationSeconds = effectLifeSeconds(ctx, durationSeconds) - ctx.dt;
   request.tickSeconds = tickSeconds;

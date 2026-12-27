@@ -73,7 +73,7 @@ export function perform<Details extends object>(
 }
 
 export function noGoldSpent(): GoldSpentBySink {
-  return { gear: 0, enhance: 0, gem: 0, potion: 0, reforge: 0 };
+  return { gear: 0, enhance: 0, gem: 0, potion: 0, reforge: 0, event: 0 };
 }
 
 function chargedSinks(
@@ -82,7 +82,7 @@ function chargedSinks(
   sink: GoldSink,
 ): Pick<RunState, "goldSpentBySink"> {
   if (cost <= 0) return {};
-  const spent = state.goldSpentBySink ?? noGoldSpent();
+  const spent = { ...noGoldSpent(), ...state.goldSpentBySink };
   return { goldSpentBySink: { ...spent, [sink]: spent[sink] + cost } };
 }
 

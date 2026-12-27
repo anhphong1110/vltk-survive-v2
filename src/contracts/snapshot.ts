@@ -82,6 +82,7 @@ export interface PickupBuffer {
   readonly capacity: number;
   readonly uid: Uint32Array;
   readonly pickupKindIndex: Uint8Array;
+  readonly rarityIndex: Uint8Array;
   readonly x: Float32Array;
   readonly z: Float32Array;
 }
@@ -191,6 +192,7 @@ function createPickupBuffer(): PickupBuffer {
     capacity: MAX_ACTIVE_PICKUPS,
     uid: new Uint32Array(MAX_ACTIVE_PICKUPS),
     pickupKindIndex: new Uint8Array(MAX_ACTIVE_PICKUPS),
+    rarityIndex: new Uint8Array(MAX_ACTIVE_PICKUPS),
     x: new Float32Array(MAX_ACTIVE_PICKUPS),
     z: new Float32Array(MAX_ACTIVE_PICKUPS),
   };

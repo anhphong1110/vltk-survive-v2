@@ -1,7 +1,7 @@
 import type { SkillId, SkillVariantId } from "../../contracts/skills.ts";
 import { deliveryAoeRadius, type SkillSpec } from "../../data/schema.ts";
 import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
-import type { SkillVfxSpec } from "./vfxTypes.ts";
+import type { SkillVfxAnchor, SkillVfxSpec } from "./vfxTypes.ts";
 
 export const TAN_KHI_RADIUS_SU = 90;
 export const LUYEN_NGUC_SAFE_CORE_SU = 120;
@@ -65,9 +65,16 @@ function hitboxRadiusSu(
   }
 }
 
+function anchorOf(spec: SkillSpec): SkillVfxAnchor {
+  return spec.kind !== "buff" && spec.delivery.kind === "strike"
+    ? "target"
+    : "caster";
+}
+
 function createSpec(spec: SkillSpec): SkillVfxSpec {
   return {
     ...SKILL_VFX_STYLES[spec.id],
+    anchor: anchorOf(spec),
     skillId: spec.id,
     element: spec.element,
     radiusSu: hitboxRadiusSu(spec, null),

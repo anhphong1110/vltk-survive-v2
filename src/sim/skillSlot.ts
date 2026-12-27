@@ -33,6 +33,8 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   aoeRadius: number | null = null;
   targetX = 0;
   targetZ = 0;
+  impactX = 0;
+  impactZ = 0;
   facingRadians = 0;
   manualAim = false;
   cooldownSeconds = 0;
