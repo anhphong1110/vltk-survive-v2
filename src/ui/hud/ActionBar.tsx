@@ -48,10 +48,12 @@ function slotLabel({ name, seal }: Readonly<SkillSlotVm>): string {
 function BuffButton({
   slot,
   keyName,
+  padName,
   onPress,
 }: {
   slot: Readonly<BuffSlotVm>;
   keyName: string | null;
+  padName: string;
   onPress: () => void;
 }) {
   return (
@@ -67,6 +69,9 @@ function BuffButton({
       )}
       <span>{slot.glyph || "—"}</span>
       {keyName && <kbd>{keyName}</kbd>}
+      <kbd class="pad-key" aria-hidden="true">
+        {padName}
+      </kbd>
       <Cooldown cooldown={slot} />
       {slot.seal && <LegendarySeal />}
     </button>
@@ -97,6 +102,7 @@ export function ActionBar({
           <BuffButton
             slot={first}
             keyName={touch ? null : "Q"}
+            padName="X/LB"
             onPress={() => onBuff(0)}
           />
         )}
@@ -104,12 +110,16 @@ export function ActionBar({
           <BuffButton
             slot={second}
             keyName={touch ? null : "E"}
+            padName="Y/LT"
             onPress={() => onBuff(1)}
           />
         )}
         <button type="button" class="hud-dash" {...pointerAction(onDash)}>
           <span>Lướt</span>
           {!touch && <kbd>Space</kbd>}
+          <kbd class="pad-key" aria-hidden="true">
+            A/RB
+          </kbd>
           <Cooldown cooldown={hud.dash} />
         </button>
         {touch && (

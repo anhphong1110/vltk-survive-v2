@@ -1,4 +1,5 @@
 import type { SimInput } from "../../contracts/sim.ts";
+import type { GamepadInput } from "./gamepad.ts";
 import {
   clientToNdc,
   keyboardVector,
@@ -6,11 +7,20 @@ import {
   type SurfaceRect,
 } from "./inputMath.ts";
 import {
+  routeGameplay,
+  routeMenu,
+  type GameplayPort,
+  type MenuActions,
+  type MenuPort,
+} from "./padRouter.ts";
+import {
   defaultJoystickAnchor,
   VirtualJoystick,
   type JoystickAnchor,
   type JoystickState,
 } from "./virtualJoystick.ts";
+
+export type InputMode = "gamepad" | "keyboard" | "touch";
 
 export interface GroundVector {
   x: number;
@@ -44,6 +54,9 @@ export interface ControlsOptions {
   readonly onChoice?: (index: number) => void;
   readonly onJoystick?: (state: Readonly<JoystickState>) => void;
   readonly joystickAnchor?: () => JoystickAnchor | null;
+  readonly gamepad?: GamepadInput;
+  readonly menu?: MenuPort;
+  readonly onInputMode?: (mode: InputMode) => void;
 }
 
 const MOVE_UP = ["KeyW", "ArrowUp"] as const;
@@ -88,6 +101,12 @@ function inJoystickZone(event: PointerEvent, rect: SurfaceRect): boolean {
 
 export class Controls {
   autoAim: boolean;
+  inputMode: InputMode;
+  private gamepadAutoAim = true;
+  private deviceAutoAim: boolean;
+  private synthesizing = false;
+  private readonly gameplayPort: GameplayPort;
+  private readonly menuActions: MenuActions;
   private readonly held = new Set<string>();
   private readonly joystick: VirtualJoystick;
   private readonly listeners = new AbortController();
@@ -104,8 +123,21 @@ export class Controls {
 
   constructor(private readonly options: ControlsOptions) {
     this.autoAim = options.touch;
+    this.deviceAutoAim = options.touch;
+    this.inputMode = options.touch ? "touch" : "keyboard";
     this.joystick = new VirtualJoystick(options.onJoystick);
     this.joystick.setShown(options.touch);
+    this.gameplayPort = {
+      dash: () => this.pressDash(),
+      buff: (slot) => this.pressBuff(slot),
+      toggleAutoAim: () => this.toggleAutoAim(),
+      pause: () => options.onPause(),
+    };
+    this.menuActions = {
+      menu: options.menu && this.syntheticMenu(options.menu),
+      inventory: () => options.onInventory?.(),
+      pause: () => options.onPause(),
+    };
     this.actions = new Map<string, () => void>([
       ["KeyT", () => this.toggleAutoAim()],
       ["Space", () => this.pressDash()],
@@ -129,8 +161,41 @@ export class Controls {
   setActive(active: boolean): void {
     if (this.active === active) return;
     this.active = active;
-    this.joystick.setShown(active && this.options.touch);
+    this.showJoystick();
     if (!active) this.releaseAll();
+  }
+
+  setInputMode(mode: InputMode): void {
+    if (mode === this.inputMode) return;
+    const wasGamepad = this.inputMode === "gamepad";
+    this.inputMode = mode;
+    if (wasGamepad !== (mode === "gamepad")) this.swapAutoAim(wasGamepad);
+    this.showJoystick();
+    this.options.onInputMode?.(mode);
+  }
+
+  applyAutoAim(autoAim: boolean, gamepadAutoAim: boolean): void {
+    this.deviceAutoAim = autoAim;
+    this.gamepadAutoAim = gamepadAutoAim;
+    this.autoAim = this.inputMode === "gamepad" ? gamepadAutoAim : autoAim;
+  }
+
+  poll(nowMs: number): void {
+    const pad = this.options.gamepad;
+    if (!pad?.poll(nowMs)) return;
+    if (pad.engaged) this.setInputMode("gamepad");
+    if (this.inputMode !== "gamepad") return;
+    if (this.active) routeGameplay(pad, this.gameplayPort);
+    else routeMenu(pad, this.menuActions);
+  }
+
+  rumble(
+    settings: { screenShake: boolean; reducedMotion?: boolean },
+    nowMs: number,
+  ): void {
+    if (this.inputMode !== "gamepad") return;
+    if (!settings.screenShake || settings.reducedMotion) return;
+    this.options.gamepad?.pulse(nowMs);
   }
 
   pressBuff(slot: 0 | 1): void {
@@ -148,8 +213,13 @@ export class Controls {
 
   sample(input: SimInput, heroX: number, heroZ: number): void {
     this.sampleMovement(input);
-    this.sampleAim(input, heroX, heroZ);
-    input.autoAim = this.autoAim;
+    if (this.inputMode === "gamepad" && this.options.gamepad) {
+      this.samplePadAim(input, this.options.gamepad);
+    } else {
+      this.sampleAim(input, heroX, heroZ);
+      input.autoAim = this.autoAim;
+      input.aimAssist = false;
+    }
     input.dash = this.dashQueued;
     input.buffSlot0 = this.buff0Queued;
     input.buffSlot1 = this.buff1Queued;
@@ -167,15 +237,7 @@ export class Controls {
   }
 
   private sampleMovement(input: SimInput): void {
-    const move = this.joystick.active
-      ? this.joystick.vector
-      : keyboardVector(
-          this.isHeld(MOVE_UP),
-          this.isHeld(MOVE_DOWN),
-          this.isHeld(MOVE_LEFT),
-          this.isHeld(MOVE_RIGHT),
-          this.keyMove,
-        );
+    const move = this.moveVector();
     const ground = this.options.projector.screenDirectionToGround(
       move.right,
       move.up,
@@ -183,6 +245,37 @@ export class Controls {
     );
     input.moveX = ground.x;
     input.moveZ = ground.z;
+  }
+
+  private moveVector(): ScreenVector {
+    const pad = this.options.gamepad;
+    if (
+      this.inputMode === "gamepad" &&
+      pad &&
+      (pad.move.right !== 0 || pad.move.up !== 0)
+    ) {
+      return pad.move;
+    }
+    if (this.joystick.active) return this.joystick.vector;
+    return keyboardVector(
+      this.isHeld(MOVE_UP),
+      this.isHeld(MOVE_DOWN),
+      this.isHeld(MOVE_LEFT),
+      this.isHeld(MOVE_RIGHT),
+      this.keyMove,
+    );
+  }
+
+  private samplePadAim(input: SimInput, pad: GamepadInput): void {
+    input.autoAim = this.autoAim && !pad.aiming;
+    input.aimAssist = pad.aiming;
+    const ground = this.options.projector.screenDirectionToGround(
+      pad.aim.right,
+      pad.aim.up,
+      this.ground,
+    );
+    input.aimX = pad.aiming ? ground.x : 0;
+    input.aimZ = pad.aiming ? ground.z : 0;
   }
 
   private sampleAim(input: SimInput, heroX: number, heroZ: number): void {
@@ -201,6 +294,33 @@ export class Controls {
     input.aimZ = ground.z - heroZ;
   }
 
+  private showJoystick(): void {
+    const touching = this.options.touch || this.inputMode === "touch";
+    this.joystick.setShown(
+      this.active && this.inputMode !== "gamepad" && touching,
+    );
+  }
+
+  private swapAutoAim(leavingGamepad: boolean): void {
+    if (leavingGamepad) this.gamepadAutoAim = this.autoAim;
+    else this.deviceAutoAim = this.autoAim;
+    this.autoAim = leavingGamepad ? this.deviceAutoAim : this.gamepadAutoAim;
+  }
+
+  private syntheticMenu(menu: MenuPort): MenuPort {
+    return {
+      move: (direction) => menu.move(direction),
+      confirm: () => menu.confirm(),
+      secondary: () => menu.secondary(),
+      switchTab: (step) => menu.switchTab(step),
+      cancel: () => {
+        this.synthesizing = true;
+        menu.cancel();
+        this.synthesizing = false;
+      },
+    };
+  }
+
   private isHeld(codes: readonly [string, string]): boolean {
     return this.held.has(codes[0]) || this.held.has(codes[1]);
   }
@@ -217,6 +337,15 @@ export class Controls {
       this.held.delete((event as KeyboardEvent).code);
     });
     on(keyTarget, "blur", () => this.releaseAll());
+    keyTarget.addEventListener(
+      "pointerdown",
+      (event) => {
+        if ((event as PointerEvent).pointerType === "touch") {
+          this.setInputMode("touch");
+        }
+      },
+      { ...options, capture: true },
+    );
     on(surface, "pointerdown", (e) => this.pointerDown(e as PointerEvent));
     on(surface, "pointermove", (e) => this.pointerMove(e as PointerEvent));
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
@@ -226,6 +355,7 @@ export class Controls {
   }
 
   private keyDown(event: KeyboardEvent): void {
+    if (!this.synthesizing) this.setInputMode("keyboard");
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     if (targetsButton(event)) return;
     if (!this.active && !MENU_CODES.has(event.code)) return;

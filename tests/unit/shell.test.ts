@@ -80,6 +80,7 @@ function createShell() {
   let active = true;
   const controls = {
     autoAim: true,
+    applyAutoAim: () => {},
     sample(input: SimInput) {
       input.dash = dashQueued;
       dashes.push(dashQueued);
@@ -199,7 +200,13 @@ describe("GameShell", () => {
     shell.dispatch({ type: "back" });
     shell.dispatch({ type: "back" });
     expect(active()).toBe(true);
-    frame(1500 + STEP_MS);
+    expect(vm().resuming).toBe(true);
+    frame(1600);
+    frame(2599);
+    expect(tick()).toBe(running);
+    frame(2600);
+    expect(vm().resuming).toBe(false);
+    frame(2600 + STEP_MS);
     expect(tick()).toBe(running + 1);
     shell.dispatch({ type: "restart" });
     expect(vm().confirm).toBe("restart");
@@ -210,6 +217,28 @@ describe("GameShell", () => {
     const { maxHp } = shell.session.sim.snapshot.hero;
     expect(vm()).toMatchObject({ overlay: null, confirm: null });
     expect(vm().hud).toMatchObject({ stage: 1, hp: maxHp });
+  });
+
+  test("counts down again after cancelling an in-combat restart", () => {
+    const { shell, frame, tick, vm, pressDash, dashes } = createShell();
+    startStage(shell);
+    frame(0);
+    frame(50);
+    const running = tick();
+    shell.dispatch({ type: "restart" });
+    expect(vm().confirm).toBe("restart");
+    expect(shell.paused).toBe(true);
+    pressDash();
+    shell.dispatch({ type: "back" });
+    expect(vm()).toMatchObject({ confirm: null, resuming: true });
+    frame(1000);
+    frame(1999);
+    expect(tick()).toBe(running);
+    frame(2000);
+    expect(vm().resuming).toBe(false);
+    frame(2000 + STEP_MS);
+    expect(tick()).toBe(running + 1);
+    expect(dashes.at(-1)).toBe(false);
   });
 
   test("dispose cancels the frame and releases input and UI", () => {

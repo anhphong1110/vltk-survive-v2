@@ -1,5 +1,5 @@
 .setting.slider.muted {
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 .screen-credits {
@@ -8,6 +8,13 @@
 
 .screen-credits .panel {
   max-width: 560px;
+}
+
+.screen-credits .actions {
+  position: sticky;
+  bottom: 0;
+  padding-block: 8px;
+  background: var(--panel);
 }
 
 .screen-credits .build-detail {

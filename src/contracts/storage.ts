@@ -40,6 +40,7 @@ export interface SettingsSave {
   readonly sfxVolume: number;
   readonly graphicsQuality: "low" | "medium" | "high";
   readonly autoAim: boolean;
+  readonly gamepadAutoAim?: boolean;
   readonly screenShake: boolean;
   readonly reducedMotion?: boolean;
   readonly showPerf?: boolean;

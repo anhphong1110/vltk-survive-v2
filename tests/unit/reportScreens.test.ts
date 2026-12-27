@@ -75,7 +75,7 @@ describe("initial focus of the report screens", () => {
 
   test("history focuses the filter checkbox, its first control", () => {
     const view = render(HistoryScreen, { history: { runs: [] } });
-    expect(screenOf(view).props.initialFocus ?? "primary").toBe("primary");
+    expect(screenOf(view).props.initialFocus).toBe("history");
     const tree = elements(view);
     const controls = tree.filter(
       (element) => element.type === "input" || element.type === "button",

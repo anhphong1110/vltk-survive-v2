@@ -14,6 +14,7 @@ import type {
 } from "../definitions.ts";
 import type { SkillRegistry } from "../registries.ts";
 import { resolveSkillParams, type TagParamEffect } from "../loadout.ts";
+import { assistTarget } from "../skills/aimAssist.ts";
 import { activateCast, announceCast } from "../skills/castAnnouncement.ts";
 import { IDLE_PHASE, SkillSlot, type SkillBar } from "../skillSlot.ts";
 import type { SimRuntime } from "../state.ts";
@@ -69,28 +70,41 @@ export function buildSkillBar(
   return { active, buffs };
 }
 
+function lockOn(
+  rt: SimRuntime,
+  slot: SkillSlot<ActiveSkillDefinition>,
+  target: number,
+): void {
+  const { hero } = rt.snapshot;
+  const { x, z } = rt.enemies.buffer;
+  slot.facingRadians = Math.atan2(z[target]! - hero.z, x[target]! - hero.x);
+  slot.targetX = x[target]!;
+  slot.targetZ = z[target]!;
+}
 function aimCast(
   rt: SimRuntime,
   slot: SkillSlot<ActiveSkillDefinition>,
   target: number,
+  range: number,
   input: Readonly<SimInput>,
 ): void {
   const { hero } = rt.snapshot;
-  const { x, z } = rt.enemies.buffer;
-  const dx = x[target]! - hero.x;
-  const dz = z[target]! - hero.z;
-  slot.manualAim = !input.autoAim && (input.aimX !== 0 || input.aimZ !== 0);
-  if (!slot.manualAim) {
-    slot.facingRadians = Math.atan2(dz, dx);
-    slot.targetX = x[target]!;
-    slot.targetZ = z[target]!;
-    return;
+  const { aimX, aimZ } = input;
+  slot.manualAim = !input.autoAim && (aimX !== 0 || aimZ !== 0);
+  if (!slot.manualAim) return lockOn(rt, slot, target);
+  const assisted = input.aimAssist
+    ? assistTarget(rt.enemies, hero.x, hero.z, aimX, aimZ, range)
+    : -1;
+  if (assisted >= 0) {
+    slot.manualAim = false;
+    return lockOn(rt, slot, assisted);
   }
+  const { x, z } = rt.enemies.buffer;
   const reach = Math.min(
     slot.definition.range * slot.rangeScale,
-    Math.sqrt(dx * dx + dz * dz),
+    Math.hypot(x[target]! - hero.x, z[target]! - hero.z),
   );
-  slot.facingRadians = Math.atan2(input.aimZ, input.aimX);
+  slot.facingRadians = Math.atan2(aimZ, aimX);
   slot.targetX = hero.x + Math.cos(slot.facingRadians) * reach;
   slot.targetZ = hero.z + Math.sin(slot.facingRadians) * reach;
 }
@@ -111,7 +125,7 @@ function tryBeginCast(
   rt.legendary.beginCast(slot);
   slot.rangeScale += params.rangePct;
   slot.radiusScale = 1 + rt.loadout.radiusPct + params.radiusPct;
-  aimCast(rt, slot, target, input);
+  aimCast(rt, slot, target, range, input);
   slot.refreshPower();
   slot.phase = 0;
   slot.phaseSeconds = 0;

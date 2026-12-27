@@ -29,6 +29,7 @@ const IDLE: SimInput = {
   aimX: 0,
   aimZ: 1,
   autoAim: true,
+  aimAssist: false,
   dash: false,
   buffSlot0: false,
   buffSlot1: false,

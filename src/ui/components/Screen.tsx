@@ -1,27 +1,43 @@
 import type { ComponentChildren } from "preact";
+import { useEffect, useRef } from "preact/hooks";
+import type { FocusTarget } from "./focusKeeper.ts";
+import { trapTab } from "./modalSheet.ts";
 
 export interface ScreenProps {
   readonly label: string;
   readonly variant: string;
-  readonly initialFocus?: "primary" | "panel" | "card" | "tab";
+  readonly initialFocus?: FocusTarget;
+  readonly noBack?: boolean;
   readonly children: ComponentChildren;
 }
 
-const FOCUS_TARGETS: Readonly<Record<string, string>> = {
-  primary: "[data-primary]",
-  card: ".level-card",
-  panel: ".panel",
-  tab: '[role="tab"][aria-selected="true"]',
-};
+function trapScreenTab(event: KeyboardEvent): void {
+  if (event.code !== "Tab") return;
+  const screen = event.currentTarget as HTMLElement;
+  if (screen.querySelector('.item-sheet[role="dialog"]')) return;
+  trapTab(screen, event);
+}
 
 export function Screen({
   label,
   variant,
   initialFocus = "primary",
+  noBack = false,
   children,
 }: ScreenProps) {
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    root.current?.dispatchEvent(
+      new CustomEvent("screenmount", { bubbles: true }),
+    );
+  }, []);
   return (
-    <div class={`screen screen-${variant}`} data-focus={initialFocus}>
+    <div
+      ref={root}
+      class={`screen screen-${variant}`}
+      data-focus={initialFocus}
+      onKeyDown={trapScreenTab}
+    >
       <div
         class="panel"
         role="dialog"
@@ -31,34 +47,22 @@ export function Screen({
       >
         {children}
       </div>
+      <p class="pad-hints" aria-hidden="true">
+        <span>
+          <kbd>A</kbd> Chọn
+        </span>
+        {!noBack && (
+          <span>
+            <kbd>B</kbd> Quay lại
+          </span>
+        )}
+        <span class="pad-tabs">
+          <kbd>LB</kbd>/<kbd>RB</kbd> Đổi tab
+        </span>
+        <span>
+          <kbd>Start</kbd> Tạm dừng
+        </span>
+      </p>
     </div>
   );
-}
-
-function focusDefault(screen: HTMLElement): void {
-  const selector = FOCUS_TARGETS[screen.dataset.focus ?? "primary"]!;
-  (
-    screen.querySelector<HTMLElement>(selector) ??
-    screen.querySelector<HTMLElement>(".panel")
-  )?.focus();
-}
-
-export function createFocusKeeper(container: HTMLElement) {
-  const openers = new Map<HTMLElement, Element | null>();
-  return (focusedBeforeRender: Element | null): void => {
-    let opener: Element | null = null;
-    for (const [screen, element] of openers) {
-      if (screen.isConnected) continue;
-      openers.delete(screen);
-      opener ??= element;
-    }
-    const top = [
-      ...container.querySelectorAll<HTMLElement>(".screen"),
-    ].pop();
-    if (!top) return;
-    if (!openers.has(top)) openers.set(top, focusedBeforeRender);
-    if (top.contains(document.activeElement)) return;
-    if (opener instanceof HTMLElement && top.contains(opener)) opener.focus();
-    else focusDefault(top);
-  };
 }

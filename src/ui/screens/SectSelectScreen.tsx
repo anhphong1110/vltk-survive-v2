@@ -51,7 +51,7 @@ export function SectSelectScreen({ vm, dispatch }: ScreenViewProps) {
   const playable = cards.find((card) => card.playable);
   const choose = (sectId: SectId) => dispatch({ type: "chooseSect", sectId });
   return (
-    <Screen label="Chọn phái" variant="sects">
+    <Screen label="Chọn phái" variant="sects" initialFocus="sect">
       <h1>Chọn phái</h1>
       <div onKeyDown={(event) => moveArrowFocus(event, ".sect-card")}>
         <div class="sect-list">

@@ -126,9 +126,11 @@ body {
   font-weight: 700;
 }
 
-.app-ui :focus-visible {
+.app-ui :focus-visible,
+.app-ui.input-gamepad :focus {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--panel);
 }
 
 .app-ui .icon {

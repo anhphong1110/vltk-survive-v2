@@ -95,6 +95,7 @@ const settingsFields: Shape<SettingsSave> = {
   sfxVolume: isVolume,
   graphicsQuality: oneOf(["low", "medium", "high"]),
   autoAim: isBoolean,
+  gamepadAutoAim: optional(isBoolean),
   screenShake: isBoolean,
   reducedMotion: optional(isBoolean),
   showPerf: optional(isBoolean),

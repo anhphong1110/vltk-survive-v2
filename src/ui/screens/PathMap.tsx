@@ -49,7 +49,7 @@ export function PathMapScreen({ vm, dispatch }: ScreenViewProps) {
   const map = vm.pathMap;
   if (!map) return null;
   return (
-    <Screen label="Chọn đường" variant="path">
+    <Screen label="Chọn đường" variant="path" noBack>
       <h1>
         Chọn đường{" "}
         <small>

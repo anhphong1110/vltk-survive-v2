@@ -10,7 +10,7 @@ export function RestModal({ vm, dispatch }: ScreenViewProps) {
   if (!rest) return null;
   const primary = rest.options.find((option) => option.blocked === null);
   return (
-    <Screen label="Nghỉ dưỡng" variant="rest">
+    <Screen label="Nghỉ dưỡng" variant="rest" noBack>
       <h1>
         <NodeIcon id="rest" /> Nghỉ dưỡng
       </h1>
