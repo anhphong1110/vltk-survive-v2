@@ -169,7 +169,7 @@ test("locks the nine events", () => {
         [hp(0.5), price(0.35)],
         [{ kind: "gear", rarity: "legendary", slot: null }],
       ],
-      ["nhatNgoai", [hp(0.15)], [gold(0.55, 74)]],
+      ["nhatNgoai", [hp(0.08)], [gold(0.55, 74)]],
       decline,
     ],
   ]);

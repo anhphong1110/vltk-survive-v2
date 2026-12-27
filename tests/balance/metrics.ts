@@ -16,7 +16,7 @@ export const NORMAL_P50_TARGET = {
   minSeconds: 71,
   maxSeconds: 136,
 } as const;
-export const MAX_P25_CLEAR_SECONDS = 168;
+export const MAX_P25_CLEAR_SECONDS = 165;
 export const MAX_AUDIT_SECT_GAP = 0.1;
 export const P50_RUN_COMBAT_SECONDS = { min: 2640, max: 3240 } as const;
 export const MIN_P50_SEEDS = 3;

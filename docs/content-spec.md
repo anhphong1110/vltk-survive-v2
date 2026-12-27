@@ -182,7 +182,7 @@ Cột HP và "Sát thương gốc" là tham chiếu trước `WAVE_TUNINGS`.
 | M25 | `huyetMaTuongQuan` | Huyết Ma Tướng Quân | `hoa` | 101467 | 44 | 125 | 38 | ×0.9 | 2200 | 99.8 | Trùm áp sát: xung trận nối quạt. P3 thêm `luyenNguc`, chỗ an toàn là lõi 120 su sát thân Trùm. `dmgScale` 2.08. |
 | M30 | `voDienTongSu` | Vô Diện Tông Sư | `shifting` | ≈ 155000 | 42 | 115 | 32 | ×0.8 | 100 | 110.9 | Đổi hành theo pha, xem mục 3.3. Là Trùm cuối nên XP chỉ mang tính tượng trưng. `dmgScale` 2.31. HP khóa riêng, không lấy từ `waveHp`. |
 
-**Mục tiêu cân bằng T23:** màn thường M11–M29 có p50 trong 71–136s; mọi màn có p25 ≤ 168s, kể cả khi hành của người chơi bị khắc; bot phải xác nhận cả 30 màn trong 60–180s.
+**Mục tiêu cân bằng T23:** màn thường M11–M29 có p50 trong 71–136s; mọi màn có p25 ≤ 165s, kể cả khi hành của người chơi bị khắc; bot phải xác nhận cả 30 màn trong 60–180s.
 
 **Đồ giả lập M11–M30** (đại diện đồ Hiếm/Sử Thi/Huyền Thoại, giữ nguyên M1–M10): trên đường cong T14, Max HP tăng tuyến tính từ M10, thêm tới +240% ở M30. Sát thương tăng tuyến tính từ M13 đến M25 rồi giữ: thêm +120% cho p25/p50, +90% cho p90 (đồ mạnh sẵn tăng ít hơn).
 
@@ -312,7 +312,7 @@ Chọn bằng RNG stream `event` từ các Biến cố đã đủ điều kiện
 | `suoiLinhDuoc` | Suối Linh Dược | M2 | `uongNuoc` Uống nước suối: không mất gì → **hồi 30% Max HP** (đã đầy máu thì **+30 Max HP** vĩnh viễn) | `luyenDan` Thuê luyện đan: 20% `goldBudget` → **1 `thietDan`** | `tuChoi` Từ chối |
 | `homDoBiNguyen` | Hòm Đồ Bị Nguyền | M10 | `phaAn` Phá ấn mở hòm: 45% Max HP → **1 món `rare`** | `thaoDai` Tháo đai sắt quanh hòm: 25% Max HP → **+1 cường hóa ô thấp nhất** | `tuChoi` Từ chối |
 | `anSiTruyenCong` | Ẩn Sĩ Truyền Công | M10 | `baiSu` Dâng lễ bái sư: 55% `goldBudget` (tối đa 240g) → **+1 cấp** | `thienDinh` Nhập định cùng ẩn sĩ: 50% Max HP → **1 Bí Kíp ngẫu nhiên** | `tuChoi` Từ chối |
-| `khoBauHoangPhe` | Kho Báu Hoang Phế | M15 | `xongVao` Xông vào mật thất: 50% Max HP và 35% `goldBudget` → **1 món `legendary`** | `nhatNgoai` Nhặt vàng ngoài sảnh: 15% Max HP → **+55% `goldBudget` (tối đa 74g)** | `tuChoi` Từ chối |
+| `khoBauHoangPhe` | Kho Báu Hoang Phế | M15 | `xongVao` Xông vào mật thất: 50% Max HP và 35% `goldBudget` → **1 món `legendary`** | `nhatNgoai` Nhặt vàng ngoài sảnh: 8% Max HP → **+55% `goldBudget` (tối đa 74g)** | `tuChoi` Từ chối |
 
 Luật áp dụng:
 
@@ -530,6 +530,7 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
   - Trần vàng Biến cố `duongHiem` 175g, `nhatNgoai` 74g (không phải 145g: với 145g tổ hợp xấu nhất vẫn là 721g); M5 Quan Đạo 50% → 40%. Vàng thưởng xấu nhất 885g → 650g.
   - Đan Dược tối đa 3/3/2/2/2, giá ×1.35; Đổi hành 90/150/220g; Tái luyện 70g (+30g), 70% trên của dải, không trùng chỉ số cũ.
   - Giữ cổng 60–180s / p25 ≤ 168s: `dpsSingleP50` M25 601 → 583, M30 700 → 679; `hpScale` Trùm M15 0.89 → 0.879, Trùm M30 0.60 → 0.568, màn `swarm` M11–14 0.50 → 0.51.
+- **27/12/2026 — T33b (nối tiếp T33):** HP của `nhatNgoai` 15% → 8% (trần vàng 74g giữ nguyên); cổng p25 ≤ 168s → 165s; `hpScale` Trùm M15 0.879 → 0.834, Trùm M30 0.568 → 0.543.
 - **27/12/2026 — T31b (cổng audit tự động `npm run test:audit`, không đổi dữ liệu game):**
   - Bot p50 chi tối đa 100% ví đã trừ tỉ lệ nhặt (tức ≤ 85% `GoldBudget`), chia theo kế hoạch nguồn chi: trang bị 41%, cường hóa 27%, ngọc 12%, thuốc 15%, tái luyện 5%, Biến cố 0%. Trước đó ví bị nhân 85% hai lần.
   - Cổng thời lượng cả ván cần ít nhất 3 seed; `test:balance` mặc định chạy seed 1–3.

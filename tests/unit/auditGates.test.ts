@@ -210,7 +210,7 @@ describe("audit gate failures", () => {
     ],
     [
       "slow p25 stage",
-      { seconds: stageAt("p25", 168.1) },
+      { seconds: stageAt("p25", 165.1) },
       ["Slowest p25 stage"],
     ],
     ["short run", { seconds: runTotals(() => 2639) }, DURATIONS],
