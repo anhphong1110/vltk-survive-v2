@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import type { VNode } from "preact";
+import { describe, expect, test, vi } from "vitest";
 import {
   EVENTS,
   goldBudget,
@@ -20,6 +21,7 @@ import {
   createSimulatedGear,
   Run,
 } from "../../src/sim/index.ts";
+import { PathMapScreen } from "../../src/ui/screens/PathMap.tsx";
 import { AppModel } from "../../src/view-models/app/appModel.ts";
 import { statsVm } from "../../src/view-models/inventory/statsVm.ts";
 import { runState, SEED } from "./runState.fixtures.ts";
@@ -61,6 +63,18 @@ function offerOf(app: ReturnType<typeof createApp>) {
   const { event } = app.vm();
   if (event?.kind !== "offer") throw new Error("no event offer");
   return event;
+}
+
+type Node = VNode<Record<string, unknown> & { children?: unknown }>;
+
+function elements(node: unknown): Node[] {
+  if (Array.isArray(node)) return node.flatMap(elements);
+  if (typeof node !== "object" || node === null) return [];
+  const { type, props } = node as Node;
+  if (typeof type === "function" && type.name === "Branch") {
+    return elements((type as (input: unknown) => unknown)(props));
+  }
+  return [node as Node, ...elements(props.children)];
 }
 
 describe("path map view", () => {
@@ -113,6 +127,35 @@ describe("path map view", () => {
       [1, second.morphology],
       [0, first.morphology],
     ]);
+  });
+
+  test("numbers and focuses cards by position but chooses by index", () => {
+    const offer = routeOfferAfter(2)!;
+    const [first, second] = offer.branches;
+    const routeOffer = { ...offer, branches: [second, first] as const };
+    const app = createApp({ phase: "pathMap", wave: 2, routeOffer });
+    const dispatch = vi.fn();
+
+    const screen = PathMapScreen({ vm: app.vm(), dispatch });
+    const buttons = elements(screen).filter(({ type }) => type === "button");
+
+    expect(
+      buttons.map(({ props }) => [
+        String(props["aria-label"]).split(":")[0],
+        props["data-primary"],
+      ]),
+    ).toEqual([
+      ["Chọn nhánh 0", true],
+      ["Chọn nhánh 1", undefined],
+    ]);
+    const headings = elements(screen).filter(({ type }) => type === "h2");
+    expect([headings[0]!.props.children].flat().join("")).toMatch(/^Nhánh 0 /);
+
+    (buttons[0]!.props.onClick as () => void)();
+    expect(dispatch).toHaveBeenCalledWith({
+      type: "chooseRoute",
+      branchIndex: 1,
+    });
   });
 
   test("opens the next screen after a branch is chosen", () => {
