@@ -6,9 +6,11 @@ export { ANIMATION_PERIOD_SECONDS, InstancedMobs } from "./instancedMobs.ts";
 export {
   DEFAULT_BURST_MS,
   MAX_ACTIVE_BURSTS,
+  MAX_ACTIVE_CUES,
 } from "./instancing/burstBatch.ts";
 export { InstanceBatch } from "./instancing/instanceBatch.ts";
 export type { InstanceBatchOptions } from "./instancing/instanceBatch.ts";
+export { MAX_ACTIVE_CHAIN_LINKS } from "./instancing/linkBatch.ts";
 export { DrawCallEstimator } from "./perf/drawCallEstimator.ts";
 export { PERF_WINDOW_FRAMES, PerfMonitor } from "./perf/perfMonitor.ts";
 export type { PerfStats } from "./perf/perfMonitor.ts";

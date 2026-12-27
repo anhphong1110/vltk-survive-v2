@@ -25,11 +25,11 @@ export class EnemyBatch {
   private readonly status: Float32Array;
   private readonly palette = createElementPalette();
 
-  constructor(time: IUniform<number>) {
+  constructor(time: IUniform<number>, flashing: IUniform<number>) {
     this.batch = new InstanceBatch({
       name: "enemies",
       geometry: createFigureGeometry(),
-      material: createMobMaterial(time),
+      material: createMobMaterial(time, flashing),
       capacity: MAX_ACTIVE_ENEMIES,
       tinted: true,
     });

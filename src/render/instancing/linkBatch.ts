@@ -1,0 +1,139 @@
+import { MeshBasicMaterial } from "three";
+import {
+  ELEMENTS,
+  MAX_ACTIVE_ENEMIES,
+  suToWorldUnits,
+} from "../../contracts/index.ts";
+import type { EnemyBuffer } from "../../contracts/index.ts";
+import { interpolate, yawFromFacing } from "../math.ts";
+import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
+import { HOSTILE_HEX, hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
+import { SKILL_VFX_SPECS } from "../vfx/skillVfxCatalog.ts";
+import { cappedLifetimeMs } from "../vfx/vfxCues.ts";
+import { createOutlinedStrip } from "./flatShapes.ts";
+import { InstanceBatch } from "./instanceBatch.ts";
+import { LienKetPairs } from "./lienKetPairs.ts";
+import { createElementPalette, createPalette } from "./palette.ts";
+
+export const MAX_ACTIVE_CHAIN_LINKS = 32;
+
+const CHAIN_WIDTH = 0.18;
+const TETHER_WIDTH = 0.14;
+const CHAIN_HEIGHT = 0.6;
+const TETHER_HEIGHT = 0.55;
+const CHAIN_MS = SKILL_VFX_SPECS.lienLoi.lifetimeMs;
+const CHAIN_ELEMENT = ELEMENTS.indexOf(SKILL_VFX_SPECS.lienLoi.element);
+
+export class LinkBatch {
+  readonly batch = new InstanceBatch({
+    name: "links",
+    geometry: createOutlinedStrip(0.5, hexValue(INK_HEX)),
+    material: new MeshBasicMaterial({ vertexColors: true, depthWrite: false }),
+    capacity: MAX_ACTIVE_CHAIN_LINKS + MAX_ACTIVE_ENEMIES / 2,
+    tinted: true,
+  });
+  reducedMotion = false;
+  private readonly tethers = new LienKetPairs();
+  private readonly fromX = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
+  private readonly fromZ = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
+  private readonly toX = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
+  private readonly toZ = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
+  private readonly endMs = new Float64Array(MAX_ACTIVE_CHAIN_LINKS);
+  private readonly chainPalette = createElementPalette();
+  private readonly tetherPalette = createPalette([hexValue(HOSTILE_HEX)]);
+  private cursor = 0;
+  private chainTick = -1;
+  private lastX = 0;
+  private lastZ = 0;
+  private count = 0;
+
+  constructor() {
+    this.batch.mesh.renderOrder = TRANSPARENT_LAYERS.playerField.renderOrder;
+  }
+
+  chainHit(
+    xSu: number,
+    zSu: number,
+    originXSu: number,
+    originZSu: number,
+    tick: number,
+    nowMs: number,
+  ): void {
+    const continues = tick === this.chainTick;
+    const slot = this.cursor;
+    this.cursor = (slot + 1) % MAX_ACTIVE_CHAIN_LINKS;
+    this.fromX[slot] = suToWorldUnits(continues ? this.lastX : originXSu);
+    this.fromZ[slot] = suToWorldUnits(continues ? this.lastZ : originZSu);
+    this.toX[slot] = suToWorldUnits(xSu);
+    this.toZ[slot] = suToWorldUnits(zSu);
+    this.endMs[slot] = nowMs + cappedLifetimeMs(CHAIN_MS, this.reducedMotion);
+    this.chainTick = tick;
+    this.lastX = xSu;
+    this.lastZ = zSu;
+  }
+
+  update(nowMs: number, enemies: EnemyBuffer, alpha: number): void {
+    this.count = 0;
+    this.writeChains(nowMs);
+    this.writeTethers(enemies, alpha);
+    this.batch.commit(this.count);
+  }
+
+  private writeChains(nowMs: number): void {
+    for (let slot = 0; slot < MAX_ACTIVE_CHAIN_LINKS; slot += 1) {
+      if (nowMs >= this.endMs[slot]!) continue;
+      this.place(
+        this.fromX[slot]!,
+        this.fromZ[slot]!,
+        this.toX[slot]!,
+        this.toZ[slot]!,
+        CHAIN_HEIGHT,
+        CHAIN_WIDTH,
+      );
+      this.batch.tint(this.count, this.chainPalette, CHAIN_ELEMENT);
+      this.count += 1;
+    }
+  }
+
+  private writeTethers(enemies: EnemyBuffer, alpha: number): void {
+    this.tethers.update(enemies);
+    for (let index = 0; index < this.tethers.count; index += 1) {
+      const from = this.tethers.ownerSlot[index]!;
+      const to = this.tethers.partnerSlot[index]!;
+      this.place(
+        suToWorldUnits(
+          interpolate(enemies.previousX[from]!, enemies.x[from]!, alpha),
+        ),
+        suToWorldUnits(
+          interpolate(enemies.previousZ[from]!, enemies.z[from]!, alpha),
+        ),
+        suToWorldUnits(
+          interpolate(enemies.previousX[to]!, enemies.x[to]!, alpha),
+        ),
+        suToWorldUnits(
+          interpolate(enemies.previousZ[to]!, enemies.z[to]!, alpha),
+        ),
+        TETHER_HEIGHT,
+        TETHER_WIDTH,
+      );
+      this.batch.tint(this.count, this.tetherPalette, 0);
+      this.count += 1;
+    }
+  }
+
+  private place(
+    fromX: number,
+    fromZ: number,
+    toX: number,
+    toZ: number,
+    height: number,
+    width: number,
+  ): void {
+    const dx = toX - fromX;
+    const dz = toZ - fromZ;
+    this.batch.position.set(fromX + dx / 2, height, fromZ + dz / 2);
+    this.batch.scale.set(Math.hypot(dx, dz), 1, width);
+    this.batch.yaw = yawFromFacing(Math.atan2(dz, dx));
+    this.batch.write(this.count);
+  }
+}

@@ -1,5 +1,6 @@
 import { PlaneGeometry } from "three";
 import {
+  ELEMENTS,
   MAX_ACTIVE_FIELDS,
   MAX_ACTIVE_TELEGRAPHS,
   suToWorldUnits,
@@ -9,44 +10,84 @@ import type { FieldBuffer, TelegraphBuffer } from "../../contracts/index.ts";
 import { clampUnit, yawFromFacing } from "../math.ts";
 import {
   createGroundMarkerMaterial,
+  MARKER_CORE_ATTRIBUTE,
+  MARKER_EDGE_ATTRIBUTE,
   MARKER_EXTENT_ATTRIBUTE,
   MARKER_STATE_ATTRIBUTE,
+  type MarkerAllegiance,
 } from "../shaders/groundMarker.ts";
 import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
+import { HOSTILE_HEX, hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
-import { allegiancePaletteIndex, createAllegiancePalette } from "./palette.ts";
+import {
+  allegiancePaletteIndex,
+  createAllegiancePalette,
+  createElementPalette,
+  createPalette,
+} from "./palette.ts";
 
 const MARKER_HEIGHT = 0.01;
 const CIRCLE = TELEGRAPH_KINDS.indexOf("circle");
 const RING = TELEGRAPH_KINDS.indexOf("ring");
 const LINE = TELEGRAPH_KINDS.indexOf("line");
 
-export class GroundMarkerBatch {
-  readonly batch = new InstanceBatch({
+const MARKER_BATCHES = {
+  hostile: {
     name: "groundMarkers",
-    geometry: new PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-    material: createGroundMarkerMaterial(),
+    layer: "groundMarker",
     capacity: MAX_ACTIVE_TELEGRAPHS + MAX_ACTIVE_FIELDS,
-    tinted: true,
-  });
-  private readonly extents = this.batch.addAttribute(
-    MARKER_EXTENT_ATTRIBUTE,
-    4,
-  );
-  private readonly states = this.batch.addAttribute(MARKER_STATE_ATTRIBUTE, 3);
+  },
+  player: {
+    name: "playerFields",
+    layer: "playerField",
+    capacity: MAX_ACTIVE_FIELDS,
+  },
+} as const;
+
+function borderPalette(
+  allegiance: MarkerAllegiance,
+  tone: "edge" | "core",
+): Float32Array {
+  if (allegiance === "player") return createElementPalette(tone);
+  const hex = hexValue(tone === "edge" ? INK_HEX : HOSTILE_HEX);
+  return createPalette(Array<number>(ELEMENTS.length).fill(hex));
+}
+
+export class GroundMarkerBatch {
+  readonly batch: InstanceBatch;
+  private readonly extents: Float32Array;
+  private readonly states: Float32Array;
+  private readonly edges: Float32Array;
+  private readonly cores: Float32Array;
   private readonly palette = createAllegiancePalette();
+  private readonly edgePalette: Float32Array;
+  private readonly corePalette: Float32Array;
   private readonly telegraphOrder = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
   private count = 0;
 
-  constructor() {
-    this.batch.mesh.renderOrder = TRANSPARENT_LAYERS.groundMarker.renderOrder;
+  constructor(readonly allegiance: MarkerAllegiance) {
+    const { name, layer, capacity } = MARKER_BATCHES[allegiance];
+    this.batch = new InstanceBatch({
+      name,
+      geometry: new PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      material: createGroundMarkerMaterial(allegiance),
+      capacity,
+      tinted: true,
+    });
+    this.batch.mesh.renderOrder = TRANSPARENT_LAYERS[layer].renderOrder;
+    this.extents = this.batch.addAttribute(MARKER_EXTENT_ATTRIBUTE, 4);
+    this.states = this.batch.addAttribute(MARKER_STATE_ATTRIBUTE, 3);
+    this.edges = this.batch.addAttribute(MARKER_EDGE_ATTRIBUTE, 3);
+    this.cores = this.batch.addAttribute(MARKER_CORE_ATTRIBUTE, 3);
+    this.edgePalette = borderPalette(allegiance, "edge");
+    this.corePalette = borderPalette(allegiance, "core");
   }
 
   update(telegraphs: TelegraphBuffer, fields: FieldBuffer): void {
     this.count = 0;
-    this.addTelegraphsByProgress(telegraphs);
-    this.addFields(fields, true);
-    this.addFields(fields, false);
+    const hostile = this.allegiance === "hostile";
+    if (hostile) this.addTelegraphsByProgress(telegraphs);
+    this.addFields(fields, hostile);
     this.batch.commit(this.count);
   }
 
@@ -157,5 +198,19 @@ export class GroundMarkerBatch {
       this.palette,
       allegiancePaletteIndex(elementIndex, hostile),
     );
+    this.writeBorder(this.edges, this.edgePalette, elementIndex);
+    this.writeBorder(this.cores, this.corePalette, elementIndex);
+  }
+
+  private writeBorder(
+    target: Float32Array,
+    palette: Float32Array,
+    elementIndex: number,
+  ): void {
+    const from = elementIndex * 3;
+    const offset = this.count * 3;
+    target[offset] = palette[from]!;
+    target[offset + 1] = palette[from + 1]!;
+    target[offset + 2] = palette[from + 2]!;
   }
 }

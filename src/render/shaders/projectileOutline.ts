@@ -6,9 +6,10 @@ import {
   OctahedronGeometry,
 } from "three";
 import type { WebGLProgramParametersWithUniforms } from "three";
+import { ELEMENT_VFX_PALETTES, hexValue } from "../vfx/elementPalettes.ts";
 
 export const PROJECTILE_OUTLINE_ATTRIBUTE = "instanceOutline";
-export const ALLY_FIRE_OUTLINE_HEX = 0x481d21;
+export const ALLY_FIRE_OUTLINE_HEX = hexValue(ELEMENT_VFX_PALETTES.hoa.edge);
 
 const HULL_ATTRIBUTE = "hull";
 const HULL_SCALE = 1.4;

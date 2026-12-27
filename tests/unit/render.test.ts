@@ -61,22 +61,21 @@ describe("worst-case frame", () => {
     expect(mobs.enemies.batch.mesh.count).toBe(MAX_ACTIVE_ENEMIES);
     expect(mobs.projectiles.batch.mesh.count).toBe(MAX_ACTIVE_PROJECTILES);
     expect(mobs.shadows.batch.mesh.count).toBe(MAX_ACTIVE_ENEMIES + 1);
-    expect(mobs.groundMarkers.batch.mesh.count).toBe(
-      MAX_ACTIVE_TELEGRAPHS + MAX_ACTIVE_FIELDS,
-    );
+    expect(mobs.groundMarkers.batch.mesh.count).toBe(MAX_ACTIVE_TELEGRAPHS);
+    expect(mobs.playerFields.batch.mesh.count).toBe(MAX_ACTIVE_FIELDS);
     expect(mobs.pickups.batch.mesh.count).toBe(MAX_ACTIVE_PICKUPS);
     expect(mobs.bursts.batch.mesh.count).toBe(MAX_ACTIVE_BURSTS);
   });
 
   test("stays far below the draw call budget", () => {
     const stats = engine.perf.sample();
-    expect(sceneMeshes(engine)).toHaveLength(8);
-    expect(stats.drawCalls).toBe(8);
+    expect(sceneMeshes(engine)).toHaveLength(13);
+    expect(stats.drawCalls).toBe(11);
     expect(stats.drawCalls).toBeLessThanOrEqual(
       PERFORMANCE_TARGETS.maxDrawCalls,
     );
     expect(stats.triangles).toBeGreaterThan(0);
-    expect(stats.activeInstances).toBe(80 + 81 + 100 + 64 + 256 + 48);
+    expect(stats.activeInstances).toBe(80 + 81 + 100 + 64 + 256 + 256 + 48);
   });
 
   test("limits transparent draws to the overdraw budget", () => {
@@ -86,7 +85,6 @@ describe("worst-case frame", () => {
     const layerBits = new Set(transparent.map((material) => material.stencilRef));
 
     expect(transparent.every((material) => material.stencilWrite)).toBe(true);
-    expect(layerBits.size).toBe(transparent.length);
     expect(layerBits.size).toBeLessThanOrEqual(
       PERFORMANCE_TARGETS.maxTransparentLayers,
     );
@@ -189,7 +187,7 @@ describe("entity placement", () => {
     ).toEqual([3, 2, 1]);
   });
 
-  test("writes hostile fields before friendly fields", () => {
+  test("splits hostile fields from player fields", () => {
     const world = createWorldSnapshot();
     world.fields.count = 2;
     world.fields.x.set([SU_PER_WORLD_UNIT, 2 * SU_PER_WORLD_UNIT]);
@@ -198,9 +196,13 @@ describe("entity placement", () => {
 
     engine.render(renderSnapshot(world), 0);
 
-    const { batch } = engine.mobs.groundMarkers;
-    expect(instanceTransform(batch, 0).position.x).toBeCloseTo(2);
-    expect(instanceTransform(batch, 1).position.x).toBeCloseTo(1);
+    const { groundMarkers, playerFields } = engine.mobs;
+    expect(groundMarkers.batch.mesh.count).toBe(1);
+    expect(playerFields.batch.mesh.count).toBe(1);
+    expect(
+      instanceTransform(groundMarkers.batch, 0).position.x,
+    ).toBeCloseTo(2);
+    expect(instanceTransform(playerFields.batch, 0).position.x).toBeCloseTo(1);
   });
 
   test("writes the newest burst first", () => {

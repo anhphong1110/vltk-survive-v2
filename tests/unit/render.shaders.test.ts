@@ -45,7 +45,13 @@ describe("shaders", () => {
 
   test("declares only uniforms and attributes that are provided", () => {
     const mobs = new InstancedMobs();
-    for (const batch of [mobs.shadows.batch, mobs.groundMarkers.batch]) {
+    for (const batch of [
+      mobs.shadows.batch,
+      mobs.groundMarkers.batch,
+      mobs.playerFields.batch,
+      mobs.bursts.batch,
+      mobs.statusMarkers.batch,
+    ]) {
       const material = batch.mesh.material as ShaderMaterial;
       expect(material).toBeInstanceOf(ShaderMaterial);
       const source = material.vertexShader + material.fragmentShader;

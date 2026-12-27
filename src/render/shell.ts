@@ -180,8 +180,8 @@ export class GameShell {
     this.director?.event(event, this.session.run);
     showCombatEffect(
       this.options.engine,
-      this.session.content.skills,
-      this.session.sim.snapshot.hero,
+      this.session.sim.snapshot,
+      this.session.run.hero,
       event,
       this.nowMs,
       this.model.settings.graphicsQuality,
@@ -193,6 +193,7 @@ export class GameShell {
     frameSnapshot.world = session.sim.snapshot;
     frameSnapshot.interpolation =
       session.phase === "fighting" ? this.clock.alpha : 1;
+    this.options.engine.applyMotionSettings(this.model.settings);
     this.probe?.beforeRender(frameSnapshot, this.nowMs);
     this.options.engine.render(frameSnapshot, this.nowMs);
   }
