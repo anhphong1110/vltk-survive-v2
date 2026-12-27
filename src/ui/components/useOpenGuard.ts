@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "preact/hooks";
+import { useLayoutEffect, useRef } from "preact/hooks";
 
 const OPEN_GUARD_MS = 250;
 
 export function useOpenGuard(key?: unknown): (action: () => void) => void {
   const openedAt = useRef(performance.now());
-  useEffect(() => {
+  useLayoutEffect(() => {
     openedAt.current = performance.now();
   }, [key]);
   return (action) => {

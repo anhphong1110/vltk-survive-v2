@@ -139,6 +139,7 @@ describe("headless balance bot", () => {
       economy: {
         goldEarned: 0,
         goldSpent: 0,
+        bonusGold: 0,
         sinks: noGoldSpent(),
       },
     });

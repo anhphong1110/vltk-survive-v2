@@ -5,7 +5,7 @@ import type { AppVm } from "../../src/view-models/appModel.ts";
 
 vi.mock("preact/hooks", () => ({
   useRef: <T>(current: T) => ({ current }),
-  useEffect: () => undefined,
+  useLayoutEffect: () => undefined,
 }));
 
 type Node = VNode<Record<string, unknown> & { children?: unknown }>;

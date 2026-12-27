@@ -1,8 +1,8 @@
-import { useMemo } from "preact/hooks";
 import { moveChoiceFocus } from "../components/arrowNav.ts";
 import { LegendarySeal } from "../components/gearIcons.tsx";
 import "../styles/gear.css";
 import { Screen } from "../components/Screen.tsx";
+import { useOpenGuard } from "../components/useOpenGuard.ts";
 import type { LevelUpCardVm } from "../../view-models/levelUpVm.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
 
@@ -43,18 +43,15 @@ function Card({
   );
 }
 
-const OPEN_GUARD_MS = 250;
 const MAX_CARD_COLUMNS = 3;
 
 export function LevelUpScreen({ vm, dispatch }: ScreenViewProps) {
   const offer = vm.levelUp;
   const offerKey = offer?.cards.map((card) => card.key + card.levels).join();
-  const openedAt = useMemo(() => performance.now(), [offerKey]);
+  const guarded = useOpenGuard(offerKey);
   if (!offer) return null;
-  const choose = (index: number) => {
-    if (performance.now() - openedAt < OPEN_GUARD_MS) return;
-    dispatch({ type: "chooseLevelUp", index });
-  };
+  const choose = (index: number) =>
+    guarded(() => dispatch({ type: "chooseLevelUp", index }));
   const columns = Math.min(MAX_CARD_COLUMNS, offer.cards.length);
   return (
     <Screen label={offer.title} variant="level" initialFocus="card">

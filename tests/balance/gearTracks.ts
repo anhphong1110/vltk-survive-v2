@@ -34,8 +34,9 @@ function createShopGearTrack({
   content,
   profile,
   seed,
+  shopper: override,
 }: CampaignPlan): GearTrack {
-  const shopper = createRealShopper(content, profile, seed);
+  const shopper = createRealShopper(content, profile, seed, override);
   return recordingTrack(createRealGear(content), (run, gold) =>
     shopper.visit(run, gold),
   );

@@ -9,16 +9,16 @@
   pointer-events: auto;
   touch-action: manipulation;
   padding: 4px 8px;
-  border: 1px solid #f2e6c980;
+  border: 1px solid var(--badge-line);
   border-radius: 6px;
-  background: #10141acc;
+  background: var(--panel-scrim);
   color: inherit;
   font: inherit;
 }
 
 .debug-root button[aria-pressed="true"] {
-  border-color: #4de3c1;
-  color: #4de3c1;
+  border-color: var(--xp);
+  color: var(--xp);
 }
 
 .debug-root .debug-badge {
@@ -37,9 +37,9 @@
   overflow-y: auto;
   box-sizing: border-box;
   padding: 8px;
-  border: 1px solid #f2e6c980;
+  border: 1px solid var(--badge-line);
   border-radius: 8px;
-  background: #10141ae6;
+  background: var(--panel-overlay);
   font-size: 12px;
   pointer-events: auto;
 }

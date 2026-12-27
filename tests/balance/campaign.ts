@@ -8,6 +8,7 @@ import {
 import { Run, type SimContent } from "../../src/sim/index.ts";
 import { createAutopilot } from "./autopilot.ts";
 import { createGearTrack, type GearTrack } from "./gearTracks.ts";
+import type { ShopperProfile } from "./shopperProfiles.ts";
 import type {
   BalanceOptions,
   CampaignRun,
@@ -22,6 +23,7 @@ export interface CampaignPlan {
   readonly hero: HeroState;
   readonly seed: number;
   readonly profile: PowerProfile;
+  readonly shopper?: ShopperProfile;
 }
 
 function unreached(wave: number): WaveOutcome {
@@ -57,10 +59,13 @@ function playStages(
   let wallet = 0;
   let spent = 0;
   let usable = 0;
+  let bonusGold = 0;
   for (;;) {
     const { wave } = run;
     const play = playWave(run, autopilot);
+    const beforeJourney = run.gold;
     run.autoResolveJourney();
+    bonusGold += run.gold - beforeJourney;
     const collected = Math.round(play.goldDropped * pickupRate);
     if (wave < TOTAL_WAVES) {
       usable += Math.round(goldBudget(wave) * pickupRate);
@@ -89,7 +94,12 @@ function playStages(
   const { goldEarned, goldSpent, goldSpentBySink } = run.state();
   return {
     waves: [...waves, ...missing.map(unreached)],
-    economy: { goldEarned, goldSpent, sinks: goldSpentBySink! },
+    economy: {
+      goldEarned,
+      goldSpent,
+      bonusGold,
+      sinks: goldSpentBySink!,
+    },
   };
 }
 
