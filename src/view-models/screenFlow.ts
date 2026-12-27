@@ -77,7 +77,11 @@ function back(state: FlowState): FlowState {
   if (state.overlay === "inventory") return closeInventory(state);
   if (state.overlay !== null) return { ...state, overlay: "pause" };
   if (state.screen === "run") return { ...state, overlay: "pause" };
-  if (state.screen === "settings" || state.screen === "sectSelect") {
+  if (
+    state.screen === "settings" ||
+    state.screen === "sectSelect" ||
+    state.screen === "results"
+  ) {
     return flowAt("title");
   }
   if (state.origin !== undefined) return flowAt(state.origin);

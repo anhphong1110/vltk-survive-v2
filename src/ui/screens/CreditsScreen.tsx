@@ -4,7 +4,7 @@ import type { ScreenViewProps } from "./TitleScreen.tsx";
 
 export function CreditsScreen({ dispatch }: ScreenViewProps) {
   return (
-    <Screen label="Ghi công" variant="credits" initialFocus="panel">
+    <Screen label="Ghi công" variant="credits">
       <h1>Ghi công</h1>
       <p class="hint">
         Âm thanh và hình ảnh đều do dự án tự tạo. Không dùng Suno hay

@@ -31,6 +31,7 @@ export function ShopScreen({ vm, dispatch }: ScreenViewProps) {
       >
         <PriceButton
           label="Đổi hàng"
+          secondary
           price={shop.reroll.price}
           blocked={shop.reroll.blocked}
           onClick={() => dispatch({ type: "rerollShop" })}

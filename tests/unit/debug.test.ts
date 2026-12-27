@@ -36,6 +36,7 @@ function createSandbox() {
     engine,
     controls: {
       autoAim: true,
+      applyAutoAim: () => {},
       sample: () => {},
       consumeActions: () => {},
       setActive: () => {},

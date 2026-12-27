@@ -288,6 +288,23 @@ describe("corrupted data", () => {
     });
   });
 
+  test("a run saved before the event sink existed is kept", () => {
+    const goldSpentBySink = {
+      gear: 1,
+      enhance: 2,
+      gem: 0,
+      potion: 0,
+      reforge: 0,
+    };
+    const store = createSaveStore(
+      storageWith("runInProgress", envelope({ ...run, goldSpentBySink })),
+    );
+    expect(store.load("runInProgress")).toMatchObject({
+      status: "repaired",
+      data: { goldSpentBySink: { ...goldSpentBySink, event: 0 } },
+    });
+  });
+
   test("history drops only the broken entries", () => {
     const data = { runs: [historyEntry(1), { seed: 1 }, historyEntry(2)] };
     const store = createSaveStore(storageWith("history", envelope(data)));

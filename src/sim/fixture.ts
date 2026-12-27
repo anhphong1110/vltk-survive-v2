@@ -262,6 +262,7 @@ export function createIdleInput(): SimInput {
     aimX: 0,
     aimZ: 0,
     autoAim: true,
+    aimAssist: false,
     dash: false,
     buffSlot0: false,
     buffSlot1: false,

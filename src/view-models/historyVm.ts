@@ -80,7 +80,7 @@ function historyCard(entry: RunHistoryEntry): HistoryCardVm {
     seed: entry.seed,
     gear: wornGear(entry),
     skills: historySkills(entry),
-    times: stageTimes(entry.waveResults),
+    times: stageTimes(entry.waveResults, entry.defeatedStage),
   };
 }
 

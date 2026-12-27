@@ -54,6 +54,7 @@ export class AppModel {
   flow: FlowState = flowAt("title");
   settings: SettingsSave;
   runSerial = 0;
+  resuming = false;
   private menu: MenuVms = NO_MENU;
   private readonly saves: GameSaves;
   private readonly hud = createHudVm();
@@ -91,8 +92,10 @@ export class AppModel {
       case "toggleInventory":
       case "pause":
       case "togglePause":
-      case "back":
         this.move({ type: action.type });
+        break;
+      case "back":
+        this.goBack();
         break;
       case "equipGear":
         this.changeGear((run) => run.equipGear(action.instanceId));
@@ -236,6 +239,7 @@ export class AppModel {
       toast: inRun ? this.toasts.current : null,
       result: screen === "results" ? resultVm(run) : null,
       settings: this.settings,
+      resuming: this.resuming,
       error:
         this.saves.error ?? (screen === "title" ? this.saves.notice : null),
     };
@@ -311,6 +315,21 @@ export class AppModel {
     this.persist(this.options.session.run);
   }
 
+  private goBack(): void {
+    if (isFlowLive(this.flow) && this.journeyChoicePending()) return;
+    this.move({ type: "back" });
+  }
+
+  private journeyChoicePending(): boolean {
+    const { phase } = this.options.session.run;
+    return (
+      this.journey.showingResult ||
+      phase === "pathMap" ||
+      phase === "event" ||
+      phase === "rest"
+    );
+  }
+
   private move(event: FlowEvent): void {
     const previous = this.flow.screen;
     this.flow = nextFlow(this.flow, event);
@@ -366,7 +385,7 @@ export class AppModel {
     this.runSerial += 1;
     this.forgeSelection = DEFAULT_FORGE_SELECTION;
     this.journey.reset();
-    this.options.applyAutoAim(this.settings.autoAim);
+    this.applyAutoAim();
     this.move({ type: "goTo", screen: "run" });
     this.syncRun();
   }
@@ -421,8 +440,13 @@ export class AppModel {
   private changeSettings(patch: Partial<SettingsSave>): void {
     this.settings = { ...this.settings, ...patch };
     this.saves.saveSettings(this.settings);
-    if (patch.autoAim !== undefined) {
-      this.options.applyAutoAim(patch.autoAim);
+    if (patch.autoAim !== undefined || patch.gamepadAutoAim !== undefined) {
+      this.applyAutoAim();
     }
+  }
+
+  private applyAutoAim(): void {
+    const { autoAim, gamepadAutoAim = true } = this.settings;
+    this.options.applyAutoAim(autoAim, gamepadAutoAim);
   }
 }

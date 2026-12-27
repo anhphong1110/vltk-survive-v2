@@ -1,4 +1,4 @@
-import type { WaveResult } from "../contracts/run.ts";
+import type { StageElapsed, WaveResult } from "../contracts/run.ts";
 import type {
   SectId,
   SkillId,
@@ -13,7 +13,7 @@ import {
   variantSpec,
 } from "./labels.ts";
 
-export type StageMark = "fastest" | "slowest" | null;
+export type StageMark = "fastest" | "slowest" | "defeated" | null;
 
 export interface StageTimeVm {
   readonly wave: number;
@@ -52,7 +52,17 @@ export function clearedSeconds(results: readonly WaveResult[]): number {
   return results.reduce((sum, result) => sum + result.clearSeconds, 0);
 }
 
-export function stageTimes(results: readonly WaveResult[]): StageTimesVm {
+function stageTime(
+  { wave, seconds }: StageElapsed,
+  mark: StageMark,
+): StageTimeVm {
+  return { wave, seconds, time: durationText(seconds), mark };
+}
+
+export function stageTimes(
+  results: readonly WaveResult[],
+  defeated: StageElapsed | null = null,
+): StageTimesVm {
   const times = results.map((result) => result.clearSeconds);
   const lowest = times.indexOf(Math.min(...times));
   const highest = times.indexOf(Math.max(...times));
@@ -61,17 +71,19 @@ export function stageTimes(results: readonly WaveResult[]): StageTimesVm {
     if (index === lowest) return "fastest";
     return index === highest ? "slowest" : null;
   };
-  const stages = results.map((result, index) => ({
-    wave: result.wave,
-    seconds: result.clearSeconds,
-    time: durationText(result.clearSeconds),
-    mark: markOf(index),
-  }));
+  const cleared = results.map((result, index) =>
+    stageTime(
+      { wave: result.wave, seconds: result.clearSeconds },
+      markOf(index),
+    ),
+  );
   return {
-    total: durationText(clearedSeconds(results)),
-    fastest: stages[lowest] ?? null,
-    slowest: stages[highest] ?? null,
-    stages,
+    total: durationText(clearedSeconds(results) + (defeated?.seconds ?? 0)),
+    fastest: cleared[lowest] ?? null,
+    slowest: cleared[highest] ?? null,
+    stages: defeated
+      ? [...cleared, stageTime(defeated, "defeated")]
+      : cleared,
   };
 }
 

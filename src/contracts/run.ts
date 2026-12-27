@@ -127,9 +127,15 @@ export const GOLD_SINKS = [
   "gem",
   "potion",
   "reforge",
+  "event",
 ] as const;
 export type GoldSink = (typeof GOLD_SINKS)[number];
 export type GoldSpentBySink = Readonly<Record<GoldSink, number>>;
+
+export interface StageElapsed {
+  readonly wave: number;
+  readonly seconds: number;
+}
 
 export interface WaveResult {
   readonly wave: number;

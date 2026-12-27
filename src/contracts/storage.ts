@@ -7,7 +7,7 @@ import type {
   SlotEnhance,
 } from "./gear.ts";
 import type { EventId } from "./routes.ts";
-import type { RunState, WaveResult } from "./run.ts";
+import type { RunState, StageElapsed, WaveResult } from "./run.ts";
 import type { SectId, SkillId, SkillVariantId } from "./skills.ts";
 
 export interface StorageAdapter {
@@ -40,6 +40,7 @@ export interface SettingsSave {
   readonly sfxVolume: number;
   readonly graphicsQuality: "low" | "medium" | "high";
   readonly autoAim: boolean;
+  readonly gamepadAutoAim?: boolean;
   readonly screenShake: boolean;
   readonly reducedMotion?: boolean;
   readonly showPerf?: boolean;
@@ -63,6 +64,7 @@ export interface RunHistoryEntry {
   readonly gear: readonly GearInstance[];
   readonly slotEnhance: SlotEnhance;
   readonly waveResults: readonly WaveResult[];
+  readonly defeatedStage?: StageElapsed;
   readonly skills?: readonly {
     readonly skillId: SkillId;
     readonly level: number;

@@ -29,15 +29,24 @@ export function TitleScreen({ vm, dispatch }: ScreenViewProps) {
         <button
           type="button"
           data-primary={canContinue ? undefined : true}
+          data-focus-key="newRun"
           onClick={() => dispatch({ type: "newRun" })}
         >
           Ván mới
         </button>
         <MenuLinks dispatch={dispatch} />
-        <button type="button" onClick={() => dispatch({ type: "openSettings" })}>
+        <button
+          type="button"
+          data-focus-key="settings"
+          onClick={() => dispatch({ type: "openSettings" })}
+        >
           Cài đặt
         </button>
-        <button type="button" onClick={() => dispatch({ type: "openCredits" })}>
+        <button
+          type="button"
+          data-focus-key="credits"
+          onClick={() => dispatch({ type: "openCredits" })}
+        >
           Ghi công
         </button>
         {vm.error && <p role="alert">{vm.error}</p>}

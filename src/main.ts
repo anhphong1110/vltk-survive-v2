@@ -5,7 +5,10 @@ import { createCanvasRenderEngine } from "./render/platform/canvasEngine.ts";
 import { GameShell } from "./render/shell.ts";
 import { MemoryStorageAdapter } from "./save/memoryStorage.ts";
 import { createSaveStore } from "./save/store.ts";
+import { bindAutoPause } from "./ui/input/autoPause.ts";
 import { Controls } from "./ui/input/controls.ts";
+import { createDomMenu } from "./ui/input/domMenu.ts";
+import { GamepadInput } from "./ui/input/gamepad.ts";
 import { createJoystickView } from "./ui/input/joystickView.ts";
 import { mountApp } from "./ui/screens/AppRoot.tsx";
 
@@ -41,17 +44,27 @@ function bootGame(root: HTMLElement): () => void {
     onChoice: (index) => shell.dispatch({ type: "chooseLevelUp", index }),
     onJoystick: joystick.render,
     joystickAnchor: joystick.anchor,
-  });
-  const ui = mountApp(root, {
-    dispatch: (action) => shell.dispatch(action),
-    toggleAutoAim: () => {
-      controls.toggleAutoAim();
+    gamepad: new GamepadInput(),
+    menu: createDomMenu(root),
+    onInputMode: (mode) => {
+      ui.setInputMode(mode);
       shell.refresh();
     },
-    dash: () => controls.pressDash(),
-    buff: (slot) => controls.pressBuff(slot),
-    testSfx: () => audio.play("uiTest"),
   });
+  const ui = mountApp(
+    root,
+    {
+      dispatch: (action) => shell.dispatch(action),
+      toggleAutoAim: () => {
+        controls.toggleAutoAim();
+        shell.refresh();
+      },
+      dash: () => controls.pressDash(),
+      buff: (slot) => controls.pressBuff(slot),
+      testSfx: () => audio.play("uiTest"),
+    },
+    controls.inputMode,
+  );
   const shell = new GameShell({
     engine,
     controls,
@@ -62,17 +75,15 @@ function bootGame(root: HTMLElement): () => void {
     audio,
   });
   const disposeDebug = mountDebugSandbox(root, shell, engine);
-  const visibility = new AbortController();
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-      if (document.hidden) shell.dispatch({ type: "pause" });
-    },
-    { signal: visibility.signal },
-  );
+  const disposeAutoPause = bindAutoPause({
+    page: document,
+    view: window,
+    gamepadActive: () => controls.inputMode === "gamepad",
+    pause: () => shell.dispatch({ type: "pause" }),
+  });
   shell.start();
   return () => {
-    visibility.abort();
+    disposeAutoPause();
     disposeDebug();
     shell.dispose();
     joystick.dispose();

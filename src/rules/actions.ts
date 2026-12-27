@@ -73,7 +73,7 @@ export function perform<Details extends object>(
 }
 
 export function noGoldSpent(): GoldSpentBySink {
-  return { gear: 0, enhance: 0, gem: 0, potion: 0, reforge: 0 };
+  return { gear: 0, enhance: 0, gem: 0, potion: 0, reforge: 0, event: 0 };
 }
 
 function chargedSinks(

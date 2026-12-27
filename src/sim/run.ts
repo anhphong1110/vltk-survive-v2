@@ -120,6 +120,7 @@ export class Run extends JourneyCommands {
     if (this.phase !== "gameOver") return null;
     return {
       ...this.metrics.waveDamage(),
+      wave: this.wave,
       goldEarned: this.waveGold,
       seconds: this.sim.snapshot.elapsedSeconds,
     };

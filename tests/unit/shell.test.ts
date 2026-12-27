@@ -80,6 +80,7 @@ function createShell() {
   let active = true;
   const controls = {
     autoAim: true,
+    applyAutoAim: () => {},
     sample(input: SimInput) {
       input.dash = dashQueued;
       dashes.push(dashQueued);
@@ -199,7 +200,13 @@ describe("GameShell", () => {
     shell.dispatch({ type: "back" });
     shell.dispatch({ type: "back" });
     expect(active()).toBe(true);
-    frame(1500 + STEP_MS);
+    expect(vm().resuming).toBe(true);
+    frame(1600);
+    frame(2599);
+    expect(tick()).toBe(running);
+    frame(2600);
+    expect(vm().resuming).toBe(false);
+    frame(2600 + STEP_MS);
     expect(tick()).toBe(running + 1);
     shell.dispatch({ type: "restart" });
     expect(vm().confirm).toBe("restart");

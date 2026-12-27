@@ -17,11 +17,15 @@ export interface PerfStats {
   drawCallsWithinBudget: boolean;
   meetsDesktopFps: boolean;
   meetsMobileFps: boolean;
+  slowMoRatio: number;
 }
 
 export class PerfMonitor {
   private readonly frameTimes: Float32Array;
   private readonly sorted: Float32Array;
+  private readonly wallSeconds: Float32Array;
+  private readonly simSeconds: Float32Array;
+  private simCursor = 0;
   private readonly stats: PerfStats = {
     sampledFrames: 0,
     currentFps: 0,
@@ -34,6 +38,7 @@ export class PerfMonitor {
     drawCallsWithinBudget: true,
     meetsDesktopFps: false,
     meetsMobileFps: false,
+    slowMoRatio: 1,
   };
   private frameCount = 0;
   private cursor = 0;
@@ -43,6 +48,15 @@ export class PerfMonitor {
   constructor(windowFrames = PERF_WINDOW_FRAMES) {
     this.frameTimes = new Float32Array(windowFrames);
     this.sorted = new Float32Array(windowFrames);
+    this.wallSeconds = new Float32Array(windowFrames);
+    this.simSeconds = new Float32Array(windowFrames);
+  }
+
+  recordSimulation(wallSeconds: number, simSeconds: number): void {
+    if (!(wallSeconds > 0 && wallSeconds <= MAX_FRAME_GAP_MS / 1000)) return;
+    this.wallSeconds[this.simCursor] = wallSeconds;
+    this.simSeconds[this.simCursor] = simSeconds;
+    this.simCursor = (this.simCursor + 1) % this.wallSeconds.length;
   }
 
   recordFrame(
@@ -67,6 +81,7 @@ export class PerfMonitor {
     const stats = this.stats;
     const count = this.frameCount;
     stats.sampledFrames = count;
+    stats.slowMoRatio = this.slowMoRatio();
     stats.drawCallsWithinBudget =
       stats.drawCalls <= PERFORMANCE_TARGETS.maxDrawCalls;
     if (count === 0) {
@@ -92,6 +107,19 @@ export class PerfMonitor {
     this.frameCount = 0;
     this.cursor = 0;
     this.lastTimestampMs = Number.NaN;
+    this.wallSeconds.fill(0);
+    this.simSeconds.fill(0);
+    this.simCursor = 0;
+  }
+
+  private slowMoRatio(): number {
+    let wall = 0;
+    let sim = 0;
+    for (let index = 0; index < this.wallSeconds.length; index += 1) {
+      wall += this.wallSeconds[index]!;
+      sim += this.simSeconds[index]!;
+    }
+    return sim > 0 ? wall / sim : 1;
   }
 
   private meetsFps(targetFps: number): boolean {

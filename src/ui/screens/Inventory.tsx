@@ -57,7 +57,7 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
   const actions = { pinnedId, onOpen: open, onPeek: peek };
 
   return (
-    <Screen label="Túi đồ" variant="inventory">
+    <Screen label="Túi đồ" variant="inventory" initialFocus="item">
       <div ref={root}>
         <header class="inv-head">
           <h1>Túi đồ</h1>
@@ -133,6 +133,7 @@ export function InventoryScreen({ vm, dispatch }: ScreenViewProps) {
                 )}
                 <PriceButton
                   label="Đưa vào Forge"
+                  secondary
                   blocked={inventory.forgeBlocked}
                   onClick={() =>
                     dispatch({

@@ -83,6 +83,7 @@ export interface AppVm extends JourneyVm, MenuVms {
   readonly toast: GearToastVm | null;
   readonly result: ResultVm | null;
   readonly settings: SettingsSave;
+  readonly resuming: boolean;
   readonly error: string | null;
 }
 
@@ -97,5 +98,5 @@ export interface AppModelOptions {
   readonly store: SaveStore;
   readonly touch: boolean;
   readonly nextSeed: () => number;
-  readonly applyAutoAim: (autoAim: boolean) => void;
+  readonly applyAutoAim: (autoAim: boolean, gamepadAutoAim: boolean) => void;
 }

@@ -10,12 +10,20 @@ export function MenuLinks({
   return (
     <>
       {current !== "codex" && (
-        <button type="button" onClick={() => dispatch({ type: "openCodex" })}>
+        <button
+          type="button"
+          data-focus-key="codex"
+          onClick={() => dispatch({ type: "openCodex" })}
+        >
           Bách khoa
         </button>
       )}
       {current !== "history" && (
-        <button type="button" onClick={() => dispatch({ type: "openHistory" })}>
+        <button
+          type="button"
+          data-focus-key="history"
+          onClick={() => dispatch({ type: "openHistory" })}
+        >
           Lịch sử
         </button>
       )}

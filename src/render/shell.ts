@@ -1,5 +1,6 @@
 import { AudioDirector } from "../audio/director.ts";
 import type { AudioPort } from "../audio/types.ts";
+import { FIXED_DT_SECONDS } from "../contracts/constants.ts";
 import type { SimInput } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
 import type { RenderSnapshot, WorldSnapshot } from "../contracts/snapshot.ts";
@@ -16,10 +17,17 @@ import { HUD_INTERVAL_MS } from "../view-models/hudVm.ts";
 import type { RenderEngine } from "./engine.ts";
 import { showCombatEffect } from "./loop/combatEffects.ts";
 import { FixedStepClock } from "./loop/fixedStep.ts";
+import { ResumeGrace } from "./loop/resumeGrace.ts";
 import { WaveSession } from "./loop/waveSession.ts";
 
 export interface ShellControls {
   autoAim: boolean;
+  applyAutoAim(autoAim: boolean, gamepadAutoAim: boolean): void;
+  poll?(nowMs: number): void;
+  rumble?(
+    settings: { screenShake: boolean; reducedMotion?: boolean },
+    nowMs: number,
+  ): void;
   sample(input: SimInput, heroX: number, heroZ: number): void;
   consumeActions(): void;
   setActive(active: boolean): void;
@@ -62,6 +70,7 @@ export class GameShell {
   readonly model: AppModel;
   probe: FrameProbe | null = null;
   private readonly clock = new FixedStepClock();
+  private readonly grace = new ResumeGrace();
   private readonly input = createIdleInput();
   private readonly frameSnapshot: {
     world: Readonly<WorldSnapshot>;
@@ -81,8 +90,8 @@ export class GameShell {
       store: options.store,
       touch: options.touch,
       nextSeed: options.nextSeed ?? (() => 1),
-      applyAutoAim: (autoAim) => {
-        options.controls.autoAim = autoAim;
+      applyAutoAim: (autoAim, gamepadAutoAim) => {
+        options.controls.applyAutoAim(autoAim, gamepadAutoAim);
       },
     });
   }
@@ -97,12 +106,14 @@ export class GameShell {
 
   dispatch(action: AppAction): void {
     const serial = this.model.runSerial;
+    const wasPaused = this.paused;
     this.model.dispatch(action);
     this.director?.acted(action.type, this.session.run);
     if (this.model.runSerial !== serial) {
       this.clock.reset();
-      this.options.controls.consumeActions();
+      this.flushInput();
     }
+    this.updateGrace(wasPaused, serial);
     this.syncInput();
     this.publish();
   }
@@ -123,7 +134,9 @@ export class GameShell {
   resume(): void {
     this.model.resume();
     this.clock.reset();
-    this.options.controls.consumeActions();
+    this.flushInput();
+    this.grace.cancel();
+    this.model.resuming = false;
     this.syncInput();
     this.publish();
   }
@@ -144,14 +157,54 @@ export class GameShell {
   private readonly frame = (nowMs: number): void => {
     this.handle = this.scheduler.request(this.frame);
     this.nowMs = nowMs;
-    if (this.model.simulating) this.simulate(this.clock.advance(nowMs));
-    else this.clock.hold(nowMs);
+    this.options.controls.poll?.(nowMs);
+    this.advance(nowMs);
     this.draw();
     this.observeAudio();
     if (this.model.simulating && nowMs - this.lastHudMs >= HUD_INTERVAL_MS) {
       this.publishChanges();
     }
   };
+
+  private advance(nowMs: number): void {
+    if (this.grace.active) return this.countDown(nowMs);
+    if (!this.model.simulating) return this.clock.hold(nowMs);
+    const steps = this.clock.advance(nowMs);
+    this.options.engine.perf.recordSimulation(
+      this.clock.elapsedSeconds,
+      steps * FIXED_DT_SECONDS,
+    );
+    this.simulate(steps);
+  }
+
+  private countDown(nowMs: number): void {
+    this.clock.hold(nowMs);
+    this.options.controls.consumeActions();
+    if (!this.grace.finishes(nowMs)) return;
+    this.model.resuming = false;
+    this.publish();
+  }
+
+  private updateGrace(wasPaused: boolean, serial: number): void {
+    if (this.model.runSerial !== serial || !this.model.simulating) {
+      this.grace.cancel();
+    } else if (wasPaused) {
+      this.grace.arm();
+    }
+    if (wasPaused !== this.paused) this.flushInput();
+    this.model.resuming = this.grace.active;
+  }
+
+  private flushInput(): void {
+    this.options.controls.consumeActions();
+    Object.assign(this.input, {
+      moveX: 0,
+      moveZ: 0,
+      dash: false,
+      buffSlot0: false,
+      buffSlot1: false,
+    });
+  }
 
   private simulate(steps: number): void {
     const { controls } = this.options;
@@ -178,6 +231,9 @@ export class GameShell {
 
   private readonly showEffect = (event: SimEvent): void => {
     this.director?.event(event, this.session.run);
+    if (event.type === "heroDamaged" || event.type === "legendaryTriggered") {
+      this.options.controls.rumble?.(this.model.settings, this.nowMs);
+    }
     showCombatEffect(
       this.options.engine,
       this.session.sim.snapshot,

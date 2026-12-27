@@ -95,6 +95,7 @@ export function createAutopilot(
     aimX: 0,
     aimZ: 0,
     autoAim: true,
+    aimAssist: false,
     dash: false,
     buffSlot0: true,
     buffSlot1: true,

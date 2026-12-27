@@ -103,7 +103,7 @@ export function SettingsScreen({
   const { settings } = vm;
   const muted = settings.muted ?? false;
   return (
-    <Screen label="Cài đặt" variant="settings">
+    <Screen label="Cài đặt" variant="settings" initialFocus="field">
       <h1>Cài đặt</h1>
       <div
         onKeyDown={(event) =>
@@ -154,6 +154,11 @@ export function SettingsScreen({
           label="Tự ngắm mặc định"
           checked={settings.autoAim}
           onChange={(autoAim) => change(dispatch, { autoAim })}
+        />
+        <Toggle
+          label="Tự ngắm khi dùng tay cầm"
+          checked={settings.gamepadAutoAim ?? true}
+          onChange={(gamepadAutoAim) => change(dispatch, { gamepadAutoAim })}
         />
         <Toggle
           label="Rung màn"

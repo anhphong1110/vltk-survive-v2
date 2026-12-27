@@ -117,6 +117,7 @@ const SINK_LABELS: Readonly<Record<GoldSink, string>> = {
   gem: "Ngọc",
   potion: "Đan Dược",
   reforge: "Tái luyện",
+  event: "Sự kiện",
 };
 
 function buildLine(skill: LearnedActiveSkill | LearnedBuffSkill): BuildLineVm {
@@ -289,7 +290,7 @@ export function resultVm(run: Run): ResultVm {
     gold: goldVm(run),
     killedBy: run.defeatedBy === null ? null : hostileName(run.defeatedBy),
     seed: run.seed,
-    times: stageTimes(run.waveResults),
+    times: stageTimes(run.waveResults, run.fatalWave),
     damage: damageLines(run),
     damageTaken: sourceLines(run),
     skills: [

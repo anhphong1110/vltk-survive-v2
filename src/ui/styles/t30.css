@@ -89,7 +89,8 @@
   color: var(--xp);
 }
 
-.build-list li.mark-slowest {
+.build-list li.mark-slowest,
+.build-list li.mark-defeated {
   color: var(--hp);
 }
 

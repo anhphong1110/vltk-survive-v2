@@ -24,6 +24,7 @@ export interface SimInput {
   aimX: number;
   aimZ: number;
   autoAim: boolean;
+  aimAssist: boolean;
   dash: boolean;
   buffSlot0: boolean;
   buffSlot1: boolean;

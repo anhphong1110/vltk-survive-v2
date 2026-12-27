@@ -273,6 +273,16 @@ describe("event rewards", () => {
     expect(state.hero.level).toBe(before.hero.level + 1);
   });
 
+  test("books the teacher's offering as event gold, not enhancement", () => {
+    const before = atEvent("anSiTruyenCong", { gold: 500 });
+    const { state } = resolveEvent(before, 0, CONTEXT);
+    const paid = before.gold - state.gold;
+
+    expect(paid).toBeGreaterThan(0);
+    expect(state.goldSpentBySink).toMatchObject({ enhance: 0, event: paid });
+    expect(state.goldSpent).toBe(before.goldSpent + paid);
+  });
+
   test("learns a manual from the event stream", () => {
     const before = atEvent("anSiTruyenCong");
     const { state } = resolveEvent(before, 1, CONTEXT);

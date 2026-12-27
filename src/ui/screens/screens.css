@@ -23,7 +23,7 @@
   animation: panel-in 160ms ease-out;
 }
 
-.panel:focus {
+.panel:focus:not(:focus-visible) {
   outline: none;
 }
 
@@ -168,13 +168,6 @@
 .sect-card > .sect-portrait {
   grid-column: 1;
   grid-row: span 2;
-}
-
-.app-ui .sect-card:focus,
-.app-ui .level-card:focus,
-.app-ui .screen-result .panel:focus {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 
 .sect-card.selected {

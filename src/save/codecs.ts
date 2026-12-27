@@ -10,7 +10,9 @@ import {
   type SaveDataBySlot,
   type SaveSlot,
   type SettingsSave,
+  type StageElapsed,
 } from "../contracts/index.ts";
+import { noGoldSpent } from "../rules/actions.ts";
 import { emptyJourney } from "../rules/journey.ts";
 import {
   isEquippedGear,
@@ -95,6 +97,7 @@ const settingsFields: Shape<SettingsSave> = {
   sfxVolume: isVolume,
   graphicsQuality: oneOf(["low", "medium", "high"]),
   autoAim: isBoolean,
+  gamepadAutoAim: optional(isBoolean),
   screenShake: isBoolean,
   reducedMotion: optional(isBoolean),
   showPerf: optional(isBoolean),
@@ -125,6 +128,9 @@ const isHistoryEntry = shape<RunHistoryEntry>({
   slotEnhance: isSlotEnhance,
   waveResults: arrayOf(isWaveResult),
   skills: optional(arrayOf(isHistorySkill)),
+  defeatedStage: optional(
+    shape<StageElapsed>({ wave: isWave, seconds: isFiniteNumber }),
+  ),
 });
 
 export function newestRuns(history: HistorySave, limit: number): HistorySave {
@@ -198,8 +204,15 @@ function withJourneyDefaults(value: unknown): RunState | null {
     boons,
     freeUpgrades,
     ...value,
+    ...withAllGoldSinks(value.goldSpentBySink),
   };
   return isRunState(repaired) ? repaired : null;
+}
+
+function withAllGoldSinks(spent: unknown): object {
+  return isRecord(spent)
+    ? { goldSpentBySink: { ...noGoldSpent(), ...spent } }
+    : {};
 }
 
 export interface FallbackBySlot {

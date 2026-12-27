@@ -1,28 +1,33 @@
+import "./screenStyles.ts";
 import { render } from "preact";
 import type { AppAction, AppVm } from "../../view-models/appModel.ts";
-import { EventModal } from "../components/EventModal.tsx";
+import { createFocusKeeper } from "../components/focusKeeper.ts";
 import { GearToast } from "../components/GearToast.tsx";
 import { createLeaveAnimator } from "../components/leaveAnimator.ts";
-import { RestModal } from "../components/RestModal.tsx";
-import { createFocusKeeper } from "../components/Screen.tsx";
+import { ResumeGraceOverlay } from "../components/ResumeGraceOverlay.tsx";
 import { Hud } from "../hud/Hud.tsx";
-import { CodexScreen } from "./CodexScreen.tsx";
+import type { InputMode } from "../input/controls.ts";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
-import { CreditsScreen } from "./CreditsScreen.tsx";
-import { ForgeScreen } from "./Forge.tsx";
-import { HistoryScreen } from "./HistoryScreen.tsx";
-import { InventoryScreen } from "./InventoryScreen.tsx";
+import {
+  CodexScreen,
+  CreditsScreen,
+  EventModal,
+  ForgeScreen,
+  HistoryScreen,
+  InventoryScreen,
+  PathMapScreen,
+  RestModal,
+  ResultScreen,
+  schedulePreload,
+  SettingsScreen,
+  ShopScreen,
+} from "./lazyScreens.ts";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
-import { PathMapScreen } from "./PathMap.tsx";
 import { PauseScreen } from "./PauseScreen.tsx";
-import { ResultScreen } from "./ResultScreen.tsx";
 import { SectSelectScreen } from "./SectSelectScreen.tsx";
-import { SettingsScreen } from "./SettingsScreen.tsx";
-import { ShopScreen } from "./Shop.tsx";
 import { TitleScreen } from "./TitleScreen.tsx";
-import "../styles/theme.css";
-import "./screens.css";
-import "../styles/audio.css";
+
+const INPUT_MODES: readonly InputMode[] = ["gamepad", "keyboard", "touch"];
 
 export interface AppActions {
   readonly dispatch: (action: AppAction) => void;
@@ -100,11 +105,16 @@ export function AppRoot({
         {vm.credits && <CreditsScreen {...props} />}
       </div>
       {vm.confirm && <ConfirmDialog {...props} />}
+      {vm.resuming && <ResumeGraceOverlay />}
     </>
   );
 }
 
-export function mountApp(parent: HTMLElement, actions: AppActions) {
+export function mountApp(
+  parent: HTMLElement,
+  actions: AppActions,
+  inputMode: InputMode,
+) {
   const container = document.createElement("div");
   container.className = "app-ui";
   const view = document.createElement("div");
@@ -113,7 +123,19 @@ export function mountApp(parent: HTMLElement, actions: AppActions) {
   parent.append(container);
   const keepFocus = createFocusKeeper(view);
   const animateLeaving = createLeaveAnimator(container, view);
+  view.addEventListener("screenmount", () =>
+    keepFocus(document.activeElement),
+  );
+  const setInputMode = (mode: InputMode): void => {
+    for (const other of INPUT_MODES) {
+      container.classList.toggle(`input-${other}`, other === mode);
+    }
+  };
+  setInputMode(inputMode);
+  const cancelPreload = schedulePreload();
   return {
+    view,
+    setInputMode,
     update(vm: Readonly<AppVm>): void {
       container.classList.toggle(
         "reduced-motion",
@@ -126,6 +148,7 @@ export function mountApp(parent: HTMLElement, actions: AppActions) {
       keepFocus(focused);
     },
     dispose(): void {
+      cancelPreload();
       render(null, view);
       container.remove();
     },

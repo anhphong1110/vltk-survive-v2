@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { rerollShop } from "../../src/rules/shop.ts";
+import { historyVm } from "../../src/view-models/historyVm.ts";
+import { historyEntry } from "../../src/view-models/runRecord.ts";
 import { resultVm } from "../../src/view-models/resultVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 import { createRun, waveResult } from "./report.fixtures.ts";
@@ -29,6 +31,7 @@ function playedRun() {
     gem: 50,
     potion: 30,
     reforge: 120,
+    event: 0,
   };
   return run;
 }
@@ -76,7 +79,7 @@ describe("result view model", () => {
     expect(lines[0]!.share).toBeCloseTo(0.4);
   });
 
-  test("reports the five gold sinks and flags untracked spending", () => {
+  test("reports every gold sink and flags untracked spending", () => {
     const run = playedRun();
     const gold = resultVm(run).gold;
     expect(gold).toMatchObject({ held: 200, earned: 900, spent: 500 });
@@ -86,6 +89,7 @@ describe("result view model", () => {
       ["Ngọc", 50],
       ["Đan Dược", 30],
       ["Tái luyện", 120],
+      ["Sự kiện", 0],
     ]);
     run.goldSpent = 560;
     expect(resultVm(run).gold.sinks.at(-1)).toMatchObject({
@@ -123,6 +127,24 @@ describe("result view model", () => {
     const vm = resultVm(run);
     expect(vm.forks).toEqual(["Sau ải 5: Hẻm Đèn Tắt"]);
     expect(vm.events).toHaveLength(1);
+  });
+
+  test("times the stage where the hero fell", () => {
+    const run = playedRun();
+    Object.assign(run.sim.snapshot, { elapsedSeconds: 15 });
+    run.phase = "gameOver";
+    const { times } = resultVm(run);
+    expect(times.stages.at(-1)).toMatchObject({
+      wave: 4,
+      time: "0:15",
+      mark: "defeated",
+    });
+    expect(times.total).toBe("2:15");
+    expect(times.fastest).toMatchObject({ wave: 2 });
+
+    const [card] = historyVm({ runs: [historyEntry(run, 1)] }).runs;
+    expect(card!.times.stages).toEqual(times.stages);
+    expect(run.waveResults).toHaveLength(3);
   });
 
   test("counts shop rerolls under the gear sink", () => {

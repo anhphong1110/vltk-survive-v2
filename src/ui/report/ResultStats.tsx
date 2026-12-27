@@ -6,14 +6,20 @@ function percent(share: number): string {
 }
 
 function Times({ times }: { times: ResultVm["times"] }) {
-  const { fastest, slowest, total } = times;
-  if (!fastest || !slowest) return null;
+  const { fastest, slowest, total, stages } = times;
+  if (stages.length === 0) return null;
   return (
     <section>
       <h2>Thời gian</h2>
       <p class="report-numbers">
-        Tổng {total} · Nhanh nhất Ải {fastest.wave} ({fastest.time}) · Chậm nhất
-        Ải {slowest.wave} ({slowest.time})
+        Tổng {total}
+        {fastest && slowest && (
+          <>
+            {" "}
+            · Nhanh nhất Ải {fastest.wave} ({fastest.time}) · Chậm nhất Ải{" "}
+            {slowest.wave} ({slowest.time})
+          </>
+        )}
       </p>
       <details>
         <summary>Thời gian từng ải</summary>

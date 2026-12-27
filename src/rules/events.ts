@@ -29,8 +29,10 @@ function eventSink(choice: EventChoiceSpec): GoldSink {
       return "gem";
     case "potion":
       return "potion";
-    default:
+    case "enhanceLowestSlot":
       return "enhance";
+    default:
+      return "event";
   }
 }
 
