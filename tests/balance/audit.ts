@@ -2,13 +2,14 @@ import { fork } from "node:child_process";
 import { availableParallelism } from "node:os";
 import process from "node:process";
 import type { SectId } from "../../src/contracts/index.ts";
-import { evaluateGates, type Gate } from "./auditGates.ts";
+import { describeSinkShares, evaluateGates, type Gate } from "./auditGates.ts";
 import { fullOptions } from "./options.ts";
-import type { BalanceResult } from "./types.ts";
+import type { BalanceResult, CampaignRun } from "./types.ts";
 
 export interface AuditShard {
   readonly sectId: SectId;
   readonly seed: number;
+  readonly unconstrained?: boolean;
 }
 
 type ShardResult = Pick<BalanceResult, "runs" | "dps">;
@@ -46,12 +47,24 @@ async function simulateAll(
   return results;
 }
 
-async function auditResult(): Promise<BalanceResult> {
+interface Audit {
+  readonly result: BalanceResult;
+  readonly unconstrained: readonly CampaignRun[];
+}
+
+async function runAudit(): Promise<Audit> {
   const { mode, pack, seeds, waves, sects } = fullOptions();
-  const results = await simulateAll(
-    sects.flatMap((sectId) => seeds.map((seed) => ({ sectId, seed }))),
+  const planned: AuditShard[] = sects.flatMap((sectId) =>
+    seeds.map((seed) => ({ sectId, seed })),
   );
-  return {
+  const diagnostics: AuditShard[] = sects.map((sectId) => ({
+    sectId,
+    seed: seeds[0]!,
+    unconstrained: true,
+  }));
+  const shards = await simulateAll([...planned, ...diagnostics]);
+  const results = shards.slice(0, planned.length);
+  const result: BalanceResult = {
     mode,
     packId: pack.id,
     realGearLastWave: pack.realGearLastWave,
@@ -64,19 +77,29 @@ async function auditResult(): Promise<BalanceResult> {
     dps: results.flatMap((shard) => shard.dps),
     rawDps: [],
   };
+  const unconstrained = shards
+    .slice(planned.length)
+    .flatMap((shard) => shard.runs);
+  return { result, unconstrained };
 }
 
-function formatGate({ name, measured, limit, pass }: Gate): string {
-  return `${pass ? "PASS" : "FAIL"}  ${name}: ${measured}  [limit ${limit}]`;
+function formatGate({ name, measured, limit, pass, advisory }: Gate): string {
+  const status = pass ? "PASS" : advisory ? "OVER" : "FAIL";
+  const note = advisory ? ", non-blocking" : "";
+  return `${status}  ${name}: ${measured}  [limit ${limit}${note}]`;
 }
 
-const result = await auditResult();
+const { result, unconstrained } = await runAudit();
 const gates = evaluateGates(result);
-const failed = gates.filter((gate) => !gate.pass).length;
+const failed = gates.filter((gate) => !gate.pass && !gate.advisory).length;
 console.log(
   `MUST-gate audit | seeds 1-${result.seeds.length} | ` +
     `${result.sects.join(", ")} | stages 1-${result.waves.length}`,
 );
 console.log(gates.map(formatGate).join("\n"));
+console.log(
+  `INFO  Unconstrained p50 sink shares (seed ${result.seeds[0]}, ` +
+    `no plan): ${describeSinkShares(unconstrained)}`,
+);
 console.log(failed === 0 ? "AUDIT PASS" : `AUDIT FAIL: ${failed} gate(s)`);
 process.exitCode = failed === 0 ? 0 : 1;

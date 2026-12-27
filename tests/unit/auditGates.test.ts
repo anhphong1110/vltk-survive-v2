@@ -1,6 +1,22 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, test } from "vitest";
+import {
+  MAX_WAVE_SECONDS,
+  MIN_WAVE_SECONDS,
+  POWER_PROFILES,
+  SECTS,
+  TOTAL_WAVES,
+  type GoldSpentBySink,
+  type PowerProfile,
+  type SectId,
+} from "../../src/contracts/index.ts";
+import { evaluateGates } from "../balance/auditGates.ts";
+import type {
+  BalanceResult,
+  CampaignRun,
+  WaveStatus,
+} from "../balance/types.ts";
 
 const SRC = join(import.meta.dirname, "../../src");
 const THEME = "ui/styles/theme.css";
@@ -17,6 +33,181 @@ function linesOf(file: string): string[] {
   return readFileSync(join(SRC, file), "utf8").trimEnd().split("\n");
 }
 
+const SEEDS = [1, 2, 3];
+const WAVES = Array.from({ length: TOTAL_WAVES }, (_, index) => index + 1);
+const RUN_SECONDS = 2940;
+const PASSING_SINKS: GoldSpentBySink = {
+  gear: 350,
+  enhance: 300,
+  gem: 160,
+  potion: 130,
+  reforge: 60,
+  event: 0,
+};
+
+interface Fixture {
+  seconds(run: CampaignRun, wave: number): number;
+  status(run: CampaignRun, wave: number): WaveStatus;
+  netSpent: number;
+  earned: number;
+  bonusGold: number;
+  sinks: GoldSpentBySink;
+  p90Dps: number;
+}
+
+const PASSING: Fixture = {
+  seconds: () => RUN_SECONDS / TOTAL_WAVES,
+  status: () => "cleared",
+  netSpent: 8645,
+  earned: 11_895,
+  bonusGold: 600,
+  sinks: PASSING_SINKS,
+  p90Dps: 170,
+};
+
+function campaignRun(
+  fixture: Fixture,
+  sectId: SectId,
+  profile: PowerProfile,
+  seed: number,
+): CampaignRun {
+  const run: CampaignRun = {
+    seed,
+    sectId,
+    profile,
+    loadouts: [],
+    waves: [],
+    economy: {
+      goldEarned: fixture.earned,
+      goldSpent: 20_000,
+      bonusGold: fixture.bonusGold,
+      sinks: fixture.sinks,
+    },
+  };
+  const waves = WAVES.map((wave) => ({
+    wave,
+    status: fixture.status(run, wave),
+    clearSeconds: fixture.seconds(run, wave),
+    hpRatio: 1,
+    goldCollected: 0,
+    goldSpent: wave === TOTAL_WAVES ? fixture.netSpent : 0,
+    goldUsable: 0,
+  }));
+  return { ...run, waves };
+}
+
+function failedGates(change: Partial<Fixture>): string[] {
+  const fixture = { ...PASSING, ...change };
+  const cases = SECTS.flatMap((sectId) =>
+    POWER_PROFILES.flatMap((profile) =>
+      SEEDS.map((seed) => ({ sectId, profile, seed })),
+    ),
+  );
+  const result: BalanceResult = {
+    mode: "full",
+    packId: "synthetic",
+    realGearLastWave: TOTAL_WAVES,
+    seeds: SEEDS,
+    waves: WAVES,
+    sects: SECTS,
+    skippedWaves: [],
+    skippedSects: [],
+    runs: cases.map(({ sectId, profile, seed }) =>
+      campaignRun(fixture, sectId, profile, seed),
+    ),
+    dps: cases.flatMap(({ sectId, profile, seed }) =>
+      WAVES.map((wave) => ({
+        sectId,
+        wave,
+        profile,
+        seed,
+        dps: profile === "p90" ? fixture.p90Dps : 100,
+      })),
+    ),
+    rawDps: [],
+  };
+  return evaluateGates(result)
+    .filter((gate) => !gate.pass && !gate.advisory)
+    .map((gate) => gate.name);
+}
+
+function stageAt(
+  profile: PowerProfile,
+  seconds: number,
+): Fixture["seconds"] {
+  return (run, wave) =>
+    run.profile === profile && wave === 1
+      ? seconds
+      : PASSING.seconds(run, wave);
+}
+
+function runTotals(total: (sectId: SectId) => number): Fixture["seconds"] {
+  return (run) => total(run.sectId) / TOTAL_WAVES;
+}
+
+const DURATIONS = SECTS.map((sectId) => `Whole-run duration ${sectId}`);
+
+describe("audit gate failures", () => {
+  test("the baseline fixture passes every blocking gate", () => {
+    expect(failedGates({})).toEqual([]);
+  });
+
+  test.each<[string, Partial<Fixture>, string[]]>([
+    ["wave gold", { earned: 11_896 }, ["30-stage wave/combat gold"]],
+    [
+      "bonus gold",
+      { bonusGold: 601 },
+      ["Route + event bonus gold received"],
+    ],
+    ["net spend", { netSpent: 8644 }, ["p50 spend ratio (median run)"]],
+    [
+      "sink share",
+      { sinks: { ...PASSING_SINKS, gear: 401, enhance: 249 } },
+      [
+        "Sink share (feasibility plan): gear",
+        "Sink share (feasibility plan): enhance",
+      ],
+    ],
+    ["DPS spread", { p90Dps: 170.1 }, ["DPS p90/p25 (worst stage/seed)"]],
+    [
+      "short stage",
+      { seconds: stageAt("p90", MIN_WAVE_SECONDS - 0.1) },
+      ["Clear time p90 (all stages/seeds)"],
+    ],
+    [
+      "long stage",
+      { seconds: stageAt("p90", MAX_WAVE_SECONDS + 0.1) },
+      ["Clear time p90 (all stages/seeds)"],
+    ],
+    [
+      "slow p25 stage",
+      { seconds: stageAt("p25", 168.1) },
+      ["Slowest p25 stage"],
+    ],
+    ["short run", { seconds: runTotals(() => 2639) }, DURATIONS],
+    ["long run", { seconds: runTotals(() => 3241) }, DURATIONS],
+    [
+      "school gap",
+      {
+        seconds: runTotals((sectId) => (sectId === SECTS[0] ? 2700 : 2973)),
+      },
+      ["School gap (p50 whole-run median)"],
+    ],
+    [
+      "p25 death",
+      {
+        status: (run, wave) =>
+          run.profile === "p25" && run.seed === 1 && wave === 1
+            ? "defeated"
+            : "cleared",
+      },
+      ["Deaths/failed stages p25"],
+    ],
+  ])("rejects %s just past its limit", (_, change, failed) => {
+    expect(failedGates(change)).toEqual(failed);
+  });
+});
+
 describe("source audit", () => {
   test("every file in src stays within the line limit", () => {
     const oversized = sourceFiles()
@@ -27,9 +218,12 @@ describe("source audit", () => {
 
   test("ui colors come only from theme tokens", () => {
     const uiFiles = sourceFiles().filter(
-      (file) => file.startsWith("ui/") && file !== THEME,
+      (file) =>
+        (file.startsWith("ui/") || file.startsWith("debug/ui/")) &&
+        file !== THEME,
     );
     expect(uiFiles).toContain("ui/hud/hud.css");
+    expect(uiFiles).toContain("debug/ui/debug.css");
     const hardcoded = uiFiles.flatMap((file) =>
       linesOf(file).flatMap((line, index) =>
         HARDCODED_COLOR.test(line) ? [`${file}:${index + 1}`] : [],

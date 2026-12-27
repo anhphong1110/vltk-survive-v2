@@ -59,6 +59,7 @@ export interface WaveOutcome {
 export interface RunEconomy {
   readonly goldEarned: number;
   readonly goldSpent: number;
+  readonly bonusGold: number;
   readonly sinks: GoldSpentBySink;
 }
 

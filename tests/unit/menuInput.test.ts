@@ -5,7 +5,8 @@ import { LevelUpScreen } from "../../src/ui/screens/LevelUpScreen.tsx";
 import type { AppVm } from "../../src/view-models/appModel.ts";
 
 vi.mock("preact/hooks", () => ({
-  useMemo: <T>(factory: () => T) => factory(),
+  useRef: <T>(current: T) => ({ current }),
+  useLayoutEffect: (effect: () => void) => effect(),
 }));
 
 function arrowPress(code: string, repeat = false) {

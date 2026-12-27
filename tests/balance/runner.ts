@@ -12,6 +12,7 @@ import {
   type SimContent,
 } from "../../src/sim/index.ts";
 import { runCampaign } from "./campaign.ts";
+import { SHOPPER_PROFILES } from "./shopperProfiles.ts";
 import type {
   BalanceOptions,
   BalanceResult,
@@ -97,6 +98,24 @@ function runSect(
       runCampaign({ options, content, hero, seed, profile }),
     ),
   );
+}
+
+export function runUnconstrainedP50(
+  options: BalanceOptions,
+  sectId: SectId,
+  seed: number,
+): CampaignRun {
+  const content = options.pack.createContent();
+  const { hero } = createSectBench(options, content, sectId);
+  const shopper = { ...SHOPPER_PROFILES.p50, sinkPlan: null };
+  return runCampaign({
+    options,
+    content,
+    hero,
+    seed,
+    profile: "p50",
+    shopper,
+  });
 }
 
 export function runShard(

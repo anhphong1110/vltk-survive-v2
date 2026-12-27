@@ -13,7 +13,7 @@ import {
   cumulativeGoldBudget,
   usableGold,
 } from "../../src/rules/economy.ts";
-import { worstCaseEventGold } from "./eventGold.ts";
+import { worstCaseBonusGold, worstCaseEventGold } from "./eventGold.ts";
 import {
   dpsRatio,
   MAX_AUDIT_SECT_GAP,
@@ -34,9 +34,11 @@ export interface Gate {
   readonly measured: string;
   readonly limit: string;
   readonly pass: boolean;
+  readonly advisory?: boolean;
 }
 
 const MAX_TOTAL_GOLD = 11_895;
+const BONUS_GOLD_ALLOWANCE = 600;
 const P50_USABLE_GOLD = 9605;
 const MIN_P50_SPEND_RATIO = 0.9;
 const INTERSTAGE_SECONDS = { min: 8 * 60, max: 12 * 60 } as const;
@@ -90,18 +92,19 @@ function goldGates(result: BalanceResult): Gate[] {
   const earned = Math.max(...result.runs.map((run) => run.economy.goldEarned));
   const usable = usableGold();
   const p50 = p50Runs(result);
-  const spent = median(p50.map((run) => run.economy.goldSpent));
+  const spent = median(p50.map((run) => run.waves.at(-1)!.goldSpent));
   return [
     gate(
-      "30-stage gold earned",
+      "30-stage wave/combat gold",
       `budget ${budget}g, bot max ${earned}g`,
       `<= ${MAX_TOTAL_GOLD}g`,
       budget <= MAX_TOTAL_GOLD && earned <= MAX_TOTAL_GOLD,
     ),
+    ...bonusGoldGates(result),
     gate("p50 usable gold", `${usable}g`, "9605g", usable === P50_USABLE_GOLD),
     gate(
       "p50 spend ratio (median run)",
-      `${spent}g spent = ${pct(spent / usable)}`,
+      `${spent}g net spent = ${pct(spent / usable)}`,
       `>= ${pct(MIN_P50_SPEND_RATIO)}`,
       spent / usable >= MIN_P50_SPEND_RATIO,
     ),
@@ -112,18 +115,55 @@ function p50Runs(result: BalanceResult): CampaignRun[] {
   return result.runs.filter((run) => run.profile === "p50");
 }
 
+function bonusGoldGates(result: BalanceResult): Gate[] {
+  const received = Math.max(
+    ...result.runs.map((run) => run.economy.bonusGold),
+  );
+  const worst = worstCaseBonusGold();
+  const limit = `<= ~${BONUS_GOLD_ALLOWANCE}g (GDD §5.1)`;
+  return [
+    gate(
+      "Route + event bonus gold received",
+      `bot max ${received}g`,
+      limit,
+      received <= BONUS_GOLD_ALLOWANCE,
+    ),
+    {
+      ...gate(
+        "Worst-case route + event bonus gold",
+        `${worst}g`,
+        limit,
+        worst <= BONUS_GOLD_ALLOWANCE,
+      ),
+      advisory: true,
+    },
+  ];
+}
+
+function pooledShare(runs: readonly CampaignRun[], sink: GoldSink): number {
+  const spent = sum(runs.map((run) => run.economy.sinks[sink]));
+  const all = sum(
+    runs.flatMap((run) => GOLD_SINKS.map((id) => run.economy.sinks[id])),
+  );
+  return spent / all;
+}
+
+export function describeSinkShares(runs: readonly CampaignRun[]): string {
+  return GOLD_SINKS.map(
+    (sink) => `${sink} ${pct(pooledShare(runs, sink))}`,
+  ).join(", ");
+}
+
 function sinkGates(result: BalanceResult): Gate[] {
   const runs = p50Runs(result);
-  const totals = GOLD_SINKS.map((sink) =>
-    sum(runs.map((run) => run.economy.sinks[sink])),
-  );
-  const all = sum(totals);
-  const shares = GOLD_SINKS.map((sink, index) => {
+  const shares = GOLD_SINKS.map((sink) => {
     const { min, max } = SINK_SHARE_RANGES[sink];
-    const share = totals[index]! / all;
+    const share = pooledShare(runs, sink);
+    const perRun = runs.map((run) => pooledShare([run], sink));
     return gate(
-      `Sink share: ${sink} (p50, all runs)`,
-      pct(share),
+      `Sink share (feasibility plan): ${sink}`,
+      `pooled ${pct(share)} ` +
+        `(per run ${pct(Math.min(...perRun))}-${pct(Math.max(...perRun))})`,
       sink === "event" ? `<= ${pct(max)}` : `${pct(min)}-${pct(max)}`,
       share >= min && share <= max,
     );
@@ -235,13 +275,17 @@ function durationGates(result: BalanceResult): Gate[] {
   const { min, max } = P50_RUN_COMBAT_SECONDS;
   return result.sects.map((sectId) => {
     const combat = medianRunSeconds(result, sectId);
+    const perRun = p50Runs(result)
+      .filter((run) => run.sectId === sectId)
+      .map((run) => sum(run.waves.map((wave) => wave.clearSeconds)));
     const total = [
       (combat + INTERSTAGE_SECONDS.min) / 60,
       (combat + INTERSTAGE_SECONDS.max) / 60,
     ];
     return gate(
       `Whole-run duration ${sectId}`,
-      `combat ${secs(combat)} (${(combat / 60).toFixed(1)} min), ` +
+      `combat median ${secs(combat)} (${(combat / 60).toFixed(1)} min), ` +
+        `range ${secs(Math.min(...perRun))}-${secs(Math.max(...perRun))}, ` +
         `run ${total[0]!.toFixed(1)}-${total[1]!.toFixed(1)} min`,
       `combat ${min}-${max}s (run 52-66 min)`,
       result.waves.length === TOTAL_WAVES && combat >= min && combat <= max,

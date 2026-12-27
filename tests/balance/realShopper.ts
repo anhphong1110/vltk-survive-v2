@@ -75,8 +75,8 @@ export function createRealShopper(
   content: SimContent,
   power: PowerProfile,
   seed = 1,
+  profile: ShopperProfile = SHOPPER_PROFILES[power],
 ): RealShopper {
-  const profile = SHOPPER_PROFILES[power];
   const pick = createPicker(profile, createRng(seedRngState(seed, "shop")));
   let spent = 0;
   return {
