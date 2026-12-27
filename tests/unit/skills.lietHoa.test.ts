@@ -341,6 +341,19 @@ describe("manual aim", () => {
     expect(headings.length).toBeGreaterThan(0);
     expect(Math.max(...headings)).toBeLessThanOrEqual(0.04 + 1e-6);
   });
+
+  it("fires along the aim held at release, not at cast start", () => {
+    const arena = arenaFor("hoaTienLienChau");
+    arena.spawn(100, 0);
+    arena.run(1, { autoAim: false, aimX: 1, aimZ: 0 });
+    arena.run(seconds(0.4), { autoAim: false, aimX: 0, aimZ: 1 });
+
+    const { count, buffer } = arena.rt.projectiles;
+    expect(count).toBeGreaterThan(0);
+    for (let slot = 0; slot < count; slot += 1) {
+      expect(buffer.facingRadians[slot]).toBeCloseTo(Math.PI / 2, 1);
+    }
+  });
 });
 
 function buffArena(buff: "phanThanQuyet" | "nhienHuyetCong") {
