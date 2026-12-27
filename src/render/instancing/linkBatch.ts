@@ -6,6 +6,7 @@ import {
 } from "../../contracts/index.ts";
 import type { EnemyBuffer } from "../../contracts/index.ts";
 import { interpolate, yawFromFacing } from "../math.ts";
+import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
 import { HOSTILE_HEX, hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
 import { SKILL_VFX_SPECS } from "../vfx/skillVfxCatalog.ts";
 import { cappedLifetimeMs } from "../vfx/vfxCues.ts";
@@ -27,7 +28,7 @@ export class LinkBatch {
   readonly batch = new InstanceBatch({
     name: "links",
     geometry: createOutlinedStrip(0.5, hexValue(INK_HEX)),
-    material: new MeshBasicMaterial({ vertexColors: true }),
+    material: new MeshBasicMaterial({ vertexColors: true, depthWrite: false }),
     capacity: MAX_ACTIVE_CHAIN_LINKS + MAX_ACTIVE_ENEMIES / 2,
     tinted: true,
   });
@@ -45,6 +46,10 @@ export class LinkBatch {
   private lastX = 0;
   private lastZ = 0;
   private count = 0;
+
+  constructor() {
+    this.batch.mesh.renderOrder = TRANSPARENT_LAYERS.playerField.renderOrder;
+  }
 
   chainHit(
     xSu: number,

@@ -66,7 +66,7 @@ export const SKILL_CUES = Object.fromEntries(
     {
       style: "ring",
       layers: spec.layers,
-      motion: "grow",
+      motion: "fadeOnly",
       reducedMotionMode: spec.reducedMotionMode,
     },
   ]),

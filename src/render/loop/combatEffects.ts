@@ -88,7 +88,7 @@ function showDamage(
     const { x, z } = world.hero;
     engine.chainHit(event.x, event.z, x, z, world.tick, nowMs);
   }
-  if (!profile.combatBursts) return;
+  if (!profile.combatBursts && !event.critical) return;
   const scale = event.critical ? CRIT_RADIUS_SCALE : 1;
   const durationMs = event.critical ? CRIT_BURST_MS : HIT_BURST_MS;
   spawn(
@@ -175,7 +175,7 @@ function showSkillArea(
   nowMs: number,
 ): void {
   const spec = SKILL_VFX_SPECS[skillId];
-  if (spec.kind === "projectile") return;
+  if (spec.kind === "projectile" || spec.kind === "ground") return;
   const radius = skillRadiusSu(skillId, variantOf(build, skillId));
   if (radius === undefined) return;
   spawn(

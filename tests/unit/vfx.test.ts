@@ -1,4 +1,5 @@
-import { Color, Matrix4, Quaternion, Vector3 } from "three";
+import { Color } from "three";
+import type { Material } from "three";
 import { describe, expect, test } from "vitest";
 import {
   affixBit,
@@ -8,20 +9,13 @@ import {
   PERFORMANCE_TARGETS,
   suToWorldUnits,
 } from "../../src/contracts/index.ts";
-import type {
-  ActiveSkillId,
-  SimEvent,
-  SkillId,
-  WorldSnapshot,
-} from "../../src/contracts/index.ts";
+import type { BuffSkillId, SkillId } from "../../src/contracts/index.ts";
 import { B34_BOSSES } from "../../src/data/bosses/b34.ts";
 import { ELITE_AFFIX_CATALOG } from "../../src/data/enemies/affixes.ts";
 import { LEGENDARY_SPECS_BY_ID } from "../../src/data/gear/legendaries.ts";
 import { RELIC_SPECS } from "../../src/data/gear/relics.ts";
 import { ALL_SKILL_SPECS } from "../../src/data/skills/catalog.ts";
 import { RenderEngine } from "../../src/render/index.ts";
-import type { InstanceBatch } from "../../src/render/index.ts";
-import { showCombatEffect } from "../../src/render/loop/combatEffects.ts";
 import { TRANSPARENT_LAYERS } from "../../src/render/shaders/stencilLayer.ts";
 import { ELEMENT_VFX_PALETTES } from "../../src/render/vfx/elementPalettes.ts";
 import * as catalog from "../../src/render/vfx/skillVfxCatalog.ts";
@@ -30,10 +24,26 @@ import {
   cappedLifetimeMs,
   VFX_CUES,
 } from "../../src/render/vfx/vfxCues.ts";
-import { createGearArena, seconds } from "./legendary.harness.ts";
-import { createWorstCaseWorld, renderSnapshot } from "./render.fixtures.ts";
+import { VFX_STYLES } from "../../src/render/vfx/vfxTypes.ts";
+import { createGearArena } from "./legendary.harness.ts";
+import { createWorstCaseWorld } from "./render.fixtures.ts";
+import {
+  addEnemies,
+  attribute,
+  damaged,
+  draw,
+  hexOf,
+  show,
+  simHitboxRadius,
+  transform,
+} from "./vfx.harness.ts";
 
 const { SKILL_VFX_SPECS } = catalog;
+
+const RING_SKILLS = Object.values(SKILL_VFX_SPECS).filter(
+  ({ kind, radiusSu }) =>
+    (kind === "aoe" || kind === "buff") && radiusSu !== undefined,
+);
 
 function expectWithin5Percent(
   actual: number | undefined,
@@ -41,92 +51,6 @@ function expectWithin5Percent(
 ): void {
   expect(actual).toBeGreaterThanOrEqual(expected * 0.95);
   expect(actual).toBeLessThanOrEqual(expected * 1.05);
-}
-
-function transform(batch: InstanceBatch, index: number) {
-  const matrix = new Matrix4();
-  batch.mesh.getMatrixAt(index, matrix);
-  const position = new Vector3();
-  const scale = new Vector3();
-  matrix.decompose(position, new Quaternion(), scale);
-  return { position, scale };
-}
-
-function attribute(batch: InstanceBatch, name: string, index: number) {
-  const { array, itemSize } = batch.mesh.geometry.getAttribute(name);
-  return Array.from(
-    { length: itemSize },
-    (_, component) => array[index * itemSize + component]!,
-  );
-}
-
-function hexOf(rgb: readonly number[]): string {
-  return `#${new Color().fromArray(rgb).getHexString().toUpperCase()}`;
-}
-
-function damaged(
-  overrides: Partial<Extract<SimEvent, { type: "enemyDamaged" }>> = {},
-): SimEvent {
-  return {
-    type: "enemyDamaged",
-    enemyUid: 1,
-    amount: 10,
-    critical: false,
-    element: "tho",
-    skillId: "loiTrong",
-    x: 100,
-    z: 0,
-    ...overrides,
-  };
-}
-
-function show(
-  engine: RenderEngine,
-  event: SimEvent,
-  world: WorldSnapshot = createWorldSnapshot(),
-  nowMs = 0,
-) {
-  showCombatEffect(engine, world, { activeSkills: [] }, event, nowMs);
-}
-
-function draw(
-  engine: RenderEngine,
-  nowMs: number,
-  world: WorldSnapshot = createWorldSnapshot(),
-) {
-  engine.render(renderSnapshot(world), nowMs);
-}
-
-function addEnemies(world: WorldSnapshot, positions: readonly number[]) {
-  const { enemies } = world;
-  enemies.count = positions.length;
-  positions.forEach((x, index) => {
-    enemies.uid[index] = index + 1;
-    enemies.x[index] = enemies.previousX[index] = x;
-    enemies.radius[index] = 20;
-    enemies.flags[index] = ENTITY_FLAGS.elite;
-  });
-  return enemies;
-}
-
-function simHitboxRadius(id: ActiveSkillId, school?: "lietHoa") {
-  const arena = createGearArena({ school, actives: [id] });
-  const { x, z } = arena.sim.snapshot.hero;
-  arena.spawn(x + 120, z);
-  let radius = 0;
-  for (let tick = 0; tick < seconds(2); tick += 1) {
-    arena.run(1);
-    const { projectiles, fields } = arena.sim.snapshot;
-    for (let index = 0; index < projectiles.count; index += 1) {
-      if (projectiles.hostile[index] === 1) continue;
-      radius = Math.max(radius, projectiles.radius[index]!);
-    }
-    for (let index = 0; index < fields.count; index += 1) {
-      if (fields.hostile[index] === 1) continue;
-      radius = Math.max(radius, fields.radius[index]!);
-    }
-  }
-  return radius;
 }
 
 describe("skill VFX catalog", () => {
@@ -278,6 +202,16 @@ describe("element palettes", () => {
     expect(hostile).toBeGreaterThan(mobs.bursts.batch.mesh.renderOrder);
     expect(hostile).toBe(TRANSPARENT_LAYERS.groundMarker.renderOrder);
   });
+
+  test("keeps chain and tether links from occluding hostile telegraphs", () => {
+    const { mobs } = new RenderEngine();
+    const { mesh } = mobs.links.batch;
+
+    expect((mesh.material as Material).depthWrite).toBe(false);
+    expect(mesh.renderOrder).toBeLessThan(
+      mobs.groundMarkers.batch.mesh.renderOrder,
+    );
+  });
 });
 
 describe("combat cues", () => {
@@ -294,6 +228,75 @@ describe("combat cues", () => {
     expect(attribute(batch, "instanceBurst", 0)[0]).not.toBe(
       attribute(batch, "instanceBurst", 1)[0],
     );
+  });
+
+  test.each(RING_SKILLS)(
+    "draws the $skillId ring at full hitbox size from the first frame",
+    ({ skillId, kind, radiusSu }) => {
+      const engine = new RenderEngine();
+      show(
+        engine,
+        kind === "buff"
+          ? { type: "buffStarted", skillId: skillId as BuffSkillId }
+          : {
+              type: "skillPhaseStarted",
+              skillId,
+              phase: "active",
+              x: 0,
+              z: 0,
+              facingRadians: 0,
+            },
+      );
+      draw(engine, 0);
+
+      expect(transform(engine.mobs.bursts.batch, 0).scale.x).toBeCloseTo(
+        suToWorldUnits(radiusSu!),
+      );
+    },
+  );
+
+  test.each(["tranPhu", "hoaVuManThien"] as const)(
+    "leaves the %s zone to the player field without a hero ring",
+    (skillId) => {
+      const engine = new RenderEngine();
+      show(engine, {
+        type: "skillPhaseStarted",
+        skillId,
+        phase: "active",
+        x: 0,
+        z: 0,
+        facingRadians: 0,
+      });
+      draw(engine, 0);
+
+      expect(engine.mobs.bursts.batch.mesh.count).toBe(0);
+    },
+  );
+
+  test("keeps only the capped crit cue on low graphics", () => {
+    const world = createWorldSnapshot();
+    const engine = new RenderEngine();
+    engine.applyMotionSettings({ graphicsQuality: "low" });
+    const kill = {
+      type: "enemyKilled",
+      enemyUid: 1,
+      kindId: "voDienTongSu",
+      elite: false,
+      x: 0,
+      z: 0,
+    } as const;
+    for (const event of [damaged(), kill, damaged({ critical: true })]) {
+      show(engine, event, world, 0, "low");
+    }
+    draw(engine, 249);
+    const { batch } = engine.mobs.bursts;
+    const [style, layers] = attribute(batch, "instanceBurst", 0);
+
+    expect(batch.mesh.count).toBe(1);
+    expect(style).toBe(VFX_STYLES.indexOf("crit"));
+    expect(layers).toBe(1);
+    draw(engine, 250);
+    expect(batch.mesh.count).toBe(0);
   });
 
   test("shatters a broken shield with a 110 su pulse", () => {
