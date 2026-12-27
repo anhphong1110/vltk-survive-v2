@@ -30,6 +30,7 @@ import { createWorstCaseWorld } from "./render.fixtures.ts";
 import {
   addEnemies,
   attribute,
+  castEvent,
   damaged,
   draw,
   hexOf,
@@ -238,14 +239,7 @@ describe("combat cues", () => {
         engine,
         kind === "buff"
           ? { type: "buffStarted", skillId: skillId as BuffSkillId }
-          : {
-              type: "skillPhaseStarted",
-              skillId,
-              phase: "active",
-              x: 0,
-              z: 0,
-              facingRadians: 0,
-            },
+          : castEvent(skillId),
       );
       draw(engine, 0);
 
@@ -259,14 +253,7 @@ describe("combat cues", () => {
     "leaves the %s zone to the player field without a hero ring",
     (skillId) => {
       const engine = new RenderEngine();
-      show(engine, {
-        type: "skillPhaseStarted",
-        skillId,
-        phase: "active",
-        x: 0,
-        z: 0,
-        facingRadians: 0,
-      });
+      show(engine, castEvent(skillId));
       draw(engine, 0);
 
       expect(engine.mobs.bursts.batch.mesh.count).toBe(0);

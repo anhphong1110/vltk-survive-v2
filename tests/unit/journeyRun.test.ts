@@ -44,6 +44,16 @@ function roundTrip(run: Run): Run {
   return restored;
 }
 
+function loadStored(data: object) {
+  const storage = new MemoryStorageAdapter();
+  const store = createSaveStore(storage);
+  store.save("runInProgress", runState());
+  const key = SAVE_KEYS.runInProgress;
+  const envelope = JSON.parse(storage.getItem(key)!) as { data: unknown };
+  storage.setItem(key, JSON.stringify({ ...envelope, data }));
+  return store.load("runInProgress");
+}
+
 describe("journey between waves", () => {
   test("rests after the event level-up and before the shop", () => {
     const run = atFirstFork();
@@ -166,16 +176,19 @@ describe("journey between waves", () => {
       boons,
       freeUpgrades,
     };
-    const storage = new MemoryStorageAdapter();
-    const store = createSaveStore(storage);
-    store.save("runInProgress", runState());
-    const key = SAVE_KEYS.runInProgress;
-    const envelope = JSON.parse(storage.getItem(key)!) as { data: unknown };
-    storage.setItem(key, JSON.stringify({ ...envelope, data: older }));
-
-    expect(store.load("runInProgress")).toEqual({
+    expect(loadStored(older)).toEqual({
       status: "repaired",
       data: { ...older, ...defaults },
     });
+  });
+
+  test("defaults the event sink of a save that predates it", () => {
+    const spent = { gear: 5, enhance: 10, gem: 0, potion: 3, reforge: 0 };
+    const loaded = loadStored({ ...runState(), goldSpentBySink: spent });
+    const sinks = { ...spent, event: 0 };
+
+    expect(loaded.status).toBe("repaired");
+    expect(loaded.data!.goldSpentBySink).toEqual(sinks);
+    expect(resume(loaded.data!).goldSpentBySink).toEqual(sinks);
   });
 });

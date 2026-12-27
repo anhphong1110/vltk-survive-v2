@@ -88,6 +88,30 @@ export class RenderEngine {
     );
   }
 
+  spawnSector(
+    xSu: number,
+    zSu: number,
+    radiusSu: number,
+    elementIndex: number,
+    nowMs: number,
+    durationMs: number,
+    cue: VfxCue,
+    facingRadians: number,
+    halfAngleRadians: number,
+  ): void {
+    this.mobs.bursts.spawnSector(
+      xSu,
+      zSu,
+      radiusSu,
+      elementIndex,
+      nowMs,
+      durationMs,
+      cue,
+      facingRadians,
+      halfAngleRadians,
+    );
+  }
+
   chainHit(
     xSu: number,
     zSu: number,

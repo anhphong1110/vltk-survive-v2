@@ -120,6 +120,7 @@ export class GameSaves {
 
   recordBossKills(run: Run): void {
     const bossWave = run.waveResults
+      .filter((result) => !result.died)
       .map((result) => result.wave)
       .filter(isBossWave)
       .at(-1);

@@ -39,7 +39,10 @@ Shared colours: ink `#101820`, paper `#F0E7D3`. `#FF1F5A` is reserved for hostil
 
 - Skill rings are at 100% radius from the first frame and only fade.
 - Ground skills get no hero ring: the player field already marks the zone at its world target.
-- `skillPhaseStarted` carries the hero position, so strike and cone rings show reach size around the hero, not the impact point or cone angle.
+- `skillPhaseStarted` carries the hero position, the resolved target, the radius scale and the cone angle and range.
+  - Strike skills (`thienTeTanLoi`, `viemBocTram`, `phuongHoangNietBan`) draw their ring at the first impact point. Later strikes of the same cast get no extra ring.
+  - Every other ring stays on the hero. Ring radius is multiplied by the radius scale.
+  - `lietDiaChan` draws a sector with the sim's facing, half angle and range instead of a full ring.
 
 ## Combat cues
 
@@ -57,6 +60,7 @@ Shared colours: ink `#101820`, paper `#F0E7D3`. `#FF1F5A` is reserved for hostil
 - Graphics quality: `low` hides hit and kill bursts but keeps crit; `high` scales hit, crit and kill radius ×1.25 and lifetime ×1.4.
 - Status glyphs: paper on an ink disc above the enemy, at most two, in priority order: stunned (three stars), shielded (shield), armored (hollow shield, `hoGiap` without a shield), burning (flame), bleeding (two drops), slowed (two chevrons).
 - Pickup floor markers: xp is a teal `#4DE3C1` single circle; gold is a `#FFCF3F` double square. Both have ink outlines.
+- Gear drop markers (`gear` pickup kind, coloured by `PickupBuffer.rarityIndex`): common `#B7C4CC` disc, uncommon `#73B9FF` two beads, rare `#FFD05B` five-point star, legendary `#E0A0FF` square seal. All have ink outlines. The sim does not drop gear on the floor yet.
 
 ## Layering and budgets
 

@@ -11,11 +11,6 @@ export type WaveDamage = Required<
   Pick<WaveResult, "damageTaken" | "damageBySkill" | "damageTakenBySource">
 >;
 
-export type FatalWave = WaveDamage & {
-  readonly goldEarned: number;
-  readonly seconds: number;
-};
-
 export class RunMetrics {
   private damageTaken = 0;
   private damageBySkill: Partial<Record<SkillId, number>> = {};

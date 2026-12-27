@@ -13,7 +13,7 @@ import {
   variantSpec,
 } from "./labels.ts";
 
-export type StageMark = "fastest" | "slowest" | null;
+export type StageMark = "fastest" | "slowest" | "died" | null;
 
 export interface StageTimeVm {
   readonly wave: number;
@@ -48,29 +48,39 @@ export function durationText(seconds: number): string {
   return `${minutes}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-export function clearedSeconds(results: readonly WaveResult[]): number {
+export function playedSeconds(results: readonly WaveResult[]): number {
   return results.reduce((sum, result) => sum + result.clearSeconds, 0);
 }
 
 export function stageTimes(results: readonly WaveResult[]): StageTimesVm {
-  const times = results.map((result) => result.clearSeconds);
-  const lowest = times.indexOf(Math.min(...times));
-  const highest = times.indexOf(Math.max(...times));
-  const markOf = (index: number): StageMark => {
-    if (lowest === highest) return null;
-    if (index === lowest) return "fastest";
-    return index === highest ? "slowest" : null;
+  const times = results.flatMap((result) =>
+    result.died ? [] : [result.clearSeconds],
+  );
+  const lowest = Math.min(...times);
+  const highest = Math.max(...times);
+  let fastestWave: number | null = null;
+  let slowestWave: number | null = null;
+  for (const { wave, clearSeconds, died } of results) {
+    if (died) continue;
+    if (fastestWave === null && clearSeconds === lowest) fastestWave = wave;
+    if (slowestWave === null && clearSeconds === highest) slowestWave = wave;
+  }
+  const markOf = ({ wave, died }: WaveResult): StageMark => {
+    if (died) return "died";
+    if (fastestWave === slowestWave) return null;
+    if (wave === fastestWave) return "fastest";
+    return wave === slowestWave ? "slowest" : null;
   };
-  const stages = results.map((result, index) => ({
+  const stages = results.map((result) => ({
     wave: result.wave,
     seconds: result.clearSeconds,
     time: durationText(result.clearSeconds),
-    mark: markOf(index),
+    mark: markOf(result),
   }));
   return {
-    total: durationText(clearedSeconds(results)),
-    fastest: stages[lowest] ?? null,
-    slowest: stages[highest] ?? null,
+    total: durationText(playedSeconds(results)),
+    fastest: stages.find((stage) => stage.wave === fastestWave) ?? null,
+    slowest: stages.find((stage) => stage.wave === slowestWave) ?? null,
     stages,
   };
 }
