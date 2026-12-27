@@ -176,7 +176,7 @@ export const EVENT_SPECS: readonly EventSpec[] = [
         rarity: "legendary",
         slot: null,
       }),
-      choice("nhatNgoai", "Nhặt vàng ngoài sảnh", [hp(0.15)], goldGain(0.55, 74)),
+      choice("nhatNgoai", "Nhặt vàng ngoài sảnh", [hp(0.08)], goldGain(0.55, 74)),
     ],
   ),
 ];
