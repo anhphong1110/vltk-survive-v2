@@ -19,6 +19,23 @@ describe("fixed step clamp", () => {
     expect(clock.advance(567)).toBe(MAX_STEPS_PER_FRAME);
   });
 
+  test.each([62, 66, 1000 / 15])(
+    "keeps real time at %d ms frames within four steps",
+    (frameMs) => {
+      const clock = new FixedStepClock();
+      clock.advance(0);
+      let wall = 0;
+      let sim = 0;
+      for (let frame = 1; frame <= 600; frame += 1) {
+        const steps = clock.advance(frame * frameMs);
+        expect(steps).toBeLessThanOrEqual(MAX_STEPS_PER_FRAME);
+        wall += clock.elapsedSeconds;
+        sim += steps * FIXED_DT_SECONDS;
+      }
+      expect(wall / sim).toBeCloseTo(1, 3);
+    },
+  );
+
   test("reports slow motion as wall time over simulated time", () => {
     const perf = new PerfMonitor();
     expect(perf.sample().slowMoRatio).toBe(1);

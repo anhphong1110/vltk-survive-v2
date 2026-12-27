@@ -89,7 +89,7 @@ describe("result view model", () => {
       ["Ngọc", 50],
       ["Đan Dược", 30],
       ["Tái luyện", 120],
-      ["Sự kiện", 0],
+      ["Biến cố", 0],
     ]);
     run.goldSpent = 560;
     expect(resultVm(run).gold.sinks.at(-1)).toMatchObject({

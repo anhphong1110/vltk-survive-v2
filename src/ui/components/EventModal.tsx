@@ -193,7 +193,7 @@ export function EventModal({ vm, dispatch }: ScreenViewProps) {
   const event = vm.event;
   if (!event) return null;
   return (
-    <Screen label={event.title} variant="event">
+    <Screen label={event.title} variant="event" noBack>
       <h1>
         <NodeIcon id="event" /> {event.title}
       </h1>

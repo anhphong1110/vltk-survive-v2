@@ -117,7 +117,7 @@ const SINK_LABELS: Readonly<Record<GoldSink, string>> = {
   gem: "Ngọc",
   potion: "Đan Dược",
   reforge: "Tái luyện",
-  event: "Sự kiện",
+  event: "Biến cố",
 };
 
 function buildLine(skill: LearnedActiveSkill | LearnedBuffSkill): BuildLineVm {

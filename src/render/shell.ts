@@ -119,7 +119,8 @@ export class GameShell {
   }
 
   get paused(): boolean {
-    return this.model.flow.overlay !== null;
+    const { overlay, confirm } = this.model.flow;
+    return overlay !== null || confirm !== null;
   }
 
   togglePause(): void {

@@ -34,6 +34,8 @@ export interface PadActuator {
 export interface PadState {
   readonly buttons: readonly { readonly pressed: boolean }[];
   readonly axes: readonly number[];
+  readonly mapping?: string;
+  readonly connected?: boolean;
   readonly vibrationActuator?: PadActuator | null;
 }
 
@@ -67,6 +69,24 @@ function stickDirection(x: number, y: number): NavDirection | null {
   return y > 0 ? "down" : "up";
 }
 
+function hasInput(pad: PadState): boolean {
+  for (let index = 0; index < pad.buttons.length; index += 1) {
+    if (pad.buttons[index]!.pressed) return true;
+  }
+  for (let index = 0; index < pad.axes.length; index += 1) {
+    if (Math.abs(pad.axes[index]!) > ENGAGE_THRESHOLD) return true;
+  }
+  return false;
+}
+
+function padRank(pad: PadState, current: boolean): number {
+  return (
+    (pad.mapping === "standard" ? 4 : 0) +
+    (hasInput(pad) ? 2 : 0) +
+    (current ? 1 : 0)
+  );
+}
+
 export class GamepadInput {
   readonly move: ScreenVector = { right: 0, up: 0 };
   readonly aim: ScreenVector = { right: 0, up: 0 };
@@ -76,6 +96,7 @@ export class GamepadInput {
   private readonly held = new Uint8Array(BUTTON_COUNT);
   private readonly edges = new Uint8Array(BUTTON_COUNT);
   private pad: PadState | null = null;
+  private padIndex = -1;
   private stickHeld = false;
   private direction: NavDirection | null = null;
   private repeatAtMs = 0;
@@ -84,7 +105,7 @@ export class GamepadInput {
   constructor(private readonly source: PadSource = browserPads) {}
 
   poll(nowMs: number): boolean {
-    this.pad = this.firstPad();
+    this.pad = this.preferredPad();
     this.engaged = false;
     const axes = this.pad?.axes;
     this.readButtons();
@@ -114,13 +135,22 @@ export class GamepadInput {
       ?.catch(() => {});
   }
 
-  private firstPad(): PadState | null {
+  private preferredPad(): PadState | null {
     const pads = this.source();
+    let best: PadState | null = null;
+    let bestIndex = -1;
+    let bestRank = -1;
     for (let index = 0; index < pads.length; index += 1) {
       const pad = pads[index];
-      if (pad) return pad;
+      if (!pad || pad.connected === false) continue;
+      const rank = padRank(pad, index === this.padIndex);
+      if (rank <= bestRank) continue;
+      best = pad;
+      bestIndex = index;
+      bestRank = rank;
     }
-    return null;
+    this.padIndex = bestIndex;
+    return best;
   }
 
   private readButtons(): void {

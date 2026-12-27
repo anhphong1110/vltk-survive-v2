@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   ENTITY_FLAGS,
   FIXED_DT_SECONDS,
+  type SectId,
   type SimInput,
   type WorldSnapshot,
 } from "../../src/contracts/index.ts";
@@ -16,7 +17,7 @@ import { createAutopilot } from "../balance/autopilot.ts";
 
 const RANGE = 300;
 const STAGES = [5, 12, 22];
-const SEEDS = [1, 2, 3];
+const SEEDS = Array.from({ length: 12 }, (_, index) => index + 1);
 const TICKS = 30 / FIXED_DT_SECONDS;
 const STICK_ERROR_RADIANS = 0.2;
 
@@ -90,8 +91,13 @@ function pointStick(
 
 const content = createGameContent();
 
-function damageDealt(manual: boolean, stage: number, seed: number): number {
-  const run = new SandboxRunFactory(content, seed).create("huyenLoi", stage);
+function damageDealt(
+  manual: boolean,
+  sect: SectId,
+  stage: number,
+  seed: number,
+): number {
+  const run = new SandboxRunFactory(content, seed).create(sect, stage);
   const autopilot = createAutopilot("p50", seed);
   let damage = 0;
   for (let tick = 0; tick < TICKS; tick += 1) {
@@ -111,15 +117,19 @@ function damageDealt(manual: boolean, stage: number, seed: number): number {
   return damage;
 }
 
-test("auto aim and assisted manual aim deal damage within 5%", () => {
-  let auto = 0;
-  let manual = 0;
-  for (const stage of STAGES) {
-    for (const seed of SEEDS) {
-      auto += damageDealt(false, stage, seed);
-      manual += damageDealt(true, stage, seed);
-    }
-  }
-  expect(auto).toBeGreaterThan(0);
-  expect(Math.abs(manual - auto) / auto).toBeLessThanOrEqual(0.05);
-}, 120_000);
+describe.each(["huyenLoi", "lietHoa"] as const)("%s", (sect) => {
+  test.each(STAGES)(
+    "auto and assisted manual aim deal damage within 5% on stage %i",
+    (stage) => {
+      let auto = 0;
+      let manual = 0;
+      for (const seed of SEEDS) {
+        auto += damageDealt(false, sect, stage, seed);
+        manual += damageDealt(true, sect, stage, seed);
+      }
+      expect(auto).toBeGreaterThan(0);
+      expect(Math.abs(manual - auto) / auto).toBeLessThanOrEqual(0.05);
+    },
+    120_000,
+  );
+});

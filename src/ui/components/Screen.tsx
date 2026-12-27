@@ -7,6 +7,7 @@ export interface ScreenProps {
   readonly label: string;
   readonly variant: string;
   readonly initialFocus?: FocusTarget;
+  readonly noBack?: boolean;
   readonly children: ComponentChildren;
 }
 
@@ -21,6 +22,7 @@ export function Screen({
   label,
   variant,
   initialFocus = "primary",
+  noBack = false,
   children,
 }: ScreenProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -49,9 +51,11 @@ export function Screen({
         <span>
           <kbd>A</kbd> Chọn
         </span>
-        <span>
-          <kbd>B</kbd> Quay lại
-        </span>
+        {!noBack && (
+          <span>
+            <kbd>B</kbd> Quay lại
+          </span>
+        )}
         <span class="pad-tabs">
           <kbd>LB</kbd>/<kbd>RB</kbd> Đổi tab
         </span>

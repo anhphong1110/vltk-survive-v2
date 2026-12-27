@@ -11,7 +11,7 @@ export interface ScreenViewProps {
 export function TitleScreen({ vm, dispatch }: ScreenViewProps) {
   const canContinue = vm.savedStage !== null;
   return (
-    <Screen label="Màn hình chính" variant="title">
+    <Screen label="Màn hình chính" variant="title" noBack>
       <TitleArt />
       <div class="title-menu">
         <h1>

@@ -25,6 +25,10 @@
   margin: 0;
 }
 
+.app-ui .inv-head button[data-primary] {
+  min-height: 48px;
+}
+
 .panel .inv-gold {
   margin: 0 0 0 auto;
   color: var(--gold);

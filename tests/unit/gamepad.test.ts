@@ -206,6 +206,33 @@ describe("input modes", () => {
   });
 });
 
+test("prefers the standard pad with the most recent input", () => {
+  const generic = fakePad();
+  const idle = fakePad();
+  const used = fakePad();
+  const pads: PadState[] = [
+    generic.state,
+    { ...idle.state, mapping: "standard" },
+    { ...used.state, mapping: "standard" },
+  ];
+  const input = new GamepadInput(() => pads);
+  const pressed = (pad: typeof used, nowMs: number) => {
+    pad.set(PAD.a, true);
+    input.poll(nowMs);
+    const seen = input.justPressed(PAD.a);
+    pad.set(PAD.a, false);
+    input.poll(nowMs + 16);
+    return seen;
+  };
+  expect(pressed(generic, 0)).toBe(false);
+  expect(pressed(idle, 100)).toBe(true);
+  expect(pressed(used, 200)).toBe(true);
+  input.pulse(1000);
+  expect(used.playEffect).toHaveBeenCalledTimes(1);
+  pads.length = 1;
+  expect(pressed(generic, 2000)).toBe(true);
+});
+
 test("spatial navigation picks the closest box in the direction", () => {
   const box = (left: number, top: number) => ({
     left,

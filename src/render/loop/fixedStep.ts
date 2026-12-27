@@ -19,15 +19,16 @@ export class FixedStepClock {
     this.lastMs = nowMs;
     this.elapsedSeconds = elapsed > 0 ? elapsed : 0;
     if (!(elapsed > 0)) return 0;
-    this.accumulator = Math.min(
-      this.accumulator + Math.min(elapsed, MAX_FRAME_SECONDS),
-      MAX_STEPS_PER_FRAME * FIXED_DT_SECONDS,
-    );
+    this.accumulator += Math.min(elapsed, MAX_FRAME_SECONDS);
     let steps = 0;
-    while (this.accumulator + STEP_EPSILON >= FIXED_DT_SECONDS) {
+    while (
+      steps < MAX_STEPS_PER_FRAME &&
+      this.accumulator + STEP_EPSILON >= FIXED_DT_SECONDS
+    ) {
       this.accumulator = Math.max(0, this.accumulator - FIXED_DT_SECONDS);
       steps += 1;
     }
+    this.accumulator = Math.min(this.accumulator, FIXED_DT_SECONDS);
     return steps;
   }
 

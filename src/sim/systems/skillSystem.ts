@@ -109,7 +109,10 @@ function aimCast(
   const assisted = input.aimAssist
     ? assistTarget(rt.enemies, hero.x, hero.z, aimX, aimZ, range)
     : -1;
-  if (assisted >= 0) return lockOn(rt, slot, assisted);
+  if (assisted >= 0) {
+    slot.manualAim = false;
+    return lockOn(rt, slot, assisted);
+  }
   const { x, z } = rt.enemies.buffer;
   const reach = Math.min(
     slot.definition.range * slot.rangeScale,

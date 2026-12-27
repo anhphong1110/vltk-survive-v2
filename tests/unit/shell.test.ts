@@ -219,6 +219,28 @@ describe("GameShell", () => {
     expect(vm().hud).toMatchObject({ stage: 1, hp: maxHp });
   });
 
+  test("counts down again after cancelling an in-combat restart", () => {
+    const { shell, frame, tick, vm, pressDash, dashes } = createShell();
+    startStage(shell);
+    frame(0);
+    frame(50);
+    const running = tick();
+    shell.dispatch({ type: "restart" });
+    expect(vm().confirm).toBe("restart");
+    expect(shell.paused).toBe(true);
+    pressDash();
+    shell.dispatch({ type: "back" });
+    expect(vm()).toMatchObject({ confirm: null, resuming: true });
+    frame(1000);
+    frame(1999);
+    expect(tick()).toBe(running);
+    frame(2000);
+    expect(vm().resuming).toBe(false);
+    frame(2000 + STEP_MS);
+    expect(tick()).toBe(running + 1);
+    expect(dashes.at(-1)).toBe(false);
+  });
+
   test("dispose cancels the frame and releases input and UI", () => {
     const { shell, controls, ui, cancel } = createShell();
     shell.dispose();
