@@ -40,6 +40,7 @@ export interface ControlsOptions {
   readonly onPause: () => void;
   readonly onRestart: () => void;
   readonly onInventory?: () => void;
+  readonly onMute?: () => void;
   readonly onChoice?: (index: number) => void;
   readonly onJoystick?: (state: Readonly<JoystickState>) => void;
   readonly joystickAnchor?: () => JoystickAnchor | null;
@@ -66,6 +67,7 @@ const MENU_CODES: ReadonlySet<string> = new Set([
   "KeyP",
   "KeyR",
   "KeyI",
+  "KeyM",
   ...CHOICE_CODES.flat(),
 ]);
 
@@ -113,6 +115,7 @@ export class Controls {
       ["KeyP", options.onPause],
       ["KeyR", options.onRestart],
       ["KeyI", () => options.onInventory?.()],
+      ["KeyM", () => options.onMute?.()],
       ...CHOICE_CODES.flatMap((codes, index) =>
         codes.map((code): [string, () => void] => [
           code,

@@ -7,6 +7,7 @@ import { RestModal } from "../components/RestModal.tsx";
 import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
+import { CreditsScreen } from "./CreditsScreen.tsx";
 import { ForgeScreen } from "./Forge.tsx";
 import { InventoryScreen } from "./InventoryScreen.tsx";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
@@ -19,9 +20,11 @@ import { ShopScreen } from "./Shop.tsx";
 import { TitleScreen } from "./TitleScreen.tsx";
 import "../styles/theme.css";
 import "./screens.css";
+import "../styles/audio.css";
 
 export interface AppActions {
   readonly dispatch: (action: AppAction) => void;
+  readonly testSfx: () => void;
   readonly toggleAutoAim: () => void;
   readonly dash: () => void;
   readonly buff: (slot: 0 | 1) => void;
@@ -68,7 +71,7 @@ export function AppRoot({
         />
       )}
       <div inert={vm.confirm !== null}>
-        <div inert={settingsOpen || inventoryOpen}>
+        <div inert={settingsOpen || inventoryOpen || vm.credits}>
           {(vm.screen === "title" || vm.screen === "settings") && (
             <TitleScreen {...props} />
           )}
@@ -84,8 +87,13 @@ export function AppRoot({
           {vm.overlay !== null && <PauseScreen {...props} />}
           {vm.screen === "results" && <ResultScreen {...props} />}
         </div>
-        {settingsOpen && <SettingsScreen {...props} />}
+        <div inert={vm.credits}>
+          {settingsOpen && (
+            <SettingsScreen {...props} onTestSfx={actions.testSfx} />
+          )}
+        </div>
         {inventoryOpen && <InventoryScreen {...props} />}
+        {vm.credits && <CreditsScreen {...props} />}
       </div>
       {vm.confirm && <ConfirmDialog {...props} />}
     </>

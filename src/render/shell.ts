@@ -1,3 +1,5 @@
+import { AudioDirector } from "../audio/director.ts";
+import type { AudioPort } from "../audio/types.ts";
 import type { SimInput } from "../contracts/sim.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
 import type { RenderSnapshot, WorldSnapshot } from "../contracts/snapshot.ts";
@@ -47,6 +49,7 @@ export interface GameShellOptions {
   readonly touch: boolean;
   readonly nextSeed?: () => number;
   readonly scheduler?: FrameScheduler;
+  readonly audio?: AudioPort;
 }
 
 const BROWSER_SCHEDULER: FrameScheduler = {
@@ -65,12 +68,14 @@ export class GameShell {
     interpolation: number;
   } = { world: this.session.sim.snapshot, interpolation: 0 };
   private readonly scheduler: FrameScheduler;
+  private readonly director: AudioDirector | null;
   private handle: number | null = null;
   private nowMs = 0;
   private lastHudMs = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly options: GameShellOptions) {
     this.scheduler = options.scheduler ?? BROWSER_SCHEDULER;
+    this.director = options.audio ? new AudioDirector(options.audio) : null;
     this.model = new AppModel({
       session: this.session,
       store: options.store,
@@ -93,6 +98,7 @@ export class GameShell {
   dispatch(action: AppAction): void {
     const serial = this.model.runSerial;
     this.model.dispatch(action);
+    this.director?.acted(action.type, this.session.run);
     if (this.model.runSerial !== serial) {
       this.clock.reset();
       this.options.controls.consumeActions();
@@ -132,6 +138,7 @@ export class GameShell {
     this.options.controls.dispose();
     this.options.ui.dispose();
     this.options.engine.dispose();
+    this.options.audio?.dispose();
   }
 
   private readonly frame = (nowMs: number): void => {
@@ -140,6 +147,7 @@ export class GameShell {
     if (this.model.simulating) this.simulate(this.clock.advance(nowMs));
     else this.clock.hold(nowMs);
     this.draw();
+    this.observeAudio();
     if (this.model.simulating && nowMs - this.lastHudMs >= HUD_INTERVAL_MS) {
       this.publishChanges();
     }
@@ -164,7 +172,12 @@ export class GameShell {
     this.options.controls.setActive(this.model.simulating);
   }
 
+  private observeAudio(): void {
+    this.director?.observe(this.model, this.session.run);
+  }
+
   private readonly showEffect = (event: SimEvent): void => {
+    this.director?.event(event, this.session.run);
     showCombatEffect(
       this.options.engine,
       this.session.content.skills,
@@ -185,6 +198,7 @@ export class GameShell {
   }
 
   private publish(): void {
+    this.observeAudio();
     this.options.ui.update(this.model.view(this.frameStats()));
   }
 

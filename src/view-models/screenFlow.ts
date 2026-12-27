@@ -14,11 +14,13 @@ export interface FlowState {
   readonly overlay: Overlay | null;
   readonly confirm: ConfirmKind | null;
   readonly direct?: true;
+  readonly credits?: true;
 }
 
 export type FlowEvent =
   | { readonly type: "goTo"; readonly screen: Screen }
   | { readonly type: "openSettings" }
+  | { readonly type: "openCredits" }
   | { readonly type: "openInventory" }
   | { readonly type: "toggleInventory" }
   | { readonly type: "pause" }
@@ -41,8 +43,25 @@ function openInventory(state: FlowState): FlowState {
   return { ...state, overlay: "inventory", direct: true };
 }
 
+function openCredits(state: FlowState): FlowState {
+  if (state.confirm !== null) return state;
+  const fromMenu =
+    state.overlay === null &&
+    (state.screen === "title" || state.screen === "settings");
+  return fromMenu || state.overlay === "settings"
+    ? { ...state, credits: true }
+    : state;
+}
+
+function closeCredits(state: FlowState): FlowState {
+  const rest = { ...state };
+  delete rest.credits;
+  return rest;
+}
+
 function back(state: FlowState): FlowState {
   if (state.confirm !== null) return { ...state, confirm: null };
+  if (state.credits) return closeCredits(state);
   if (state.overlay === "pause") return { ...state, overlay: null };
   if (state.overlay === "inventory") return closeInventory(state);
   if (state.overlay !== null) return { ...state, overlay: "pause" };
@@ -68,6 +87,8 @@ export function nextFlow(state: FlowState, event: FlowEvent): FlowState {
       return state.overlay === "pause"
         ? { ...state, overlay: "settings" }
         : state;
+    case "openCredits":
+      return openCredits(state);
     case "openInventory":
       return openInventory(state);
     case "toggleInventory":

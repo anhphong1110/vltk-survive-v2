@@ -1,6 +1,7 @@
 import type { SectId } from "../contracts/skills.ts";
 import type { SettingsSave } from "../contracts/storage.ts";
 import type { ActionResult } from "../rules/actions.ts";
+import { defaultSettings } from "../save/codecs.ts";
 import type { Run } from "../sim/run.ts";
 import type {
   AppAction,
@@ -86,6 +87,7 @@ export class AppModel {
         this.chooseSect(action.sectId);
         break;
       case "openSettings":
+      case "openCredits":
       case "openInventory":
       case "toggleInventory":
       case "pause":
@@ -135,6 +137,12 @@ export class AppModel {
         break;
       case "changeSettings":
         this.changeSettings(action.patch);
+        break;
+      case "toggleMute":
+        this.changeSettings({ muted: !this.settings.muted });
+        break;
+      case "resetAudio":
+        this.resetAudio();
         break;
       default:
         this.command(action);
@@ -212,6 +220,7 @@ export class AppModel {
       screen,
       overlay,
       confirm,
+      credits: this.flow.credits ?? false,
       touch: this.options.touch,
       savedStage: this.saves.savedStage,
       sects: screen === "sectSelect" ? this.sects : null,
@@ -402,6 +411,11 @@ export class AppModel {
     if (!isFlowLive(this.flow) || offer?.options[index] === undefined) return;
     session.chooseLevelUp(index);
     if (!this.syncRun()) this.persist(session.run);
+  }
+
+  private resetAudio(): void {
+    const { masterVolume, musicVolume, sfxVolume, muted } = defaultSettings();
+    this.changeSettings({ masterVolume, musicVolume, sfxVolume, muted });
   }
 
   private changeSettings(patch: Partial<SettingsSave>): void {

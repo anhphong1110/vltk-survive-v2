@@ -35,6 +35,9 @@ export function TitleScreen({ vm, dispatch }: ScreenViewProps) {
         <button type="button" onClick={() => dispatch({ type: "openSettings" })}>
           Cài đặt
         </button>
+        <button type="button" onClick={() => dispatch({ type: "openCredits" })}>
+          Ghi công
+        </button>
         {vm.error && <p role="alert">{vm.error}</p>}
       </div>
     </Screen>
