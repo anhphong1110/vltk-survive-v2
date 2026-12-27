@@ -2,7 +2,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px var(--text-shadow);
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
@@ -26,7 +26,7 @@
 .hud-progress {
   padding: 2px 6px 4px;
   border-radius: 8px;
-  background: #101820cc;
+  background: var(--panel-scrim);
 }
 
 .hud-vitals-foot {
@@ -79,7 +79,7 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  background: #101820cc;
+  background: var(--panel-scrim);
   font-size: 12px;
   line-height: 16px;
   touch-action: none;
@@ -99,7 +99,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 3px;
-  background: #000a;
+  background: var(--meter-track);
 }
 
 .meter > span {
@@ -129,7 +129,7 @@
   background: repeating-linear-gradient(
     135deg,
     var(--shield) 0 4px,
-    #2f6d8a 4px 6px
+    var(--shield-stripe) 4px 6px
   );
 }
 
@@ -237,7 +237,7 @@
   height: 28px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #101820dd;
+  background: var(--panel-chip);
   font: 700 11px var(--title-font);
   color: var(--element);
 }
@@ -271,8 +271,8 @@
   place-items: center;
   border-radius: inherit;
   background: conic-gradient(
-    #000c calc(var(--ratio) * 1turn),
-    #0004 0
+    var(--cooldown-shade) calc(var(--ratio) * 1turn),
+    var(--cooldown-ready-shade) 0
   );
   color: var(--focus);
   font: 700 13px system-ui, sans-serif;
@@ -289,7 +289,7 @@
   height: 48px;
   padding: 0;
   border-radius: 50%;
-  background: #101820dd;
+  background: var(--panel-chip);
   touch-action: none;
 }
 
@@ -314,7 +314,7 @@
   mask: radial-gradient(
     closest-side,
     transparent calc(100% - 4px),
-    #000 calc(100% - 3px)
+    var(--mask-opaque) calc(100% - 3px)
   );
   pointer-events: none;
 }

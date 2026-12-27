@@ -20,8 +20,11 @@ export function announceCast(
   event.facingRadians = slot.facingRadians;
   event.targetX = slot.targetX;
   event.targetZ = slot.targetZ;
-  event.radiusScale = slot.radiusScale;
   const delivery = slot.definition.formFor?.(slot).delivery;
+  event.radiusScale =
+    delivery?.kind === "nova"
+      ? slot.radiusScale * slot.rangeScale
+      : slot.radiusScale;
   const halfAngle = delivery?.halfAngleRadians ?? 0;
   event.coneHalfAngleRadians = halfAngle;
   event.range = halfAngle > 0 ? coneRadius(slot, delivery?.radius ?? 0) : 0;

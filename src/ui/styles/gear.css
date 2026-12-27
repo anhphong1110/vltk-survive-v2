@@ -80,7 +80,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #070b0f;
+  background: var(--badge-bg);
   color: var(--rarity);
 }
 
@@ -92,9 +92,9 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border: 1px solid #f0e7d366;
+  border: 1px solid var(--badge-line);
   border-radius: 50%;
-  background: #070b0f;
+  background: var(--badge-bg);
   color: var(--element);
   font-size: 14px;
   line-height: 1;
@@ -122,7 +122,7 @@
   padding: 0 4px;
   border: 1px solid var(--rarity);
   border-radius: 6px;
-  background: #070b0f;
+  background: var(--badge-bg);
   color: var(--rarity);
   font-size: 14px;
   font-weight: 700;
@@ -158,10 +158,10 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  border: 1px solid #ffd05b;
+  border: 1px solid var(--legend);
   border-radius: 50%;
-  background: #e5484d;
-  color: #fff6da;
+  background: var(--legend-accent);
+  color: var(--legend-glint);
   vertical-align: middle;
 }
 
@@ -180,8 +180,8 @@
 .hud-skill.legendary,
 .app-ui .hud-buff.legendary {
   box-shadow:
-    0 0 0 2px #ffd05b,
-    inset 0 0 0 1px #e5484d;
+    0 0 0 2px var(--legend),
+    inset 0 0 0 1px var(--legend-accent);
 }
 
 .level-legendary {
@@ -189,7 +189,7 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  color: #ffd05b;
+  color: var(--legend);
   font-size: 14px;
 }
 
@@ -208,7 +208,7 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  background: #101820cc;
+  background: var(--panel-scrim);
   font-size: 22px;
 }
 
@@ -229,10 +229,10 @@
   align-items: center;
   gap: 2px;
   padding: 1px 4px;
-  border: 1px solid #ffd05b;
+  border: 1px solid var(--legend);
   border-radius: 6px;
-  background: #101820e6;
-  color: #ffd05b;
+  background: var(--panel-overlay);
+  color: var(--legend);
   font-weight: 700;
 }
 
@@ -253,20 +253,20 @@
 
 @keyframes legend-flash {
   from {
-    border-color: #fff6da;
+    border-color: var(--legend-glint);
     box-shadow:
-      0 0 0 3px #fff6da,
-      0 0 12px 4px #ffd05b;
+      0 0 0 3px var(--legend-glint),
+      0 0 12px 4px var(--legend);
   }
 }
 
 .app-ui.reduced-motion .hud-legendaries li.triggered {
-  box-shadow: 0 0 0 2px #fff6da;
+  box-shadow: 0 0 0 2px var(--legend-glint);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hud-legendaries li.triggered {
-    box-shadow: 0 0 0 2px #fff6da;
+    box-shadow: 0 0 0 2px var(--legend-glint);
   }
 }
 

@@ -174,7 +174,7 @@ function showSkillArea(
   x: number,
   z: number,
   nowMs: number,
-  radiusScale = 1,
+  radiusScale: number,
 ): void {
   const spec = SKILL_VFX_SPECS[skillId];
   if (spec.kind === "projectile" || spec.kind === "ground") return;
@@ -263,8 +263,27 @@ export function showCombatEffect(
       if (event.phase !== "active") break;
       showSkillCast(engine, build, event, nowMs);
       break;
+    case "skillStrikeLanded":
+      showSkillArea(
+        engine,
+        build,
+        event.skillId,
+        event.x,
+        event.z,
+        nowMs,
+        event.radiusScale,
+      );
+      break;
     case "buffStarted":
-      showSkillArea(engine, build, event.skillId, hero.x, hero.z, nowMs);
+      showSkillArea(
+        engine,
+        build,
+        event.skillId,
+        hero.x,
+        hero.z,
+        nowMs,
+        event.radiusScale,
+      );
       break;
   }
 }

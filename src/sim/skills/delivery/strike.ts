@@ -144,6 +144,14 @@ function scorch(ctx: SimContext, cast: SkillCast, form: StrikeForm): void {
   igniteGround(ctx, form);
 }
 
+function announceStrike(ctx: SimContext, cast: SkillCast): void {
+  const event = ctx.events.emit("skillStrikeLanded");
+  event.skillId = cast.skillId;
+  event.x = cast.memory[IMPACT_X]!;
+  event.z = cast.memory[IMPACT_Z]!;
+  event.radiusScale = cast.radiusScale;
+}
+
 function smite(
   ctx: SimContext,
   cast: SkillCast,
@@ -154,7 +162,7 @@ function smite(
   if (index === 0) {
     cast.impactX = cast.memory[IMPACT_X]!;
     cast.impactZ = cast.memory[IMPACT_Z]!;
-  }
+  } else announceStrike(ctx, cast);
   const radius = form.delivery.radius * cast.radiusScale;
   const count = orderFromImpact(ctx, cast, radius);
   const damage = cast.damage * form.damageMultiplier;

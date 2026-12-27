@@ -134,7 +134,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: #000;
+  background: var(--silhouette);
 }
 
 .codex-text {

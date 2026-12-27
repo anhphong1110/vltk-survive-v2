@@ -92,7 +92,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  background: #101820;
+  background: var(--panel);
   pointer-events: auto;
 }
 
@@ -107,7 +107,7 @@
 
 .app-ui .screen-load-error {
   z-index: 4;
-  background: #101820;
+  background: var(--panel);
 }
 
 .app-ui .screen-load-error button {
@@ -127,7 +127,7 @@
   padding: 12px 24px;
   border: 2px solid var(--focus);
   border-radius: 8px;
-  background: #101820e6;
+  background: var(--panel-overlay);
   font-size: 20px;
   white-space: nowrap;
   pointer-events: none;

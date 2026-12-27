@@ -54,13 +54,13 @@
 }
 
 .ring-edge line {
-  stroke: #8a96a0;
+  stroke: var(--ring-muted);
   stroke-width: 0.8;
   stroke-dasharray: 3 3;
 }
 
 .ring-edge path {
-  fill: #8a96a0;
+  fill: var(--ring-muted);
 }
 
 .ring-edge.open line {

@@ -143,6 +143,98 @@ describe("aimed strike parity", () => {
   });
 });
 
+describe("repeated strikes and scaled areas", () => {
+  function drawEvents(
+    events: readonly { readonly event: SimEvent }[],
+    skill: LearnedActiveSkill,
+  ) {
+    const engine = new RenderEngine();
+    for (const { event } of events) {
+      showCombatEffect(
+        engine,
+        createWorldSnapshot(),
+        { activeSkills: [skill] },
+        event,
+        0,
+      );
+    }
+    draw(engine, 0);
+    return engine.mobs.bursts.batch;
+  }
+
+  function areaEvents(events: ReturnType<ReturnType<typeof arenaFor>["run"]>) {
+    return events.filter(
+      ({ event }) =>
+        event.type === "skillStrikeLanded" ||
+        event.type === "buffStarted" ||
+        (event.type === "skillPhaseStarted" && event.phase === "active"),
+    );
+  }
+
+  test("rings all three thienTeTanLoi-a impacts at the sim radius", () => {
+    const skill = learned("thienTeTanLoi", "thienTeTanLoi-a");
+    const arena = arenaFor(skill, { resolved: { radiusPct: 0.35 } });
+    const { x, z } = arena.sim.snapshot.hero;
+    arena.spawn(x - 180, z);
+    arena.spawn(x, z + 180);
+    const impacts = recordImpacts(arena);
+    const events = areaEvents(arena.run(seconds(1)));
+    const batch = drawEvents(events, skill);
+
+    expect(impacts).toHaveLength(3);
+    expect(batch.mesh.count).toBe(3);
+    const rings = [0, 1, 2].map((index) => transform(batch, index));
+    for (const { x, z, radius } of impacts) {
+      const ring = rings.find(
+        ({ position }) =>
+          Math.hypot(
+            position.x - suToWorldUnits(x),
+            position.z - suToWorldUnits(z),
+          ) < 0.01,
+      );
+      expectWithin5Percent(ring!.scale.x, suToWorldUnits(radius));
+    }
+  });
+
+  test("widens the loiTrong ring by the armed range bonus", () => {
+    const skill = learned("loiTrong", null);
+    const arena = createGearArena({
+      legendaries: ["muLongHac"],
+      actives: [skill],
+    });
+    arena.run(1, { dash: true, moveX: 1 });
+    arena.run(seconds(0.3));
+    const { x, z } = arena.sim.snapshot.hero;
+    arena.spawn(x + 60, z);
+    const strike = vi.spyOn(arena.rt, "strikeCircle");
+    const events = areaEvents(arena.run(seconds(0.5)));
+    const radius = strike.mock.calls[0]![2];
+
+    expect(radius).toBeGreaterThan(110);
+    expectWithin5Percent(
+      transform(drawEvents(events, skill), 0).scale.x,
+      suToWorldUnits(radius),
+    );
+  });
+
+  test("widens the buff ring by the radius bonus", () => {
+    const skill = learned("thienTeTanLoi", null);
+    const arena = createGearArena({
+      buffs: ["hoTheLoiCuong"],
+      resolved: { radiusPct: 0.35 },
+    });
+    const strike = vi.spyOn(arena.rt, "strikeCircle");
+    const events = areaEvents(arena.run(1, { buffSlot0: true }));
+    const radius = strike.mock.calls[0]![2];
+
+    expect(radius).toBeCloseTo(85 * 1.35);
+    expectWithin5Percent(
+      transform(drawEvents(events, skill), 0).scale.x,
+      suToWorldUnits(radius),
+    );
+  });
+});
+
 describe("cone parity", () => {
   test.each([null, "lietDiaChan-a", "lietDiaChan-b"] as const)(
     "draws the lietDiaChan %s cone the sim strikes",
