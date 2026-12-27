@@ -2,7 +2,7 @@ import { EVENT_SPECS } from "../../src/data/events.ts";
 import { ROUTE_SPECS } from "../../src/data/routes.ts";
 import type { RewardOutcome } from "../../src/data/schema/routes.ts";
 import { eventCosts } from "../../src/rules/events.ts";
-import { budgetGold } from "../../src/rules/rewards.ts";
+import { rewardGoldAmount } from "../../src/rules/rewards.ts";
 
 const PAID_EVENTS = EVENT_SPECS.filter((spec) =>
   spec.choices.some((choice) =>
@@ -40,7 +40,7 @@ function rewardGold(
   return rewards.reduce(
     (total, reward) =>
       reward.kind === "gold"
-        ? total + budgetGold(reward.budgetPct, wave)
+        ? total + rewardGoldAmount(reward, wave)
         : total,
     0,
   );

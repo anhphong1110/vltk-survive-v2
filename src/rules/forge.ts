@@ -6,6 +6,7 @@ import {
   MAX_ENHANCE_RESONANCE,
   MAX_REFORGES_PER_ITEM,
   RARITY_SPECS,
+  REFORGE_ROLL_FLOOR_PCT,
   zoneOfWave,
   type CommandRejection,
   type ElementId,
@@ -245,11 +246,18 @@ function rollReforgeValue(rng: Rng, { min, max }: ReforgeLineSpec): number {
   const stepsPerUnit = max < 1 ? 1000 : 1;
   const low = Math.round(min * stepsPerUnit);
   const high = Math.round(max * stepsPerUnit);
-  return rng.nextInt(low, high + 1) / stepsPerUnit;
+  const floor =
+    low + Math.ceil(((high - low) * REFORGE_ROLL_FLOOR_PCT) / 100);
+  return rng.nextInt(floor, high + 1) / stepsPerUnit;
 }
 
-function rollReforgeStat(rng: Rng, slot: GearSlot): StatLine {
-  const { lines } = REFORGE_POOL_SPECS.find((pool) => pool.slot === slot)!;
+function rollReforgeStat(
+  rng: Rng,
+  { slot, reforgedStat }: GearInstance,
+): StatLine {
+  const lines = REFORGE_POOL_SPECS.find(
+    (pool) => pool.slot === slot,
+  )!.lines.filter(({ stat }) => stat !== reforgedStat?.stat);
   const line = lines[rng.nextInt(0, lines.length)]!;
   return { stat: line.stat, value: rollReforgeValue(rng, line) };
 }
@@ -263,7 +271,7 @@ export function reforgeGear(
     const paid = spendGold(state, cost, "reforge", "reforge");
     const counters = forgeCountersOf(state, instanceId);
     const rng = createRng(state.rng.forge);
-    const offeredStat = rollReforgeStat(rng, gear.slot);
+    const offeredStat = rollReforgeStat(rng, gear);
     return {
       state: {
         ...paid.state,

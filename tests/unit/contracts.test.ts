@@ -171,8 +171,8 @@ describe("power curve", () => {
     [10, 218, 260, 1.41, 1.09, 1, 1],
     [15, 313, 380, 1.63, 1.14, 1, 2],
     [20, 441, 520, 1.86, 1.19, 1, 2],
-    [25, 601, 690, 2.08, 1.24, 2, 2],
-    [30, 700, 880, 2.31, 1.29, 2, 2],
+    [25, 583, 690, 2.08, 1.24, 2, 2],
+    [30, 679, 880, 2.31, 1.29, 2, 2],
   ])("wave %i returns its anchor", (wave, dps, ehp, damage, speed, min, max) => {
     expect(dpsSingle(wave)).toBe(dps);
     expect(ehpP50(wave)).toBe(ehp);
@@ -184,7 +184,7 @@ describe("power curve", () => {
   test("values between anchors are log-linear", () => {
     expect(dpsSingle(3)).toBeCloseTo(Math.sqrt(28 * 112), 10);
     expect(ehpP50(3)).toBeCloseTo(Math.sqrt(122 * 175), 10);
-    expect(dpsSingle(27)).toBeCloseTo(601 * (700 / 601) ** 0.4, 8);
+    expect(dpsSingle(27)).toBeCloseTo(583 * (679 / 583) ** 0.4, 8);
   });
 
   test("every scaling stat rises on every wave", () => {
@@ -359,9 +359,9 @@ describe("content structure", () => {
 
   test("potion caps open up by zone until the hard cap", () => {
     expect(ZONES.map((zone) => potionPurchaseCap("lucDan", zone))).toEqual([
-      2, 3, 6, 6,
+      2, 3, 3, 3,
     ]);
-    expect(potionPurchaseCap("thietDan", 4)).toBe(4);
+    expect(potionPurchaseCap("thietDan", 4)).toBe(2);
   });
 
   test("the eight affixes share a byte mask without overlap", () => {

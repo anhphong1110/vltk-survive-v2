@@ -3,6 +3,7 @@ import {
   GEAR_SLOTS,
   GEM_REMOVE_COST,
   POTIONS,
+  REFORGE_ROLL_FLOOR_PCT,
   zoneOfWave,
   type EnhanceLevel,
   type GearInstance,
@@ -272,9 +273,12 @@ function withGear(inventory: RunInventory, next: GearInstance): RunInventory {
 }
 
 function expectedReforgeGain(trip: ShoppingTrip, gear: GearInstance): number {
-  const { lines } = REFORGE_POOL_SPECS.find((pool) => pool.slot === gear.slot)!;
+  const lines = REFORGE_POOL_SPECS.find(
+    (pool) => pool.slot === gear.slot,
+  )!.lines.filter(({ stat }) => stat !== gear.reforgedStat?.stat);
+  const meanRoll = (100 + REFORGE_ROLL_FLOOR_PCT) / 200;
   const gains = lines.map(({ stat, min, max }) => {
-    const reforgedStat = { stat, value: (min + max) / 2 };
+    const reforgedStat = { stat, value: min + (max - min) * meanRoll };
     const next = withGear(trip.run.inventory, { ...gear, reforgedStat });
     return Math.max(0, improvement(trip, next));
   });
@@ -292,8 +296,7 @@ function reforgeAndKeepBetter(trip: ShoppingTrip, id: number): void {
 }
 
 function reforgePurchases(trip: ShoppingTrip): Purchase[] {
-  const { run, profile } = trip;
-  if (profile.sinkPlan === null) return [];
+  const { run } = trip;
   const state = run.state();
   return GEAR_SLOTS.flatMap((slot) => {
     const gear = equippedItem(run.inventory, slot);

@@ -27,8 +27,8 @@ const ANCHOR_DPS = [
   [10, 218],
   [15, 313],
   [20, 441],
-  [25, 601],
-  [30, 700],
+  [25, 583],
+  [30, 679],
 ] as const;
 
 function expectedDps(wave: number): number {

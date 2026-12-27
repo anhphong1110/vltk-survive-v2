@@ -13,10 +13,10 @@ import {
   type EventCosts,
 } from "../../rules/events.ts";
 import {
-  budgetGold,
   healAmount,
   isFullHp,
   lowestEnhanceSlot,
+  rewardGoldAmount,
   weaponRarityAt,
 } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
@@ -58,7 +58,7 @@ function potionName(id: PotionId): string {
 function gainText(run: Run, gain: RewardOutcome): string {
   switch (gain.kind) {
     case "gold":
-      return `${budgetGold(gain.budgetPct, run.wave)} vàng`;
+      return `${rewardGoldAmount(gain, run.wave)} vàng`;
     case "heal": {
       const { hp } = run.hero;
       const bonus = gain.fullHpMaxHpBonus;

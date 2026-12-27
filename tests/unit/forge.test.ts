@@ -249,7 +249,7 @@ describe("element swapping", () => {
     const snapshot = structuredClone(state);
     const preview = previewElementChange(state, 1, "moc");
     expect(preview).toMatchObject({
-      cost: 120,
+      cost: 90,
       changesUsed: 0,
       maxChanges: 3,
       canAfford: true,
@@ -260,7 +260,7 @@ describe("element swapping", () => {
     expect(changeElement(state, 1, "moc").state.gear[1]!.element).toBe("moc");
   });
 
-  test("allows three swaps costing 120, 200 and 280", () => {
+  test("allows three swaps costing 90, 150 and 220", () => {
     let state = armed();
     const costs: number[] = [];
     for (const element of ["moc", "hoa", "tho"] as const) {
@@ -269,7 +269,7 @@ describe("element swapping", () => {
       costs.push(state.gold - result.state.gold);
       state = result.state;
     }
-    expect(costs).toEqual([120, 200, 280]);
+    expect(costs).toEqual([90, 150, 220]);
     expect(state.forgeCounters[0]).toEqual({ elementChanges: 3, reforges: 0 });
     expect(canChangeElement(state, 0, "kim")).toEqual({
       ok: false,
@@ -290,26 +290,63 @@ describe("element swapping", () => {
     expect(canChangeElement(armed(), 9, "moc")).toMatchObject({
       reason: "invalidTarget",
     });
-    expect(canChangeElement(armed({ gold: 119 }), 0, "moc")).toEqual({
+    expect(canChangeElement(armed({ gold: 89 }), 0, "moc")).toEqual({
       ok: false,
       reason: "notEnoughGold",
-      cost: 120,
+      cost: 90,
     });
   });
 });
 
 describe("reforging", () => {
-  test("offers a pool line using only the forge stream", () => {
+  test("offers a top-band pool line using only the forge stream", () => {
     const pool = REFORGE_POOL_SPECS.find(({ slot }) => slot === "weapon")!;
     for (let seed = 0; seed < 200; seed += 1) {
       const state = armed({ rng: seedRngStreamStates(seed) });
       const after = reforgeGear(state, 0).state;
       const offered = after.pendingReforge!.offeredStat;
       const line = pool.lines.find(({ stat }) => stat === offered.stat)!;
-      expect(offered.value).toBeGreaterThanOrEqual(line.min);
+      expect(offered.value).toBeGreaterThanOrEqual(
+        line.min + 0.3 * (line.max - line.min) - 1e-9,
+      );
       expect(offered.value).toBeLessThanOrEqual(line.max);
       expect(changedStreams(state, after)).toEqual(["forge"]);
       expect(after.gear).toEqual(state.gear);
+    }
+  });
+
+  test.each([
+    ["weapon", "gear:thietKiem", "damagePct", 0.058, 0.1],
+    ["robe", "gear:voBao", "maxHp", 23, 40],
+    ["robe", "gear:voBao", "armor", 4, 6],
+    ["robe", "gear:voBao", "lifeStealPct", 0.008, 0.015],
+  ] as const)(
+    "rolls %s %s %s across the whole top 70%% band",
+    (slot, defId, stat, floor, ceiling) => {
+      const state = armed({ gear: [gearItem(0, { defId, slot })] });
+      const values = Array.from({ length: 600 }, (_unused, seed) => {
+        const rng = seedRngStreamStates(seed);
+        return reforgeGear({ ...state, rng }, 0).state.pendingReforge!
+          .offeredStat;
+      })
+        .filter((offered) => offered.stat === stat)
+        .map((offered) => offered.value);
+      expect(Math.min(...values)).toBe(floor);
+      expect(Math.max(...values)).toBe(ceiling);
+    },
+  );
+
+  test("never offers the stat of the current line", () => {
+    for (const { stat, min } of REFORGE_POOL_SPECS[0]!.lines) {
+      const current = { stat, value: min };
+      const state = armed({
+        gear: [gearItem(0, { reforgedStat: current })],
+      });
+      for (let seed = 0; seed < 100; seed += 1) {
+        const rng = seedRngStreamStates(seed);
+        const pending = reforgeGear({ ...state, rng }, 0).state;
+        expect(pending.pendingReforge!.offeredStat.stat).not.toBe(stat);
+      }
     }
   });
 
@@ -329,7 +366,7 @@ describe("reforging", () => {
     expect(changedStreams(pending, taken)).toEqual([]);
   });
 
-  test("allows five reforges at 100 plus 40 per step", () => {
+  test("allows five reforges at 70 plus 30 per step", () => {
     let state = armed();
     const costs: number[] = [];
     for (let step = 0; step < 5; step += 1) {
@@ -337,7 +374,7 @@ describe("reforging", () => {
       costs.push(state.gold - result.state.gold);
       state = resolveReforge(result.state, "offered").state;
     }
-    expect(costs).toEqual([100, 140, 180, 220, 260]);
+    expect(costs).toEqual([70, 100, 130, 160, 190]);
     expect(canReforgeGear(state, 0)).toEqual({
       ok: false,
       reason: "capReached",
@@ -368,10 +405,10 @@ describe("reforging", () => {
     expect(canReforgeGear(armed(), 9)).toMatchObject({
       reason: "invalidTarget",
     });
-    expect(canReforgeGear(armed({ gold: 99 }), 0)).toEqual({
+    expect(canReforgeGear(armed({ gold: 69 }), 0)).toEqual({
       ok: false,
       reason: "notEnoughGold",
-      cost: 100,
+      cost: 70,
     });
     expect(canResolveReforge(armed())).toEqual({
       ok: false,
@@ -384,7 +421,7 @@ describe("reforging", () => {
     expect(reforgeInfo(armed(), 0)).toEqual({
       used: 0,
       max: 5,
-      nextCost: 100,
+      nextCost: 70,
       hasPending: false,
       canReforge: true,
       reason: null,
@@ -393,14 +430,14 @@ describe("reforging", () => {
     expect(reforgeInfo(pending, 0)).toEqual({
       used: 1,
       max: 5,
-      nextCost: 140,
+      nextCost: 100,
       hasPending: true,
       canReforge: false,
       reason: "reforgePending",
     });
     expect(reforgeInfo(pending, 1)).toMatchObject({
       used: 0,
-      nextCost: 100,
+      nextCost: 70,
       hasPending: false,
       reason: "reforgePending",
     });

@@ -39,7 +39,7 @@ export const ROUTE_SPECS: readonly RouteSpec[] = [
   {
     afterWave: 5,
     branches: [
-      branch("Quan Đạo", "standard", ["gold", "rest"], [gold(0.5), REST]),
+      branch("Quan Đạo", "standard", ["gold", "rest"], [gold(0.4), REST]),
       branch("Hẻm Đèn Tắt", "elite", ["gem", "event"], [gem(1)]),
     ],
   },

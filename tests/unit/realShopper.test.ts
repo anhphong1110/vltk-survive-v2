@@ -1,19 +1,27 @@
 import { describe, expect, it } from "vitest";
-import type {
-  GearInstance,
-  PowerProfile,
-  RunState,
-  ShopOffer,
+import {
+  MAX_REFORGES_PER_ITEM,
+  type GearInstance,
+  type PowerProfile,
+  type RunState,
+  type ShopOffer,
 } from "../../src/contracts/index.ts";
 import { createGameContent } from "../../src/sim/index.ts";
 import { createRealShopper } from "../balance/realShopper.ts";
+import { SHOPPER_PROFILES } from "../balance/shopperProfiles.ts";
 import { campRun } from "./camp.fixtures.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 import { runState } from "./runState.fixtures.ts";
 
+const spentReforges = {
+  elementChanges: 0,
+  reforges: MAX_REFORGES_PER_ITEM,
+};
+
 const CAPPED = {
   slotEnhance: { weapon: 5, robe: 5, hat: 5, boots: 5, charm: 5 },
   potions: { lucDan: 2, tocDan: 2, tamDan: 2, huyetDan: 2, thietDan: 2 },
+  forgeCounters: { 1: spentReforges, 10: spentReforges },
 } as const;
 
 function offer(item: GearInstance, price: number): ShopOffer {
@@ -25,6 +33,7 @@ function visit(
   offers: readonly ShopOffer[],
   wallet: number,
   profile: PowerProfile = "p90",
+  shopperProfile = SHOPPER_PROFILES[profile],
 ) {
   const run = campRun(
     runState({
@@ -35,7 +44,12 @@ function visit(
       ...overrides,
     }),
   );
-  const shopper = createRealShopper(createGameContent(), profile);
+  const shopper = createRealShopper(
+    createGameContent(),
+    profile,
+    1,
+    shopperProfile,
+  );
   const spent = shopper.visit(run, wallet);
   return { run, spent };
 }
@@ -95,6 +109,20 @@ describe("balance bot real-gear shopper", () => {
 
     expect(spent).toBe(60);
     expect(run.inventory.slotEnhance.weapon).toBe(1);
+  });
+
+  it("buys a reforge when the unconstrained shopper is eligible", () => {
+    const worn = gear(1, "gear:thietKiem", "kim", "rare", [null, null]);
+    const { run, spent } = visit(
+      { ...inventoryWith([worn], [], CAPPED), forgeCounters: {} },
+      [],
+      70,
+      "p50",
+      { ...SHOPPER_PROFILES.p50, sinkPlan: null, swapsElements: true },
+    );
+
+    expect(spent).toBe(70);
+    expect(run.goldSpentBySink.reforge).toBe(70);
   });
 
   it("holds each profile to its share of the wallet", () => {

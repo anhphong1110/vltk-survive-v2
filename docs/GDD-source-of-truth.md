@@ -128,6 +128,7 @@
 ### 5.1. Ngân sách Vàng Tuyến Tính (`GoldBudget`) & Cân đối 5 Bể Tiêu Vàng `[Đề xuất]`
 - **Công thức:** `GoldBudget(w) = round((120 + 20 * (w - 1)) * (isBoss ? 0.85 : 1))` `[Đề xuất]`.
   - Tổng trần 30 màn: **11.895g** · Vàng dùng được ở `p50` (@85%, trừ M30 không còn pha shop): **~9.605g** (cộng hoàn bán đồ 40% & Biến cố ≈ ~10.200g).
+  - Vàng thưởng từ ngã rẽ & Biến cố nằm ngoài trần trên, tối đa **~650g** kể cả tổ hợp xấu nhất (`duongHiem` trần `175g`, `nhatNgoai` trần `74g`).
 - **Chỉ số đo lường kinh tế tách bạch:** *Tỉ lệ Nhu cầu / Vàng dùng được* mục tiêu **~118–135%** (~11.400–13.000g); *Tỉ lệ thực chi ở `p50`* mục tiêu **≥ 90%**.
 - **5 bể tiêu vàng cân đối:**
   1. **Mua & đổi trang bị (bán lại 40%; Reroll `40g`, `+20g`/lần trong cùng pha giữa ải):** Thường `100g`, Quý `240g`, Hiếm `480g`, Truyền Thuyết `850g`. Dự kiến chi: ~2.900g.
@@ -141,8 +142,8 @@
        - `charm`: -12% hồi buff, +10% bán kính.
      - Dự kiến chi: ~4.000–5.500g.
   3. **Khảm Ngọc Ngũ Hành (mục Ngọc trong Shop / rớt Tinh Anh):** B1 (`150g`, V1), B2 (`320g`, V2), B3 (`550g`, V3); Gỡ `60g`. Dự kiến chi: ~1.700g.
-  4. **Lò Rèn (giá tính riêng trên từng món):** Đổi hành `120 / 200 / 280g` (tối đa 3 lần/món); Tái luyện dòng phụ `100g` (`+40g`/lần, tối đa 5 lần/món, **Giữ cũ / Lấy mới**). Dự kiến chi: ~1.000g.
-  5. **Shop Chỉ Số (Đan Dược — khóa trần theo Vùng: V1 tối đa 2 lần/loại, V2 tối đa 3 lần, V3–4 mở hết trần cứng; giá `+30%`/lần):** *Lực Đan* (`+5%` dmg, `120g`, max 6), *Tốc Đan* (`+5%` tốc đánh, `120g`, max 5), *Tâm Đan* (`+3%` chí mạng, `110g`, max 4), *Huyết Đan* (`+30` HP, `90g`, max 4), *Thiết Đan* (`+2` Giáp, `90g`, max 4). Mua hết 23 viên: ~4.400g; dự kiến chi ở `p50`: ~2.000g.
+  4. **Lò Rèn (giá tính riêng trên từng món):** Đổi hành `90 / 150 / 220g` (tối đa 3 lần/món); Tái luyện dòng phụ `70g` (`+30g`/lần, tối đa 5 lần/món, **Giữ cũ / Lấy mới**; dòng mới không trùng chỉ số dòng cũ và cuộn trong 70% trên của dải trị số). Dự kiến chi: ~730g.
+  5. **Shop Chỉ Số (Đan Dược — khóa trần theo Vùng: V1 tối đa 2 lần/loại, từ V2 mở hết trần cứng; giá `+35%`/lần):** *Lực Đan* (`+5%` dmg, `120g`, max 3), *Tốc Đan* (`+5%` tốc đánh, `120g`, max 3), *Tâm Đan* (`+3%` chí mạng, `110g`, max 2), *Huyết Đan* (`+30` HP, `90g`, max 2), *Thiết Đan* (`+2` Giáp, `90g`, max 2). Mua hết 12 viên: ~1.685g.
 
 ### 5.2. Hệ thống Độ Hiếm 4 Bậc, Bộ Trang Bị (2/4 món) & 10 Hiệu ứng Truyền Thuyết
 | Bậc độ hiếm | Màu + Khung/Icon (không chỉ màu) | Tỉ lệ (V1 → V4) `[Đề xuất]` | Đặc tính |

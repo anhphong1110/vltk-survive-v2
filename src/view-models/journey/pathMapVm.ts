@@ -10,10 +10,10 @@ import type {
   RouteBranchSpec,
 } from "../../data/schema/routes.ts";
 import {
-  budgetGold,
   isFullHp,
   lowestEnhanceSlot,
   restHeal,
+  rewardGoldAmount,
 } from "../../rules/rewards.ts";
 import type { Run } from "../../sim/run.ts";
 import { percentText, SLOT_LABELS } from "../gearLabels.ts";
@@ -74,7 +74,7 @@ function rewardPreview(
 ): string | null {
   switch (reward.kind) {
     case "gold":
-      return `+${budgetGold(reward.budgetPct, run.wave)} vàng`;
+      return `+${rewardGoldAmount(reward, run.wave)} vàng`;
     case "gem":
       return `${reward.count} ngọc Bậc ${reward.tier}`;
     case "enhanceLowestSlot": {

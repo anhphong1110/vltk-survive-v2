@@ -57,9 +57,8 @@ async function runAudit(): Promise<Audit> {
   const planned: AuditShard[] = sects.flatMap((sectId) =>
     seeds.map((seed) => ({ sectId, seed })),
   );
-  const diagnostics: AuditShard[] = sects.map((sectId) => ({
-    sectId,
-    seed: seeds[0]!,
+  const diagnostics: AuditShard[] = planned.map((shard) => ({
+    ...shard,
     unconstrained: true,
   }));
   const shards = await simulateAll([...planned, ...diagnostics]);
@@ -83,22 +82,20 @@ async function runAudit(): Promise<Audit> {
   return { result, unconstrained };
 }
 
-function formatGate({ name, measured, limit, pass, advisory }: Gate): string {
-  const status = pass ? "PASS" : advisory ? "OVER" : "FAIL";
-  const note = advisory ? ", non-blocking" : "";
-  return `${status}  ${name}: ${measured}  [limit ${limit}${note}]`;
+function formatGate({ name, measured, limit, pass }: Gate): string {
+  return `${pass ? "PASS" : "FAIL"}  ${name}: ${measured}  [limit ${limit}]`;
 }
 
 const { result, unconstrained } = await runAudit();
-const gates = evaluateGates(result);
-const failed = gates.filter((gate) => !gate.pass && !gate.advisory).length;
+const gates = evaluateGates(result, unconstrained);
+const failed = gates.filter((gate) => !gate.pass).length;
 console.log(
   `MUST-gate audit | seeds 1-${result.seeds.length} | ` +
     `${result.sects.join(", ")} | stages 1-${result.waves.length}`,
 );
 console.log(gates.map(formatGate).join("\n"));
 console.log(
-  `INFO  Unconstrained p50 sink shares (seed ${result.seeds[0]}, ` +
+  `INFO  Unconstrained p50 sink shares (seeds 1-${result.seeds.length}, ` +
     `no plan): ${describeSinkShares(unconstrained)}`,
 );
 console.log(failed === 0 ? "AUDIT PASS" : `AUDIT FAIL: ${failed} gate(s)`);

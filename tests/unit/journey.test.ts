@@ -74,7 +74,7 @@ describe("forks", () => {
     const before = atFork(5);
     const { state } = chooseRoute(before, 0, CONTEXT);
 
-    expect(state.gold - before.gold).toBe(Math.round(0.5 * goldBudget(5)));
+    expect(state.gold - before.gold).toBe(Math.round(0.4 * goldBudget(5)));
     expect(state.goldEarned).toBe(before.goldEarned);
     expect(state.pendingRest).toBe(true);
     expect(state.phase).toBe("rest");
@@ -219,6 +219,16 @@ describe("event costs", () => {
 });
 
 describe("event rewards", () => {
+  test.each([
+    [2, Math.round(0.7 * goldBudget(2))],
+    [25, 175],
+  ])("caps the escort road gold at wave %i", (wave, paid) => {
+    const before = atEvent("hoTongTieuCuc", { wave });
+    const { state } = resolveEvent(before, 0, CONTEXT);
+
+    expect(state.gold - before.gold).toBe(paid);
+  });
+
   test("turns the spring water into max HP when already full", () => {
     const full = resolveEvent(atEvent("suoiLinhDuoc"), 0, CONTEXT).state;
     const hurt = resolveEvent(

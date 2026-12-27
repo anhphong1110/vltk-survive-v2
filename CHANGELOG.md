@@ -5,6 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Economy tune: route and event bonus gold is capped at 650g in the worst case; potion caps drop to 12 with steeper prices.
+- Reforge and element changes are cheaper; Reforge rolls in the top 70% of the range and never repeats the current stat.
+
 ## [2.0.0-rc.1] - 2026-12-27
 
 First release candidate of v2.0, covering milestones M1 and M2.
