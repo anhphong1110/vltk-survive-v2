@@ -60,7 +60,7 @@ export function canRerollShop(state: RunState): ActionCheck {
 
 export function rerollShop(state: RunState): ActionResult {
   return perform(state, "rerollShop", canRerollShop(state), ({ cost }) => {
-    const paid = spendGold(state, cost, "rerollShop", "reforge");
+    const paid = spendGold(state, cost, "rerollShop", "gear");
     const rerollCount = state.shop!.rerollCount + 1;
     return { ...paid, state: createShopState(paid.state, rerollCount) };
   });

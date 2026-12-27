@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { CodexSave } from "../../src/contracts/index.ts";
+import { SECTS, type CodexSave, type MetaSave } from "../../src/contracts/index.ts";
+import { RELIC_SPECS } from "../../src/data/gear/relics.ts";
 import { WaveSession } from "../../src/render/loop/waveSession.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import {
@@ -51,7 +52,13 @@ function fullCodex(): CodexSave {
 describe("zero power creep", () => {
   test("a fully unlocked codex starts exactly like an empty one", () => {
     const unlocked = fullCodex();
+    const fullMeta: MetaSave = {
+      unlockedSects: [...SECTS],
+      unlockedRelics: RELIC_SPECS.map((relic) => relic.id),
+      highestBossWaveDefeated: 30,
+    };
     const store = storeWith("codex", unlocked);
+    store.save("meta", fullMeta);
     expect(store.load("codex").data).toEqual(unlocked);
     const empty = startWith(createSaveStore(new MemoryStorageAdapter()));
     const full = startWith(store);

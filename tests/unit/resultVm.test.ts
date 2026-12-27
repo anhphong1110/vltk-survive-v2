@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { rerollShop } from "../../src/rules/shop.ts";
 import { resultVm } from "../../src/view-models/resultVm.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 import { createRun, waveResult } from "./report.fixtures.ts";
@@ -122,5 +123,18 @@ describe("result view model", () => {
     const vm = resultVm(run);
     expect(vm.forks).toEqual(["Sau ải 5: Hẻm Đèn Tắt"]);
     expect(vm.events).toHaveLength(1);
+  });
+
+  test("counts shop rerolls under the gear sink", () => {
+    const run = createRun(7);
+    run.gold = 500;
+    run.phase = "shop";
+    run.shop = { offers: [], rerollCount: 0 };
+    const outcome = rerollShop(run.checkpoint());
+    expect(outcome.ok).toBe(true);
+    const sinks = outcome.state.goldSpentBySink!;
+    expect(sinks.gear).toBeGreaterThan(0);
+    expect(sinks.gear).toBe(outcome.state.goldSpent);
+    expect(sinks.reforge).toBe(0);
   });
 });
