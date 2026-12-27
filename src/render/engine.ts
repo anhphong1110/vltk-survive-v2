@@ -2,6 +2,7 @@ import { Color, Scene } from "three";
 import type { Camera } from "three";
 import { suToWorldUnits } from "../contracts/index.ts";
 import type { RenderSnapshot, SettingsSave } from "../contracts/index.ts";
+import { loadZoneModels } from "./assets/zoneModels.ts";
 import { IsometricCamera } from "./camera/isometricCamera.ts";
 import { InstancedMobs } from "./instancedMobs.ts";
 import { clampUnit, interpolate } from "./math.ts";
@@ -47,7 +48,20 @@ export class RenderEngine {
     this.renderer = options.renderer;
     this.pixelRatioCap = options.pixelRatioCap ?? PIXEL_RATIO_CAPS.desktop;
     this.scene.background = new Color(ARENA_BACKGROUND_HEX);
-    this.scene.add(this.arena.group, this.hero.mesh, this.mobs.group);
+    this.scene.add(
+      this.arena.group,
+      this.hero.mesh,
+      this.hero.model.group,
+      this.mobs.group,
+    );
+    loadZoneModels(
+      {
+        hero: this.hero,
+        crossbowman: this.mobs.crossbowmen,
+        bamboo: this.arena.bamboo,
+      },
+      () => this.disposed,
+    );
   }
 
   resize(width: number, height: number, devicePixelRatio: number): void {
@@ -166,7 +180,8 @@ export class RenderEngine {
       interpolate(world.hero.previousZ, world.hero.z, alpha),
     );
     this.isometric.follow(heroX, heroZ);
-    this.hero.update(world.hero, heroX, heroZ);
+    this.arena.setWave(world.wave);
+    this.hero.update(world.hero, heroX, heroZ, nowMs);
     this.mobs.update(world, alpha, nowMs, this.hero.mesh);
   }
 

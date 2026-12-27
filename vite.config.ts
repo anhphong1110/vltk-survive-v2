@@ -10,7 +10,10 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: "three-core", test: /three[\\/]build[\\/]three\.core/ },
-            { name: "three", test: /node_modules[\\/]three[\\/]/ },
+            {
+              name: "three",
+              test: /node_modules[\\/]three[\\/](?!examples[\\/]jsm[\\/](loaders|libs)[\\/])/,
+            },
           ],
         },
       },

@@ -25,3 +25,6 @@ the same titles and sources as these tables.
 | Tranh núi màn hình chính | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/ui/screens/TitleArt.tsx` | Inline SVG, see `ui-title-art.md` |
 | Biểu tượng giao diện | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/ui/components/icons.tsx, gearIcons.tsx, nodeIcons.tsx` | Inline SVG written in project code |
 | Hình khối và hiệu ứng trận đấu | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/render/` | Geometry and shaders built in code |
+| Mô hình Trương Cổ | Tripo AI (dự án tạo) | Theo điều khoản tài khoản Tripo | `public/assets/models/h1-hero.glb` | Hero H1, see `tripo-zone1-sample.md` |
+| Mô hình Nỏ Trúc | Tripo AI (dự án tạo) | Theo điều khoản tài khoản Tripo | `public/assets/models/z1-e03-mob.glb` | Mob E03, see `tripo-zone1-sample.md` |
+| Mô hình bụi trúc | Tripo AI (dự án tạo) | Theo điều khoản tài khoản Tripo | `public/assets/models/z1-bamboo.glb` | Zone 1 prop, see `tripo-zone1-sample.md` |

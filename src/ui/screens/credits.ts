@@ -24,6 +24,16 @@ function own(title: string, source: string, note: string): CreditEntry {
   };
 }
 
+function tripo(title: string, source: string, note: string): CreditEntry {
+  return {
+    title,
+    author: "Tripo AI (dự án tạo)",
+    license: "Theo điều khoản tài khoản Tripo",
+    source,
+    note,
+  };
+}
+
 export const CREDIT_SECTIONS: readonly CreditSection[] = [
   {
     heading: "Âm thanh",
@@ -77,6 +87,21 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
         "Hình khối và hiệu ứng trận đấu",
         "src/render/",
         "Hình học và shader dựng bằng mã",
+      ),
+      tripo(
+        "Mô hình Trương Cổ",
+        "public/assets/models/h1-hero.glb",
+        "Mô hình 3D của hiệp khách",
+      ),
+      tripo(
+        "Mô hình Nỏ Trúc",
+        "public/assets/models/z1-e03-mob.glb",
+        "Mô hình 3D của lính nỏ vùng 1",
+      ),
+      tripo(
+        "Mô hình bụi trúc",
+        "public/assets/models/z1-bamboo.glb",
+        "Cảnh trí vùng 1",
       ),
     ],
   },

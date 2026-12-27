@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Zone 1 visual sample: 3D models for the hero, the Nỏ Trúc crossbowman and bamboo clumps, loaded on demand with the placeholder shapes as fallback, and a dark-green ground for waves 1–7.
+
 ### Changed
 
 - Economy tune: route and event bonus gold is capped at 650g in the worst case; potion caps drop to 12 with steeper prices.

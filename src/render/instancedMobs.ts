@@ -1,6 +1,7 @@
 import { Group } from "three";
 import type { IUniform, Object3D } from "three";
 import type { WorldSnapshot } from "../contracts/index.ts";
+import { EnemyModelPool } from "./scene/enemyModelPool.ts";
 import { BurstBatch } from "./instancing/burstBatch.ts";
 import { EnemyBatch } from "./instancing/enemyBatch.ts";
 import { GroundMarkerBatch } from "./instancing/groundMarkerBatch.ts";
@@ -27,6 +28,7 @@ export class InstancedMobs {
   readonly bursts = new BurstBatch();
   readonly links = new LinkBatch();
   readonly statusMarkers = new StatusMarkerBatch();
+  readonly crossbowmen = new EnemyModelPool("enemy:noTruc");
   readonly batches: readonly InstanceBatch[] = [
     this.playerFields.batch,
     this.groundMarkers.batch,
@@ -43,6 +45,7 @@ export class InstancedMobs {
   constructor() {
     this.group.name = "instancedMobs";
     for (const batch of this.batches) this.group.add(batch.mesh);
+    this.group.add(this.crossbowmen.group);
   }
 
   setReducedMotion(reducedMotion: boolean): void {
@@ -50,6 +53,7 @@ export class InstancedMobs {
     this.bursts.reducedMotion = reducedMotion;
     this.links.reducedMotion = reducedMotion;
     this.pickups.reducedMotion = reducedMotion;
+    this.crossbowmen.flashing = !reducedMotion;
   }
 
   update(
@@ -61,7 +65,8 @@ export class InstancedMobs {
     this.time.value = (nowMs / 1000) % ANIMATION_PERIOD_SECONDS;
     this.shadows.begin();
     this.shadows.addUnder(hero.position, hero.scale);
-    this.enemies.update(world.enemies, alpha, this.shadows);
+    const modelledKind = this.crossbowmen.update(world, alpha, nowMs);
+    this.enemies.update(world.enemies, alpha, this.shadows, modelledKind);
     this.shadows.commit();
     this.projectiles.update(world.projectiles, alpha);
     this.playerFields.update(world.telegraphs, world.fields);
@@ -80,6 +85,7 @@ export class InstancedMobs {
 
   dispose(): void {
     for (const batch of this.batches) batch.dispose();
+    this.crossbowmen.dispose();
     this.group.clear();
   }
 }

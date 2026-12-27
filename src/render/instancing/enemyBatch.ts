@@ -37,7 +37,12 @@ export class EnemyBatch {
     this.status = this.batch.addAttribute(MOB_STATUS_ATTRIBUTE, 2);
   }
 
-  update(enemies: EnemyBuffer, alpha: number, shadows: BlobShadowBatch): void {
+  update(
+    enemies: EnemyBuffer,
+    alpha: number,
+    shadows: BlobShadowBatch,
+    modelledKindIndex = -1,
+  ): void {
     const count = Math.min(enemies.count, this.batch.capacity);
     for (let index = 0; index < count; index += 1) {
       const x = suToWorldUnits(
@@ -50,10 +55,13 @@ export class EnemyBatch {
       this.batch.position.set(x, 0, z);
       this.batch.scale.setScalar(size);
       this.batch.yaw = yawFromFacing(enemies.facingRadians[index]!);
+      shadows.addUnder(this.batch.position, this.batch.scale);
+      if (enemies.kindIndex[index] === modelledKindIndex) {
+        this.batch.scale.setScalar(0);
+      }
       this.batch.write(index);
       this.batch.tint(index, this.palette, enemies.elementIndex[index]!);
       this.writeAnimation(enemies, index);
-      shadows.addUnder(this.batch.position, this.batch.scale);
     }
     this.batch.commit(count);
   }
