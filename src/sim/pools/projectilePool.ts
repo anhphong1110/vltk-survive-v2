@@ -17,6 +17,7 @@ export class ProjectilePool {
   readonly skillIndex = new Int16Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_PROJECTILES);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_PROJECTILES);
+  readonly sourceClass = new Uint8Array(MAX_ACTIVE_PROJECTILES);
   readonly tags = new Array<readonly SkillTag[]>(MAX_ACTIVE_PROJECTILES);
   readonly castId = new Uint32Array(MAX_ACTIVE_PROJECTILES);
   readonly rangeScale = new Float32Array(MAX_ACTIVE_PROJECTILES);
@@ -53,6 +54,7 @@ export class ProjectilePool {
       this.skillIndex,
       this.sourceUid,
       this.sourceKind,
+      this.sourceClass,
       this.castId,
       this.rangeScale,
       this.radiusScale,

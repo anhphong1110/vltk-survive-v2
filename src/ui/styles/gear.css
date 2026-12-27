@@ -300,29 +300,3 @@
     transform: translate(-50%, -12px);
   }
 }
-
-.result-gear {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0 0 8px;
-  padding: 6px 8px 0 0;
-  list-style: none;
-}
-
-.result-gear li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.result-gear li > span:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-
-.result-gear small {
-  display: block;
-  color: var(--text-2);
-  font-size: 14px;
-}

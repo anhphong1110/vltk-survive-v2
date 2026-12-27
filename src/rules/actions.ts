@@ -1,6 +1,8 @@
 import type {
   CommandRejection,
   GoldReason,
+  GoldSink,
+  GoldSpentBySink,
   RunCommandType,
   RunEvent,
   RunPhase,
@@ -70,14 +72,30 @@ export function perform<Details extends object>(
   };
 }
 
+export function noGoldSpent(): GoldSpentBySink {
+  return { gear: 0, enhance: 0, gem: 0, potion: 0, reforge: 0 };
+}
+
+function chargedSinks(
+  state: RunState,
+  cost: number,
+  sink: GoldSink,
+): Pick<RunState, "goldSpentBySink"> {
+  if (cost <= 0) return {};
+  const spent = state.goldSpentBySink ?? noGoldSpent();
+  return { goldSpentBySink: { ...spent, [sink]: spent[sink] + cost } };
+}
+
 export function spendGold(
   state: RunState,
   cost: number,
   reason: GoldReason,
+  sink: GoldSink,
 ): Applied {
   return {
     state: {
       ...state,
+      ...chargedSinks(state, cost, sink),
       gold: state.gold - cost,
       goldSpent: state.goldSpent + cost,
     },

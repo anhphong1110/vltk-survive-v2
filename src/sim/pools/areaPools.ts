@@ -52,6 +52,7 @@ export class FieldPool extends AreaPool {
   readonly followHero = new Uint8Array(MAX_ACTIVE_FIELDS);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_FIELDS);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_FIELDS);
+  readonly sourceClass = new Uint8Array(MAX_ACTIVE_FIELDS);
   readonly tags = new Array<readonly SkillTag[]>(MAX_ACTIVE_FIELDS);
   readonly castId = new Uint32Array(MAX_ACTIVE_FIELDS);
 
@@ -76,6 +77,7 @@ export class FieldPool extends AreaPool {
       this.followHero,
       this.sourceUid,
       this.sourceKind,
+      this.sourceClass,
       this.castId,
     ];
   }
@@ -92,6 +94,7 @@ export class TelegraphPool extends AreaPool {
   readonly damage = new Float32Array(MAX_ACTIVE_TELEGRAPHS);
   readonly sourceUid = new Uint32Array(MAX_ACTIVE_TELEGRAPHS);
   readonly sourceKind = new Uint16Array(MAX_ACTIVE_TELEGRAPHS);
+  readonly sourceClass = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
   readonly requiresSource = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
   readonly affixTag = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
 
@@ -116,6 +119,7 @@ export class TelegraphPool extends AreaPool {
       this.sourceKind,
       this.requiresSource,
       this.affixTag,
+      this.sourceClass,
     ];
   }
 }

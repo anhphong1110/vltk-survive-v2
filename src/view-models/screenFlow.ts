@@ -5,9 +5,17 @@ export type SessionPhase =
   | "victory"
   | "defeat";
 
-export type Screen = "title" | "sectSelect" | "settings" | "run" | "results";
+export type Screen =
+  | "title"
+  | "sectSelect"
+  | "settings"
+  | "run"
+  | "results"
+  | "codex"
+  | "history";
 export type Overlay = "pause" | "settings" | "inventory";
 export type ConfirmKind = "replaceRun" | "restart" | "abandon";
+export type MenuOrigin = "title" | "results";
 
 export interface FlowState {
   readonly screen: Screen;
@@ -15,10 +23,13 @@ export interface FlowState {
   readonly confirm: ConfirmKind | null;
   readonly direct?: true;
   readonly credits?: true;
+  readonly origin?: MenuOrigin;
 }
 
 export type FlowEvent =
   | { readonly type: "goTo"; readonly screen: Screen }
+  | { readonly type: "openCodex" }
+  | { readonly type: "openHistory" }
   | { readonly type: "openSettings" }
   | { readonly type: "openCredits" }
   | { readonly type: "openInventory" }
@@ -69,7 +80,15 @@ function back(state: FlowState): FlowState {
   if (state.screen === "settings" || state.screen === "sectSelect") {
     return flowAt("title");
   }
+  if (state.origin !== undefined) return flowAt(state.origin);
   return state;
+}
+
+function openMenu(state: FlowState, screen: "codex" | "history"): FlowState {
+  const { screen: from } = state;
+  const origin = from === "title" || from === "results" ? from : state.origin;
+  if (origin === undefined || state.confirm !== null) return state;
+  return { ...flowAt(screen), origin };
 }
 
 function togglePause(state: FlowState): FlowState {
@@ -82,6 +101,10 @@ export function nextFlow(state: FlowState, event: FlowEvent): FlowState {
   switch (event.type) {
     case "goTo":
       return flowAt(event.screen);
+    case "openCodex":
+      return openMenu(state, "codex");
+    case "openHistory":
+      return openMenu(state, "history");
     case "openSettings":
       if (state.screen === "title") return flowAt("settings");
       return state.overlay === "pause"

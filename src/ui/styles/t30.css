@@ -1,0 +1,230 @@
+.screen-result .panel,
+.screen-codex .panel,
+.screen-history .panel {
+  max-width: 360px;
+  overflow-wrap: anywhere;
+}
+
+.report * {
+  min-width: 0;
+}
+
+@media (max-width: 400px) {
+  .screen-result .panel,
+  .screen-codex .panel,
+  .screen-history .panel {
+    border-width: 1px 0;
+  }
+}
+
+.app-ui .report button {
+  min-height: 48px;
+}
+
+.app-ui .report summary {
+  min-height: 48px;
+  align-content: center;
+  cursor: pointer;
+}
+
+.report h3 {
+  margin: 8px 0 4px;
+  font-size: 14px;
+}
+
+.report ul {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.report small {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.report-numbers,
+.report .build-list,
+.report .result-summary,
+.damage-bars,
+.history-card {
+  font-variant-numeric: tabular-nums;
+}
+
+.seed-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.report-element {
+  color: var(--element);
+  font-weight: 700;
+}
+
+.damage-bars li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.damage-track {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--card);
+}
+
+.damage-track > span {
+  display: block;
+  height: 100%;
+  background: var(--element);
+}
+
+.build-list li.mark-fastest {
+  color: var(--xp);
+}
+
+.build-list li.mark-slowest {
+  color: var(--hp);
+}
+
+.gear-group li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.gear-group li > span {
+  flex: 1;
+}
+
+.gear-group small {
+  display: block;
+}
+
+.codex-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.codex-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+}
+
+.codex-entry.unseen {
+  opacity: 0.45;
+}
+
+.codex-silhouette {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #000;
+}
+
+.codex-text {
+  flex: 1;
+}
+
+.report .codex-text h3 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.codex-text .element-disc {
+  position: static;
+  flex: none;
+}
+
+.codex-text p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.screen-codex .tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.screen-codex .tabs button {
+  min-height: 48px;
+}
+
+@media (min-width: 560px) {
+  .screen-codex .tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-card {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.app-ui .history-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+
+.history-head .victory {
+  color: var(--gold);
+}
+
+.history-head .defeat {
+  color: var(--hp);
+}
+
+.history-gear {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.history-gear .rarity-badge {
+  display: none;
+}
+
+.sheet-layer .item-sheet,
+.sheet-layer .item-sheet.peek {
+  position: fixed;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  max-width: 560px;
+  max-height: 85%;
+  margin: 0 auto;
+  border-radius: 12px 12px 0 0;
+  z-index: 5;
+}

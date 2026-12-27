@@ -1,5 +1,6 @@
 import { Screen } from "../components/Screen.tsx";
 import type { AppAction, AppVm } from "../../view-models/appModel.ts";
+import { MenuLinks } from "../report/MenuLinks.tsx";
 import { TitleArt } from "./TitleArt.tsx";
 
 export interface ScreenViewProps {
@@ -32,6 +33,7 @@ export function TitleScreen({ vm, dispatch }: ScreenViewProps) {
         >
           Ván mới
         </button>
+        <MenuLinks dispatch={dispatch} />
         <button type="button" onClick={() => dispatch({ type: "openSettings" })}>
           Cài đặt
         </button>

@@ -223,7 +223,7 @@ export function ringView(source: InventorySource): RingViewVm {
   };
 }
 
-function ringStatus(inventory: RunInventory): RingStatusVm {
+export function ringStatus(inventory: RunInventory): RingStatusVm {
   const { bonus, openCount, lockedCount } = ringWearing(inventory);
   const countered = lockedCount > 0;
   const badges = (Object.keys(RING_BONUS_NAMES) as RingBonusId[]).map((id) => {

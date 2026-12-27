@@ -9,6 +9,7 @@ import type { EliteAffixRange } from "../contracts/powerCurve.ts";
 import type { Rng } from "../contracts/rng.ts";
 import { ENTITY_FLAGS } from "../contracts/snapshot.ts";
 import { ELITE_AFFIX_CATALOG } from "../data/enemies/affixes.ts";
+import { damageSourceIndex, enemyDamageSource } from "./combat/damageSource.ts";
 import { placeEnemy, writeTelegraphShape } from "./combat/spawns.ts";
 import { isAnchored } from "./enemies/lunge.ts";
 import { ACTION } from "./enemies/profile.ts";
@@ -360,7 +361,11 @@ export function resolveAffixTelegraph(
   request.tickSeconds = tickSeconds;
   request.damage = rt.enemies.damage[sourceSlot]! * tickDamageMultiplier;
   request.followHero = false;
-  rt.spawnHostileField(sourceSlot);
+  const field = rt.spawnHostileField(sourceSlot);
+  const source = enemyDamageSource(rt, sourceSlot);
+  if (field >= 0 && source !== "boss") {
+    rt.fields.sourceClass[field] = damageSourceIndex("affix");
+  }
 }
 
 function placeChild(

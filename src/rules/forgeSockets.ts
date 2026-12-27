@@ -107,7 +107,7 @@ export function removeGem(
 ): ActionResult {
   const check = canRemoveGem(state, instanceId, socketIndex);
   return perform(state, "removeGem", check, ({ cost, gear, gemId }) => {
-    const paid = spendGold(state, cost, "removeGem");
+    const paid = spendGold(state, cost, "removeGem", "gem");
     const emptied = replaceGear(
       paid.state,
       withSocket(gear, socketIndex, null),

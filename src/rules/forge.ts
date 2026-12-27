@@ -66,7 +66,7 @@ export function canEnhanceSlot(
 export function enhanceSlot(state: RunState, slot: GearSlot): ActionResult {
   const check = canEnhanceSlot(state, slot);
   return perform(state, "enhanceSlot", check, ({ cost, nextLevel }) => {
-    const paid = spendGold(state, cost, "enhance");
+    const paid = spendGold(state, cost, "enhance", "enhance");
     return {
       state: {
         ...paid.state,
@@ -145,7 +145,7 @@ export function changeElement(
 ): ActionResult {
   const check = canChangeElement(state, instanceId, element);
   return perform(state, "changeElement", check, ({ cost, gear }) => {
-    const paid = spendGold(state, cost, "changeElement");
+    const paid = spendGold(state, cost, "changeElement", "reforge");
     const counters = forgeCountersOf(state, instanceId);
     return {
       state: {
@@ -260,7 +260,7 @@ export function reforgeGear(
 ): ActionResult {
   const check = canReforgeGear(state, instanceId);
   return perform(state, "reforge", check, ({ cost, gear }) => {
-    const paid = spendGold(state, cost, "reforge");
+    const paid = spendGold(state, cost, "reforge", "reforge");
     const counters = forgeCountersOf(state, instanceId);
     const rng = createRng(state.rng.forge);
     const offeredStat = rollReforgeStat(rng, gear.slot);

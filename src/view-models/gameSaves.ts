@@ -1,10 +1,17 @@
 import { isBossWave } from "../contracts/waves.ts";
 import { SECTS, SECT_SPECS } from "../contracts/skills.ts";
 import type { RunPhase, RunState } from "../contracts/run.ts";
-import type { MetaSave, SettingsSave } from "../contracts/storage.ts";
+import type {
+  CodexSave,
+  HistorySave,
+  MetaSave,
+  SettingsSave,
+} from "../contracts/storage.ts";
 import { INTERMISSION_PHASES } from "../rules/actions.ts";
+import { newestRuns } from "../save/codecs.ts";
 import type { SaveResult, SaveStore } from "../save/store.ts";
 import type { Run } from "../sim/run.ts";
+import { historyEntry, mergeCodex } from "./runRecord.ts";
 
 export const SAVE_ERROR_TEXT =
   "Không lưu được vào trình duyệt. Tiến độ chỉ giữ tới khi đóng trang.";
@@ -19,6 +26,8 @@ const CLEARED_PHASES: readonly RunPhase[] = [
   "rest",
 ];
 
+export const HISTORY_VIEW_LIMIT = 20;
+
 function stageToPlay(state: RunState): number {
   const cleared = CLEARED_PHASES.includes(
     state.levelUpOffer?.resumePhase ?? state.phase,
@@ -31,6 +40,7 @@ export class GameSaves {
   notice: string | null = null;
   savedStage: number | null;
   private writtenRun: string | null = null;
+  private readonly recorded = new WeakSet<Run>();
 
   constructor(private readonly store: SaveStore) {
     const state = this.loadRun();
@@ -48,6 +58,29 @@ export class GameSaves {
 
   loadMeta(): MetaSave {
     return this.store.load("meta").data;
+  }
+
+  loadCodex(): CodexSave {
+    return this.store.load("codex").data;
+  }
+
+  loadHistory(): HistorySave {
+    return newestRuns(this.store.load("history").data, HISTORY_VIEW_LIMIT);
+  }
+
+  recordRunComplete(run: Run, nowMs: number = Date.now()): void {
+    if (this.recorded.has(run)) return;
+    const codex = this.store.save("codex", mergeCodex(this.loadCodex(), run));
+    const { runs } = this.loadHistory();
+    const history = this.store.save(
+      "history",
+      newestRuns(
+        { runs: [historyEntry(run, nowMs), ...runs] },
+        HISTORY_VIEW_LIMIT,
+      ),
+    );
+    if (codex.ok && history.ok) this.recorded.add(run);
+    else this.error = SAVE_ERROR_TEXT;
   }
 
   loadRun(): RunState | null {

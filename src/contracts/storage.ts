@@ -8,7 +8,7 @@ import type {
 } from "./gear.ts";
 import type { EventId } from "./routes.ts";
 import type { RunState, WaveResult } from "./run.ts";
-import type { SectId, SkillId } from "./skills.ts";
+import type { SectId, SkillId, SkillVariantId } from "./skills.ts";
 
 export interface StorageAdapter {
   getItem(key: string): string | null;
@@ -63,6 +63,11 @@ export interface RunHistoryEntry {
   readonly gear: readonly GearInstance[];
   readonly slotEnhance: SlotEnhance;
   readonly waveResults: readonly WaveResult[];
+  readonly skills?: readonly {
+    readonly skillId: SkillId;
+    readonly level: number;
+    readonly variantId?: SkillVariantId | null;
+  }[];
 }
 
 export interface HistorySave {

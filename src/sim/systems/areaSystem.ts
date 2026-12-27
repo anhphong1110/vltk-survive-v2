@@ -1,4 +1,5 @@
 import { TELEGRAPH_KINDS } from "../../contracts/combat.ts";
+import { DAMAGE_SOURCES, type DamageSource } from "../../contracts/run.ts";
 import { resolveAffixTelegraph } from "../affixes.ts";
 import { damageHeroFrom } from "../combat/heroDamage.ts";
 import { isInsideCone, isInsideLine } from "../combat/shapes.ts";
@@ -33,6 +34,7 @@ function pulseField(rt: SimRuntime, slot: number): void {
     elementIndex[slot]!,
     fields.sourceUid[slot]!,
     fields.sourceKind[slot]!,
+    DAMAGE_SOURCES[fields.sourceClass[slot]!]!,
   );
 }
 
@@ -88,6 +90,13 @@ function livingSourceSlot(rt: SimRuntime, slot: number): number {
   return rt.enemies.isAlive(source) ? source : -1;
 }
 
+function telegraphSource(rt: SimRuntime, slot: number): DamageSource {
+  const { telegraphs } = rt;
+  const source = DAMAGE_SOURCES[telegraphs.sourceClass[slot]!]!;
+  if (source === "boss" || telegraphs.affixTag[slot] === 0) return source;
+  return "affix";
+}
+
 function resolveTelegraph(rt: SimRuntime, slot: number): void {
   const { telegraphs } = rt;
   const { buffer } = telegraphs;
@@ -100,6 +109,7 @@ function resolveTelegraph(rt: SimRuntime, slot: number): void {
       buffer.elementIndex[slot]!,
       telegraphs.sourceUid[slot]!,
       telegraphs.sourceKind[slot]!,
+      telegraphSource(rt, slot),
     );
   const event = rt.events.emit("telegraphResolved");
   event.telegraphUid = buffer.uid[slot]!;

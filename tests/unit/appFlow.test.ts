@@ -444,7 +444,7 @@ describe("thirty-stage loop", () => {
     playUntil(app, () => app.model.flow.screen === "results");
     const { result, savedStage, hud } = app.vm();
     expect(result).toMatchObject({ victory: true, stage: 30 });
-    expect(result!.stages).toHaveLength(30);
+    expect(result!.times.stages).toHaveLength(30);
     expect(savedStage).toBeNull();
     expect(hud).toBeNull();
     expect(app.store.load("meta").data).toMatchObject({

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { ItemTileVm } from "../../view-models/inventoryVm.ts";
-import { GearTile, RarityBadge } from "./GearTile.tsx";
+import { GearTile, RarityBadge, type TileItem } from "./GearTile.tsx";
 import { HoldPress } from "./gestures.ts";
 
 export interface GearButtonProps {
-  readonly item: ItemTileVm;
+  readonly item: TileItem & Pick<ItemTileVm, "instanceId" | "name">;
   readonly caption?: string;
   readonly selected?: boolean;
   readonly onOpen: (opener: HTMLElement) => void;
@@ -30,8 +30,8 @@ export function GearButton({
     caption,
     item.name,
     item.rarity.label,
-    `Hành ${item.element.name}`,
-    `+${item.enhance}`,
+    item.element && `Hành ${item.element.name}`,
+    item.enhance !== undefined && `+${item.enhance}`,
   ]
     .filter(Boolean)
     .join(", ");

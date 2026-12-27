@@ -1,6 +1,6 @@
 import type { CommandRejection } from "../contracts/commands.ts";
 import { STAT_SHOP_CAPS } from "../contracts/economy.ts";
-import type { RunPhase, RunState } from "../contracts/run.ts";
+import type { RunPhase, RunState, GoldSink } from "../contracts/run.ts";
 import { EVENT_SPECS, EVENT_SPECS_BY_ID } from "../data/events.ts";
 import type { EventChoiceSpec, EventSpec } from "../data/schema/routes.ts";
 import {
@@ -19,6 +19,20 @@ import {
   type JourneyContext,
 } from "./rewards.ts";
 import { pickUniform } from "./shopStock.ts";
+
+function eventSink(choice: EventChoiceSpec): GoldSink {
+  switch (choice.gains[0]?.kind) {
+    case "gear":
+    case "zoneTieredWeapon":
+      return "gear";
+    case "gem":
+      return "gem";
+    case "potion":
+      return "potion";
+    default:
+      return "enhance";
+  }
+}
 
 export function nextAfterEvent(
   state: Pick<RunState, "pendingRest">,
@@ -146,7 +160,7 @@ export function resolveEvent(
     check,
     ({ cost, choice, hpCost }) => {
       const eventId = state.eventOffer!.eventId;
-      const paid = spendGold(state, cost, "event");
+      const paid = spendGold(state, cost, "event", eventSink(choice));
       const hero = { ...state.hero, hp: state.hero.hp - hpCost };
       const rewarded = applyRewards(
         { ...paid.state, hero },

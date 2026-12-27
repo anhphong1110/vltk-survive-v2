@@ -19,6 +19,8 @@ import {
   isRelicId,
   isSectId,
   isSkillId,
+  isSkillLevel,
+  isSkillVariantId,
   isSlotEnhance,
   isWave,
   isWaveResult,
@@ -29,6 +31,7 @@ import {
   isCount,
   isFiniteNumber,
   isRecord,
+  nullable,
   oneOf,
   optional,
   shape,
@@ -105,6 +108,12 @@ const codexFields: Shape<CodexSave> = {
   events: arrayOf(isEventId),
 };
 
+const isHistorySkill = shape<NonNullable<RunHistoryEntry["skills"]>[number]>({
+  skillId: isSkillId,
+  level: isSkillLevel,
+  variantId: optional(nullable(isSkillVariantId)),
+});
+
 const isHistoryEntry = shape<RunHistoryEntry>({
   finishedAtMs: isFiniteNumber,
   seed: isCount,
@@ -115,6 +124,7 @@ const isHistoryEntry = shape<RunHistoryEntry>({
   gear: arrayOf(isGearInstance),
   slotEnhance: isSlotEnhance,
   waveResults: arrayOf(isWaveResult),
+  skills: optional(arrayOf(isHistorySkill)),
 });
 
 export function newestRuns(history: HistorySave, limit: number): HistorySave {

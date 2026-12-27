@@ -439,7 +439,9 @@ describe("gear toasts and results", () => {
       gear: [common, bagRare, wornRare, legendary],
     });
     expect(
-      resultVm(run).gear.map(({ rarity, equipped }) => [rarity.id, equipped]),
+      resultVm(run)
+        .gearGroups.flatMap((group) => group.items)
+        .map(({ rarity, equipped }) => [rarity.id, equipped]),
     ).toEqual([
       ["legendary", false],
       ["rare", true],

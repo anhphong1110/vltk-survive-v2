@@ -10,6 +10,7 @@ import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import type { SimRuntime } from "../state.ts";
 import type { HitSource, TelegraphRequest } from "../definitions.ts";
 import { MAX_PIERCE_HITS } from "../pools/projectilePool.ts";
+import { damageSourceIndex, enemyDamageSource } from "./damageSource.ts";
 
 const MIN_FIELD_TICK_SECONDS = 0.05;
 
@@ -136,6 +137,9 @@ export function addHostileProjectile(
   rt.projectiles.skillIndex[slot] = -1;
   rt.projectiles.sourceUid[slot] = buffer.uid[sourceSlot]!;
   rt.projectiles.sourceKind[slot] = kindIndex;
+  rt.projectiles.sourceClass[slot] = damageSourceIndex(
+    enemyDamageSource(rt, sourceSlot),
+  );
   return slot;
 }
 
@@ -186,6 +190,9 @@ export function addHostileField(rt: SimRuntime, sourceSlot: number): number {
   rt.fields.tickTimer[slot] = rt.fields.tickSeconds[slot]!;
   rt.fields.sourceUid[slot] = buffer.uid[sourceSlot]!;
   rt.fields.sourceKind[slot] = kindIndex;
+  rt.fields.sourceClass[slot] = damageSourceIndex(
+    enemyDamageSource(rt, sourceSlot),
+  );
   return slot;
 }
 
@@ -239,6 +246,9 @@ export function addTelegraph(rt: SimRuntime, sourceSlot: number): number {
   buffer.strikes[slot] = request.damage > 0 ? 1 : 0;
   telegraphs.sourceUid[slot] = enemy.uid[sourceSlot]!;
   telegraphs.sourceKind[slot] = kindIndex;
+  telegraphs.sourceClass[slot] = damageSourceIndex(
+    enemyDamageSource(rt, sourceSlot),
+  );
   telegraphs.requiresSource[slot] = requiresSource ? 1 : 0;
   rt.enemies.windupSeconds[sourceSlot] = duration;
   const event = rt.events.emit("telegraphStarted");

@@ -1,4 +1,5 @@
 import { ARENA_BOUNDS } from "../../contracts/constants.ts";
+import { DAMAGE_SOURCES } from "../../contracts/run.ts";
 import { falloffMultiplier } from "../../rules/falloff.ts";
 import { damageHeroFrom } from "../combat/heroDamage.ts";
 import { hitEnemy, strikeCircle } from "../combat/strikes.ts";
@@ -99,6 +100,7 @@ function isSpent(rt: SimRuntime, slot: number): boolean {
     projectiles.buffer.elementIndex[slot]!,
     projectiles.sourceUid[slot]!,
     projectiles.sourceKind[slot]!,
+    DAMAGE_SOURCES[projectiles.sourceClass[slot]!]!,
   );
 }
 

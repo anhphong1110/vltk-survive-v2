@@ -9,6 +9,7 @@ import type { IntermissionAction } from "./intermissionCommands.ts";
 import type { InventoryVm } from "./inventoryVm.ts";
 import type { JourneyAction, JourneyVm } from "./journey/journeyFlow.ts";
 import type { LevelUpVm } from "./levelUpVm.ts";
+import type { MenuVms } from "./menuVms.ts";
 import type { PauseVm, ResultVm } from "./resultVm.ts";
 import type {
   ConfirmKind,
@@ -16,7 +17,6 @@ import type {
   Screen,
   SessionPhase,
 } from "./screenFlow.ts";
-import type { SectCardVm } from "./sectSelectVm.ts";
 import type { ForgeSelection, ForgeVm, ShopVm } from "./shopForgeVm.ts";
 import type { GearToastVm } from "./toastVm.ts";
 
@@ -39,6 +39,8 @@ export type AppAction =
   | { readonly type: "openCredits" }
   | { readonly type: "toggleMute" }
   | { readonly type: "resetAudio" }
+  | { readonly type: "openCodex" }
+  | { readonly type: "openHistory" }
   | { readonly type: "openInventory" }
   | { readonly type: "toggleInventory" }
   | { readonly type: "equipGear"; readonly instanceId: number }
@@ -65,14 +67,13 @@ export type AppAction =
       readonly patch: Partial<SettingsSave>;
     };
 
-export interface AppVm extends JourneyVm {
+export interface AppVm extends JourneyVm, MenuVms {
   readonly screen: Screen;
   readonly overlay: Overlay | null;
   readonly confirm: ConfirmKind | null;
   readonly credits: boolean;
   readonly touch: boolean;
   readonly savedStage: number | null;
-  readonly sects: readonly SectCardVm[] | null;
   readonly hud: Readonly<HudVm> | null;
   readonly levelUp: LevelUpVm | null;
   readonly shop: ShopVm | null;

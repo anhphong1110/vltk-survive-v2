@@ -1,6 +1,7 @@
 import type { ElementId } from "./elements.ts";
 import type { AffixId, BossId, HostileKindId } from "./enemies.ts";
 import type { LegendaryEffectId } from "./gear.ts";
+import type { DamageSource } from "./run.ts";
 import type { BuffSkillId, SkillId, SkillPhase } from "./skills.ts";
 
 export const PICKUP_KINDS = ["xp", "gold"] as const;
@@ -83,6 +84,7 @@ export type SimEvent =
       readonly amount: number;
       readonly absorbedByShield: number;
       readonly sourceUid: number;
+      readonly source: DamageSource;
     }
   | { readonly type: "heroHealed"; readonly amount: number }
   | { readonly type: "heroShieldBroken" }

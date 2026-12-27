@@ -1,0 +1,24 @@
+import type { AppAction } from "../../view-models/appModel.ts";
+
+export function MenuLinks({
+  dispatch,
+  current,
+}: {
+  dispatch: (action: AppAction) => void;
+  current?: "codex" | "history";
+}) {
+  return (
+    <>
+      {current !== "codex" && (
+        <button type="button" onClick={() => dispatch({ type: "openCodex" })}>
+          Bách khoa
+        </button>
+      )}
+      {current !== "history" && (
+        <button type="button" onClick={() => dispatch({ type: "openHistory" })}>
+          Lịch sử
+        </button>
+      )}
+    </>
+  );
+}
