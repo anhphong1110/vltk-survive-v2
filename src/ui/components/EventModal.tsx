@@ -1,4 +1,3 @@
-import { useEffect, useRef } from "preact/hooks";
 import type {
   EventOfferVm,
   EventOptionVm,
@@ -10,12 +9,11 @@ import { moveChoiceFocus } from "./arrowNav.ts";
 import { NodeIcon } from "./nodeIcons.tsx";
 import { ResultRow } from "./ResultRow.tsx";
 import { Screen } from "./Screen.tsx";
+import { useOpenGuard } from "./useOpenGuard.ts";
 import { Vitals } from "./Vitals.tsx";
 import "../styles/journey.css";
 
 type Dispatch = ScreenViewProps["dispatch"];
-
-const OPEN_GUARD_MS = 250;
 
 function HpPreview({
   cost,
@@ -114,6 +112,7 @@ function Offer({
   dispatch: Dispatch;
 }) {
   const primary = event.options.find((option) => option.blocked === null);
+  const guarded = useOpenGuard();
   return (
     <>
       <p class="event-story">
@@ -135,7 +134,12 @@ function Offer({
               event={event}
               primary={option === primary}
               onChoose={() =>
-                dispatch({ type: "chooseEvent", optionIndex: option.index })
+                guarded(() =>
+                  dispatch({
+                    type: "chooseEvent",
+                    optionIndex: option.index,
+                  }),
+                )
               }
             />
           ))}
@@ -144,7 +148,7 @@ function Offer({
           type="button"
           class="choice-button decline"
           data-primary={primary ? undefined : true}
-          onClick={() => dispatch({ type: "declineEvent" })}
+          onClick={() => guarded(() => dispatch({ type: "declineEvent" }))}
         >
           Từ chối · Rời đi không mất gì
         </button>
@@ -160,14 +164,9 @@ function Result({
   result: EventResultVm;
   dispatch: Dispatch;
 }) {
-  const openedAt = useRef(performance.now());
-  useEffect(() => {
-    openedAt.current = performance.now();
-  }, [result]);
-  const proceed = () => {
-    if (performance.now() - openedAt.current < OPEN_GUARD_MS) return;
-    dispatch({ type: "continueEvent" });
-  };
+  const guarded = useOpenGuard(result);
+  const proceed = () =>
+    guarded(() => dispatch({ type: "continueEvent" }));
   return (
     <>
       <Vitals vitals={result} />

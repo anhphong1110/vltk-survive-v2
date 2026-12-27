@@ -1,4 +1,5 @@
 import type {
+  GoldSpentBySink,
   HeroComputedStats,
   HeroState,
   PowerProfile,
@@ -55,12 +56,19 @@ export interface WaveOutcome {
   readonly goldUsable: number;
 }
 
+export interface RunEconomy {
+  readonly goldEarned: number;
+  readonly goldSpent: number;
+  readonly sinks: GoldSpentBySink;
+}
+
 export interface CampaignRun {
   readonly seed: number;
   readonly sectId: SectId;
   readonly profile: PowerProfile;
   readonly waves: readonly WaveOutcome[];
   readonly loadouts: readonly Loadout[];
+  readonly economy: RunEconomy;
 }
 
 export interface DpsSample {

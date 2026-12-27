@@ -85,7 +85,6 @@ export function HistoryScreen({ vm, dispatch }: ScreenViewProps) {
           <span>Chỉ ván Thắng</span>
           <input
             type="checkbox"
-            data-primary
             checked={victoryOnly}
             onChange={(event) => {
               sheet.reset();

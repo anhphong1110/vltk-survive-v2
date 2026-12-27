@@ -7,11 +7,17 @@ import {
   type EnhanceLevel,
   type GearInstance,
   type GemId,
+  type GoldSink,
   type RunInventory,
   type ShopOffer,
 } from "../../src/contracts/index.ts";
+import { REFORGE_POOL_SPECS } from "../../src/data/gear/index.ts";
 import type { ActionResult } from "../../src/rules/actions.ts";
-import { quoteElementChange, quoteEnhance } from "../../src/rules/economy.ts";
+import {
+  quoteElementChange,
+  quoteEnhance,
+  quoteReforge,
+} from "../../src/rules/economy.ts";
 import {
   equippedLegendaryEffects,
   findGear,
@@ -27,6 +33,7 @@ import type { ShopperProfile } from "./shopperProfiles.ts";
 const MIN_GAIN_PER_GOLD = 0.00005;
 
 export interface Purchase {
+  readonly sink: GoldSink;
   readonly cost: number;
   readonly netCost: number;
   readonly gain: number;
@@ -134,6 +141,7 @@ function gearPurchase(
   const replaced = equippedItem(inventory, gear.slot);
   const refund = replaced ? gearResaleValue(replaced) : 0;
   return {
+    sink: "gear",
     cost: price,
     netCost: price - refund,
     gain: improvement(trip, {
@@ -158,6 +166,7 @@ function gemPurchase(
   const socket = emptySocket(run.inventory);
   if (socket === null) return null;
   return {
+    sink: "gem",
     cost: offer.price,
     netCost: offer.price,
     gain: improvement(
@@ -199,6 +208,7 @@ function enhancePurchases(trip: ShoppingTrip): Purchase[] {
       [slot]: (level + 1) as EnhanceLevel,
     };
     return {
+      sink: "enhance",
       cost: quote.cost,
       netCost: quote.cost,
       gain: improvement(trip, { ...inventory, slotEnhance }),
@@ -216,6 +226,7 @@ function potionPurchases(trip: ShoppingTrip): Purchase[] {
     if (owned >= zoneCap || nextPrice === null) return [];
     const potions = { ...inventory.potions, [potion]: owned + 1 };
     return {
+      sink: "potion",
       cost: nextPrice,
       netCost: nextPrice,
       gain: improvement(trip, { ...inventory, potions }),
@@ -241,6 +252,7 @@ function elementPurchases(trip: ShoppingTrip): Purchase[] {
         item.instanceId === instanceId ? { ...item, element } : item,
       );
       return {
+        sink: "reforge",
         cost: quote.cost,
         netCost: quote.cost,
         gain: improvement(trip, { ...inventory, gear: swapped }),
@@ -250,21 +262,72 @@ function elementPurchases(trip: ShoppingTrip): Purchase[] {
   });
 }
 
+function withGear(inventory: RunInventory, next: GearInstance): RunInventory {
+  return {
+    ...inventory,
+    gear: inventory.gear.map((item) =>
+      item.instanceId === next.instanceId ? next : item,
+    ),
+  };
+}
+
+function expectedReforgeGain(trip: ShoppingTrip, gear: GearInstance): number {
+  const { lines } = REFORGE_POOL_SPECS.find((pool) => pool.slot === gear.slot)!;
+  const gains = lines.map(({ stat, min, max }) => {
+    const reforgedStat = { stat, value: (min + max) / 2 };
+    const next = withGear(trip.run.inventory, { ...gear, reforgedStat });
+    return Math.max(0, improvement(trip, next));
+  });
+  return gains.reduce((total, gain) => total + gain, 0) / gains.length;
+}
+
+function reforgeAndKeepBetter(trip: ShoppingTrip, id: number): void {
+  const forge = toForge(trip.run);
+  expect(forge.reforgeGear(id));
+  const { offeredStat } = forge.state().pendingReforge!;
+  const gear = findGear(forge.inventory, id)!;
+  const offered = { ...gear, reforgedStat: offeredStat };
+  const better = improvement(trip, withGear(forge.inventory, offered)) > 0;
+  expect(forge.resolveReforge(better ? "offered" : "current"));
+}
+
+function reforgePurchases(trip: ShoppingTrip): Purchase[] {
+  const { run, profile } = trip;
+  if (profile.sinkPlan === null) return [];
+  const state = run.state();
+  return GEAR_SLOTS.flatMap((slot) => {
+    const gear = equippedItem(run.inventory, slot);
+    if (!gear) return [];
+    const { instanceId } = gear;
+    const { reforges } = forgeCountersOf(state, instanceId);
+    const quote = quoteReforge(gear, reforges, false, Infinity);
+    if (!quote.ok) return [];
+    return {
+      sink: "reforge",
+      cost: quote.cost,
+      netCost: quote.cost,
+      gain: expectedReforgeGain(trip, gear),
+      apply: () => reforgeAndKeepBetter(trip, instanceId),
+    };
+  });
+}
+
 export function valuePerGold({ gain, netCost }: Purchase): number {
   return gain / Math.max(1, netCost);
 }
 
 export function worthwhilePurchases(trip: ShoppingTrip): Purchase[] {
+  const minGain = trip.profile.sinkPlan === null ? MIN_GAIN_PER_GOLD : 0;
   return [
     ...offerPurchases(trip),
     ...enhancePurchases(trip),
     ...potionPurchases(trip),
     ...elementPurchases(trip),
+    ...reforgePurchases(trip),
   ]
     .filter(
       (purchase) =>
-        purchase.cost <= trip.budget() &&
-        valuePerGold(purchase) >= MIN_GAIN_PER_GOLD,
+        purchase.cost <= trip.budget() && valuePerGold(purchase) > minGain,
     )
     .sort((a, b) => valuePerGold(b) - valuePerGold(a));
 }

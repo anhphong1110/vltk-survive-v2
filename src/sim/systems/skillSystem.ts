@@ -209,7 +209,9 @@ function startBuff(
   slot.cooldownSeconds = rt.legendary.buffCooldownSeconds(
     slot.definition.cooldownSeconds,
   );
-  rt.events.emit("buffStarted").skillId = slot.definition.id;
+  const started = rt.events.emit("buffStarted");
+  started.skillId = slot.definition.id;
+  started.radiusScale = slot.radiusScale;
   rt.legendary.beginBuffCast(slot);
   rt.activeCast = slot.castId;
   slot.definition.onStart?.(rt, slot);

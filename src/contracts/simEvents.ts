@@ -75,7 +75,18 @@ export type SimEvent =
       readonly coneHalfAngleRadians: number;
       readonly range: number;
     }
-  | { readonly type: "buffStarted"; readonly skillId: BuffSkillId }
+  | {
+      readonly type: "skillStrikeLanded";
+      readonly skillId: SkillId;
+      readonly x: number;
+      readonly z: number;
+      readonly radiusScale: number;
+    }
+  | {
+      readonly type: "buffStarted";
+      readonly skillId: BuffSkillId;
+      readonly radiusScale: number;
+    }
   | { readonly type: "buffEnded"; readonly skillId: BuffSkillId }
   | {
       readonly type: "legendaryTriggered";

@@ -36,7 +36,7 @@ const NODE_SHAPES: Readonly<Record<NodeIconId, ComponentChildren>> = {
   elite: <path d="M4 3l8 9 8-9v18H4z" />,
   boss: (
     <>
-      <rect width="24" height="24" rx="5" fill="#101820" />
+      <rect width="24" height="24" rx="5" style="fill: var(--panel)" />
       <path d="M3 6l5 5 4-8 4 8 5-5-2 14H5z" />
     </>
   ),

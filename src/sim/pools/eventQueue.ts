@@ -80,7 +80,18 @@ const BLANK_EVENTS: {
     coneHalfAngleRadians: 0,
     range: 0,
   }),
-  buffStarted: () => ({ type: "buffStarted", skillId: "hoTheLoiCuong" }),
+  skillStrikeLanded: () => ({
+    type: "skillStrikeLanded",
+    skillId: "lienLoi",
+    x: 0,
+    z: 0,
+    radiusScale: 1,
+  }),
+  buffStarted: () => ({
+    type: "buffStarted",
+    skillId: "hoTheLoiCuong",
+    radiusScale: 1,
+  }),
   buffEnded: () => ({ type: "buffEnded", skillId: "hoTheLoiCuong" }),
   legendaryTriggered: () => ({
     type: "legendaryTriggered",

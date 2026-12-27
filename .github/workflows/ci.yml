@@ -28,6 +28,7 @@ jobs:
       - run: npm run depcruise
       - run: npx vitest run tests/unit tests/perf
       - run: npm run test:balance
+      - run: npm run test:audit
       - run: npx vite build
       - run: npm run check:bundle
 

@@ -2,10 +2,12 @@ import type { ScreenViewProps } from "../screens/TitleScreen.tsx";
 import { moveChoiceFocus } from "./arrowNav.ts";
 import { NodeIcon } from "./nodeIcons.tsx";
 import { Screen } from "./Screen.tsx";
+import { useOpenGuard } from "./useOpenGuard.ts";
 import { Vitals } from "./Vitals.tsx";
 import "../styles/journey.css";
 
 export function RestModal({ vm, dispatch }: ScreenViewProps) {
+  const guarded = useOpenGuard();
   const rest = vm.rest;
   if (!rest) return null;
   const primary = rest.options.find((option) => option.blocked === null);
@@ -41,7 +43,9 @@ export function RestModal({ vm, dispatch }: ScreenViewProps) {
               aria-describedby={`rest-${option.choice}`}
               onClick={() => {
                 if (option.blocked === null) {
-                  dispatch({ type: "takeRest", choice: option.choice });
+                  guarded(() =>
+                    dispatch({ type: "takeRest", choice: option.choice }),
+                  );
                 }
               }}
             >

@@ -526,6 +526,10 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 | T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~600g của GDD §5.1. |
 
 ## 10. Nhật ký thay đổi
+- **27/12/2026 — T31b (cổng audit tự động `npm run test:audit`, không đổi dữ liệu game):**
+  - Bot p50 chi tối đa 100% ví đã trừ tỉ lệ nhặt (tức ≤ 85% `GoldBudget`), chia theo kế hoạch nguồn chi: trang bị 41%, cường hóa 27%, ngọc 12%, thuốc 15%, tái luyện 5%, Biến cố 0%. Trước đó ví bị nhân 85% hai lần.
+  - Cổng thời lượng cả ván cần ít nhất 3 seed; `test:balance` mặc định chạy seed 1–3.
+  - Audit 10 seeds: chi 97.9% ví p50; DPS `p90/p25` cao nhất 1.66; lệch hai phái 3.7%; 0 chết.
 - **27/12/2026 — T25b (Hội tụ hai phái 30 màn với đồ thật, 10 seeds):**
   - Hạ sát thương đầu ván không khóa của Liệt Hỏa, giữ sức mạnh ở Lv4 và tăng nhẹ ở Lv5–6: `hoaTienLienChau` CD 0.95s → 1s, gốc 12 → 9.8 (+2.6/cấp); `phiDaoHoiToan` 31 → 25 (+7.6/cấp); `viemBocTram` 28 → 23 (+7.8/cấp); `xichViemXung` 96 → 82 (+12.8/cấp). Không đụng trang bị, `ENHANCE_STEPS` hay trị số đã khóa.
   - Hội tụ `POWER_ANCHORS.dpsSingleP50` = `round(0.5 × (HL_p50 + LH_p50))` → `[28, 112, 218, 313, 441, 601, 700]` (HL/LH p50: W1 26.4/29.9, W5 97.3/125.7, W10 195.2/239.9, W15 302.3/322.8, W20 423.7/458.6, W25 576.9/624.9, W30 654.2/745.3), cập nhật `hpScale` tương ứng ở `w01_10.ts` và `w11_30.ts` (M15 Trùm 0.89, M20 Trùm 0.58 / `damageScale` 0.22, M25 Trùm 0.45, M30 Trùm 0.60).

@@ -5,6 +5,7 @@ import {
   MIN_WAVE_SECONDS,
   type PowerProfile,
 } from "../../src/contracts/index.ts";
+import { noGoldSpent } from "../../src/rules/actions.ts";
 import { fixturePack, swarmPack } from "../balance/content.ts";
 import { dpsRatio, findViolations, goldRatio } from "../balance/metrics.ts";
 import { fullOptions, smokeOptions } from "../balance/options.ts";
@@ -135,6 +136,11 @@ describe("headless balance bot", () => {
       profile,
       loadouts: [],
       waves,
+      economy: {
+        goldEarned: 0,
+        goldSpent: 0,
+        sinks: noGoldSpent(),
+      },
     });
     const result: BalanceResult = {
       ...runBalance({ ...smokeOptions(fixturePack), waves: [1] }),

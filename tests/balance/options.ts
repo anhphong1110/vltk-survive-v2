@@ -1,6 +1,7 @@
 import { parseArgs } from "node:util";
 import { assertWave, SECTS, TOTAL_WAVES } from "../../src/contracts/index.ts";
 import { activePack } from "./content.ts";
+import { MIN_P50_SEEDS } from "./metrics.ts";
 import type { BalanceOptions, ContentPack } from "./types.ts";
 
 const DEFAULT_FULL_SEEDS = 10;
@@ -56,7 +57,9 @@ export function parseOptions(args: readonly string[]): BalanceOptions {
       waves: { type: "string" },
     },
   });
-  const defaults = values.full ? fullOptions() : smokeOptions();
+  const defaults = values.full
+    ? fullOptions()
+    : { ...smokeOptions(), seeds: sequence(1, MIN_P50_SEEDS) };
   return {
     ...defaults,
     seeds: values.seeds ? parseSeeds(values.seeds) : defaults.seeds,

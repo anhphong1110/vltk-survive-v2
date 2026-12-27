@@ -238,7 +238,11 @@ describe("combat cues", () => {
       show(
         engine,
         kind === "buff"
-          ? { type: "buffStarted", skillId: skillId as BuffSkillId }
+          ? {
+              type: "buffStarted",
+              skillId: skillId as BuffSkillId,
+              radiusScale: 1,
+            }
           : castEvent(skillId),
       );
       draw(engine, 0);

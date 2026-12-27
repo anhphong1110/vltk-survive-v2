@@ -40,15 +40,15 @@
 }
 
 .node-gem {
-  color: #73b9ff;
+  color: var(--node-gem);
 }
 
 .node-event {
-  color: #e0a0ff;
+  color: var(--node-event);
 }
 
 .node-rest {
-  color: #76e2b0;
+  color: var(--node-rest);
 }
 
 .node-swarm {
@@ -56,7 +56,7 @@
 }
 
 .node-elite {
-  color: #ffd05b;
+  color: var(--node-elite);
 }
 
 .node-boss {
@@ -152,11 +152,11 @@
 }
 
 .trade.loss span {
-  color: #ff948e;
+  color: var(--trade-loss);
 }
 
 .trade.gain span {
-  color: #76e2b0;
+  color: var(--trade-gain);
 }
 
 .panel .hp-preview {
@@ -189,7 +189,7 @@
 }
 
 .hp-warning {
-  color: #ff948e;
+  color: var(--trade-loss);
 }
 
 .panel .choice-blocked {

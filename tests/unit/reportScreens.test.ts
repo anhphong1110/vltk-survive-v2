@@ -73,16 +73,14 @@ describe("initial focus of the report screens", () => {
     return Component({ vm: vm as unknown as AppVm, dispatch: vi.fn() });
   }
 
-  test("history focuses the filter checkbox, its first control", () => {
+  test("history marks only the back button primary and focuses runs first", () => {
     const view = render(HistoryScreen, { history: { runs: [] } });
     expect(screenOf(view).props.initialFocus).toBe("history");
-    const tree = elements(view);
-    const controls = tree.filter(
-      (element) => element.type === "input" || element.type === "button",
+    const primaries = elements(view).filter(
+      (element) => element.props["data-primary"],
     );
-    const primary = tree.find((element) => "data-primary" in element.props);
-    expect(primary).toBe(controls[0]);
-    expect(primary!.props.type).toBe("checkbox");
+    expect(primaries).toHaveLength(1);
+    expect(primaries[0]!.type).toBe("button");
   });
 
   test("codex focuses the selected tab, its first control", () => {
