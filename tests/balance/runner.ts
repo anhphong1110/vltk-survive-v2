@@ -87,13 +87,27 @@ function sampleRawDps(bench: SectBench): RawDpsSample[] {
   });
 }
 
-function runSect(bench: SectBench): CampaignRun[] {
+function runSect(
+  bench: SectBench,
+  seeds: readonly number[],
+): CampaignRun[] {
   const { options, content, hero } = bench;
-  return options.seeds.flatMap((seed) =>
+  return seeds.flatMap((seed) =>
     POWER_PROFILES.map((profile) =>
       runCampaign({ options, content, hero, seed, profile }),
     ),
   );
+}
+
+export function runShard(
+  options: BalanceOptions,
+  sectId: SectId,
+  seeds: readonly number[],
+): Pick<BalanceResult, "runs" | "dps"> {
+  const content = options.pack.createContent();
+  const bench = createSectBench(options, content, sectId);
+  const runs = runSect(bench, seeds);
+  return { runs, dps: sampleDps(bench, runs) };
 }
 
 export function runBalance(requested: BalanceOptions): BalanceResult {
@@ -109,7 +123,10 @@ export function runBalance(requested: BalanceOptions): BalanceResult {
   const benches = sects.map((sectId) =>
     createSectBench(options, content, sectId),
   );
-  const campaigns = benches.map((bench) => ({ bench, runs: runSect(bench) }));
+  const campaigns = benches.map((bench) => ({
+    bench,
+    runs: runSect(bench, options.seeds),
+  }));
   return {
     mode: options.mode,
     packId: pack.id,

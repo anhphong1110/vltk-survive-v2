@@ -11,6 +11,7 @@ import { createGearTrack, type GearTrack } from "./gearTracks.ts";
 import type {
   BalanceOptions,
   CampaignRun,
+  RunEconomy,
   WaveOutcome,
 } from "./types.ts";
 import { playWave } from "./waveRun.ts";
@@ -39,7 +40,7 @@ function playStages(
   plan: CampaignPlan,
   stages: readonly number[],
   track: GearTrack,
-): WaveOutcome[] {
+): { waves: WaveOutcome[]; economy: RunEconomy } {
   const { options, content, hero, seed, profile } = plan;
   const { pickupRate } = BOT_PROFILE_SPECS[profile];
   const autopilot = createAutopilot(profile, seed);
@@ -85,7 +86,11 @@ function playStages(
   }
   const reached = new Set(waves.map((outcome) => outcome.wave));
   const missing = stages.filter((wave) => !reached.has(wave));
-  return [...waves, ...missing.map(unreached)];
+  const { goldEarned, goldSpent, goldSpentBySink } = run.state();
+  return {
+    waves: [...waves, ...missing.map(unreached)],
+    economy: { goldEarned, goldSpent, sinks: goldSpentBySink! },
+  };
 }
 
 export function runCampaign(plan: CampaignPlan): CampaignRun {
@@ -95,7 +100,7 @@ export function runCampaign(plan: CampaignPlan): CampaignRun {
     seed,
     sectId: hero.sectId,
     profile,
-    waves: playStages(plan, options.waves, track),
+    ...playStages(plan, options.waves, track),
     loadouts: track.startedWith,
   };
 }

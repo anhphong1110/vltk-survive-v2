@@ -1,6 +1,5 @@
 import {
   MAX_DPS_P90_TO_P25_RATIO,
-  MAX_SECT_MEDIAN_CLEAR_TIME_GAP,
   MAX_WAVE_SECONDS,
   MIN_WAVE_SECONDS,
   POWER_PROFILES,
@@ -10,6 +9,7 @@ import {
   dpsRatio,
   goldRatio,
   isOutOfBounds,
+  sectGapLimit,
   median,
   medianRunSeconds,
   outcomesFor,
@@ -103,7 +103,7 @@ function sectGapLines(result: BalanceResult): string[] {
   return [
     `Whole-run median clear (p50): ${medians.join(" | ")}`,
     `Sect median clear gap: ${(gap * 100).toFixed(1)}% ` +
-      `(limit ${percent(MAX_SECT_MEDIAN_CLEAR_TIME_GAP)})`,
+      `(limit ${percent(sectGapLimit(result))})`,
   ];
 }
 

@@ -4,6 +4,7 @@ import {
   MAX_SECT_MEDIAN_CLEAR_TIME_GAP,
   MAX_WAVE_SECONDS,
   MIN_WAVE_SECONDS,
+  TOTAL_WAVES,
   type PowerProfile,
   type SectId,
 } from "../../src/contracts/index.ts";
@@ -16,7 +17,10 @@ export const NORMAL_P50_TARGET = {
   maxSeconds: 136,
 } as const;
 export const MAX_P25_CLEAR_SECONDS = 168;
-const RATIO_TOLERANCE = 1e-6;
+export const MAX_AUDIT_SECT_GAP = 0.1;
+export const P50_RUN_COMBAT_SECONDS = { min: 2640, max: 3240 } as const;
+export const MIN_P50_SEEDS = 3;
+export const RATIO_TOLERANCE = 1e-6;
 
 export function median(values: readonly number[]): number {
   const sorted = [...values].sort((a, b) => a - b);
@@ -177,16 +181,37 @@ export function rawDpsRatio(
   return lietHoa / huyenLoi;
 }
 
+function runDurationViolations(result: BalanceResult): string[] {
+  const { waves, seeds } = result;
+  if (waves.length < TOTAL_WAVES || seeds.length < MIN_P50_SEEDS) return [];
+  const { min, max } = P50_RUN_COMBAT_SECONDS;
+  return result.sects.flatMap((sectId) => {
+    const seconds = medianRunSeconds(result, sectId);
+    if (seconds >= min && seconds <= max) return [];
+    return [
+      `${sectId}: p50 whole-run combat ${seconds.toFixed(1)}s outside ` +
+        `${min}-${max}s`,
+    ];
+  });
+}
+
+export function sectGapLimit({ waves }: BalanceResult): number {
+  return waves.length < TOTAL_WAVES
+    ? MAX_SECT_MEDIAN_CLEAR_TIME_GAP
+    : MAX_AUDIT_SECT_GAP;
+}
+
 export function findViolations(result: BalanceResult): string[] {
   const gap = sectGap(result);
   const gapViolation =
-    gap !== null && gap > MAX_SECT_MEDIAN_CLEAR_TIME_GAP
+    gap !== null && gap > sectGapLimit(result)
       ? [`sect median clear time gap ${(gap * 100).toFixed(1)}% is too wide`]
       : [];
   return [
     ...result.runs.flatMap(runViolations),
     ...dpsViolations(result),
     ...clearTargetViolations(result),
+    ...runDurationViolations(result),
     ...gapViolation,
   ];
 }

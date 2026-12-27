@@ -123,8 +123,8 @@ describe("balance bot real-gear shopper", () => {
   });
 
   it("rerolls once for p50 only past 350g of spare budget", () => {
-    expect(visit({}, [], 420, "p50").run.shop?.rerollCount).toBe(1);
-    expect(visit({}, [], 400, "p50").run.shop?.rerollCount).toBe(0);
+    expect(visit({}, [], 350, "p50").run.shop?.rerollCount).toBe(1);
+    expect(visit({}, [], 340, "p50").run.shop?.rerollCount).toBe(0);
     expect(visit({}, [], 420, "p25").run.shop?.rerollCount).toBe(0);
   });
 });

@@ -1,6 +1,7 @@
 import {
   createRng,
   seedRngState,
+  type GoldSink,
   type PowerProfile,
   type Rng,
 } from "../../src/contracts/index.ts";
@@ -39,18 +40,32 @@ function createPicker(
   };
 }
 
+function hasRoom(trip: ShoppingTrip, sink: GoldSink): boolean {
+  const { sinkPlan } = trip.profile;
+  if (sinkPlan === null) return true;
+  const spent = trip.run.goldSpentBySink;
+  const planned =
+    Object.values(spent).reduce((total, gold) => total + gold, 0) +
+    trip.budget();
+  return spent[sink] < sinkPlan[sink] * planned;
+}
+
+function candidates(trip: ShoppingTrip): Purchase[] {
+  return worthwhilePurchases(trip).filter(({ sink }) => hasRoom(trip, sink));
+}
+
 function buyWhileWorthwhile(trip: ShoppingTrip, pick: Picker): void {
-  let purchase = pick(worthwhilePurchases(trip));
+  let purchase = pick(candidates(trip));
   while (purchase) {
     purchase.apply();
-    purchase = pick(worthwhilePurchases(trip));
+    purchase = pick(candidates(trip));
   }
 }
 
 function reroll(trip: ShoppingTrip): boolean {
   const { run, profile } = trip;
   if (run.phase === "forge") run.enterShop();
-  if (run.shop === null) return false;
+  if (run.shop === null || !hasRoom(trip, "gear")) return false;
   const price = nextRerollPrice(run.shop, null);
   if (!profile.wantsReroll(trip.budget(), price)) return false;
   return run.rerollShop().ok;

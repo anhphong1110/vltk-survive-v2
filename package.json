@@ -17,7 +17,8 @@
     "test:unit": "vitest run tests/unit",
     "test:perf": "vitest run tests/perf",
     "test:balance": "tsx tests/balance/cli.ts",
-    "verify": "npm run typecheck && npm run lint && npm run depcruise && npm run test && npm run build && npm run check:bundle"
+    "test:audit": "tsx tests/balance/audit.ts",
+    "verify": "npm run typecheck && npm run lint && npm run depcruise && npm run test && npm run test:audit && npm run build && npm run check:bundle"
   },
   "dependencies": {
     "preact": "^11.3.0",
