@@ -175,7 +175,7 @@ describe("audit gate failures", () => {
           gem: 99,
         },
       },
-      ["Unconstrained p50 potion share"],
+      ["Unconstrained p50 (sinkPlan: null, swapsElements: true) potion share"],
     ],
     [
       "unconstrained reforge share",
@@ -186,7 +186,7 @@ describe("audit gate failures", () => {
           gem: 101,
         },
       },
-      ["Unconstrained p50 reforge share"],
+      ["Unconstrained p50 (sinkPlan: null, swapsElements: true) reforge share"],
     ],
     ["net spend", { netSpent: 8644 }, ["p50 spend ratio (median run)"]],
     [

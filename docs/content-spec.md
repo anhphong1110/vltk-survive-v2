@@ -402,7 +402,7 @@ Luật áp dụng:
 | `hoa` | Xích Hỏa Ngọc | `damagePct` | +5% | +9% | +15% |
 | `tho` | Hoàng Thổ Ngọc | `armor` | +4 | +7 | +12 |
 
-**Bể dòng tái luyện** (rút đều dòng, rồi rút đều trị số trong khoảng; người chơi chọn Giữ cũ / Lấy mới):
+**Bể dòng tái luyện** (rút đều dòng, không trùng chỉ số tái luyện hiện tại, rồi rút đều trị số trong 70% trên của khoảng; người chơi chọn Giữ cũ / Lấy mới):
 
 | Ô | Dòng và khoảng trị số |
 | --- | --- |
@@ -529,7 +529,7 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 - **27/12/2026 — T33 (chỉnh kinh tế sau RC):**
   - Trần vàng Biến cố `duongHiem` 175g, `nhatNgoai` 74g (không phải 145g: với 145g tổ hợp xấu nhất vẫn là 721g); M5 Quan Đạo 50% → 40%. Vàng thưởng xấu nhất 885g → 650g.
   - Đan Dược tối đa 3/3/2/2/2, giá ×1.35; Đổi hành 90/150/220g; Tái luyện 70g (+30g), 70% trên của dải, không trùng chỉ số cũ.
-  - Giữ cổng 60–180s / p25 ≤ 168s: `dpsSingleP50` M25 601 → 583, M30 700 → 679; `hpScale` Trùm M15 0.89 → 0.86, Trùm M30 0.60 → 0.56, màn `standard` M24–29 0.63 → 0.62.
+  - Giữ cổng 60–180s / p25 ≤ 168s: `dpsSingleP50` M25 601 → 583, M30 700 → 679; `hpScale` Trùm M15 0.89 → 0.879, Trùm M30 0.60 → 0.568, màn `swarm` M11–14 0.50 → 0.51.
 - **27/12/2026 — T31b (cổng audit tự động `npm run test:audit`, không đổi dữ liệu game):**
   - Bot p50 chi tối đa 100% ví đã trừ tỉ lệ nhặt (tức ≤ 85% `GoldBudget`), chia theo kế hoạch nguồn chi: trang bị 41%, cường hóa 27%, ngọc 12%, thuốc 15%, tái luyện 5%, Biến cố 0%. Trước đó ví bị nhân 85% hai lần.
   - Cổng thời lượng cả ván cần ít nhất 3 seed; `test:balance` mặc định chạy seed 1–3.

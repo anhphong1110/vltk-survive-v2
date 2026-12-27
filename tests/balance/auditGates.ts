@@ -178,7 +178,8 @@ function sinkGates(result: BalanceResult): Gate[] {
   ];
 }
 
-interface Sample {  readonly value: number;
+interface Sample {
+  readonly value: number;
   readonly where: string;
 }
 
@@ -333,13 +334,13 @@ function unconstrainedGates(runs: readonly CampaignRun[]): Gate[] {
   const reforge = measure("reforge");
   return [
     gate(
-      "Unconstrained p50 potion share",
+      "Unconstrained p50 (sinkPlan: null, swapsElements: true) potion share",
       potion.text,
       `<= ${pct(MAX_UNCONSTRAINED_POTION_SHARE)}`,
       potion.share <= MAX_UNCONSTRAINED_POTION_SHARE,
     ),
     gate(
-      "Unconstrained p50 reforge share",
+      "Unconstrained p50 (sinkPlan: null, swapsElements: true) reforge share",
       reforge.text,
       `>= ${pct(MIN_UNCONSTRAINED_REFORGE_SHARE)}`,
       reforge.share >= MIN_UNCONSTRAINED_REFORGE_SHARE,

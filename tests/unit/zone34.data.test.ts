@@ -70,10 +70,10 @@ describe("zone 3-4 data", () => {
   });
 
   test.each([
-    [15, 33_403, 28_727, 1.63],
+    [15, 33_403, 29_361, 1.63],
     [20, 50_816, 29_473, 1.86],
     [25, 72_140, 32_463, 2.08],
-    [30, 89_798, 50_287, 2.31],
+    [30, 89_798, 51_005, 2.31],
   ])(
     "derives the wave %i boss from the anchors and stage tuning",
     (wave, anchored, tuned, scale) => {
