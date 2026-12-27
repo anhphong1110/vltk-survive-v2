@@ -26,11 +26,7 @@ export function mergeCodex(codex: CodexSave, run: Run): CodexSave {
 export function historyEntry(run: Run, finishedAtMs: number): RunHistoryEntry {
   const { gear, equipped, slotEnhance } = run.inventory;
   const { activeSkills, buffSkills } = run.hero;
-  const { fatalWave } = run;
   return {
-    ...(fatalWave && {
-      defeatedStage: { wave: fatalWave.wave, seconds: fatalWave.seconds },
-    }),
     finishedAtMs,
     seed: run.seed,
     sectId: run.hero.sectId,

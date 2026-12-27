@@ -132,11 +132,6 @@ export const GOLD_SINKS = [
 export type GoldSink = (typeof GOLD_SINKS)[number];
 export type GoldSpentBySink = Readonly<Record<GoldSink, number>>;
 
-export interface StageElapsed {
-  readonly wave: number;
-  readonly seconds: number;
-}
-
 export interface WaveResult {
   readonly wave: number;
   readonly morphology: WaveMorphology;
@@ -145,6 +140,7 @@ export interface WaveResult {
   readonly damageTaken: number;
   readonly damageBySkill: Readonly<Partial<Record<SkillId, number>>>;
   readonly damageTakenBySource?: DamageTakenBySource;
+  readonly died?: boolean;
 }
 
 export interface RunBoons {

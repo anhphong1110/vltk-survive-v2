@@ -1,4 +1,4 @@
-import type { GearInstance, GearRarity } from "../contracts/gear.ts";
+import type { GearInstance } from "../contracts/gear.ts";
 import { GEAR_RARITIES } from "../contracts/gear.ts";
 import type { RunPhase } from "../contracts/run.ts";
 import type { SimEvent } from "../contracts/simEvents.ts";
@@ -51,12 +51,13 @@ const INTERMISSION_PHASES: ReadonlySet<RunPhase> = new Set([
   "forge",
 ]);
 
-const DROP_CUES: Readonly<Record<GearRarity, SfxId>> = {
-  common: "dropCommon",
-  uncommon: "dropCommon",
-  rare: "dropRare",
-  legendary: "dropLegendary",
-};
+const DROP_CUES: readonly SfxId[] = [
+  "dropCommon",
+  "dropCommon",
+  "dropRare",
+  "dropLegendary",
+];
+const LEGENDARY_RARITY_INDEX = GEAR_RARITIES.indexOf("legendary");
 
 const ACTION_CUES: Readonly<Partial<Record<AppAction["type"], SfxId>>> = {
   buyOffer: "shopBuy",
@@ -112,11 +113,11 @@ export class AudioDirector {
 
   acted(action: AppAction["type"], run: AudioRunView): void {
     if (run !== this.run || run.inventory === this.inventory) return;
-    const rarity = this.absorbGear(run);
+    const rarityIndex = this.absorbGear(run);
     const cue = ACTION_CUES[action];
-    if (rarity === "legendary") this.port.play("dropLegendary");
+    if (rarityIndex === LEGENDARY_RARITY_INDEX) this.playDrop(rarityIndex);
     else if (cue) this.port.play(cue);
-    else if (rarity) this.port.play(DROP_CUES[rarity]);
+    else this.playDrop(rarityIndex);
   }
 
   event(event: SimEvent, run: AudioRunView): void {
@@ -144,6 +145,7 @@ export class AudioDirector {
         break;
       case "pickupCollected":
         if (event.kind === "gold") this.port.play("gold");
+        else if (event.kind === "gear") this.playDrop(event.rarityIndex);
         break;
       case "legendaryTriggered":
         this.port.play("crit");
@@ -164,7 +166,12 @@ export class AudioDirector {
     this.absorbGear(run);
   }
 
-  private absorbGear(run: AudioRunView): GearRarity | null {
+  private playDrop(rarityIndex: number): void {
+    const cue = DROP_CUES[rarityIndex];
+    if (cue) this.port.play(cue);
+  }
+
+  private absorbGear(run: AudioRunView): number {
     this.inventory = run.inventory;
     let best = -1;
     for (const { instanceId, rarity } of run.inventory.gear) {
@@ -172,15 +179,14 @@ export class AudioDirector {
       this.ownedGear.add(instanceId);
       best = Math.max(best, GEAR_RARITIES.indexOf(rarity));
     }
-    return GEAR_RARITIES[best] ?? null;
+    return best;
   }
 
   private cueProgress(run: AudioRunView): void {
     if (run.hero.level > this.level) this.port.play("levelUp");
     this.level = run.hero.level;
     if (run.inventory === this.inventory) return;
-    const rarity = this.absorbGear(run);
-    if (rarity) this.port.play(DROP_CUES[rarity]);
+    this.playDrop(this.absorbGear(run));
   }
 
   private cueLowHp(run: AudioRunView): void {

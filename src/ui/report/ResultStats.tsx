@@ -13,13 +13,9 @@ function Times({ times }: { times: ResultVm["times"] }) {
       <h2>Thời gian</h2>
       <p class="report-numbers">
         Tổng {total}
-        {fastest && slowest && (
-          <>
-            {" "}
-            · Nhanh nhất Ải {fastest.wave} ({fastest.time}) · Chậm nhất Ải{" "}
-            {slowest.wave} ({slowest.time})
-          </>
-        )}
+        {fastest &&
+          slowest &&
+          ` · Nhanh nhất Ải ${fastest.wave} (${fastest.time}) · Chậm nhất Ải ${slowest.wave} (${slowest.time})`}
       </p>
       <details>
         <summary>Thời gian từng ải</summary>

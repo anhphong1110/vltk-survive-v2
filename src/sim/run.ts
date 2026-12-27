@@ -49,7 +49,7 @@ import {
   variantChoicesFor,
 } from "./run/levelUp.ts";
 import { startingHero } from "./run/heroStart.ts";
-import { RunMetrics, type FatalWave } from "./run/metrics.ts";
+import { RunMetrics } from "./run/metrics.ts";
 import type { LoadoutProvider } from "./run/simulatedGear.ts";
 import { defaultMorphology, runWaveSpec } from "./run/waveSetup.ts";
 import { createSim, type WorldSim } from "./world.ts";
@@ -116,16 +116,6 @@ export class Run extends JourneyCommands {
     return this.options.seed;
   }
 
-  get fatalWave(): FatalWave | null {
-    if (this.phase !== "gameOver") return null;
-    return {
-      ...this.metrics.waveDamage(),
-      wave: this.wave,
-      goldEarned: this.waveGold,
-      seconds: this.sim.snapshot.elapsedSeconds,
-    };
-  }
-
   get maxHp(): number {
     return this.loadout.stats.maxHp;
   }
@@ -176,7 +166,7 @@ export class Run extends JourneyCommands {
     this.pendingLevelUps = state.pendingLevelUps;
     this.gold = state.gold;
     this.goldSpent = state.goldSpent;
-    this.goldSpentBySink = state.goldSpentBySink ?? noGoldSpent();
+    this.goldSpentBySink = { ...noGoldSpent(), ...state.goldSpentBySink };
     this.shop = state.shop;
     this.pendingReforge = state.pendingReforge;
     this.rng = state.rng;
@@ -224,7 +214,7 @@ export class Run extends JourneyCommands {
     this.sim.step(input);
     this.sim.drainEvents(this.observe);
     this.collectLevels();
-    if (this.sim.status === "defeated") this.phase = "gameOver";
+    if (this.sim.status === "defeated") this.concludeDefeat();
     else if (this.sim.status === "cleared") this.concludeWave();
     else this.offerLevelUp("combat");
   }
@@ -366,7 +356,7 @@ export class Run extends JourneyCommands {
     this.pendingLevelUps = state.pendingLevelUps;
     this.waveResults.push(...state.waveResults);
     this.goldSpent = state.goldSpent;
-    this.goldSpentBySink = state.goldSpentBySink ?? noGoldSpent();
+    this.goldSpentBySink = { ...noGoldSpent(), ...state.goldSpentBySink };
     this.metrics.restoreHostiles(state.encounteredHostiles ?? []);
     this.rng = state.rng;
     this.combatRng = state.rng.combat;
@@ -420,15 +410,24 @@ export class Run extends JourneyCommands {
     this.phase = "levelUp";
   }
 
-  private concludeWave(): void {
-    const { hp, maxHp, level, xp } = this.sim.snapshot.hero;
-    this.waveResults.push({
+  private currentWaveResult(): WaveResult {
+    return {
       wave: this.wave,
       morphology: this.waveSpec.morphology,
       clearSeconds: this.sim.snapshot.elapsedSeconds,
       goldEarned: this.waveGold,
       ...this.metrics.waveDamage(),
-    });
+    };
+  }
+
+  private concludeDefeat(): void {
+    this.phase = "gameOver";
+    this.waveResults.push({ ...this.currentWaveResult(), died: true });
+  }
+
+  private concludeWave(): void {
+    const { hp, maxHp, level, xp } = this.sim.snapshot.hero;
+    this.waveResults.push(this.currentWaveResult());
     this.goldEarned += this.waveGold;
     this.gold += this.waveGold;
     const floor = grantProgressionFloor(

@@ -29,7 +29,7 @@ import {
 } from "./labels.ts";
 import { contentEffectText, relicCard, type RelicCardVm } from "./relicText.ts";
 import {
-  clearedSeconds,
+  playedSeconds,
   damageBySkill,
   skillCard,
   stageTimes,
@@ -155,12 +155,8 @@ export function pauseVm(run: Run): PauseVm {
 }
 
 function damageLines(run: Run): DamageLineVm[] {
-  const { fatalWave } = run;
-  const totals = damageBySkill(
-    fatalWave ? [...run.waveResults, fatalWave] : run.waveResults,
-  );
-  const seconds =
-    clearedSeconds(run.waveResults) + (fatalWave ? fatalWave.seconds : 0);
+  const totals = damageBySkill(run.waveResults);
+  const seconds = playedSeconds(run.waveResults);
   const total = [...totals.values()].reduce((sum, value) => sum + value, 0);
   const levels = new Map(
     [...run.hero.activeSkills, ...run.hero.buffSkills].map((skill) => [
@@ -184,11 +180,8 @@ function damageLines(run: Run): DamageLineVm[] {
 }
 
 function sourceLines(run: Run): SourceLineVm[] {
-  const waves = run.fatalWave
-    ? [...run.waveResults, run.fatalWave]
-    : run.waveResults;
   const totals = DAMAGE_SOURCES.map((id) =>
-    waves.reduce(
+    run.waveResults.reduce(
       (sum, wave) => sum + (wave.damageTakenBySource?.[id] ?? 0),
       0,
     ),
@@ -218,9 +211,11 @@ function goldVm(run: Run): GoldVm {
       amount: untracked,
     });
   }
+  const fatalGold =
+    run.waveResults.find((result) => result.died)?.goldEarned ?? 0;
   return {
     held: Math.floor(run.goldHeld),
-    earned: Math.floor(run.goldEarned + (run.fatalWave?.goldEarned ?? 0)),
+    earned: Math.floor(run.goldEarned + fatalGold),
     spent: run.goldSpent,
     sinks,
   };
@@ -290,7 +285,7 @@ export function resultVm(run: Run): ResultVm {
     gold: goldVm(run),
     killedBy: run.defeatedBy === null ? null : hostileName(run.defeatedBy),
     seed: run.seed,
-    times: stageTimes(run.waveResults, run.fatalWave),
+    times: stageTimes(run.waveResults),
     damage: damageLines(run),
     damageTaken: sourceLines(run),
     skills: [

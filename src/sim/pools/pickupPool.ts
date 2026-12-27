@@ -11,6 +11,7 @@ export class PickupPool {
     this.columns = [
       buffer.uid,
       buffer.pickupKindIndex,
+      buffer.rarityIndex,
       buffer.x,
       buffer.z,
       this.amount,
@@ -21,9 +22,15 @@ export class PickupPool {
     return this.buffer.count;
   }
 
-  drop(kindIndex: number, x: number, z: number, amount: number): void {
+  drop(
+    kindIndex: number,
+    x: number,
+    z: number,
+    amount: number,
+    rarityIndex = 0,
+  ): void {
     if (this.buffer.count >= this.buffer.capacity) {
-      this.mergeInto(kindIndex, amount);
+      this.mergeInto(kindIndex, rarityIndex, amount);
       return;
     }
     const slot = this.buffer.count;
@@ -31,6 +38,7 @@ export class PickupPool {
     this.buffer.uid[slot] = this.nextUid;
     this.nextUid += 1;
     this.buffer.pickupKindIndex[slot] = kindIndex;
+    this.buffer.rarityIndex[slot] = rarityIndex;
     this.buffer.x[slot] = x;
     this.buffer.z[slot] = z;
     this.amount[slot] = amount;
@@ -42,9 +50,17 @@ export class PickupPool {
     this.buffer.count = last;
   }
 
-  private mergeInto(kindIndex: number, amount: number): void {
-    for (let slot = 0; slot < this.buffer.count; slot += 1) {
-      if (this.buffer.pickupKindIndex[slot] === kindIndex) {
+  private mergeInto(
+    kindIndex: number,
+    rarityIndex: number,
+    amount: number,
+  ): void {
+    const { count, pickupKindIndex, rarityIndex: rarities } = this.buffer;
+    for (let slot = 0; slot < count; slot += 1) {
+      if (
+        pickupKindIndex[slot] === kindIndex &&
+        rarities[slot] === rarityIndex
+      ) {
         this.amount[slot] = this.amount[slot]! + amount;
         return;
       }

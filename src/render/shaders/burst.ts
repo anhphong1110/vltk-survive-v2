@@ -6,15 +6,19 @@ import { ELEMENT_SHAPES, VFX_STYLES } from "../vfx/vfxTypes.ts";
 import { limitLayerToOneBlendPerPixel } from "./stencilLayer.ts";
 
 export const BURST_ATTRIBUTE = "instanceBurst";
+export const SECTOR_ATTRIBUTE = "instanceSector";
 
 const VERTEX_SHADER = `
 attribute vec4 ${BURST_ATTRIBUTE};
+attribute float ${SECTOR_ATTRIBUTE};
 varying vec2 vLocal;
 varying vec4 vBurst;
 varying vec3 vTint;
+varying float vSector;
 void main() {
   vLocal = position.xz;
   vBurst = ${BURST_ATTRIBUTE};
+  vSector = ${SECTOR_ATTRIBUTE};
   vTint = instanceColor;
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
 }
@@ -28,6 +32,7 @@ uniform float uShape[${ELEMENTS.length}];
 varying vec2 vLocal;
 varying vec4 vBurst;
 varying vec3 vTint;
+varying float vSector;
 
 const float TAU = 6.28318530718;
 
@@ -52,6 +57,9 @@ void main() {
   }
   float depth = outer - radial;
   if (depth < 0.0) discard;
+  float offAxis = abs(atan(vLocal.y, vLocal.x));
+  if (vSector > 0.0 && offAxis > vSector) discard;
+  bool sectorSide = vSector > 0.0 && radial * sin(min(vSector - offAxis, 1.57)) < 0.04;
   if (style == ${VFX_STYLES.indexOf("shatter")} && fract(turn * 6.0) > 0.66) discard;
 
   vec3 core = uCore[element];
@@ -59,7 +67,9 @@ void main() {
   vec3 trail = uTrail[element];
   vec3 color;
 
-  if (style == ${VFX_STYLES.indexOf("crit")}) {
+  if (sectorSide) {
+    color = vTint;
+  } else if (style == ${VFX_STYLES.indexOf("crit")}) {
     bool spike = radial > 0.4 && abs(fract(turn * 8.0) - 0.5) < 0.09;
     if (depth < 0.05) color = edge;
     else if (depth < 0.12) color = vTint;

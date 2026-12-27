@@ -2,7 +2,6 @@ import type { HostileKindId } from "../../contracts/enemies.ts";
 import type {
   DamageSource,
   DamageTakenBySource,
-  StageElapsed,
   WaveResult,
 } from "../../contracts/run.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
@@ -11,11 +10,6 @@ import type { SkillId } from "../../contracts/skills.ts";
 export type WaveDamage = Required<
   Pick<WaveResult, "damageTaken" | "damageBySkill" | "damageTakenBySource">
 >;
-
-export type FatalWave = WaveDamage &
-  StageElapsed & {
-    readonly goldEarned: number;
-  };
 
 export class RunMetrics {
   private damageTaken = 0;

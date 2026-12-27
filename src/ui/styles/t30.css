@@ -90,7 +90,7 @@
 }
 
 .build-list li.mark-slowest,
-.build-list li.mark-defeated {
+.build-list li.mark-died {
   color: var(--hp);
 }
 
@@ -126,7 +126,7 @@
 }
 
 .codex-entry.unseen {
-  opacity: 0.45;
+  color: var(--text-2);
 }
 
 .codex-silhouette {

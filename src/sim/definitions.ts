@@ -50,12 +50,18 @@ export interface SkillCast extends HitSource {
   readonly memory: Float64Array;
   readonly rangeScale: number;
   readonly radiusScale: number;
+  impactX: number;
+  impactZ: number;
 }
 
 export interface SkillFormInfo {
   readonly tags: readonly SkillTag[];
   readonly damageMultiplier: number;
-  readonly delivery: { readonly kind: SkillTag };
+  readonly delivery: {
+    readonly kind: SkillTag;
+    readonly radius?: number;
+    readonly halfAngleRadians?: number;
+  };
 }
 
 export interface BuffModifiers {

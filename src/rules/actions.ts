@@ -82,7 +82,7 @@ function chargedSinks(
   sink: GoldSink,
 ): Pick<RunState, "goldSpentBySink"> {
   if (cost <= 0) return {};
-  const spent = state.goldSpentBySink ?? noGoldSpent();
+  const spent = { ...noGoldSpent(), ...state.goldSpentBySink };
   return { goldSpentBySink: { ...spent, [sink]: spent[sink] + cost } };
 }
 

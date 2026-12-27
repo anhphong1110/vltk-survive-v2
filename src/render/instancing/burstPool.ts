@@ -15,6 +15,8 @@ export class BurstPool {
   readonly style: Uint8Array;
   readonly layers: Uint8Array;
   readonly followUid: Uint32Array;
+  readonly facing: Float32Array;
+  readonly halfAngle: Float32Array;
   private readonly motion: Uint8Array;
   private readonly startMs: Float64Array;
   private readonly durationMs: Float32Array;
@@ -28,6 +30,8 @@ export class BurstPool {
     this.style = new Uint8Array(capacity);
     this.layers = new Uint8Array(capacity);
     this.followUid = new Uint32Array(capacity);
+    this.facing = new Float32Array(capacity);
+    this.halfAngle = new Float32Array(capacity);
     this.motion = new Uint8Array(capacity);
     this.startMs = new Float64Array(capacity);
     this.durationMs = new Float32Array(capacity);
@@ -43,7 +47,7 @@ export class BurstPool {
     cue: VfxCue,
     reducedMotion: boolean,
     followUid: number,
-  ): void {
+  ): number {
     const slot = this.cursor;
     this.cursor = (slot + 1) % this.capacity;
     this.x[slot] = suToWorldUnits(xSu);
@@ -58,6 +62,18 @@ export class BurstPool {
     this.followUid[slot] = followUid;
     this.startMs[slot] = nowMs;
     this.durationMs[slot] = cappedLifetimeMs(durationMs, reducedMotion);
+    this.facing[slot] = 0;
+    this.halfAngle[slot] = 0;
+    return slot;
+  }
+
+  shapeSector(
+    slot: number,
+    facingRadians: number,
+    halfAngleRadians: number,
+  ): void {
+    this.facing[slot] = facingRadians;
+    this.halfAngle[slot] = halfAngleRadians;
   }
 
   slotFromNewest(back: number): number {

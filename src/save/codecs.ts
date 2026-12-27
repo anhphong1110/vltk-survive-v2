@@ -10,9 +10,7 @@ import {
   type SaveDataBySlot,
   type SaveSlot,
   type SettingsSave,
-  type StageElapsed,
 } from "../contracts/index.ts";
-import { noGoldSpent } from "../rules/actions.ts";
 import { emptyJourney } from "../rules/journey.ts";
 import {
   isEquippedGear,
@@ -128,9 +126,6 @@ const isHistoryEntry = shape<RunHistoryEntry>({
   slotEnhance: isSlotEnhance,
   waveResults: arrayOf(isWaveResult),
   skills: optional(arrayOf(isHistorySkill)),
-  defeatedStage: optional(
-    shape<StageElapsed>({ wave: isWave, seconds: isFiniteNumber }),
-  ),
 });
 
 export function newestRuns(history: HistorySave, limit: number): HistorySave {
@@ -193,6 +188,10 @@ const historyCodec: SlotCodec<HistorySave, HistorySave> = {
   fallback: defaultHistory,
 };
 
+function withSinkDefaults(spent: unknown): unknown {
+  return isRecord(spent) ? { event: 0, ...spent } : spent;
+}
+
 function withJourneyDefaults(value: unknown): RunState | null {
   if (!isRecord(value)) return null;
   const { pendingRest, seenEvents, eventLevels, boons, freeUpgrades } =
@@ -204,15 +203,11 @@ function withJourneyDefaults(value: unknown): RunState | null {
     boons,
     freeUpgrades,
     ...value,
-    ...withAllGoldSinks(value.goldSpentBySink),
+    ...("goldSpentBySink" in value && {
+      goldSpentBySink: withSinkDefaults(value.goldSpentBySink),
+    }),
   };
   return isRunState(repaired) ? repaired : null;
-}
-
-function withAllGoldSinks(spent: unknown): object {
-  return isRecord(spent)
-    ? { goldSpentBySink: { ...noGoldSpent(), ...spent } }
-    : {};
 }
 
 export interface FallbackBySlot {

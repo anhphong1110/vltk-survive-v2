@@ -14,6 +14,7 @@ import {
   validateEventSpecs,
   validateRouteSpecs,
 } from "../../src/data/schema/routes.ts";
+import { noGoldSpent } from "../../src/rules/actions.ts";
 import {
   canResolveEvent,
   declineEvent,
@@ -133,6 +134,37 @@ describe("event costs", () => {
     expect(eventCosts(clothes!, 30, CONTEXT).gold).toBe(340);
     expect(eventCosts(gem!, 30, CONTEXT)).toEqual({ gold: 220, hp: 0 });
     expect(eventCosts(clothes!, 30, CONTEXT).hp).toBe(20);
+  });
+
+  test("charges every event gold cost to the event sink", () => {
+    const paid = EVENT_SPECS.flatMap((spec) =>
+      spec.choices.flatMap((choice, optionIndex) =>
+        choice.costs.some((cost) => cost.kind === "gold")
+          ? [{ id: spec.id, choice, optionIndex }]
+          : [],
+      ),
+    );
+
+    expect(paid.length).toBeGreaterThan(0);
+    for (const { id, choice, optionIndex } of paid) {
+      const before = atEvent(id);
+      const { ok, state } = resolveEvent(before, optionIndex, CONTEXT);
+      const { gold } = eventCosts(choice, before.wave, CONTEXT);
+
+      expect(ok).toBe(true);
+      expect(state.goldSpentBySink).toEqual({
+        ...noGoldSpent(),
+        event: gold,
+      });
+    }
+  });
+
+  test("books the master's offering under events, not enhancing", () => {
+    const { state } = resolveEvent(atEvent("anSiTruyenCong"), 0, CONTEXT);
+
+    expect(state.goldSpentBySink?.event).toBe(state.goldSpent);
+    expect(state.goldSpent).toBeGreaterThan(0);
+    expect(state.goldSpentBySink?.enhance).toBe(0);
   });
 
   test("refuses a choice that would kill the hero", () => {

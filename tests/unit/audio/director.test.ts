@@ -5,8 +5,9 @@ import {
   type AudioRunView,
 } from "../../../src/audio/director.ts";
 import type { AudioPort, SfxId } from "../../../src/audio/types.ts";
-import type { GearRarity } from "../../../src/contracts/gear.ts";
+import { GEAR_RARITIES, type GearRarity } from "../../../src/contracts/gear.ts";
 import type { RunPhase } from "../../../src/contracts/run.ts";
+import type { PickupKind } from "../../../src/contracts/simEvents.ts";
 import { ENTITY_FLAGS } from "../../../src/contracts/snapshot.ts";
 import { defaultSettings } from "../../../src/save/codecs.ts";
 
@@ -51,6 +52,16 @@ function setup() {
   };
   return { director, model, run, played, music, applied, observe, gain };
 }
+
+const pickup = (kind: PickupKind, rarityIndex: number) =>
+  ({
+    type: "pickupCollected",
+    kind,
+    rarityIndex,
+    amount: 1,
+    x: 0,
+    z: 0,
+  }) as const;
 
 describe("AudioDirector music", () => {
   test.each([
@@ -174,14 +185,31 @@ describe("AudioDirector cues", () => {
     const audio = setup();
     audio.director.event({ type: "heroShieldBroken" }, audio.run);
     audio.director.event({ type: "heroDied", killedBy: null }, audio.run);
-    audio.director.event(
-      { type: "pickupCollected", kind: "gold", amount: 1, x: 0, z: 0 },
-      audio.run,
-    );
-    audio.director.event(
-      { type: "pickupCollected", kind: "xp", amount: 1, x: 0, z: 0 },
-      audio.run,
-    );
+    audio.director.event(pickup("gold", 0), audio.run);
+    audio.director.event(pickup("xp", 0), audio.run);
     expect(audio.played).toEqual(["shieldBreak", "heroDied", "gold"]);
   });
+
+  test.each([
+    [0, "dropCommon"],
+    [1, "dropCommon"],
+    [2, "dropRare"],
+    [3, "dropLegendary"],
+  ] as const)("cues a gear drop of rarity %i as %s", (rarityIndex, cue) => {
+    const audio = setup();
+    audio.director.event(pickup("gear", rarityIndex), audio.run);
+    expect(audio.played).toEqual([cue]);
+  });
+
+  test.each(GEAR_RARITIES.map((rarity, index) => [rarity, index] as const))(
+    "cues %s gear entering the inventory like its drop",
+    (rarity, rarityIndex) => {
+      const gained = setup();
+      gained.gain(1, rarity);
+      gained.observe();
+      const dropped = setup();
+      dropped.director.event(pickup("gear", rarityIndex), dropped.run);
+      expect(gained.played).toEqual(dropped.played);
+    },
+  );
 });

@@ -7,7 +7,7 @@ import type {
 const MARK_TEXT: Readonly<Record<NonNullable<StageMark>, string>> = {
   fastest: "Nhanh nhất",
   slowest: "Chậm nhất",
-  defeated: "Bại trận",
+  died: "Gục",
 };
 
 export function StageList({ times }: { times: StageTimesVm }) {

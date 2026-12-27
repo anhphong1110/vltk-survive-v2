@@ -1,65 +1,29 @@
 import { MeshBasicMaterial, OctahedronGeometry } from "three";
 import {
+  GEAR_RARITIES,
   MAX_ACTIVE_PICKUPS,
   PICKUP_KINDS,
   suToWorldUnits,
 } from "../../contracts/index.ts";
-import type { PickupBuffer, PickupKind } from "../../contracts/index.ts";
-import { hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
-import { mergeParts, outlinedRingParts } from "./flatShapes.ts";
+import type { PickupBuffer } from "../../contracts/index.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
 import { createPalette } from "./palette.ts";
+import {
+  createPickupMarkerBatches,
+  GOLD_HEX,
+  RARITY_HEX,
+  XP_HEX,
+} from "./pickupMarkers.ts";
 
-const PICKUP_HEX: Readonly<Record<PickupKind, number>> = {
-  xp: 0x4de3c1,
-  gold: 0xffcf3f,
-};
 const PICKUP_SIZE = 0.16;
 const HOVER_HEIGHT = 0.28;
 const HOVER_AMPLITUDE = 0.07;
 const FLOOR_MARKER_HEIGHT = 0.005;
+const GEAR_KIND_INDEX = PICKUP_KINDS.indexOf("gear");
 
-interface MarkerBand {
-  readonly inner: number;
-  readonly outer: number;
-}
-
-interface MarkerShape {
-  readonly segments: number;
-  readonly thetaStart: number;
-  readonly bands: readonly MarkerBand[];
-}
-
-const MARKER_SHAPES: Readonly<Record<PickupKind, MarkerShape>> = {
-  xp: { segments: 20, thetaStart: 0, bands: [{ inner: 0.2, outer: 0.25 }] },
-  gold: {
-    segments: 4,
-    thetaStart: Math.PI / 4,
-    bands: [
-      { inner: 0.18, outer: 0.24 },
-      { inner: 0.34, outer: 0.42 },
-    ],
-  },
-};
-
-function createMarkerBatch(kind: PickupKind): InstanceBatch {
-  const { segments, thetaStart, bands } = MARKER_SHAPES[kind];
-  const parts = bands.flatMap((band) =>
-    outlinedRingParts({
-      ...band,
-      outline: 0.04,
-      segments,
-      thetaStart,
-      hex: PICKUP_HEX[kind],
-      inkHex: hexValue(INK_HEX),
-    }),
-  );
-  return new InstanceBatch({
-    name: `${kind}FloorMarkers`,
-    geometry: mergeParts(parts),
-    material: new MeshBasicMaterial({ vertexColors: true }),
-    capacity: MAX_ACTIVE_PICKUPS,
-  });
+function styleIndexOf(pickups: PickupBuffer, index: number): number {
+  const kind = pickups.pickupKindIndex[index]!;
+  return kind === GEAR_KIND_INDEX ? kind + pickups.rarityIndex[index]! : kind;
 }
 
 export class PickupBatch {
@@ -70,13 +34,14 @@ export class PickupBatch {
     capacity: MAX_ACTIVE_PICKUPS,
     tinted: true,
   });
-  readonly markers: readonly InstanceBatch[] =
-    PICKUP_KINDS.map(createMarkerBatch);
+  readonly markers: readonly InstanceBatch[] = createPickupMarkerBatches();
   reducedMotion = false;
-  private readonly markerCounts = new Uint16Array(PICKUP_KINDS.length);
-  private readonly palette = createPalette(
-    PICKUP_KINDS.map((kind) => PICKUP_HEX[kind]),
-  );
+  private readonly markerCounts = new Uint16Array(this.markers.length);
+  private readonly palette = createPalette([
+    XP_HEX,
+    GOLD_HEX,
+    ...GEAR_RARITIES.map((rarity) => RARITY_HEX[rarity]),
+  ]);
 
   update(pickups: PickupBuffer, timeSeconds: number): void {
     const count = Math.min(pickups.count, this.batch.capacity);
@@ -87,8 +52,8 @@ export class PickupBatch {
       this.writeMarker(pickups, index);
     }
     this.batch.commit(count);
-    for (let kind = 0; kind < this.markers.length; kind += 1) {
-      this.markers[kind]!.commit(this.markerCounts[kind]!);
+    for (let style = 0; style < this.markers.length; style += 1) {
+      this.markers[style]!.commit(this.markerCounts[style]!);
     }
   }
 
@@ -109,19 +74,19 @@ export class PickupBatch {
     this.batch.scale.setScalar(PICKUP_SIZE);
     this.batch.yaw = seconds * 2 + phase;
     this.batch.write(index);
-    this.batch.tint(index, this.palette, pickups.pickupKindIndex[index]!);
+    this.batch.tint(index, this.palette, styleIndexOf(pickups, index));
   }
 
   private writeMarker(pickups: PickupBuffer, index: number): void {
-    const kind = pickups.pickupKindIndex[index]!;
-    const marker = this.markers[kind]!;
-    const slot = this.markerCounts[kind]!;
+    const style = styleIndexOf(pickups, index);
+    const marker = this.markers[style]!;
+    const slot = this.markerCounts[style]!;
     marker.position.set(
       suToWorldUnits(pickups.x[index]!),
       FLOOR_MARKER_HEIGHT,
       suToWorldUnits(pickups.z[index]!),
     );
     marker.write(slot);
-    this.markerCounts[kind] = slot + 1;
+    this.markerCounts[style] = slot + 1;
   }
 }
