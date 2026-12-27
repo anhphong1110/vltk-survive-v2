@@ -1,7 +1,7 @@
 import { Color, Scene } from "three";
 import type { Camera } from "three";
 import { suToWorldUnits } from "../contracts/index.ts";
-import type { RenderSnapshot } from "../contracts/index.ts";
+import type { RenderSnapshot, SettingsSave } from "../contracts/index.ts";
 import { IsometricCamera } from "./camera/isometricCamera.ts";
 import { InstancedMobs } from "./instancedMobs.ts";
 import { clampUnit, interpolate } from "./math.ts";
@@ -9,6 +9,7 @@ import { DrawCallEstimator } from "./perf/drawCallEstimator.ts";
 import { PerfMonitor } from "./perf/perfMonitor.ts";
 import { Arena, ARENA_BACKGROUND_HEX } from "./scene/arena.ts";
 import { HeroAvatar } from "./scene/heroAvatar.ts";
+import type { VfxCue } from "./vfx/vfxTypes.ts";
 
 export const PIXEL_RATIO_CAPS = { desktop: 2, mobile: 1.5 } as const;
 
@@ -72,6 +73,8 @@ export class RenderEngine {
     elementIndex: number,
     nowMs: number,
     durationMs?: number,
+    cue?: VfxCue,
+    followUid?: number,
   ): void {
     this.mobs.bursts.spawn(
       xSu,
@@ -80,6 +83,27 @@ export class RenderEngine {
       elementIndex,
       nowMs,
       durationMs,
+      cue,
+      followUid,
+    );
+  }
+
+  chainHit(
+    xSu: number,
+    zSu: number,
+    originXSu: number,
+    originZSu: number,
+    tick: number,
+    nowMs: number,
+  ): void {
+    this.mobs.links.chainHit(xSu, zSu, originXSu, originZSu, tick, nowMs);
+  }
+
+  applyMotionSettings(
+    settings: Pick<SettingsSave, "graphicsQuality" | "reducedMotion">,
+  ): void {
+    this.mobs.setReducedMotion(
+      settings.reducedMotion === true || settings.graphicsQuality === "low",
     );
   }
 

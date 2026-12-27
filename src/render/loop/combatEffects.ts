@@ -1,16 +1,37 @@
 import { ELEMENTS, type ElementId } from "../../contracts/elements.ts";
+import type { HeroState } from "../../contracts/hero.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
-import type { HeroSnapshot } from "../../contracts/snapshot.ts";
+import type { SkillId, SkillVariantId } from "../../contracts/skills.ts";
+import type { WorldSnapshot } from "../../contracts/snapshot.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
-import type { SkillRegistry } from "../../sim/registries.ts";
 import type { RenderEngine } from "../engine.ts";
 import { DEFAULT_BURST_MS } from "../instancing/burstBatch.ts";
+import {
+  M30_SWAP_CUE_MS,
+  SHIELD_BREAK_PULSE_SU,
+  SKILL_VFX_SPECS,
+  skillRadiusSu,
+} from "../vfx/skillVfxCatalog.ts";
+import { SKILL_CUES, VFX_CUES } from "../vfx/vfxCues.ts";
+import type { VfxCue } from "../vfx/vfxTypes.ts";
 
 const HIT_RADIUS_SU = 26;
+const CRIT_RADIUS_SCALE = 1.6;
 const KILL_RADIUS_SU = 44;
 const HERO_HIT_RADIUS_SU = 40;
 const DASH_RADIUS_SU = 32;
 const HIT_BURST_MS = 180;
+const CRIT_BURST_MS = 260;
+const SHATTER_RADIUS_SU = 56;
+const SHATTER_MS = 360;
+const STUN_PULSE_MS = 400;
+const SWAP_RADIUS_PER_BOSS_RADIUS = 3;
+const SWAP_BOSS_ID = "voDienTongSu";
+
+type EnemyDamaged = Extract<SimEvent, { type: "enemyDamaged" }>;
+type BossPhaseChanged = Extract<SimEvent, { type: "bossPhaseChanged" }>;
+
+export type HeroBuild = Pick<HeroState, "activeSkills">;
 
 interface BurstProfile {
   readonly combatBursts: boolean;
@@ -26,7 +47,7 @@ const BURST_PROFILES: Readonly<
   high: { combatBursts: true, radiusScale: 1.25, durationScale: 1.4 },
 };
 
-function spawnElementBurst(
+function spawn(
   engine: RenderEngine,
   nowMs: number,
   x: number,
@@ -34,6 +55,8 @@ function spawnElementBurst(
   radius: number,
   element: ElementId,
   durationMs?: number,
+  cue?: VfxCue,
+  followUid?: number,
 ): void {
   engine.spawnBurst(
     x,
@@ -42,38 +65,148 @@ function spawnElementBurst(
     ELEMENTS.indexOf(element),
     nowMs,
     durationMs,
+    cue,
+    followUid,
+  );
+}
+
+function isChainLightning(event: EnemyDamaged): boolean {
+  return (
+    event.skillId === "lienLoi" &&
+    event.element === SKILL_VFX_SPECS.lienLoi.element
+  );
+}
+
+function showDamage(
+  engine: RenderEngine,
+  world: Readonly<WorldSnapshot>,
+  event: EnemyDamaged,
+  nowMs: number,
+  profile: BurstProfile,
+): void {
+  if (isChainLightning(event)) {
+    const { x, z } = world.hero;
+    engine.chainHit(event.x, event.z, x, z, world.tick, nowMs);
+  }
+  if (!profile.combatBursts) return;
+  const scale = event.critical ? CRIT_RADIUS_SCALE : 1;
+  const durationMs = event.critical ? CRIT_BURST_MS : HIT_BURST_MS;
+  spawn(
+    engine,
+    nowMs,
+    event.x,
+    event.z,
+    HIT_RADIUS_SU * scale * profile.radiusScale,
+    event.element,
+    durationMs * profile.durationScale,
+    event.critical ? VFX_CUES.crit : VFX_CUES.hit,
+  );
+}
+
+function showShieldBreak(
+  engine: RenderEngine,
+  world: Readonly<WorldSnapshot>,
+  nowMs: number,
+): void {
+  const { x, z } = world.hero;
+  spawn(
+    engine,
+    nowMs,
+    x,
+    z,
+    SHATTER_RADIUS_SU,
+    "kim",
+    SHATTER_MS,
+    VFX_CUES.shatter,
+  );
+  spawn(
+    engine,
+    nowMs,
+    x,
+    z,
+    SHIELD_BREAK_PULSE_SU,
+    "kim",
+    STUN_PULSE_MS,
+    VFX_CUES.stunPulse,
+  );
+}
+
+function showElementSwap(
+  engine: RenderEngine,
+  world: Readonly<WorldSnapshot>,
+  event: BossPhaseChanged,
+  nowMs: number,
+): void {
+  if (event.bossId !== SWAP_BOSS_ID) return;
+  const { enemies } = world;
+  for (let index = 0; index < enemies.count; index += 1) {
+    if (enemies.uid[index] !== event.enemyUid) continue;
+    spawn(
+      engine,
+      nowMs,
+      enemies.x[index]!,
+      enemies.z[index]!,
+      enemies.radius[index]! * SWAP_RADIUS_PER_BOSS_RADIUS,
+      event.element,
+      M30_SWAP_CUE_MS,
+      VFX_CUES.elementSwap,
+      event.enemyUid,
+    );
+    return;
+  }
+}
+
+function variantOf(
+  build: HeroBuild,
+  skillId: SkillId,
+): SkillVariantId | null {
+  for (const learned of build.activeSkills) {
+    if (learned.skillId === skillId) return learned.variantId;
+  }
+  return null;
+}
+
+function showSkillArea(
+  engine: RenderEngine,
+  build: HeroBuild,
+  skillId: SkillId,
+  x: number,
+  z: number,
+  nowMs: number,
+): void {
+  const spec = SKILL_VFX_SPECS[skillId];
+  if (spec.kind === "projectile") return;
+  const radius = skillRadiusSu(skillId, variantOf(build, skillId));
+  if (radius === undefined) return;
+  spawn(
+    engine,
+    nowMs,
+    x,
+    z,
+    radius,
+    spec.element,
+    spec.lifetimeMs,
+    SKILL_CUES[skillId],
   );
 }
 
 export function showCombatEffect(
   engine: RenderEngine,
-  skills: SkillRegistry,
-  hero: Readonly<HeroSnapshot>,
+  world: Readonly<WorldSnapshot>,
+  build: HeroBuild,
   event: SimEvent,
   nowMs: number,
   quality: SettingsSave["graphicsQuality"] = "medium",
 ): void {
   const profile = BURST_PROFILES[quality];
-  if (
-    !profile.combatBursts &&
-    (event.type === "enemyDamaged" || event.type === "enemyKilled")
-  ) {
-    return;
-  }
+  const { hero } = world;
   switch (event.type) {
     case "enemyDamaged":
-      spawnElementBurst(
-        engine,
-        nowMs,
-        event.x,
-        event.z,
-        HIT_RADIUS_SU * profile.radiusScale,
-        event.element,
-        HIT_BURST_MS * profile.durationScale,
-      );
+      showDamage(engine, world, event, nowMs, profile);
       break;
     case "enemyKilled":
-      spawnElementBurst(
+      if (!profile.combatBursts) break;
+      spawn(
         engine,
         nowMs,
         event.x,
@@ -81,42 +214,27 @@ export function showCombatEffect(
         KILL_RADIUS_SU * profile.radiusScale,
         "kim",
         DEFAULT_BURST_MS * profile.durationScale,
+        VFX_CUES.kill,
       );
       break;
     case "heroDamaged":
-      spawnElementBurst(
-        engine,
-        nowMs,
-        hero.x,
-        hero.z,
-        HERO_HIT_RADIUS_SU,
-        "hoa",
-      );
+      spawn(engine, nowMs, hero.x, hero.z, HERO_HIT_RADIUS_SU, "hoa");
       break;
     case "heroDashed":
-      spawnElementBurst(
-        engine,
-        nowMs,
-        event.x,
-        event.z,
-        DASH_RADIUS_SU,
-        "thuy",
-      );
+      spawn(engine, nowMs, event.x, event.z, DASH_RADIUS_SU, "thuy");
       break;
-    case "skillPhaseStarted": {
+    case "heroShieldBroken":
+      showShieldBreak(engine, world, nowMs);
+      break;
+    case "bossPhaseChanged":
+      showElementSwap(engine, world, event, nowMs);
+      break;
+    case "skillPhaseStarted":
       if (event.phase !== "active") break;
-      const { aoeRadius, element } = skills.get(event.skillId);
-      if (aoeRadius !== null) {
-        spawnElementBurst(
-          engine,
-          nowMs,
-          event.x,
-          event.z,
-          aoeRadius,
-          element,
-        );
-      }
+      showSkillArea(engine, build, event.skillId, event.x, event.z, nowMs);
       break;
-    }
+    case "buffStarted":
+      showSkillArea(engine, build, event.skillId, hero.x, hero.z, nowMs);
+      break;
   }
 }

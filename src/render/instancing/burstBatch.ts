@@ -1,40 +1,40 @@
-import { AdditiveBlending, MeshBasicMaterial, RingGeometry } from "three";
+import { RingGeometry } from "three";
+import type { EnemyBuffer } from "../../contracts/index.ts";
 import { suToWorldUnits } from "../../contracts/index.ts";
-import {
-  limitLayerToOneBlendPerPixel,
-  TRANSPARENT_LAYERS,
-} from "../shaders/stencilLayer.ts";
+import { BURST_ATTRIBUTE, createBurstMaterial } from "../shaders/burst.ts";
+import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
+import { VFX_CUES } from "../vfx/vfxCues.ts";
+import type { VfxCue } from "../vfx/vfxTypes.ts";
+import { BurstPool } from "./burstPool.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
 import { createElementPalette } from "./palette.ts";
 
 export const MAX_ACTIVE_BURSTS = 48;
+export const MAX_ACTIVE_CUES = 8;
 export const DEFAULT_BURST_MS = 320;
 
 const BURST_HEIGHT = 0.05;
-const BURST_START_SCALE = 0.3;
 
-function createBurstMaterial(): MeshBasicMaterial {
-  const material = new MeshBasicMaterial({ blending: AdditiveBlending });
-  limitLayerToOneBlendPerPixel(material, "burst");
-  return material;
+function isPriorityCue(cue: VfxCue): boolean {
+  return (
+    cue.style === "pulse" || cue.style === "shatter" || cue.style === "swap"
+  );
 }
 
 export class BurstBatch {
   readonly batch = new InstanceBatch({
     name: "bursts",
-    geometry: new RingGeometry(0.72, 1, 24).rotateX(-Math.PI / 2),
+    geometry: new RingGeometry(0.36, 1, 48).rotateX(-Math.PI / 2),
     material: createBurstMaterial(),
-    capacity: MAX_ACTIVE_BURSTS,
+    capacity: MAX_ACTIVE_BURSTS + MAX_ACTIVE_CUES,
     tinted: true,
   });
-  private readonly x = new Float32Array(MAX_ACTIVE_BURSTS);
-  private readonly z = new Float32Array(MAX_ACTIVE_BURSTS);
-  private readonly radius = new Float32Array(MAX_ACTIVE_BURSTS);
-  private readonly element = new Uint8Array(MAX_ACTIVE_BURSTS);
-  private readonly startMs = new Float64Array(MAX_ACTIVE_BURSTS);
-  private readonly durationMs = new Float32Array(MAX_ACTIVE_BURSTS);
+  reducedMotion = false;
+  private readonly states = this.batch.addAttribute(BURST_ATTRIBUTE, 4);
+  private readonly hits = new BurstPool(MAX_ACTIVE_BURSTS);
+  private readonly cues = new BurstPool(MAX_ACTIVE_CUES);
   private readonly palette = createElementPalette();
-  private cursor = 0;
+  private count = 0;
 
   constructor() {
     this.batch.mesh.renderOrder = TRANSPARENT_LAYERS.burst.renderOrder;
@@ -47,35 +47,65 @@ export class BurstBatch {
     elementIndex: number,
     nowMs: number,
     durationMs = DEFAULT_BURST_MS,
+    cue: VfxCue = VFX_CUES.hit,
+    followUid = 0,
   ): void {
-    const slot = this.cursor;
-    this.cursor = (slot + 1) % MAX_ACTIVE_BURSTS;
-    this.x[slot] = suToWorldUnits(xSu);
-    this.z[slot] = suToWorldUnits(zSu);
-    this.radius[slot] = suToWorldUnits(radiusSu);
-    this.element[slot] = elementIndex;
-    this.startMs[slot] = nowMs;
-    this.durationMs[slot] = durationMs;
+    const pool = isPriorityCue(cue) ? this.cues : this.hits;
+    pool.spawn(
+      xSu,
+      zSu,
+      radiusSu,
+      elementIndex,
+      nowMs,
+      durationMs,
+      cue,
+      this.reducedMotion,
+      followUid,
+    );
   }
 
-  update(nowMs: number): void {
-    let count = 0;
-    for (let back = 1; back <= MAX_ACTIVE_BURSTS; back += 1) {
-      const slot =
-        (this.cursor - back + MAX_ACTIVE_BURSTS) % MAX_ACTIVE_BURSTS;
-      const duration = this.durationMs[slot]!;
-      const age = (nowMs - this.startMs[slot]!) / duration;
-      if (duration <= 0 || age < 0 || age >= 1) continue;
-      const fade = 1 - age;
-      const size =
-        this.radius[slot]! *
-        (BURST_START_SCALE + (1 - BURST_START_SCALE) * (1 - fade * fade));
-      this.batch.position.set(this.x[slot]!, BURST_HEIGHT, this.z[slot]!);
-      this.batch.scale.set(size, 1, size);
-      this.batch.write(count);
-      this.batch.tint(count, this.palette, this.element[slot]!, fade);
-      count += 1;
+  update(nowMs: number, enemies: EnemyBuffer): void {
+    this.count = 0;
+    this.writePool(this.cues, nowMs, enemies);
+    this.writePool(this.hits, nowMs, enemies);
+    this.batch.commit(this.count);
+  }
+
+  private writePool(
+    pool: BurstPool,
+    nowMs: number,
+    enemies: EnemyBuffer,
+  ): void {
+    for (let back = 1; back <= pool.capacity; back += 1) {
+      const slot = pool.slotFromNewest(back);
+      const age = pool.ageRatio(slot, nowMs);
+      if (age >= 1) continue;
+      if (pool.followUid[slot] !== 0) this.follow(pool, slot, enemies);
+      this.writeBurst(pool, slot, age);
     }
-    this.batch.commit(count);
+  }
+
+  private follow(pool: BurstPool, slot: number, enemies: EnemyBuffer): void {
+    const uid = pool.followUid[slot]!;
+    for (let index = 0; index < enemies.count; index += 1) {
+      if (enemies.uid[index] !== uid) continue;
+      pool.x[slot] = suToWorldUnits(enemies.x[index]!);
+      pool.z[slot] = suToWorldUnits(enemies.z[index]!);
+      return;
+    }
+  }
+
+  private writeBurst(pool: BurstPool, slot: number, age: number): void {
+    const size = pool.size(slot, age);
+    this.batch.position.set(pool.x[slot]!, BURST_HEIGHT, pool.z[slot]!);
+    this.batch.scale.set(size, 1, size);
+    this.batch.write(this.count);
+    this.batch.tint(this.count, this.palette, pool.element[slot]!);
+    const offset = this.count * 4;
+    this.states[offset] = pool.style[slot]!;
+    this.states[offset + 1] = pool.layers[slot]!;
+    this.states[offset + 2] = pool.alpha(slot, age);
+    this.states[offset + 3] = pool.element[slot]!;
+    this.count += 1;
   }
 }

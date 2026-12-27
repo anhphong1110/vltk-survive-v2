@@ -1,10 +1,12 @@
 import { NotEqualStencilFunc, ReplaceStencilOp } from "three";
 import type { Material } from "three";
 
+// Player VFX share one bit and hostile markers draw last: 3 blends per pixel.
 export const TRANSPARENT_LAYERS = {
-  groundMarker: { stencilBit: 1, renderOrder: 1 },
-  blobShadow: { stencilBit: 2, renderOrder: 2 },
-  burst: { stencilBit: 4, renderOrder: 3 },
+  blobShadow: { stencilBit: 2, renderOrder: 1 },
+  burst: { stencilBit: 4, renderOrder: 2 },
+  playerField: { stencilBit: 4, renderOrder: 3 },
+  groundMarker: { stencilBit: 1, renderOrder: 4 },
 } as const;
 
 export type TransparentLayer = keyof typeof TRANSPARENT_LAYERS;
