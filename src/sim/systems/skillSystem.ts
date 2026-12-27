@@ -169,6 +169,22 @@ function advanceCast(
   }
 }
 
+function holdManualAim(
+  slot: SkillSlot<ActiveSkillDefinition>,
+  { autoAim, aimX, aimZ }: Readonly<SimInput>,
+): void {
+  if (!slot.manualAim || autoAim || (aimX === 0 && aimZ === 0)) return;
+  if (isConeReleased(slot)) return;
+  slot.facingRadians = Math.atan2(aimZ, aimX);
+}
+
+function isConeReleased(slot: SkillSlot<ActiveSkillDefinition>): boolean {
+  return (
+    SKILL_PHASES[slot.phase] !== "windup" &&
+    slot.definition.formFor?.(slot).delivery.kind === "cone"
+  );
+}
+
 export function updateActiveSkills(
   rt: SimRuntime,
   input: Readonly<SimInput>,
@@ -177,8 +193,12 @@ export function updateActiveSkills(
   for (let index = 0; index < active.length; index += 1) {
     const slot = active[index]!;
     slot.cooldownSeconds = Math.max(0, slot.cooldownSeconds - rt.dt);
-    if (slot.phase !== IDLE_PHASE) advanceCast(rt, slot);
-    else if (slot.cooldownSeconds <= 0) tryBeginCast(rt, slot, input);
+    if (slot.phase !== IDLE_PHASE) {
+      holdManualAim(slot, input);
+      advanceCast(rt, slot);
+    } else if (slot.cooldownSeconds <= 0) {
+      tryBeginCast(rt, slot, input);
+    }
   }
 }
 

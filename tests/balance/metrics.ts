@@ -195,8 +195,8 @@ function runDurationViolations(result: BalanceResult): string[] {
   });
 }
 
-export function sectGapLimit({ waves }: BalanceResult): number {
-  return waves.length < TOTAL_WAVES
+export function sectGapLimit({ waves, seeds }: BalanceResult): number {
+  return waves.length < TOTAL_WAVES || seeds.length < MIN_P50_SEEDS
     ? MAX_SECT_MEDIAN_CLEAR_TIME_GAP
     : MAX_AUDIT_SECT_GAP;
 }
