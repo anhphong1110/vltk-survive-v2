@@ -7,6 +7,7 @@ import {
   type RngStreamStates,
 } from "../contracts/rng.ts";
 import type {
+  GoldSpentBySink,
   LevelUpOffer,
   PendingReforge,
   RunInventory,
@@ -24,7 +25,7 @@ import type { HostileKindId } from "../contracts/enemies.ts";
 import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
-import { LAUNCH_PHASES } from "../rules/actions.ts";
+import { LAUNCH_PHASES, noGoldSpent } from "../rules/actions.ts";
 import { nextAfterEvent } from "../rules/events.ts";
 import { boostedMaxHp, emptyJourney, journeyOf } from "../rules/journey.ts";
 import { routeMorphologyFor, routeOfferAfter } from "../rules/routes.ts";
@@ -48,6 +49,7 @@ import {
   variantChoicesFor,
 } from "./run/levelUp.ts";
 import { startingHero } from "./run/heroStart.ts";
+import { RunMetrics, type FatalWave } from "./run/metrics.ts";
 import type { LoadoutProvider } from "./run/simulatedGear.ts";
 import { defaultMorphology, runWaveSpec } from "./run/waveSetup.ts";
 import { createSim, type WorldSim } from "./world.ts";
@@ -75,6 +77,7 @@ export class Run extends JourneyCommands {
   gold = 0;
   goldEarned = 0;
   goldSpent = 0;
+  goldSpentBySink: GoldSpentBySink = noGoldSpent();
   shop: ShopState | null = null;
   pendingReforge: PendingReforge | null = null;
   pendingLevelUps = 0;
@@ -89,8 +92,7 @@ export class Run extends JourneyCommands {
   private readonly levelRng;
   private readonly tables: readonly WaveTableSpec[];
   private waveGold = 0;
-  private damageTaken = 0;
-  private damageBySkill: Partial<Record<SkillId, number>> = {};
+  private readonly metrics = new RunMetrics();
   private visitor: ((event: SimEvent) => void) | null = null;
   private waveStart!: RunProgress;
 
@@ -108,6 +110,19 @@ export class Run extends JourneyCommands {
 
   get waveCount(): number {
     return this.tables.length;
+  }
+
+  get seed(): number {
+    return this.options.seed;
+  }
+
+  get fatalWave(): FatalWave | null {
+    if (this.phase !== "gameOver") return null;
+    return {
+      ...this.metrics.waveDamage(),
+      goldEarned: this.waveGold,
+      seconds: this.sim.snapshot.elapsedSeconds,
+    };
   }
 
   get maxHp(): number {
@@ -160,6 +175,7 @@ export class Run extends JourneyCommands {
     this.pendingLevelUps = state.pendingLevelUps;
     this.gold = state.gold;
     this.goldSpent = state.goldSpent;
+    this.goldSpentBySink = state.goldSpentBySink ?? noGoldSpent();
     this.shop = state.shop;
     this.pendingReforge = state.pendingReforge;
     this.rng = state.rng;
@@ -316,8 +332,7 @@ export class Run extends JourneyCommands {
     this.phase = "combat";
     this.shop = null;
     this.waveGold = 0;
-    this.damageTaken = 0;
-    this.damageBySkill = {};
+    this.metrics.resetWave();
     this.waveStart = this.progress();
   }
 
@@ -329,6 +344,8 @@ export class Run extends JourneyCommands {
       gold: this.gold,
       goldEarned: this.goldEarned,
       goldSpent: this.goldSpent,
+      goldSpentBySink: this.goldSpentBySink,
+      encounteredHostiles: this.metrics.encounteredHostiles(),
       shop: this.shop,
       pendingReforge: this.pendingReforge,
       pendingLevelUps: this.pendingLevelUps,
@@ -348,6 +365,8 @@ export class Run extends JourneyCommands {
     this.pendingLevelUps = state.pendingLevelUps;
     this.waveResults.push(...state.waveResults);
     this.goldSpent = state.goldSpent;
+    this.goldSpentBySink = state.goldSpentBySink ?? noGoldSpent();
+    this.metrics.restoreHostiles(state.encounteredHostiles ?? []);
     this.rng = state.rng;
     this.combatRng = state.rng.combat;
     this.levelRng.restore(state.rng.loot);
@@ -369,12 +388,8 @@ export class Run extends JourneyCommands {
   }
 
   private readonly observe = (event: SimEvent): void => {
-    if (event.type === "enemyDamaged" && event.skillId !== null) {
-      this.damageBySkill[event.skillId] =
-        (this.damageBySkill[event.skillId] ?? 0) + event.amount;
-    } else if (event.type === "heroDamaged") {
-      this.damageTaken += event.amount;
-    } else if (event.type === "heroDied") {
+    this.metrics.observe(event);
+    if (event.type === "heroDied") {
       this.defeatedBy = event.killedBy;
     } else if (event.type === "pickupCollected" && event.kind === "gold") {
       this.waveGold += event.amount;
@@ -411,8 +426,7 @@ export class Run extends JourneyCommands {
       morphology: this.waveSpec.morphology,
       clearSeconds: this.sim.snapshot.elapsedSeconds,
       goldEarned: this.waveGold,
-      damageTaken: this.damageTaken,
-      damageBySkill: this.damageBySkill,
+      ...this.metrics.waveDamage(),
     });
     this.goldEarned += this.waveGold;
     this.gold += this.waveGold;

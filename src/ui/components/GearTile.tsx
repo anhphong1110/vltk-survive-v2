@@ -37,7 +37,10 @@ export function ElementDisc({ element }: { element: ElementVm }) {
   );
 }
 
-export function GearTile({ item }: { item: ItemTileVm }) {
+export type TileItem = Pick<ItemTileVm, "slot" | "rarity"> &
+  Partial<Pick<ItemTileVm, "element" | "enhance">>;
+
+export function GearTile({ item }: { item: TileItem }) {
   return (
     <span
       class={`gear-tile rarity-${item.rarity.id}`}
@@ -47,8 +50,10 @@ export function GearTile({ item }: { item: ItemTileVm }) {
       <span class="rarity-disc" aria-hidden="true">
         <RarityShapeIcon shape={item.rarity.shape} />
       </span>
-      <ElementDisc element={item.element} />
-      <span class="enhance-badge">+{item.enhance}</span>
+      {item.element && <ElementDisc element={item.element} />}
+      {item.enhance !== undefined && (
+        <span class="enhance-badge">+{item.enhance}</span>
+      )}
     </span>
   );
 }

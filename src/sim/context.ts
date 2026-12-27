@@ -27,6 +27,7 @@ import {
 import { MORPHOLOGY_SPECS } from "../contracts/waves.ts";
 import { elementMultipliers } from "../rules/elements.ts";
 import { createFalloffScratch } from "../rules/falloff.ts";
+import { enemyDamageSource } from "./combat/damageSource.ts";
 import {
   damageHeroFrom,
   healHero,
@@ -474,6 +475,7 @@ export class RuntimeContext implements SimRuntime {
       buffer.elementIndex[sourceSlot]!,
       buffer.uid[sourceSlot]!,
       buffer.kindIndex[sourceSlot]!,
+      enemyDamageSource(this, sourceSlot),
     );
   }
 

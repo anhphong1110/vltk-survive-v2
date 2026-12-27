@@ -23,6 +23,7 @@ import {
   type JourneyAction,
 } from "./journey/journeyFlow.ts";
 import { levelUpVm } from "./levelUpVm.ts";
+import { menuVms, NO_MENU, type MenuVms } from "./menuVms.ts";
 import { pauseVm, resultVm } from "./resultVm.ts";
 import {
   flowAt,
@@ -31,11 +32,7 @@ import {
   type FlowEvent,
   type FlowState,
 } from "./screenFlow.ts";
-import {
-  canPlaySect,
-  sectSelectVm,
-  type SectCardVm,
-} from "./sectSelectVm.ts";
+import { canPlaySect } from "./sectSelectVm.ts";
 import {
   DEFAULT_FORGE_SELECTION,
   forgeVm,
@@ -57,7 +54,7 @@ export class AppModel {
   flow: FlowState = flowAt("title");
   settings: SettingsSave;
   runSerial = 0;
-  private sects: readonly SectCardVm[] | null = null;
+  private menu: MenuVms = NO_MENU;
   private readonly saves: GameSaves;
   private readonly hud = createHudVm();
   private readonly hudChanges = new HudChangeDetector();
@@ -88,6 +85,8 @@ export class AppModel {
         break;
       case "openSettings":
       case "openCredits":
+      case "openCodex":
+      case "openHistory":
       case "openInventory":
       case "toggleInventory":
       case "pause":
@@ -223,7 +222,7 @@ export class AppModel {
       credits: this.flow.credits ?? false,
       touch: this.options.touch,
       savedStage: this.saves.savedStage,
-      sects: screen === "sectSelect" ? this.sects : null,
+      ...this.menu,
       hud: inRun ? this.hud : null,
       levelUp: offer
         ? levelUpVm(run.hero, offer.options, run.inventory)
@@ -315,8 +314,8 @@ export class AppModel {
   private move(event: FlowEvent): void {
     const previous = this.flow.screen;
     this.flow = nextFlow(this.flow, event);
-    if (this.flow.screen === "sectSelect" && previous !== "sectSelect") {
-      this.sects = sectSelectVm(this.saves.loadMeta());
+    if (this.flow.screen !== previous) {
+      this.menu = menuVms(this.flow.screen, this.saves);
     }
   }
 
@@ -325,6 +324,7 @@ export class AppModel {
     this.saves.recordBossKills(run);
     if (run.phase === "victory" || run.phase === "gameOver") {
       this.saves.clearRun();
+      this.saves.recordRunComplete(run);
     } else {
       this.saves.saveRun(run);
     }

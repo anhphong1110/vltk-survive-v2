@@ -60,7 +60,7 @@ export function canRerollShop(state: RunState): ActionCheck {
 
 export function rerollShop(state: RunState): ActionResult {
   return perform(state, "rerollShop", canRerollShop(state), ({ cost }) => {
-    const paid = spendGold(state, cost, "rerollShop");
+    const paid = spendGold(state, cost, "rerollShop", "gear");
     const rerollCount = state.shop!.rerollCount + 1;
     return { ...paid, state: createShopState(paid.state, rerollCount) };
   });
@@ -121,7 +121,8 @@ export function buyShopOffer(
   const check = canBuyShopOffer(state, offerIndex);
   return perform(state, "buyOffer", check, ({ cost, offer }) => {
     const reason = offer.kind === "gear" ? "buyGear" : "buyGem";
-    const paid = spendGold(state, cost, reason);
+    const sink = offer.kind === "gear" ? "gear" : "gem";
+    const paid = spendGold(state, cost, reason, sink);
     const taken = takeOffer(paid.state, offer);
     const shop = state.shop!;
     const offers = shop.offers.map((entry, index) =>
@@ -231,7 +232,7 @@ export function potionShopInfo(
 export function buyPotion(state: RunState, potionId: PotionId): ActionResult {
   const check = canBuyPotion(state, potionId);
   return perform(state, "buyPotion", check, ({ cost }) => {
-    const paid = spendGold(state, cost, "potion");
+    const paid = spendGold(state, cost, "potion", "potion");
     const count = state.potions[potionId] + 1;
     return {
       state: {

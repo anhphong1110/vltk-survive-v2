@@ -6,9 +6,11 @@ import { createLeaveAnimator } from "../components/leaveAnimator.ts";
 import { RestModal } from "../components/RestModal.tsx";
 import { createFocusKeeper } from "../components/Screen.tsx";
 import { Hud } from "../hud/Hud.tsx";
+import { CodexScreen } from "./CodexScreen.tsx";
 import { ConfirmDialog } from "./ConfirmDialog.tsx";
 import { CreditsScreen } from "./CreditsScreen.tsx";
 import { ForgeScreen } from "./Forge.tsx";
+import { HistoryScreen } from "./HistoryScreen.tsx";
 import { InventoryScreen } from "./InventoryScreen.tsx";
 import { LevelUpScreen } from "./LevelUpScreen.tsx";
 import { PathMapScreen } from "./PathMap.tsx";
@@ -86,6 +88,8 @@ export function AppRoot({
           </div>
           {vm.overlay !== null && <PauseScreen {...props} />}
           {vm.screen === "results" && <ResultScreen {...props} />}
+          {vm.codex && <CodexScreen {...props} />}
+          {vm.history && <HistoryScreen {...props} />}
         </div>
         <div inert={vm.credits}>
           {settingsOpen && (

@@ -5,7 +5,13 @@ import {
   percentText,
   type ItemDetailVm,
 } from "../../view-models/inventoryVm.ts";
-import { GearTile, RarityBadge, rarityStyle } from "./GearTile.tsx";
+import type { TemplateDetailVm } from "../../view-models/templateVm.ts";
+import {
+  GearTile,
+  RarityBadge,
+  rarityStyle,
+  type TileItem,
+} from "./GearTile.tsx";
 import { closesSheet } from "./gestures.ts";
 import { LegendaryBlock } from "./LegendaryBlock.tsx";
 
@@ -175,14 +181,26 @@ function CompareColumn({
   );
 }
 
-export function ItemTooltip({
+interface SheetShellProps {
+  readonly item: TileItem &
+    Pick<ItemDetailVm, "instanceId" | "name" | "rarity">;
+  readonly title: ComponentChildren;
+  readonly comparing?: boolean;
+  readonly pinned: boolean;
+  readonly modal: boolean;
+  readonly onClose: () => void;
+  readonly children: ComponentChildren;
+}
+
+function SheetShell({
   item,
-  worn = null,
+  title,
+  comparing = false,
   pinned,
   modal,
   onClose,
   children,
-}: ItemTooltipProps) {
+}: SheetShellProps) {
   const swipe = useSwipeClose(onClose);
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -194,7 +212,7 @@ export function ItemTooltip({
   return (
     <div
       ref={sheet}
-      class={`item-sheet rarity-${item.rarity.id}${worn ? " comparing" : ""}${pinned ? "" : " peek"}`}
+      class={`item-sheet rarity-${item.rarity.id}${comparing ? " comparing" : ""}${pinned ? "" : " peek"}`}
       style={rarityStyle(item.rarity)}
       role={modal ? "dialog" : "group"}
       aria-modal={modal ? true : undefined}
@@ -204,7 +222,7 @@ export function ItemTooltip({
     >
       <header class="tip-head">
         <GearTile item={item} />
-        <ItemTitle item={item} />
+        {title}
         <button
           type="button"
           class="tip-close"
@@ -214,6 +232,28 @@ export function ItemTooltip({
           ✕
         </button>
       </header>
+      {children}
+    </div>
+  );
+}
+
+export function ItemTooltip({
+  item,
+  worn = null,
+  pinned,
+  modal,
+  onClose,
+  children,
+}: ItemTooltipProps) {
+  return (
+    <SheetShell
+      item={item}
+      title={<ItemTitle item={item} />}
+      comparing={worn !== null}
+      pinned={pinned}
+      modal={modal}
+      onClose={onClose}
+    >
       {worn ? (
         <div class="tip-compare">
           <CompareColumn caption="Đang mặc" item={worn} />
@@ -223,6 +263,72 @@ export function ItemTooltip({
         <ItemFacts item={item} />
       )}
       {children}
-    </div>
+    </SheetShell>
+  );
+}
+
+function TemplateFacts({ template }: { template: TemplateDetailVm }) {
+  const { legendary, set } = template;
+  return (
+    <>
+      {legendary && (
+        <section>
+          <h4>{legendary.name}</h4>
+          <p>{legendary.mechanic}</p>
+          <p class="tip-muted">{legendary.cooldown}</p>
+        </section>
+      )}
+      <ul class="tip-list">
+        {template.stats.map((row) => (
+          <li key={row.label}>
+            <span>{row.label}</span>
+            <span>{row.value}</span>
+          </li>
+        ))}
+        {template.passive && <li>Nội tại: {template.passive}</li>}
+        <li class="tip-wrap">Ẩn: {template.hidden}</li>
+      </ul>
+      {set && (
+        <section>
+          <h4>Bộ {set.name}</h4>
+          <ul class="tip-list">
+            {set.milestones.map((text) => (
+              <li key={text} class="tip-wrap">
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <p class="tip-muted">Bậc: {template.rarityRange}</p>
+    </>
+  );
+}
+
+export function TemplateTooltip({
+  template,
+  onClose,
+}: {
+  template: TemplateDetailVm;
+  onClose: () => void;
+}) {
+  return (
+    <SheetShell
+      item={template}
+      title={
+        <div class="tip-title">
+          <h3>{template.name}</h3>
+          <RarityBadge rarity={template.rarity} />
+          <span class="tip-muted">
+            {template.label} · {template.slotLabel}
+          </span>
+        </div>
+      }
+      pinned
+      modal
+      onClose={onClose}
+    >
+      <TemplateFacts template={template} />
+    </SheetShell>
   );
 }

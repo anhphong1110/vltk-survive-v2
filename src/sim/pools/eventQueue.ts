@@ -89,6 +89,7 @@ const BLANK_EVENTS: {
     amount: 0,
     absorbedByShield: 0,
     sourceUid: 0,
+    source: "normal",
   }),
   heroHealed: () => ({ type: "heroHealed", amount: 0 }),
   heroShieldBroken: () => ({ type: "heroShieldBroken" }),

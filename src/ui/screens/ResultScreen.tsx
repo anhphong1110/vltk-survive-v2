@@ -1,92 +1,86 @@
-import { GearTile, RarityBadge } from "../components/GearTile.tsx";
+import { useState } from "preact/hooks";
 import { Screen } from "../components/Screen.tsx";
+import { ItemTooltip } from "../components/Tooltip.tsx";
+import { useItemSheet } from "../components/useItemSheet.ts";
+import { MenuLinks } from "../report/MenuLinks.tsx";
+import { ResultBuild } from "../report/ResultBuild.tsx";
+import { ResultStats } from "../report/ResultStats.tsx";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
+import "../styles/inventory.css";
+import "../styles/t30.css";
+
+function SeedRow({ seed, summary }: { seed: number; summary: string }) {
+  const [status, setStatus] = useState("");
+  const copy = () => {
+    Promise.resolve()
+      .then(() => navigator.clipboard.writeText(summary))
+      .then(
+        () => setStatus("Đã sao chép"),
+        () => setStatus("Không sao chép được"),
+      );
+  };
+  return (
+    <div class="seed-row">
+      <span class="report-numbers">Seed {seed}</span>
+      <button type="button" onClick={copy}>
+        Sao chép seed & build
+      </button>
+      <span role="status">{status}</span>
+    </div>
+  );
+}
 
 export function ResultScreen({ vm, dispatch }: ScreenViewProps) {
+  const sheet = useItemSheet(false);
   const result = vm.result;
   if (!result) return null;
   const title = result.victory ? "Chiến thắng!" : "Bại trận";
+  const shown = result.gearGroups
+    .flatMap((group) => group.items)
+    .find((item) => item.instanceId === sheet.pinnedId);
   return (
     <Screen label={title} variant="result" initialFocus="panel">
-      <h1 class={result.victory ? "victory" : "defeat"}>{title}</h1>
-      <p>
-        {result.sectName} · Ải {result.stage}/{result.stageCount} ·{" "}
-        {result.zone}
-      </p>
-      <p class="result-summary">
-        <span>Cấp {result.level}</span>
-        <span>{result.gold} vàng</span>
-        {result.killedBy && <span>Hạ bởi {result.killedBy}</span>}
-      </p>
-      <h2>Kỹ năng</h2>
-      <ul class="build-list">
-        {result.build.map((line) => (
-          <li key={line.name}>
-            <span>{line.name}</span>
-            <span>Cấp {line.level}</span>
-          </li>
-        ))}
-      </ul>
-      {result.gear.length > 0 && (
-        <>
-          <h2>Trang bị</h2>
-          <ul class="result-gear">
-            {result.gear.map((item) => (
-              <li key={item.instanceId}>
-                <GearTile item={item} />
-                <span>
-                  {item.name}
-                  <small>
-                    {item.slotLabel}
-                    {item.equipped ? " · Đang mặc" : ""}
-                  </small>
-                </span>
-                <RarityBadge rarity={item.rarity} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {result.damage.length > 0 && (
-        <>
-          <h2>Sát thương các ải đã qua</h2>
-          <ul class="build-list">
-            {result.damage.map((line) => (
-              <li key={line.name}>
-                <span>{line.name}</span>
-                <span>
-                  {line.damage} · {Math.round(line.share * 100)}% · {line.dps}
-                  /giây
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {result.stages.length > 0 && (
-        <details>
-          <summary>Thời gian từng ải</summary>
-          <ul class="build-list">
-            {result.stages.map((stage) => (
-              <li key={stage.wave}>
-                <span>Ải {stage.wave}</span>
-                <span>{stage.seconds} giây</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <div class="actions">
-        <button type="button" onClick={() => dispatch({ type: "toTitle" })}>
-          Về Title
-        </button>
-        <button
-          type="button"
-          data-primary
-          onClick={() => dispatch({ type: "restart" })}
-        >
-          Chơi lại
-        </button>
+      <div ref={sheet.root} class="report">
+        <h1 class={result.victory ? "victory" : "defeat"}>{title}</h1>
+        <p>
+          {result.sectName} · Ải {result.stage}/{result.stageCount} ·{" "}
+          {result.zone}
+        </p>
+        <p class="result-summary">
+          <span>Cấp {result.level}</span>
+          <span>{result.gold.held} vàng</span>
+          {result.killedBy && <span>Hạ bởi {result.killedBy}</span>}
+        </p>
+        <SeedRow seed={result.seed} summary={result.summaryText} />
+        <ResultStats result={result} />
+        <ResultBuild
+          result={result}
+          selectedId={sheet.pinnedId}
+          onOpen={sheet.open}
+        />
+        <div class="actions">
+          <button type="button" onClick={() => dispatch({ type: "toTitle" })}>
+            Về Title
+          </button>
+          <MenuLinks dispatch={dispatch} />
+          <button
+            type="button"
+            data-primary
+            onClick={() => dispatch({ type: "restart" })}
+          >
+            Chơi lại
+          </button>
+        </div>
+        <div class="sheet-layer" ref={sheet.side}>
+          {shown && (
+            <ItemTooltip
+              item={shown}
+              pinned
+              modal={sheet.modal}
+              onClose={sheet.close}
+            />
+          )}
+        </div>
       </div>
     </Screen>
   );

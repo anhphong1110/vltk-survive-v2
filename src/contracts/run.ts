@@ -25,6 +25,7 @@ import type { WaveMorphology } from "./waves.ts";
 export const APP_SCREENS = [
   "title",
   "codex",
+  "history",
   "settings",
   "sectSelect",
   "run",
@@ -116,6 +117,20 @@ export interface PendingReforge {
   readonly offeredStat: StatLine;
 }
 
+export const DAMAGE_SOURCES = ["normal", "elite", "affix", "boss"] as const;
+export type DamageSource = (typeof DAMAGE_SOURCES)[number];
+export type DamageTakenBySource = Readonly<Record<DamageSource, number>>;
+
+export const GOLD_SINKS = [
+  "gear",
+  "enhance",
+  "gem",
+  "potion",
+  "reforge",
+] as const;
+export type GoldSink = (typeof GOLD_SINKS)[number];
+export type GoldSpentBySink = Readonly<Record<GoldSink, number>>;
+
 export interface WaveResult {
   readonly wave: number;
   readonly morphology: WaveMorphology;
@@ -123,6 +138,7 @@ export interface WaveResult {
   readonly goldEarned: number;
   readonly damageTaken: number;
   readonly damageBySkill: Readonly<Partial<Record<SkillId, number>>>;
+  readonly damageTakenBySource?: DamageTakenBySource;
 }
 
 export interface RunBoons {
@@ -144,6 +160,8 @@ export interface RunState {
   readonly gold: number;
   readonly goldEarned: number;
   readonly goldSpent: number;
+  readonly goldSpentBySink?: GoldSpentBySink;
+  readonly encounteredHostiles?: readonly HostileKindId[];
   readonly relicId: RelicId | null;
   readonly manualIds: readonly ManualId[];
   readonly gear: readonly GearInstance[];

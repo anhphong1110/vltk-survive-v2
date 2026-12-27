@@ -1,6 +1,8 @@
+import type { HostileKindId } from "../../contracts/enemies.ts";
 import type { HeroState } from "../../contracts/hero.ts";
 import type { RngState, RngStreamStates } from "../../contracts/rng.ts";
 import type {
+  GoldSpentBySink,
   LevelUpOffer,
   PendingReforge,
   RunInventory,
@@ -20,6 +22,8 @@ export interface RunProgress {
   readonly gold: number;
   readonly goldEarned: number;
   readonly goldSpent: number;
+  readonly goldSpentBySink: GoldSpentBySink;
+  readonly encounteredHostiles: readonly HostileKindId[];
   readonly shop: ShopState | null;
   readonly pendingReforge: PendingReforge | null;
   readonly pendingLevelUps: number;

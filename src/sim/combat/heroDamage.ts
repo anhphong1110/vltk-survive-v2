@@ -1,4 +1,5 @@
 import { ELEMENTS } from "../../contracts/elements.ts";
+import type { DamageSource } from "../../contracts/run.ts";
 import type { SimRuntime } from "../state.ts";
 import { mitigatedHeroDamage } from "./strikes.ts";
 
@@ -10,6 +11,7 @@ export function damageHeroFrom(
   elementIndex: number,
   sourceUid: number,
   sourceKind: number,
+  source: DamageSource,
 ): boolean {
   const { hero } = rt.snapshot;
   if (rt.status !== "running" || hero.invulnerable) return false;
@@ -24,6 +26,7 @@ export function damageHeroFrom(
   event.amount = total - absorbed;
   event.absorbedByShield = absorbed;
   event.sourceUid = sourceUid;
+  event.source = source;
   const shieldBroken = absorbed > 0 && hero.shield <= 0;
   if (shieldBroken) rt.events.emit("heroShieldBroken");
   if (hero.hp <= 0) {

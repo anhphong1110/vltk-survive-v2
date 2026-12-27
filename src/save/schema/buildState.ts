@@ -1,4 +1,5 @@
 import {
+  DAMAGE_SOURCES,
   DENSITY_MORPHOLOGIES,
   ELEMENTS,
   GEAR_RARITIES,
@@ -119,4 +120,5 @@ export const isWaveResult = shape<WaveResult>({
   goldEarned: isFiniteNumber,
   damageTaken: isFiniteNumber,
   damageBySkill: dictionaryOf(isSkillId, isFiniteNumber),
+  damageTakenBySource: optional(recordOf(DAMAGE_SOURCES, isFiniteNumber)),
 });

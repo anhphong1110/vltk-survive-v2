@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { inertAround, trapTab, useDockedSheet } from "./modalSheet.ts";
 
-export function useItemSheet() {
+export function useItemSheet(dockable = true) {
   const [pinnedId, setPinned] = useState<number | null>(null);
   const [peekId, setPeek] = useState<number | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -9,7 +9,7 @@ export function useItemSheet() {
   const opener = useRef<HTMLElement | null>(null);
   const returningFocus = useRef(false);
   const releaseBackground = useRef(() => {});
-  const docked = useDockedSheet();
+  const docked = useDockedSheet() && dockable;
   const modal = pinnedId !== null && !docked;
   const sheetNode = () =>
     side.current?.querySelector<HTMLElement>(".item-sheet");
