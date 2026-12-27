@@ -30,7 +30,7 @@ function outcome(seed: number, sect: SectId, reload?: Reload) {
 describe.each(SECTS)("seed determinism as %s", (sect) => {
   const first = outcome(SEED, sect);
 
-  test("the script crosses forks, events, rests, shops and level-ups", () => {
+  test("forks, events, rests, shops and level-ups; route stream reserved (0 draws)", () => {
     expect(first.state.phase).toBe("victory");
     expect([...first.phases]).toEqual(
       expect.arrayContaining([
@@ -69,11 +69,11 @@ describe.each(SECTS)("seed determinism as %s", (sect) => {
     expect(reloaded.state).toEqual(first.state);
   });
 
-  test("another seed diverges", () => {
+  test("another seed simulates different outcomes", () => {
     const other = outcome(SEED + 1, sect);
-    for (const stream of RNG_STREAMS) {
-      expect(other.rng[stream]).not.toEqual(first.rng[stream]);
-    }
     expect(other.waveResults).not.toEqual(first.waveResults);
+    expect(other.state.gold).not.toBe(first.state.gold);
+    expect(other.state.gear).not.toEqual(first.state.gear);
+    expect(other.seenEvents).not.toEqual(first.seenEvents);
   });
 });

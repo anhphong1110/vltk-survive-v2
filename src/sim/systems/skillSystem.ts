@@ -174,7 +174,15 @@ function holdManualAim(
   { autoAim, aimX, aimZ }: Readonly<SimInput>,
 ): void {
   if (!slot.manualAim || autoAim || (aimX === 0 && aimZ === 0)) return;
+  if (isConeReleased(slot)) return;
   slot.facingRadians = Math.atan2(aimZ, aimX);
+}
+
+function isConeReleased(slot: SkillSlot<ActiveSkillDefinition>): boolean {
+  return (
+    SKILL_PHASES[slot.phase] !== "windup" &&
+    slot.definition.formFor?.(slot).delivery.kind === "cone"
+  );
 }
 
 export function updateActiveSkills(

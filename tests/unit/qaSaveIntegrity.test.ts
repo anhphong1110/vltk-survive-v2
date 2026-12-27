@@ -189,7 +189,7 @@ describe("round trip of all save keys", () => {
   });
 });
 
-describe("legacy payloads", () => {
+describe("v1 payloads missing newer optional fields", () => {
   test.each(SLOTS)("%s keeps every value it already had", (slot) => {
     const result = createSaveStore(storageWith(legacy)).load(slot);
     expect(["loaded", "repaired"]).toContain(result.status);
@@ -231,7 +231,7 @@ describe("legacy payloads", () => {
     expect(result.data).toMatchObject(partial);
   });
 
-  test("an older schema version migrates without losing anything", () => {
+  test("an injected migration upgrades an older schema version", () => {
     const store = createSaveStore(storageWith(samples, 0), {
       0: (_slot, data) => data,
     });
@@ -243,7 +243,7 @@ describe("legacy payloads", () => {
     }
   });
 
-  test("a version with no migration is left in storage", () => {
+  test("an unsupported schema version is left untouched in storage", () => {
     const storage = storageWith(samples, 0);
     const store = createSaveStore(storage);
     for (const slot of SLOTS) {
@@ -297,21 +297,56 @@ describe("broken storage", () => {
     },
   );
 
-  test("a full quota keeps old data on disk and the run going", () => {
-    const storage = storageWith({ meta: samples.meta });
-    const full = new MemoryStorageAdapter(0);
-    full.getItem = (key) => storage.getItem(key);
-    const store = createSaveStore(full);
+  test("a full quota keeps the earlier saves of the same storage", () => {
+    const capacity = SLOTS.reduce(
+      (used, slot) =>
+        used + SAVE_KEYS[slot].length + envelope(samples[slot]).length,
+      0,
+    );
+    const storage = new MemoryStorageAdapter(capacity);
+    const seeder = createSaveStore(storage);
     for (const slot of SLOTS) {
-      expect(store.save(slot, samples[slot])).toEqual({
+      expect(seeder.save(slot, samples[slot])).toEqual({ ok: true });
+    }
+
+    let later = restoreRun(samples.runInProgress);
+    while (later.wave < samples.runInProgress.wave + 6) {
+      later = decide(later, 60);
+    }
+    const newest = { ...samples.history.runs[1]!, finishedAtMs: 3000 };
+    const bigger: SaveDataBySlot = {
+      meta: { ...samples.meta, unlockedRelics: ["relic:denDauCan"] },
+      settings: { ...samples.settings, masterVolume: 0.123456 },
+      codex: fullyUnlockedStore().store.load("codex").data,
+      history: { runs: [newest, ...samples.history.runs] },
+      runInProgress: later.checkpoint(),
+    };
+    const store = createSaveStore(storage);
+    for (const slot of ["meta", "settings", "codex", "runInProgress"] as const) {
+      expect(store.save(slot, bigger[slot])).toEqual({
         ok: false,
         reason: "quota",
       });
-      expect(store.load(slot).data).toBeDefined();
+      expect(createSaveStore(storage).load(slot)).toEqual({
+        status: "loaded",
+        data: samples[slot],
+      });
     }
-    expect(createSaveStore(storage).load("meta").data).toEqual(samples.meta);
 
-    const { model, session, vm } = appOn(full);
+    expect(store.save("history", bigger.history)).toEqual({ ok: true });
+    expect(createSaveStore(storage).load("history")).toEqual({
+      status: "loaded",
+      data: { runs: [newest] },
+    });
+  });
+
+  test("a storage with no room left keeps the run going", () => {
+    const seeded = SAVE_KEYS.meta.length + envelope(samples.meta).length;
+    const storage = new MemoryStorageAdapter(seeded);
+    expect(createSaveStore(storage).save("meta", samples.meta)).toEqual({
+      ok: true,
+    });
+    const { model, session, vm } = appOn(storage);
     model.dispatch({ type: "newRun" });
     model.dispatch({ type: "chooseSect", sectId: "lietHoa" });
     expect(session.phase).toBe("fighting");

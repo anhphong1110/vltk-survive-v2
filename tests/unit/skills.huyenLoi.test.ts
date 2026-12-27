@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   HUYEN_LOI_SKILL_SPECS,
   validateSkillSpec,
@@ -40,6 +40,37 @@ describe("Huyền Lôi data", () => {
     expect(registry.all().map((definition) => definition.id)).toStrictEqual(
       HUYEN_LOI_SKILL_SPECS.map((spec) => spec.id),
     );
+  });
+});
+
+describe("manual cone aim", () => {
+  test("keeps all three lietDiaChan-b quakes on the announced facing", () => {
+    const arena = createArena({
+      actives: [
+        { skillId: "lietDiaChan", level: 4, variantId: "lietDiaChan-b" },
+      ],
+    });
+    const ahead = arena.spawn(150, 0);
+    arena.spawn(0, 150);
+    const strike = vi.spyOn(arena.rt, "strikeCone");
+    const manual = { autoAim: false, aimAssist: false, aimX: 1, aimZ: 0 };
+
+    const events = [];
+    while (strike.mock.calls.length === 0) events.push(...arena.run(1, manual));
+    events.push(...arena.run(60, { ...manual, aimX: 0, aimZ: 1 }));
+    const announced = events.flatMap(({ event }) =>
+      event.type === "skillPhaseStarted" && event.phase === "active"
+        ? [event.facingRadians]
+        : [],
+    );
+
+    expect(announced).toStrictEqual([0]);
+    expect(strike.mock.calls.map((call) => call[3])).toStrictEqual([0, 0, 0]);
+    expect(uids(hitsIn(events))).toStrictEqual([
+      ahead.uid,
+      ahead.uid,
+      ahead.uid,
+    ]);
   });
 });
 

@@ -27,7 +27,7 @@ The audit must end with `AUDIT PASS`.
 - [ ] **Save and Codex integrity** across the 5 keys (`vltk2.meta`, `vltk2.settings`, `vltk2.codex`, `vltk2.history`, `vltk2.runInProgress`): round trip, legacy migration, corrupt data and full quota.
 - [ ] **Slow motion:** `slowMoRatio <= 1.05` at 60 Hz and 30 Hz, with and without hitches; `maxFrameDt = 67 ms`.
 - [ ] **Input DPS parity** between mouse, gamepad and touch within 5%.
-- [ ] **Smoke:** 5 back-to-back headless runs across both schools with no errors, leaks or growth.
+- [ ] **Smoke:** 5 back-to-back headless runs across both schools with no errors or render-scene growth.
 
 ### 1.3 Build and CI
 
@@ -58,9 +58,12 @@ The audit must end with `AUDIT PASS`.
 
 - [ ] Physical gamepad: full run, hot-switch, and disconnect triggers auto-pause.
 - [ ] Phone FPS at M22 and M29 (`swarm` + VFX) on iOS Safari and Android Chrome: p95 FPS `>= 30`, draw calls `<= 100`.
+- [ ] `slowMoRatio <= 1.05` at M22 and M29 on the same devices.
+- [ ] Input latency: `<= 50 ms` on desktop, `<= 80 ms` on mobile.
 - [ ] 360px screen layout: Shop, Forge, PathMap, Event, Rest, Level-Up, Results.
 - [ ] Audio volume balance and music crossfade, especially on Firefox.
 - [ ] The 6 sign-off screenshot groups from section 2 are captured and reviewed.
+- [ ] Before the first deploy: set the GitHub Pages source to **GitHub Actions** and allow `main` in the `github-pages` environment branch policy.
 - [ ] Release approval: merge `develop` → `main` manually, which triggers the GitHub Pages deploy (`.github/workflows/deploy.yml`).
 
 | Sign-off | Value |
