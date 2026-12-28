@@ -38,9 +38,11 @@ function focusFirst(root: HTMLElement, selectors: readonly string[]): void {
   root.focus();
 }
 
+const SCROLL_STEP_PX = 64;
+
 const REGION_ENTRIES = [
   '[data-node][aria-current="true"]',
-  "[data-autofocus]",
+  "[data-autofocus]:not([disabled])",
   "[data-slot]:not([disabled])",
   "button:not([disabled])",
 ];
@@ -48,6 +50,10 @@ const REGION_ENTRIES = [
 function regionOfFocus(root: HTMLElement): HTMLElement | null {
   const region = document.activeElement?.closest<HTMLElement>("[data-region]");
   return region && root.contains(region) ? region : null;
+}
+
+function activeRegion(root: HTMLElement): HTMLElement | undefined {
+  return regionOfFocus(root) ?? all(root, '[data-region="detail"]')[0];
 }
 
 export function domSkillNav(root: HTMLElement): SkillNavPort {
@@ -64,11 +70,18 @@ export function domSkillNav(root: HTMLElement): SkillNavPort {
         current < 0 ? 0 : (current + step + regions.length) % regions.length;
       focusFirst(regions[next]!, REGION_ENTRIES);
     },
+    scrollDetail(step) {
+      const region = activeRegion(root);
+      if (region?.dataset["region"] !== "detail") return false;
+      const { scrollTop, scrollHeight, clientHeight } = region;
+      const room =
+        step > 0 ? scrollHeight - clientHeight - scrollTop : scrollTop;
+      if (room < 1) return false;
+      region.scrollBy({ top: step * SCROLL_STEP_PX });
+      return true;
+    },
     stepInRegion(step) {
-      const region =
-        regionOfFocus(root) ??
-        all(root, '[data-region="detail"]')[0] ??
-        root;
+      const region = activeRegion(root) ?? root;
       const buttons = all(region, "button:not([disabled])");
       if (buttons.length === 0) return;
       const current = buttons.indexOf(document.activeElement as HTMLElement);
@@ -91,7 +104,7 @@ const FOCUS_SELECTORS = {
   node: ['[data-node][aria-current="true"]'],
   tab: ['[role="tab"][aria-selected="true"]'],
   detail: [
-    '[data-region="detail"] [data-autofocus]',
+    '[data-region="detail"] [data-autofocus]:not([disabled])',
     '[data-region="detail"]',
   ],
   cancel: ["[data-cancel]"],

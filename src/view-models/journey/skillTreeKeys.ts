@@ -16,6 +16,7 @@ export interface SkillNavPort {
   zone(): SkillFocusZone;
   jumpRegion(step: 1 | -1): void;
   stepInRegion(step: 1 | -1): void;
+  scrollDetail(step: 1 | -1): boolean;
   leaveGridUpward(): void;
 }
 
@@ -72,6 +73,13 @@ function moveInGrid(
   }
 }
 
+function moveOutsideGrid(port: SkillNavPort, direction: SkillDirection): void {
+  const step = direction === "left" || direction === "up" ? -1 : 1;
+  const vertical = direction === "up" || direction === "down";
+  if (vertical && port.scrollDetail(step)) return;
+  port.stepInRegion(step);
+}
+
 export function runSkillCommand(
   command: SkillCommand,
   context: SkillCommandContext,
@@ -90,9 +98,7 @@ export function runSkillCommand(
   } else {
     const zone = port.zone();
     if (zone !== "other" && !state.swap) moveInGrid(context, command, zone);
-    else {
-      port.stepInRegion(command === "left" || command === "up" ? -1 : 1);
-    }
+    else moveOutsideGrid(port, command);
   }
   return true;
 }

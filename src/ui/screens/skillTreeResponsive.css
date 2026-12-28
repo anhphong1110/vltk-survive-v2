@@ -78,7 +78,7 @@
     bottom: 0;
     left: 0;
     display: none;
-    max-height: 100%;
+    max-height: min(100%, 75vh);
     border-color: var(--focus);
     z-index: 1;
     animation: panel-in 160ms ease-out;
@@ -202,12 +202,33 @@
 
   .skill-swap {
     max-width: 260px;
-    max-height: 72px;
-    overflow-y: auto;
   }
 
   .skill-swap .skill-hint {
     display: none;
+  }
+
+  .skill-bar:has(.skill-confirm) > :is(.skill-slots, .skill-reserve) {
+    display: none;
+  }
+
+  .skill-swap:has(.skill-confirm) {
+    flex: 1;
+    max-width: none;
+  }
+
+  .skill-swap .skill-confirm {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .skill-swap .skill-confirm p {
+    flex: 1;
+  }
+
+  .skill-swap .skill-confirm .actions {
+    flex: 0 0 220px;
   }
 
   .app-ui .skill-node {

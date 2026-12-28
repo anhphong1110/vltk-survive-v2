@@ -1,4 +1,4 @@
-import { useReducer, useRef } from "preact/hooks";
+import { useEffect, useReducer, useRef } from "preact/hooks";
 import type {
   SkillBranchId,
   SkillId,
@@ -37,6 +37,9 @@ function useSkillTree(tree: SkillTreeVm) {
     initialSkillTreeState,
   );
   const compact = useCompact();
+  useEffect(() => {
+    if (!compact) send({ type: "closeSheet" });
+  }, [compact]);
   const root = useRef<HTMLDivElement>(null);
   useSkillFocus(root, state.focus);
   const run = (command: SkillCommand): boolean =>
@@ -173,7 +176,7 @@ function SkillTree({
           onSwap={() =>
             send({ type: "startSwap", skillId: state.selected })
           }
-          onClose={() => send({ type: "back" })}
+          onClose={() => send({ type: "closeSheet" })}
         />
       </div>
     </div>

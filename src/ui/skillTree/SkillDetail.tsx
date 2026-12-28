@@ -95,7 +95,9 @@ function Variants({
           <Lines lines={variant.details} />
           <button
             type="button"
-            data-autofocus={index === 0 ? true : undefined}
+            data-autofocus={
+              index === 0 && detail.node.canInvest ? true : undefined
+            }
             aria-pressed={pending?.key === variant.key}
             disabled={!detail.node.canInvest}
             onClick={() => onArm(variant.key)}

@@ -36,6 +36,7 @@ export type SkillTreeEvent =
   | { readonly type: "startSwap"; readonly skillId: SkillId }
   | { readonly type: "pickSlot"; readonly index: number }
   | { readonly type: "done"; readonly notice: string }
+  | { readonly type: "closeSheet" }
   | { readonly type: "back" };
 
 export type SkillDirection = "up" | "down" | "left" | "right";
@@ -138,6 +139,15 @@ export function skillTreeReducer(
         notice: event.notice,
         focus: focusing(state, state.sheet ? "detail" : "node"),
       };
+    case "closeSheet":
+      return state.sheet
+        ? {
+            ...state,
+            sheet: false,
+            pending: null,
+            focus: focusing(state, "node"),
+          }
+        : state;
     case "back":
       return stepBack(state);
   }

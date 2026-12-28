@@ -242,10 +242,16 @@ function harness(state: HeroState, zone: SkillFocusZone = "node") {
   const vm = vmOf(state);
   let current: SkillTreeState = initialSkillTreeState(vm);
   const calls: string[] = [];
+  const room = { detail: false };
   const port: SkillNavPort = {
     zone: () => zone,
     jumpRegion: (step) => calls.push(`jump ${step}`),
     stepInRegion: (step) => calls.push(`step ${step}`),
+    scrollDetail: (step) => {
+      if (!room.detail) return false;
+      calls.push(`scroll ${step}`);
+      return true;
+    },
     leaveGridUpward: () => calls.push("up"),
   };
   const send = (event: SkillTreeEvent) => {
@@ -254,6 +260,7 @@ function harness(state: HeroState, zone: SkillFocusZone = "node") {
   return {
     vm,
     calls,
+    room,
     send,
     state: () => current,
     run: (command: Parameters<typeof runSkillCommand>[0]) =>
@@ -297,6 +304,25 @@ describe("skill tree keyboard and gamepad navigation", () => {
     expect(tree.run("back")).toBe(true);
     expect(tree.state().sheet).toBe(false);
     expect(tree.run("back")).toBe(false);
+  });
+
+  test("scrolls the detail panel before moving between its buttons", () => {
+    const tree = harness(hero({ activeSkills: [active("lienLoi")] }), "other");
+    tree.room.detail = true;
+    tree.run("down");
+    tree.run("up");
+    tree.run("right");
+    tree.room.detail = false;
+    tree.run("down");
+    expect(tree.calls).toEqual(["scroll 1", "scroll -1", "step 1", "step 1"]);
+  });
+
+  test("closes the sheet in one step while a confirm is pending", () => {
+    const tree = harness(hero({ activeSkills: [active("lienLoi", 3)] }));
+    tree.send({ type: "select", skillId: "lienLoi", sheet: true });
+    tree.send({ type: "arm", pending: { skillId: "lienLoi", key: "a" } });
+    tree.send({ type: "closeSheet" });
+    expect(tree.state()).toMatchObject({ pending: null, sheet: false });
   });
 
   test("starts a swap only for a reserve skill", () => {

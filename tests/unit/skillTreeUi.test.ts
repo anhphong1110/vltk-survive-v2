@@ -256,6 +256,19 @@ describe("skill tree screen", () => {
     });
   });
 
+  test("never autofocuses a disabled variant button", () => {
+    const { screen } = open({
+      unspentSkillPoints: 0,
+      activeSkills: [{ skillId: "lienLoi", level: 3, variantId: null }],
+    });
+
+    expect(screen.button("Chọn nhánh A")!.props.disabled).toBe(true);
+    const autofocused = screen
+      .all()
+      .filter((node) => node.props["data-autofocus"]);
+    expect(autofocused).toEqual([]);
+  });
+
   test("swaps a reserve skill into a chosen slot and persists it", () => {
     const actives = ["lienLoi", "loiTruongTran", "loiTrong", "thienLoiVong"];
     const { app, screen } = open({
