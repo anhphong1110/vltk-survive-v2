@@ -5,6 +5,16 @@ import { mitigatedHeroDamage } from "./strikes.ts";
 
 export const HIT_GRACE_SECONDS = 0.45;
 
+function notifyBuffs(rt: SimRuntime, amount: number): void {
+  const { buffs } = rt.skillBar;
+  for (let index = 0; index < buffs.length; index += 1) {
+    const slot = buffs[index]!;
+    if (slot.remainingSeconds > 0) {
+      slot.definition.onHeroDamaged?.(slot, amount);
+    }
+  }
+}
+
 export function damageHeroFrom(
   rt: SimRuntime,
   amount: number,
@@ -22,6 +32,7 @@ export function damageHeroFrom(
   const hpBefore = hero.hp;
   hero.shield -= absorbed;
   hero.hp = Math.max(0, hero.hp - (total - absorbed));
+  notifyBuffs(rt, total);
   const event = rt.events.emit("heroDamaged");
   event.amount = total - absorbed;
   event.absorbedByShield = absorbed;

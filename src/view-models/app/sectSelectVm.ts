@@ -1,6 +1,7 @@
 import {
   SECTS,
   SECT_SPECS,
+  TREE_ONLY_SKILLS,
   type SectId,
   type SkillId,
 } from "../../contracts/skills.ts";
@@ -54,7 +55,9 @@ export function unlockRequirement(sectId: SectId): string | null {
 
 export function sectSelectVm(meta: MetaSave): SectCardVm[] {
   return SECTS.map((sectId) => {
-    const skills: readonly SkillId[] = SECT_SPECS[sectId].activeSkills;
+    const skills: readonly SkillId[] = SECT_SPECS[sectId].activeSkills.filter(
+      (skillId) => !TREE_ONLY_SKILLS.includes(skillId),
+    );
     const playable = canPlaySect(sectId, meta);
     return {
       ...SECT_TEXT[sectId],

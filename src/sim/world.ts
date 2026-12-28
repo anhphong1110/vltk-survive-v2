@@ -34,6 +34,7 @@ import {
   updateBuffs,
   writeSkillSnapshot,
 } from "./systems/skillSystem.ts";
+import { updateSkillStatuses } from "./systems/skillStatusSystem.ts";
 import { updateSpawns } from "./systems/spawnSystem.ts";
 
 const MAX_STEP_SECONDS = 0.25;
@@ -156,6 +157,7 @@ class World implements WorldSim {
     rt.legendary.watchTelegraphs();
     updateTelegraphs(rt);
     rt.legendary.flush();
+    updateSkillStatuses(rt);
     removeDeadEnemies(rt);
     updatePickups(rt);
     this.applyLifeSteal();

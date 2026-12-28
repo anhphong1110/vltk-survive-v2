@@ -46,6 +46,12 @@ export function createDamageScratch(): DamageScratch {
   };
 }
 
+function armorBreakMultiplier(source: HitSource, armor: number): number {
+  const { vsArmor } = source;
+  if (!vsArmor || armor < vsArmor.minArmor) return 1;
+  return vsArmor.damageMultiplier;
+}
+
 function rollDamage(
   rt: SimRuntime,
   slot: number,
@@ -60,15 +66,17 @@ function rollDamage(
   packet.amount = source.damage;
   packet.element = source.element;
   const adjustment = rt.legendary.beforeHit(slot);
-  packet.armorPen = stats.armorPen + adjustment.armorPenBonus;
+  packet.armorPen =
+    stats.armorPen + adjustment.armorPenBonus + (source.armorPen ?? 0);
   packet.critChance = stats.critChance;
-  packet.critMultiplier = stats.critMultiplier;
+  packet.critMultiplier = stats.critMultiplier + (source.critBonus ?? 0);
   packet.aoeRadius = source.aoeRadius;
   packet.tags = shapeTags;
   modifiers.skillScale =
     (stats.damageMultiplier + rt.legendary.damagePctBonus) *
     rt.buffModifiers.damageMultiplier *
     adjustment.damageMultiplier *
+    armorBreakMultiplier(source, enemies.armor[slot]!) *
     ringDamageMultiplier(rt.modifiers.ringBonus) *
     tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
   modifiers.tagBonuses = PREAPPLIED_TAG_BONUSES;
@@ -77,7 +85,7 @@ function rollDamage(
     enemyElement,
     rt.modifiers.ringBonus,
   ).damageDealt;
-  target.armor = enemies.armor[slot]!;
+  target.armor = enemies.armor[slot]! * (1 - enemies.status.armorShred[slot]!);
   target.affixMask = enemies.buffer.affixMask[slot]!;
   target.falloffMultiplier = falloff;
   return resolveDamage(outcome, packet, modifiers, target, rt.rng);
@@ -142,7 +150,14 @@ function loseHp(
   enemies.hitSeconds[slot] = HIT_FLASH_SECONDS;
   enemies.buffer.hpRatio[slot] =
     enemies.hp[slot]! / enemies.maxHp[slot]!;
-  const heal = dealt * (rt.stats.lifeSteal + rt.legendary.lifeStealBonus);
+  if (enemies.status.sealSeconds[slot]! > 0) {
+    enemies.status.sealAccum[slot]! += dealt;
+  }
+  const fireSteal =
+    source.element === "hoa" ? rt.buffModifiers.fireLifeSteal : 0;
+  const heal =
+    dealt *
+    (rt.stats.lifeSteal + rt.legendary.lifeStealBonus + fireSteal);
   rt.pendingHeal += heal;
   rt.legendary.onLifeSteal(heal);
   const event = rt.events.emit("enemyDamaged");
@@ -290,10 +305,13 @@ export function mitigatedHeroDamage(
     element,
     rt.modifiers.ringBonus,
   ).damageTaken;
+  const resisted =
+    rt.buffModifiers.elementResist[ELEMENTS.indexOf(element)]!;
   return (
     amount *
     taken *
-    armorMitigation(rt.stats.armor, 0) *
+    armorMitigation(rt.stats.armor + rt.buffModifiers.armorBonus, 0) *
+    (1 - resisted) *
     rt.buffModifiers.damageTakenMultiplier *
     rt.legendary.damageTakenMultiplier
   );

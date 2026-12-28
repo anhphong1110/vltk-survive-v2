@@ -8,6 +8,12 @@ import type {
   SimContext,
   SkillCast,
 } from "../definitions.ts";
+import {
+  absorbWardHit,
+  applyWard,
+  startWard,
+  tickWard,
+} from "./wards.ts";
 
 const AURA_STEPS = 0;
 const AURA_PULSES = 1;
@@ -65,6 +71,7 @@ export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {
     damagePerLevel: spec.damagePerLevel,
     role: spec.role,
     apply(modifiers, cast) {
+      if (spec.ward) applyWard(modifiers, spec.ward, cast.level);
       const bonus = modifiersByLevel[cast.level - 1]!;
       modifiers.damageMultiplier *= 1 + bonus.damagePct;
       modifiers.attackSpeedMultiplier *= 1 + bonus.attackSpeedPct;
@@ -72,6 +79,7 @@ export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {
       modifiers.damageTakenMultiplier *= 1 - bonus.damageReductionPct;
     },
     onStart(ctx, cast) {
+      startWard(cast);
       cast.memory[AURA_STEPS] = 0;
       cast.memory[AURA_PULSES] = 0;
       if (spec.hpCostPct > 0) ctx.payHealthShare(spec.hpCostPct);
@@ -83,6 +91,10 @@ export function createBuffSkill(spec: BuffSkillSpec): BuffSkillDefinition {
       drainBuffShield(ctx, cast);
       cast.memory[AURA_STEPS] = cast.memory[AURA_STEPS]! + 1;
       pulseAura(ctx, cast, spec);
+      if (spec.ward) tickWard(ctx, cast, spec.ward);
+    },
+    onHeroDamaged(cast, amount) {
+      if (spec.ward) absorbWardHit(spec.ward, cast, amount);
     },
     onEnd(ctx, cast) {
       drainBuffShield(ctx, cast);

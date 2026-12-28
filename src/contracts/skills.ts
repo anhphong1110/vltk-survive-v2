@@ -3,6 +3,19 @@ import type { ElementId } from "./elements.ts";
 export const SECTS = ["huyenLoi", "lietHoa"] as const;
 export type SectId = (typeof SECTS)[number];
 
+const HUYEN_LOI_TREE_ACTIVES = [
+  "loiTruongTran",
+  "thienLoiVong",
+  "nguLoiOanhDinh",
+] as const;
+const LIET_HOA_TREE_ACTIVES = [
+  "hoaLienTram",
+  "chuTuocAn",
+  "cuuDuongLienHoa",
+] as const;
+const HUYEN_LOI_TREE_BUFFS = ["banThachLoiGiap"] as const;
+const LIET_HOA_TREE_BUFFS = ["duongViemHoTam"] as const;
+
 export const HUYEN_LOI_ACTIVE_SKILLS = [
   "lienLoi",
   "loiTrong",
@@ -10,6 +23,7 @@ export const HUYEN_LOI_ACTIVE_SKILLS = [
   "thienTeTanLoi",
   "loiKiemTran",
   "lietDiaChan",
+  ...HUYEN_LOI_TREE_ACTIVES,
 ] as const;
 export const LIET_HOA_ACTIVE_SKILLS = [
   "hoaTienLienChau",
@@ -18,14 +32,17 @@ export const LIET_HOA_ACTIVE_SKILLS = [
   "hoaVuManThien",
   "xichViemXung",
   "phuongHoangNietBan",
+  ...LIET_HOA_TREE_ACTIVES,
 ] as const;
 export const HUYEN_LOI_BUFF_SKILLS = [
   "hoTheLoiCuong",
   "danLoiQuyNguyen",
+  ...HUYEN_LOI_TREE_BUFFS,
 ] as const;
 export const LIET_HOA_BUFF_SKILLS = [
   "phanThanQuyet",
   "nhienHuyetCong",
+  ...LIET_HOA_TREE_BUFFS,
 ] as const;
 
 export type ActiveSkillId =
@@ -35,6 +52,13 @@ export type BuffSkillId =
   | (typeof HUYEN_LOI_BUFF_SKILLS)[number]
   | (typeof LIET_HOA_BUFF_SKILLS)[number];
 export type SkillId = ActiveSkillId | BuffSkillId;
+
+export const TREE_ONLY_SKILLS: readonly SkillId[] = [
+  ...HUYEN_LOI_TREE_ACTIVES,
+  ...HUYEN_LOI_TREE_BUFFS,
+  ...LIET_HOA_TREE_ACTIVES,
+  ...LIET_HOA_TREE_BUFFS,
+];
 
 export interface SectSpec {
   readonly element: ElementId;

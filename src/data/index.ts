@@ -11,7 +11,9 @@ export { ZONE34_ENEMIES } from "./enemies/zone34.ts";
 export * from "./gear/index.ts";
 export { ALL_BOSSES, ALL_ENEMIES } from "./roster.ts";
 export { HUYEN_LOI_SKILL_SPECS } from "./skills/huyenLoi.ts";
+export { HUYEN_LOI_EXTRA_SKILL_SPECS } from "./skills/huyenLoiExtra.ts";
 export { LIET_HOA_SKILL_SPECS } from "./skills/lietHoa.ts";
+export { LIET_HOA_EXTRA_SKILL_SPECS } from "./skills/lietHoaExtra.ts";
 export {
   P50_START_LEVELS_01_10,
   WAVE_TUNINGS_01_10,

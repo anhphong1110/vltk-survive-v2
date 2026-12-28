@@ -3,6 +3,7 @@ import type { SimContext, SkillCast } from "../../definitions.ts";
 import { fireDueBursts, startBursts } from "../bursts.ts";
 import type { DeliveryOf, SkillForm } from "../forms.ts";
 import { afflictAll, areaTargets, formHit } from "../hits.ts";
+import { applyScorch } from "../statuses.ts";
 import type { DeliveryExecutor } from "./executor.ts";
 
 type ConeForm = SkillForm<DeliveryOf<"cone">>;
@@ -48,6 +49,9 @@ function quake(ctx: SimContext, cast: SkillCast, form: ConeForm): void {
     formHit(form, damage, radius),
   );
   afflictAll(ctx, areaTargets, count, form);
+  for (let index = 0; index < count; index += 1) {
+    applyScorch(ctx, areaTargets[index]!, form, damage);
+  }
 }
 
 function fireQuakes(ctx: SimContext, cast: SkillCast, form: ConeForm): void {

@@ -9,6 +9,7 @@ import {
   spawnCarrier,
   takeDueTick,
 } from "../carriers.ts";
+import { lingerSeconds, markStormed, punishElites } from "../fieldExtras.ts";
 import type { DeliveryOf, SkillForm } from "../forms.ts";
 import {
   afflictAll,
@@ -22,14 +23,18 @@ type ZoneForm = SkillForm<DeliveryOf<"zone">>;
 
 function placeZone(ctx: SimContext, cast: SkillCast, form: ZoneForm): void {
   const { tickSeconds } = form.delivery;
-  const durationSeconds =
-    form.delivery.durationSeconds * (1 + cast.params.durationPct);
   const radius = form.delivery.radius * cast.radiusScale;
   const damage = cast.damage * form.damageMultiplier;
+  const x = clampX(cast.targetX);
+  const z = clampZ(cast.targetZ);
+  const durationSeconds =
+    form.delivery.durationSeconds * (1 + cast.params.durationPct) +
+    lingerSeconds(ctx, form, x, z, radius);
+  markStormed(ctx, form, ctx.queryCircle(x, z, radius, areaTargets), damage);
   const source = formHit(form, damage, radius);
   const request = ctx.fieldRequest;
-  request.x = clampX(cast.targetX);
-  request.z = clampZ(cast.targetZ);
+  request.x = x;
+  request.z = z;
   cast.impactX = request.x;
   cast.impactZ = request.z;
   request.radius = radius;
@@ -117,8 +122,11 @@ function sustainZone(ctx: SimContext, slot: number, form: ZoneForm): void {
   const { x, z } = ctx.projectiles.buffer;
   const count = ctx.queryCircle(x[slot]!, z[slot]!, radius, areaTargets);
   pullInside(ctx, slot, form, count);
+  const damage = ctx.projectiles.damage[slot]!;
+  markStormed(ctx, form, count, damage);
   if (takeDueTick(ctx, slot, tickSeconds) >= 0) {
     afflictAll(ctx, areaTargets, count, form);
+    punishElites(ctx, form, count, damage, radius);
   }
   if (!isCarrierExpiring(ctx, slot)) return;
   detonate(ctx, slot, form);

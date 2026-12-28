@@ -63,6 +63,7 @@ import {
 import type { SimRuntime, SimStatus, Writable } from "./state.ts";
 import { createHeroMotion } from "./systems/heroSystem.ts";
 import { buildSkillBar } from "./systems/skillSystem.ts";
+import { createBuffModifiers } from "./skills/wards.ts";
 import { resolveLoadout, type SimLoadout } from "./loadout.ts";
 
 const MIN_ADD_HP_SHARE = 40;
@@ -95,12 +96,7 @@ export class RuntimeContext implements SimRuntime {
   private readonly visitStamps = new Uint16Array(MAX_ACTIVE_ENEMIES);
   private visitStamp = 0;
   readonly heroMotion = createHeroMotion();
-  readonly buffModifiers: BuffModifiers = {
-    damageMultiplier: 1,
-    attackSpeedMultiplier: 1,
-    moveSpeedMultiplier: 1,
-    damageTakenMultiplier: 1,
-  };
+  readonly buffModifiers: BuffModifiers = createBuffModifiers();
   readonly projectileRequest: ProjectileRequest = {
     x: 0,
     z: 0,

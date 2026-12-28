@@ -327,12 +327,12 @@ describe("content structure", () => {
     }
   });
 
-  test("the roster has 16 distinct skills and 9 events", () => {
+  test("the roster has 24 distinct skills and 9 events", () => {
     const skills = Object.values(SECT_SPECS).flatMap((sect) => [
       ...sect.activeSkills,
       ...sect.buffSkills,
     ]);
-    expect(new Set(skills).size).toBe(16);
+    expect(new Set(skills).size).toBe(24);
     expect(new Set(EVENTS).size).toBe(9);
   });
 
