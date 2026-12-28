@@ -78,6 +78,18 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
         "src/render/",
         "Hình học và shader dựng bằng mã",
       ),
+      own(
+        "Sprite 2.5D và nền Trúc Lâm",
+        "public/assets/sprites/",
+        "Nhân vật, quái, cảnh vật và nền đất tự tạo",
+      ),
+      {
+        title: "Eteru ThreeJS VFX",
+        author: "SunneV",
+        license: "Apache-2.0",
+        source: "public/assets/vfx/eteru_tho_flipbook.webp",
+        note: "Flipbook kỹ năng Huyền Lôi, nướng từ Eteru và chỉnh màu",
+      },
     ],
   },
 ];

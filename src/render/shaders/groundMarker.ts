@@ -1,5 +1,6 @@
-import { ShaderMaterial } from "three";
+import { Color, ShaderMaterial } from "three";
 import { TELEGRAPH_KINDS } from "../../contracts/index.ts";
+import { HOSTILE_HEX, hexValue } from "../vfx/elementPalettes.ts";
 import { limitLayerToOneBlendPerPixel } from "./stencilLayer.ts";
 
 export const MARKER_EXTENT_ATTRIBUTE = "instanceExtent";
@@ -8,11 +9,28 @@ export const MARKER_EDGE_ATTRIBUTE = "instanceEdge";
 export const MARKER_CORE_ATTRIBUTE = "instanceCore";
 export const EXPIRING_FIELD_RATIO = 0.25;
 
-export type MarkerAllegiance = "hostile" | "player";
+export type MarkerAllegiance = "hostile" | "player" | "hostileOutline";
+
+export const PLAYER_FILL_OPACITY_CAP = 0.35;
+export const PLAYER_BORDER_OPACITY_CAP = 0.55;
+export const OUTLINE_FLASH_PROGRESS = 0.95;
+const OUTLINE_OPACITY = 0.7;
 
 const MARKER_STYLES = {
-  hostile: { layer: "groundMarker", borderWidth: 0.1, lining: 1 },
-  player: { layer: "playerField", borderWidth: 0.08, lining: 0 },
+  hostile: {
+    layer: "groundMarker",
+    borderWidth: 0.1,
+    lining: 1,
+    fillCap: 1,
+    borderCap: 1,
+  },
+  player: {
+    layer: "playerField",
+    borderWidth: 0.08,
+    lining: 0,
+    fillCap: PLAYER_FILL_OPACITY_CAP,
+    borderCap: PLAYER_BORDER_OPACITY_CAP,
+  },
 } as const;
 
 const VERTEX_SHADER = `
@@ -37,29 +55,19 @@ void main() {
 }
 `;
 
-const FRAGMENT_SHADER = `
-uniform float uBorderWidth;
-uniform float uLining;
-uniform float uExpiringRatio;
+const SHAPE_CHUNK = `
 varying vec2 vLocal;
 varying vec4 vExtent;
 varying vec3 vState;
-varying vec3 vTint;
-varying vec3 vEdge;
-varying vec3 vCore;
 
 const float HALF_PI = 1.57079632679;
 const float TAU = 6.28318530718;
 
-void main() {
+void markerShape(out float edge, out float reach) {
   int shape = int(vState.x + 0.5);
-  float progress = vState.y;
-  float isField = vState.z;
   float paramA = vExtent.z;
   float paramB = vExtent.w;
   float radial = length(vLocal);
-  float edge;
-  float reach;
 
   if (shape == ${TELEGRAPH_KINDS.indexOf("ring")}) {
     edge = max(radial - paramB, paramA - radial);
@@ -76,6 +84,25 @@ void main() {
     edge = radial - paramA;
     reach = radial / max(paramA, 0.0001);
   }
+}
+`;
+
+const FRAGMENT_SHADER = `
+uniform float uBorderWidth;
+uniform float uLining;
+uniform float uExpiringRatio;
+uniform float uFillCap;
+uniform float uBorderCap;
+varying vec3 vTint;
+varying vec3 vEdge;
+varying vec3 vCore;
+${SHAPE_CHUNK}
+void main() {
+  float progress = vState.y;
+  float isField = vState.z;
+  float edge;
+  float reach;
+  markerShape(edge, reach);
 
   float softness = max(fwidth(edge), 0.0001);
   if (edge > 0.0) discard;
@@ -89,26 +116,65 @@ void main() {
   float telegraphAlpha = reach <= progress ? 0.45 : 0.16;
   float fieldAlpha = 0.24 * mix(0.35, 1.0, progress);
   float borderAlpha = mix(0.85, 0.95, uLining);
-  float alpha = mix(mix(telegraphAlpha, fieldAlpha, isField), borderAlpha, border);
+  float fillAlpha = min(mix(telegraphAlpha, fieldAlpha, isField), uFillCap);
+  float alpha = mix(fillAlpha, min(borderAlpha, uBorderCap), border);
 
   gl_FragColor = vec4(mix(vTint, borderColor, border), alpha);
   #include <colorspace_fragment>
 }
 `;
 
+const OUTLINE_FRAGMENT_SHADER = `
+uniform vec3 uOutline;
+uniform vec3 uFlash;
+${SHAPE_CHUNK}
+void main() {
+  float progress = vState.y;
+  float edge;
+  float reach;
+  markerShape(edge, reach);
+  if (edge > 0.0) discard;
+
+  float outline = step(-2.0 * max(fwidth(edge), 0.0001), edge);
+  float ring = 1.0 - step(1.5 * max(fwidth(reach), 0.0001), abs(reach - progress));
+  if (max(outline, ring) < 0.5) discard;
+
+  bool flash = progress >= ${OUTLINE_FLASH_PROGRESS};
+  gl_FragColor = vec4(flash ? uFlash : uOutline, flash ? 1.0 : ${OUTLINE_OPACITY});
+  #include <colorspace_fragment>
+}
+`;
+
+function createOutlineMaterial(): ShaderMaterial {
+  const material = new ShaderMaterial({
+    vertexShader: VERTEX_SHADER,
+    fragmentShader: OUTLINE_FRAGMENT_SHADER,
+    uniforms: {
+      uOutline: { value: new Color(hexValue(HOSTILE_HEX)) },
+      uFlash: { value: new Color(0xffd6e0) },
+    },
+    depthTest: false,
+  });
+  limitLayerToOneBlendPerPixel(material, "groundOutline");
+  return material;
+}
+
 export function createGroundMarkerMaterial(
   allegiance: MarkerAllegiance,
 ): ShaderMaterial {
-  const { layer, borderWidth, lining } = MARKER_STYLES[allegiance];
+  if (allegiance === "hostileOutline") return createOutlineMaterial();
+  const style = MARKER_STYLES[allegiance];
   const material = new ShaderMaterial({
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
     uniforms: {
-      uBorderWidth: { value: borderWidth },
-      uLining: { value: lining },
+      uBorderWidth: { value: style.borderWidth },
+      uLining: { value: style.lining },
       uExpiringRatio: { value: EXPIRING_FIELD_RATIO },
+      uFillCap: { value: style.fillCap },
+      uBorderCap: { value: style.borderCap },
     },
   });
-  limitLayerToOneBlendPerPixel(material, layer);
+  limitLayerToOneBlendPerPixel(material, style.layer);
   return material;
 }

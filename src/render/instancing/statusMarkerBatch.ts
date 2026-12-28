@@ -17,7 +17,6 @@ import { InstanceBatch } from "./instanceBatch.ts";
 
 export const MAX_GLYPHS_PER_ENEMY = 2;
 
-const HEIGHT_PER_RADIUS = 2.4;
 const HEIGHT_GAP = 0.25;
 const PAIR_OFFSET = 0.52;
 const ARMOR_BIT = affixBit("hoGiap");
@@ -55,7 +54,11 @@ export class StatusMarkerBatch {
   private readonly active = new Uint8Array(MAX_GLYPHS_PER_ENEMY);
   private count = 0;
 
-  update(enemies: EnemyBuffer, alpha: number): void {
+  update(
+    enemies: EnemyBuffer,
+    alpha: number,
+    spriteHeights: Float32Array,
+  ): void {
     this.count = 0;
     const total = Math.min(enemies.count, MAX_ACTIVE_ENEMIES);
     for (let index = 0; index < total; index += 1) {
@@ -63,7 +66,9 @@ export class StatusMarkerBatch {
         enemies.flags[index]!,
         enemies.affixMask[index]!,
       );
-      if (shown > 0) this.writeGlyphs(enemies, index, alpha, shown);
+      if (shown === 0) continue;
+      this.batch.position.y = spriteHeights[index]! + HEIGHT_GAP;
+      this.writeGlyphs(enemies, index, alpha, shown);
     }
     this.batch.commit(this.count);
   }
@@ -90,7 +95,7 @@ export class StatusMarkerBatch {
       suToWorldUnits(
         interpolate(enemies.previousX[index]!, enemies.x[index]!, alpha),
       ),
-      suToWorldUnits(enemies.radius[index]!) * HEIGHT_PER_RADIUS + HEIGHT_GAP,
+      this.batch.position.y,
       suToWorldUnits(
         interpolate(enemies.previousZ[index]!, enemies.z[index]!, alpha),
       ),

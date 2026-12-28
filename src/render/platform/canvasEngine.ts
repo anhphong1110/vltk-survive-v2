@@ -1,4 +1,4 @@
-import { WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, WebGLRenderer } from "three";
 import { PIXEL_RATIO_CAPS, RenderEngine } from "../engine.ts";
 
 export interface CanvasEngineOptions {
@@ -49,6 +49,8 @@ export function createCanvasRenderEngine(
     powerPreference: "high-performance",
   });
   renderer.shadowMap.enabled = false;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   const engine = new RenderEngine({
     renderer,
     pixelRatioCap: options.pixelRatioCap ?? detectPixelRatioCap(),

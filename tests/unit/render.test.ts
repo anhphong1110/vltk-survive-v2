@@ -54,13 +54,18 @@ describe("worst-case frame", () => {
   for (let index = 0; index < MAX_ACTIVE_BURSTS + 8; index += 1) {
     engine.spawnBurst(0, 0, 50, 0, 1000);
   }
+  engine.spawnFlipbook("loiTrong", 0, 0, 100, 1000);
   engine.render(renderSnapshot(createWorstCaseWorld()), 1100);
+  const hostileShadows = MAX_ACTIVE_PROJECTILES / 2;
 
   test("batches every entity category into one instanced mesh", () => {
     const { mobs } = engine;
     expect(mobs.enemies.batch.mesh.count).toBe(MAX_ACTIVE_ENEMIES);
     expect(mobs.projectiles.batch.mesh.count).toBe(MAX_ACTIVE_PROJECTILES);
-    expect(mobs.shadows.batch.mesh.count).toBe(MAX_ACTIVE_ENEMIES + 1);
+    expect(mobs.shadows.batch.mesh.count).toBe(
+      MAX_ACTIVE_ENEMIES + 1 + hostileShadows,
+    );
+    expect(mobs.telegraphOutlines.batch.mesh.count).toBe(MAX_ACTIVE_TELEGRAPHS);
     expect(mobs.groundMarkers.batch.mesh.count).toBe(MAX_ACTIVE_TELEGRAPHS);
     expect(mobs.playerFields.batch.mesh.count).toBe(MAX_ACTIVE_FIELDS);
     expect(mobs.pickups.batch.mesh.count).toBe(MAX_ACTIVE_PICKUPS);
@@ -69,13 +74,15 @@ describe("worst-case frame", () => {
 
   test("stays far below the draw call budget", () => {
     const stats = engine.perf.sample();
-    expect(sceneMeshes(engine)).toHaveLength(17);
-    expect(stats.drawCalls).toBe(15);
+    expect(sceneMeshes(engine)).toHaveLength(21);
+    expect(stats.drawCalls).toBe(19);
     expect(stats.drawCalls).toBeLessThanOrEqual(
       PERFORMANCE_TARGETS.maxDrawCalls,
     );
     expect(stats.triangles).toBeGreaterThan(0);
-    expect(stats.activeInstances).toBe(80 + 81 + 100 + 64 + 256 + 256 + 48);
+    expect(stats.activeInstances).toBe(
+      80 + 81 + 100 + 64 + 256 + 256 + 48 + 50 + MAX_ACTIVE_TELEGRAPHS + 1,
+    );
   });
 
   test("limits transparent draws to the overdraw budget", () => {
@@ -248,7 +255,7 @@ describe("entity placement", () => {
 
     expect(engine.mobs.enemies.batch.mesh.visible).toBe(false);
     expect(engine.mobs.countActiveInstances()).toBe(1);
-    expect(engine.perf.sample().drawCalls).toBe(3);
+    expect(engine.perf.sample().drawCalls).toBe(5);
     buffers().forEach((buffer, index) => expect(buffer).toBe(first[index]));
   });
 

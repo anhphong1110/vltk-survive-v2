@@ -25,3 +25,5 @@ the same titles and sources as these tables.
 | Tranh núi màn hình chính | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/ui/screens/TitleArt.tsx` | Inline SVG, see `ui-title-art.md` |
 | Biểu tượng giao diện | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/ui/components/icons.tsx, gearIcons.tsx, nodeIcons.tsx` | Inline SVG written in project code |
 | Hình khối và hiệu ứng trận đấu | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/render/` | Geometry and shaders built in code |
+| Sprite 2.5D và nền Trúc Lâm | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `public/assets/sprites/` | Includes `public/assets/ground/`, see `25d-truc-lam-sample.md` |
+| Eteru ThreeJS VFX | SunneV | Apache-2.0 | `public/assets/vfx/eteru_tho_flipbook.webp` | Baked flipbooks, see `25d-truc-lam-sample.md` and `ETERU-NOTICE.txt` |

@@ -1,4 +1,4 @@
-import { Color, Scene } from "three";
+import { Color, Scene, Vector3 } from "three";
 import type { Camera } from "three";
 import { suToWorldUnits } from "../contracts/index.ts";
 import type { RenderSnapshot, SettingsSave } from "../contracts/index.ts";
@@ -9,6 +9,7 @@ import { DrawCallEstimator } from "./perf/drawCallEstimator.ts";
 import { PerfMonitor } from "./perf/perfMonitor.ts";
 import { Arena, ARENA_BACKGROUND_HEX } from "./scene/arena.ts";
 import { HeroAvatar } from "./scene/heroAvatar.ts";
+import type { FlipbookSkill } from "./vfx/flipbookFrames.ts";
 import type { VfxCue } from "./vfx/vfxTypes.ts";
 
 export const PIXEL_RATIO_CAPS = { desktop: 2, mobile: 1.5 } as const;
@@ -31,9 +32,10 @@ export interface RenderEngineOptions {
 export class RenderEngine {
   readonly scene = new Scene();
   readonly isometric = new IsometricCamera();
-  readonly arena = new Arena();
-  readonly hero = new HeroAvatar();
-  readonly mobs = new InstancedMobs();
+  private readonly heroPosition = { value: new Vector3() };
+  readonly arena = new Arena(this.heroPosition);
+  readonly hero = new HeroAvatar(this.heroPosition);
+  readonly mobs = new InstancedMobs(this.heroPosition);
   readonly perf = new PerfMonitor();
   private readonly renderer: FrameRenderer | undefined;
   private readonly pixelRatioCap: number;
@@ -112,6 +114,16 @@ export class RenderEngine {
     );
   }
 
+  spawnFlipbook(
+    skill: FlipbookSkill,
+    xSu: number,
+    zSu: number,
+    radiusSu: number,
+    nowMs: number,
+  ): void {
+    this.mobs.flipbooks.spawn(skill, xSu, zSu, radiusSu, nowMs);
+  }
+
   chainHit(
     xSu: number,
     zSu: number,
@@ -166,7 +178,7 @@ export class RenderEngine {
       interpolate(world.hero.previousZ, world.hero.z, alpha),
     );
     this.isometric.follow(heroX, heroZ);
-    this.hero.update(world.hero, heroX, heroZ);
+    this.hero.update(world.hero, heroX, heroZ, nowMs);
     this.mobs.update(world, alpha, nowMs, this.hero.mesh);
   }
 

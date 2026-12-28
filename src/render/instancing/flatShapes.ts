@@ -1,13 +1,6 @@
-import {
-  BufferAttribute,
-  Color,
-  PlaneGeometry,
-  RingGeometry,
-} from "three";
+import { BufferAttribute, Color, RingGeometry } from "three";
 import type { BufferGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-
-const LIFT = 0.001;
 
 export function paint(geometry: BufferGeometry, hex: number): BufferGeometry {
   const { count } = geometry.getAttribute("position");
@@ -49,21 +42,4 @@ export function outlinedRingParts(ring: OutlinedRing): BufferGeometry[] {
     band(inner, outer, hex),
     band(outer, outer + outline, inkHex),
   ];
-}
-
-export function createOutlinedStrip(
-  coreWidth: number,
-  inkHex: number,
-): BufferGeometry {
-  const strip = (width: number, height: number, hex: number) =>
-    paint(
-      new PlaneGeometry(1, width)
-        .rotateX(-Math.PI / 2)
-        .translate(0, height, 0),
-      hex,
-    );
-  return mergeParts([
-    strip(1, 0, inkHex),
-    strip(coreWidth, LIFT, 0xffffff),
-  ]);
 }

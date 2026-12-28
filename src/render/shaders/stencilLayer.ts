@@ -4,8 +4,10 @@ import type { Material } from "three";
 // Player VFX share one bit and hostile markers draw last: 3 blends per pixel.
 export const TRANSPARENT_LAYERS = {
   blobShadow: { stencilBit: 2, renderOrder: 1 },
+  vfxFlipbook: { stencilBit: 4, renderOrder: 1.5 },
   burst: { stencilBit: 4, renderOrder: 2 },
   playerField: { stencilBit: 4, renderOrder: 3 },
+  groundOutline: { stencilBit: 1, renderOrder: 3.5 },
   groundMarker: { stencilBit: 1, renderOrder: 4 },
 } as const;
 

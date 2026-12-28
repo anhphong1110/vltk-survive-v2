@@ -1,40 +1,80 @@
-import { Mesh, MeshLambertMaterial } from "three";
-import { suToWorldUnits } from "../../contracts/index.ts";
+import { Vector3 } from "three";
+import type { IUniform } from "three";
 import type { HeroSnapshot } from "../../contracts/index.ts";
-import { yawFromFacing } from "../math.ts";
-import { createFigureGeometry } from "./placeholderGeometry.ts";
+import { createSpriteMaterial } from "../shaders/spriteBillboard.ts";
+import { loadManifest } from "../sprites/assetLoader.ts";
+import { AtlasUvTable, type AtlasManifest } from "../sprites/atlasUvTable.ts";
+import { SpriteBatch } from "../sprites/spriteBatch.ts";
+import {
+  facingSector,
+  SECTOR_DIRECTION,
+  SECTOR_FLIP,
+} from "../sprites/spriteDirections.ts";
+import { HeroAnimator } from "./heroAnimator.ts";
 
-const HERO_VISUAL_RADIUS = suToWorldUnits(20);
+export const HERO_SPRITE_SIZE = 1.75;
 
-const HERO_HEX = 0xf2e6c9;
-const INVULNERABLE_GLOW_HEX = 0x777777;
+const ATLAS_SIZE = 2048;
+const INVULNERABLE_FLASH = 0.22;
 
 export class HeroAvatar {
-  readonly mesh = new Mesh(
-    createFigureGeometry(),
-    new MeshLambertMaterial({ color: HERO_HEX }),
-  );
+  private readonly sprite: SpriteBatch;
+  private readonly atlas = new AtlasUvTable(["hero_huyenLoi"]);
+  private readonly animator = new HeroAnimator();
 
-  constructor() {
-    this.mesh.name = "hero";
+  constructor(heroPosition: IUniform<Vector3> = { value: new Vector3() }) {
+    this.sprite = new SpriteBatch({
+      name: "hero",
+      capacity: 1,
+      material: createSpriteMaterial({
+        atlas: "sprites/hero_huyenLoi.webp",
+        atlasSize: ATLAS_SIZE,
+        heroPosition,
+        ditherRadius: 0,
+      }),
+    });
+    this.sprite.batch.write(0);
+    this.sprite.style(0, HERO_SPRITE_SIZE, 0, 0, 0);
+    this.sprite.batch.commit(1);
+    loadManifest<AtlasManifest>("sprites/hero_huyenLoi.json", (manifest) =>
+      this.atlas.fill(manifest),
+    );
   }
 
-  update(hero: HeroSnapshot, worldX: number, worldZ: number): void {
-    const stretch = hero.dashing ? 1.35 : 1;
+  get mesh() {
+    return this.sprite.batch.mesh;
+  }
+
+  update(
+    hero: HeroSnapshot,
+    worldX: number,
+    worldZ: number,
+    nowMs: number,
+  ): void {
     this.mesh.position.set(worldX, 0, worldZ);
-    this.mesh.rotation.y = yawFromFacing(hero.facingRadians);
-    this.mesh.scale.set(
-      HERO_VISUAL_RADIUS * stretch,
-      HERO_VISUAL_RADIUS / stretch,
-      HERO_VISUAL_RADIUS,
+    this.animator.update(hero, nowMs);
+    const facing = facingSector(hero.facingRadians);
+    this.atlas.copy(
+      this.atlas.offset(
+        0,
+        this.animator.animation,
+        SECTOR_DIRECTION[facing]!,
+        this.animator.frame,
+      ),
+      this.sprite.uvRects,
+      0,
     );
-    this.mesh.material.emissive.setHex(
-      hero.invulnerable ? INVULNERABLE_GLOW_HEX : 0,
+    this.sprite.style(
+      0,
+      HERO_SPRITE_SIZE,
+      SECTOR_FLIP[facing]!,
+      0,
+      hero.invulnerable ? INVULNERABLE_FLASH : 0,
     );
+    this.sprite.batch.commit(1);
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
-    this.mesh.material.dispose();
+    this.sprite.batch.dispose();
   }
 }

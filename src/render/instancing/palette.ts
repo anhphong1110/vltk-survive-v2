@@ -50,6 +50,10 @@ export function createProjectilePalette(): Float32Array {
     createPalette([hexValue(ELEMENT_VFX_PALETTES.hoa.core)]),
     ELEMENTS.indexOf("hoa") * 3,
   );
+  palette.set(
+    createPalette(Array<number>(ELEMENTS.length).fill(hexValue(HOSTILE_HEX))),
+    ELEMENTS.length * 3,
+  );
   return palette;
 }
 

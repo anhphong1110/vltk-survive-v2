@@ -1,4 +1,3 @@
-import { MeshBasicMaterial } from "three";
 import {
   ELEMENTS,
   MAX_ACTIVE_ENEMIES,
@@ -6,33 +5,40 @@ import {
 } from "../../contracts/index.ts";
 import type { EnemyBuffer } from "../../contracts/index.ts";
 import { interpolate, yawFromFacing } from "../math.ts";
+import {
+  createRibbonGeometry,
+  createRibbonMaterial,
+  RIBBON_JAG_ATTRIBUTE,
+} from "../shaders/lightningRibbon.ts";
 import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
-import { HOSTILE_HEX, hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
+import { HOSTILE_HEX, hexValue } from "../vfx/elementPalettes.ts";
 import { SKILL_VFX_SPECS } from "../vfx/skillVfxCatalog.ts";
 import { cappedLifetimeMs } from "../vfx/vfxCues.ts";
-import { createOutlinedStrip } from "./flatShapes.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
 import { LienKetPairs } from "./lienKetPairs.ts";
 import { createElementPalette, createPalette } from "./palette.ts";
 
 export const MAX_ACTIVE_CHAIN_LINKS = 32;
 
-const CHAIN_WIDTH = 0.18;
+const CHAIN_WIDTH = 0.42;
 const TETHER_WIDTH = 0.14;
 const CHAIN_HEIGHT = 0.6;
 const TETHER_HEIGHT = 0.55;
 const CHAIN_MS = SKILL_VFX_SPECS.lienLoi.lifetimeMs;
 const CHAIN_ELEMENT = ELEMENTS.indexOf(SKILL_VFX_SPECS.lienLoi.element);
+const FLICKER_MS = 60;
+const FLICKER_SHAPES = 8;
 
 export class LinkBatch {
   readonly batch = new InstanceBatch({
     name: "links",
-    geometry: createOutlinedStrip(0.5, hexValue(INK_HEX)),
-    material: new MeshBasicMaterial({ vertexColors: true, depthWrite: false }),
+    geometry: createRibbonGeometry(),
+    material: createRibbonMaterial(),
     capacity: MAX_ACTIVE_CHAIN_LINKS + MAX_ACTIVE_ENEMIES / 2,
     tinted: true,
   });
   reducedMotion = false;
+  private readonly jags = this.batch.addAttribute(RIBBON_JAG_ATTRIBUTE, 1);
   private readonly tethers = new LienKetPairs();
   private readonly fromX = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
   private readonly fromZ = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
@@ -80,8 +86,12 @@ export class LinkBatch {
   }
 
   private writeChains(nowMs: number): void {
+    const shape = this.reducedMotion
+      ? 0
+      : Math.floor(nowMs / FLICKER_MS) % FLICKER_SHAPES;
     for (let slot = 0; slot < MAX_ACTIVE_CHAIN_LINKS; slot += 1) {
       if (nowMs >= this.endMs[slot]!) continue;
+      this.jags[this.count] = 1 + slot * FLICKER_SHAPES + shape;
       this.place(
         this.fromX[slot]!,
         this.fromZ[slot]!,
@@ -100,6 +110,7 @@ export class LinkBatch {
     for (let index = 0; index < this.tethers.count; index += 1) {
       const from = this.tethers.ownerSlot[index]!;
       const to = this.tethers.partnerSlot[index]!;
+      this.jags[this.count] = 0;
       this.place(
         suToWorldUnits(
           interpolate(enemies.previousX[from]!, enemies.x[from]!, alpha),

@@ -42,6 +42,11 @@ const MARKER_BATCHES = {
     layer: "playerField",
     capacity: MAX_ACTIVE_FIELDS,
   },
+  hostileOutline: {
+    name: "hostileTelegraphOutlines",
+    layer: "groundOutline",
+    capacity: MAX_ACTIVE_TELEGRAPHS,
+  },
 } as const;
 
 function borderPalette(
@@ -85,9 +90,9 @@ export class GroundMarkerBatch {
 
   update(telegraphs: TelegraphBuffer, fields: FieldBuffer): void {
     this.count = 0;
-    const hostile = this.allegiance === "hostile";
+    const hostile = this.allegiance !== "player";
     if (hostile) this.addTelegraphsByProgress(telegraphs);
-    this.addFields(fields, hostile);
+    if (this.allegiance !== "hostileOutline") this.addFields(fields, hostile);
     this.batch.commit(this.count);
   }
 

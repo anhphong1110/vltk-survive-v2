@@ -6,6 +6,7 @@ import type { WorldSnapshot } from "../../contracts/snapshot.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { RenderEngine } from "../engine.ts";
 import { DEFAULT_BURST_MS } from "../instancing/burstBatch.ts";
+import { isFlipbookSkill } from "../vfx/flipbookFrames.ts";
 import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
@@ -27,6 +28,7 @@ const SHATTER_MS = 360;
 const STUN_PULSE_MS = 400;
 const SWAP_RADIUS_PER_BOSS_RADIUS = 3;
 const SWAP_BOSS_ID = "voDienTongSu";
+const CHAIN_FLIPBOOK_RADIUS_SU = 40;
 
 type EnemyDamaged = Extract<SimEvent, { type: "enemyDamaged" }>;
 type BossPhaseChanged = Extract<SimEvent, { type: "bossPhaseChanged" }>;
@@ -88,6 +90,13 @@ function showDamage(
   if (isChainLightning(event)) {
     const { x, z } = world.hero;
     engine.chainHit(event.x, event.z, x, z, world.tick, nowMs);
+    engine.spawnFlipbook(
+      "lienLoi",
+      event.x,
+      event.z,
+      CHAIN_FLIPBOOK_RADIUS_SU,
+      nowMs,
+    );
   }
   if (!profile.combatBursts && !event.critical) return;
   const scale = event.critical ? CRIT_RADIUS_SCALE : 1;
@@ -177,8 +186,17 @@ function showSkillArea(
   radiusScale: number,
 ): void {
   const spec = SKILL_VFX_SPECS[skillId];
-  if (spec.kind === "projectile" || spec.kind === "ground") return;
   const radius = skillRadiusSu(skillId, variantOf(build, skillId));
+  if (skillId !== "lienLoi" && isFlipbookSkill(skillId)) {
+    engine.spawnFlipbook(
+      skillId,
+      x,
+      z,
+      (radius ?? CHAIN_FLIPBOOK_RADIUS_SU) * radiusScale,
+      nowMs,
+    );
+  }
+  if (spec.kind === "projectile" || spec.kind === "ground") return;
   if (radius === undefined) return;
   spawn(
     engine,
