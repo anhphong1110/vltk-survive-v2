@@ -10,5 +10,7 @@ import "../styles/compare.css";
 import "../styles/shop.css";
 import "../styles/theme.css";
 import "./screens.css";
+import "./skillTree.css";
+import "./skillTreeResponsive.css";
 import "../styles/audio.css";
 import "../styles/t29.css";

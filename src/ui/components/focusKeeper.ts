@@ -2,6 +2,7 @@ const FOCUS_TARGETS = {
   primary: "[data-primary]",
   card: ".level-card",
   panel: ".panel",
+  node: '[data-node][aria-current="true"]',
   tab: '[role="tab"][aria-selected="true"]',
   field: ".setting input",
   item: ".gear-button",

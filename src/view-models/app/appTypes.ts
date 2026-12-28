@@ -1,6 +1,10 @@
 import type { GearSlot } from "../../contracts/gear.ts";
 import type { RunState } from "../../contracts/run.ts";
-import type { SectId } from "../../contracts/skills.ts";
+import type {
+  SectId,
+  SkillId,
+  SkillVariantKey,
+} from "../../contracts/skills.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { SaveStore } from "../../save/store.ts";
 import type { Run } from "../../sim/run.ts";
@@ -8,6 +12,7 @@ import type { HudVm } from "../hud/hudVm.ts";
 import type { IntermissionAction } from "./intermissionCommands.ts";
 import type { InventoryVm } from "../inventory/inventoryVm.ts";
 import type { JourneyAction, JourneyVm } from "../journey/journeyFlow.ts";
+import type { SkillTreeVm } from "../journey/skillTreeVm.ts";
 import type { MenuVms } from "./menuVms.ts";
 import type { PauseVm, ResultVm } from "../report/resultVm.ts";
 import type {
@@ -41,6 +46,17 @@ export type AppAction =
   | { readonly type: "openHistory" }
   | { readonly type: "openInventory" }
   | { readonly type: "toggleInventory" }
+  | { readonly type: "openSkillTree" }
+  | {
+      readonly type: "investSkill";
+      readonly skillId: SkillId;
+      readonly variantKey?: SkillVariantKey;
+    }
+  | {
+      readonly type: "swapSkillSlot";
+      readonly reserveSkillId: SkillId;
+      readonly equippedIndex: number;
+    }
   | { readonly type: "equipGear"; readonly instanceId: number }
   | { readonly type: "unequipGear"; readonly slot: GearSlot }
   | { readonly type: "sendToForge"; readonly instanceId: number }
@@ -76,6 +92,8 @@ export interface AppVm extends JourneyVm, MenuVms {
   readonly forge: ForgeVm | null;
   readonly pause: PauseVm | null;
   readonly inventory: InventoryVm | null;
+  readonly skillTree: SkillTreeVm | null;
+  readonly skillPoints: number;
   readonly toast: GearToastVm | null;
   readonly result: ResultVm | null;
   readonly settings: SettingsSave;

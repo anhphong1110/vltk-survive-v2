@@ -33,6 +33,9 @@ export const SettingsScreen = lazyScreen(() =>
 export const ShopScreen = lazyScreen(() =>
   import("./Shop.tsx").then((module) => module.ShopScreen),
 );
+export const SkillTreeScreen = lazyScreen(() =>
+  import("./SkillTreeScreen.tsx").then((module) => module.SkillTreeScreen),
+);
 
 const PRELOAD_DELAY_MS = 1500;
 
@@ -49,6 +52,7 @@ function preloadScreens(): void {
     ResultScreen,
     SettingsScreen,
     ShopScreen,
+    SkillTreeScreen,
   ]) {
     screen.preload().catch(() => undefined);
   }

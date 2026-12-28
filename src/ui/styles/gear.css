@@ -201,6 +201,23 @@
   min-width: 0;
 }
 
+.hud-gear-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hud-skill-points {
+  padding: 2px 8px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--panel-chip);
+  color: var(--gold);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .app-ui .hud-inventory {
   position: relative;
   display: grid;

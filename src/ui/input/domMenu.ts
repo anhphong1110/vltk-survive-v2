@@ -74,7 +74,21 @@ function moveFrom(
   targets[(index + targets.length) % targets.length]!.focus();
 }
 
+function handledByScreen(
+  screen: HTMLElement,
+  type: "padmove" | "padshoulder" | "padsecondary",
+  detail?: NavDirection | 1 | -1,
+): boolean {
+  const target = screen.contains(document.activeElement)
+    ? document.activeElement!
+    : screen;
+  return !target.dispatchEvent(
+    new CustomEvent(type, { detail, bubbles: true, cancelable: true }),
+  );
+}
+
 function move(screen: HTMLElement, direction: NavDirection): void {
+  if (handledByScreen(screen, "padmove", direction)) return;
   const targets = usable(screen, FOCUSABLE);
   const current = focused(targets);
   const horizontal = direction === "left" || direction === "right";
@@ -108,11 +122,13 @@ function cancel(screen: HTMLElement): void {
 }
 
 function secondary(screen: HTMLElement): void {
+  if (handledByScreen(screen, "padsecondary")) return;
   const action = usable(screen, "[data-secondary]")[0];
   (action ?? focused(usable(screen, FOCUSABLE)))?.click();
 }
 
 function switchTab(screen: HTMLElement, step: 1 | -1): void {
+  if (handledByScreen(screen, "padshoulder", step)) return;
   const tabs = usable(screen, '[role="tablist"] [role="tab"]');
   const selected = tabs.findIndex(
     (tab) => tab.getAttribute("aria-selected") === "true",

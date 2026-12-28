@@ -1,6 +1,7 @@
 import type { SectId } from "../../contracts/skills.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { ActionResult } from "../../rules/actions.ts";
+import { SKILL_TREE_PHASES } from "../../rules/skillTreeActions.ts";
 import { defaultSettings } from "../../save/codecs.ts";
 import type { Run } from "../../sim/run.ts";
 import type {
@@ -23,6 +24,7 @@ import {
   NO_JOURNEY,
   type JourneyAction,
 } from "../journey/journeyFlow.ts";
+import { skillTreeVm } from "../journey/skillTreeVm.ts";
 import { menuVms, NO_MENU, type MenuVms } from "./menuVms.ts";
 import { pauseVm, resultVm } from "../report/resultVm.ts";
 import {
@@ -31,6 +33,7 @@ import {
   nextFlow,
   type FlowEvent,
   type FlowState,
+  type Overlay,
 } from "./screenFlow.ts";
 import { canPlaySect } from "./sectSelectVm.ts";
 import {
@@ -98,10 +101,25 @@ export class AppModel {
         this.goBack();
         break;
       case "equipGear":
-        this.changeGear((run) => run.equipGear(action.instanceId));
+        this.changeLoadout("inventory", (run) =>
+          run.equipGear(action.instanceId),
+        );
         break;
       case "unequipGear":
-        this.changeGear((run) => run.unequipGear(action.slot));
+        this.changeLoadout("inventory", (run) => run.unequipGear(action.slot));
+        break;
+      case "openSkillTree":
+        this.openSkillTree();
+        break;
+      case "investSkill":
+        this.changeLoadout("skillTree", (run) =>
+          run.investSkill(action.skillId, action.variantKey),
+        );
+        break;
+      case "swapSkillSlot":
+        this.changeLoadout("skillTree", (run) =>
+          run.swapSkillSlot(action.reserveSkillId, action.equippedIndex),
+        );
         break;
       case "sendToForge":
         this.sendToForge(action.instanceId);
@@ -238,6 +256,8 @@ export class AppModel {
         camp === "forge" ? forgeVm(run.state(), this.forgeSelection) : null,
       pause: overlay !== null && !this.flow.direct ? pauseVm(run) : null,
       inventory: overlay === "inventory" ? this.composeInventory(run) : null,
+      skillTree: overlay === "skillTree" ? skillTreeVm(run) : null,
+      skillPoints: inRun ? run.hero.unspentSkillPoints : 0,
       toast: inRun ? this.toasts.current : null,
       result: screen === "results" ? resultVm(run) : null,
       settings: this.settings,
@@ -259,9 +279,20 @@ export class AppModel {
     });
   }
 
-  private changeGear(change: (run: Run) => ActionResult): void {
+  private openSkillTree(): void {
     const { run } = this.options.session;
-    if (this.flow.overlay !== "inventory" || this.flow.confirm !== null) return;
+    if (this.journey.showingResult) return;
+    if (SKILL_TREE_PHASES.includes(run.phase)) {
+      this.move({ type: "openSkillTree" });
+    }
+  }
+
+  private changeLoadout(
+    overlay: Overlay,
+    change: (run: Run) => ActionResult,
+  ): void {
+    const { run } = this.options.session;
+    if (this.flow.overlay !== overlay || this.flow.confirm !== null) return;
     if (!change(run).ok) return;
     this.selectForge({});
     this.persist(run);

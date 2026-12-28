@@ -2,6 +2,7 @@ import type { ForgeTab } from "../../view-models/shop/shopForgeVm.ts";
 import { CampHeader } from "../components/CampHeader.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { Screen } from "../components/Screen.tsx";
+import { SkillTreeButton } from "../components/SkillTreeButton.tsx";
 import { Tabs } from "../components/Tabs.tsx";
 import { EnhanceTab } from "../forge/EnhanceTab.tsx";
 import type { ForgeTabProps } from "../forge/forgeProps.ts";
@@ -25,7 +26,11 @@ const TAB_VIEWS: Readonly<Record<ForgeTab, typeof EnhanceTab>> = {
   temper: TemperTab,
 };
 
-function ForgeFooter({ forge, dispatch }: ForgeTabProps) {
+function ForgeFooter({
+  forge,
+  skillPoints,
+  dispatch,
+}: ForgeTabProps & { skillPoints: number }) {
   return (
     <footer class="actions camp-footer">
       <PriceButton
@@ -33,6 +38,7 @@ function ForgeFooter({ forge, dispatch }: ForgeTabProps) {
         blocked={forge.leaveBlocked}
         onClick={() => dispatch({ type: "enterShop" })}
       />
+      <SkillTreeButton points={skillPoints} dispatch={dispatch} />
       <PriceButton
         label={`Vào ải ${forge.nextStage}`}
         primary
@@ -75,7 +81,11 @@ export function ForgeScreen({ vm, dispatch }: ScreenViewProps) {
           <View key={forge.tab} forge={forge} dispatch={dispatch} />
         </Tabs>
       </div>
-      <ForgeFooter forge={forge} dispatch={dispatch} />
+      <ForgeFooter
+        forge={forge}
+        skillPoints={vm.skillPoints}
+        dispatch={dispatch}
+      />
     </Screen>
   );
 }

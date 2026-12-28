@@ -21,6 +21,7 @@ import {
   schedulePreload,
   SettingsScreen,
   ShopScreen,
+  SkillTreeScreen,
 } from "./lazyScreens.ts";
 import { PauseScreen } from "./PauseScreen.tsx";
 import { SectSelectScreen } from "./SectSelectScreen.tsx";
@@ -89,6 +90,7 @@ export function AppRoot({
             {vm.forge && <ForgeScreen {...props} />}
           </div>
           {vm.overlay !== null && <PauseScreen {...props} />}
+          {vm.skillTree && <SkillTreeScreen {...props} />}
           {vm.screen === "results" && <ResultScreen {...props} />}
           {vm.codex && <CodexScreen {...props} />}
           {vm.history && <HistoryScreen {...props} />}

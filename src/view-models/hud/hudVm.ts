@@ -77,6 +77,7 @@ export interface HudVm {
   stageCleared: boolean;
   readonly cue: WaveCueVm;
   gold: number;
+  skillPoints: number;
   autoAim: boolean;
   showPerf: boolean;
   fps: number;
@@ -147,6 +148,7 @@ export function createHudVm(): HudVm {
     stageCleared: false,
     cue: createWaveCueVm(),
     gold: 0,
+    skillPoints: 0,
     autoAim: false,
     showPerf: false,
     fps: 0,
@@ -330,6 +332,7 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
     ? 1
     : Math.min(1, Math.max(0, 1 - world.remainingHpRatio));
   vm.gold = Math.floor(run.goldHeld);
+  vm.skillPoints = run.hero.unspentSkillPoints;
   vm.autoAim = source.autoAim;
   vm.showPerf = source.showPerf;
   vm.fps = source.showPerf ? source.fps : 0;

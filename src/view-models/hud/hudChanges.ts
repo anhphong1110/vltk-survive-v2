@@ -19,6 +19,7 @@ const HUD_FIELDS = [
   "remainingLabel",
   "stageCleared",
   "gold",
+  "skillPoints",
   "autoAim",
   "showPerf",
   "fps",

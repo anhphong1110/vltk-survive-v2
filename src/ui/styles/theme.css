@@ -84,6 +84,7 @@
 .element-hoa {
   --element: var(--hoa);
   --element-core: #ffe4a3;
+  --element-edge: #481d21;
 }
 
 .element-tho {

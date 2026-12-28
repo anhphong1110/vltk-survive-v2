@@ -1,6 +1,7 @@
 import { moveChoiceFocus } from "../components/arrowNav.ts";
 import { NodeIcon } from "../components/nodeIcons.tsx";
 import { Screen } from "../components/Screen.tsx";
+import { SkillTreeButton } from "../components/SkillTreeButton.tsx";
 import { Vitals } from "../components/Vitals.tsx";
 import type { BranchVm } from "../../view-models/journey/pathMapVm.ts";
 import type { ScreenViewProps } from "./TitleScreen.tsx";
@@ -59,6 +60,9 @@ export function PathMapScreen({ vm, dispatch }: ScreenViewProps) {
         </small>
       </h1>
       <Vitals vitals={map} />
+      <div class="path-skill">
+        <SkillTreeButton points={vm.skillPoints} dispatch={dispatch} />
+      </div>
       <ul
         class="path-branches"
         onKeyDown={(event) => moveChoiceFocus(event, ".path-choose")}

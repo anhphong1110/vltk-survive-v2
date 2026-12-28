@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { CampHeader } from "../components/CampHeader.tsx";
 import { PriceButton } from "../components/PriceButton.tsx";
 import { Screen } from "../components/Screen.tsx";
+import { SkillTreeButton } from "../components/SkillTreeButton.tsx";
 import { Tabs } from "../components/Tabs.tsx";
 import { GearShelf } from "../shop/GearShelf.tsx";
 import { PillShelf } from "../shop/PillShelf.tsx";
@@ -60,6 +61,7 @@ export function ShopScreen({ vm, dispatch }: ScreenViewProps) {
         <button type="button" onClick={() => dispatch({ type: "enterForge" })}>
           Lò Rèn
         </button>
+        <SkillTreeButton points={vm.skillPoints} dispatch={dispatch} />
         <button
           type="button"
           class="cta"

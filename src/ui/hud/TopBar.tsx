@@ -177,6 +177,7 @@ export function TopBar({
         <GearShortcut
           legendaries={hud.legendaries}
           touch={touch}
+          skillPoints={hud.skillPoints}
           onInventory={onInventory}
         />
         <div class="hud-bosses">

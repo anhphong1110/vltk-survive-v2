@@ -5,25 +5,38 @@ import { keepFocus } from "./keepFocus.ts";
 export function GearShortcut({
   legendaries,
   touch,
+  skillPoints,
   onInventory,
 }: {
   legendaries: readonly LegendaryBadgeVm[];
   touch: boolean;
+  skillPoints: number;
   onInventory: () => void;
 }) {
   return (
     <div class="hud-gear">
-      <button
-        type="button"
-        class="hud-inventory"
-        aria-label="Túi đồ"
-        title={touch ? "Túi đồ" : "Túi đồ (I)"}
-        onMouseDown={keepFocus}
-        onClick={onInventory}
-      >
-        <BagIcon />
-        {!touch && <kbd>I</kbd>}
-      </button>
+      <div class="hud-gear-row">
+        <button
+          type="button"
+          class="hud-inventory"
+          aria-label="Túi đồ"
+          title={touch ? "Túi đồ" : "Túi đồ (I)"}
+          onMouseDown={keepFocus}
+          onClick={onInventory}
+        >
+          <BagIcon />
+          {!touch && <kbd>I</kbd>}
+        </button>
+        {skillPoints > 0 && (
+          <span
+            class="hud-skill-points"
+            role="img"
+            aria-label={`Điểm kỹ năng chưa dùng: ${skillPoints}`}
+          >
+            +{skillPoints}
+          </span>
+        )}
+      </div>
       <ul class="hud-legendaries" aria-label="Đồ truyền thuyết">
         {legendaries.map((badge) => (
           <li
