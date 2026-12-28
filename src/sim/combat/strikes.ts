@@ -21,7 +21,7 @@ import {
   linkedPartnerSlot,
   recordDamageTaken,
 } from "../affixes.ts";
-import type { HitSource } from "../definitions.ts";
+import type { HitSource, StruckOnce } from "../definitions.ts";
 import type { DamageScratch, SimRuntime } from "../state.ts";
 import { isInsideCone } from "./shapes.ts";
 
@@ -68,17 +68,18 @@ function rollDamage(
   const adjustment = rt.legendary.beforeHit(slot);
   packet.armorPen =
     stats.armorPen + adjustment.armorPenBonus + (source.armorPen ?? 0);
-  packet.critChance = stats.critChance;
+  packet.critChance = source.literal ? 0 : stats.critChance;
   packet.critMultiplier = stats.critMultiplier + (source.critBonus ?? 0);
   packet.aoeRadius = source.aoeRadius;
   packet.tags = shapeTags;
-  modifiers.skillScale =
-    (stats.damageMultiplier + rt.legendary.damagePctBonus) *
-    rt.buffModifiers.damageMultiplier *
-    adjustment.damageMultiplier *
-    armorBreakMultiplier(source, enemies.armor[slot]!) *
-    ringDamageMultiplier(rt.modifiers.ringBonus) *
-    tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
+  modifiers.skillScale = source.literal
+    ? 1
+    : (stats.damageMultiplier + rt.legendary.damagePctBonus) *
+      rt.buffModifiers.damageMultiplier *
+      adjustment.damageMultiplier *
+      armorBreakMultiplier(source, enemies.armor[slot]!) *
+      ringDamageMultiplier(rt.modifiers.ringBonus) *
+      tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
   modifiers.tagBonuses = PREAPPLIED_TAG_BONUSES;
   modifiers.elementMultiplier = elementMultipliers(
     source.element,
@@ -109,7 +110,7 @@ export function hitEnemy(
     partner < 0
       ? 0
       : Math.min(enemies.hp[slot]!, amount) * LINK_DAMAGE_SHARE;
-  loseHp(rt, slot, amount - shared, outcome.critical, source);
+  const dealt = loseHp(rt, slot, amount - shared, outcome.critical, source);
   if (partner >= 0) loseHp(rt, partner, shared, false, source);
   rt.legendary.afterHit(
     slot,
@@ -118,6 +119,7 @@ export function hitEnemy(
     falloff,
     outcome.critical,
   );
+  enemies.status.struckDamage[slot] = dealt;
 }
 
 export function dealDirect(
@@ -136,7 +138,7 @@ function loseHp(
   amount: number,
   critical: boolean,
   source: HitSource,
-): void {
+): number {
   const { enemies } = rt;
   const hp = enemies.hp[slot]!;
   let dealt = Math.min(hp, amount);
@@ -172,6 +174,7 @@ function loseHp(
     announceKill(rt, slot);
     rt.legendary.onKill(slot, amount, source);
   }
+  return dealt;
 }
 
 export function destroyEnemy(rt: SimRuntime, slot: number): void {
@@ -246,9 +249,26 @@ export function strikeCircle(
   radius: number,
   source: HitSource,
 ): number {
-  const count = rt.queryCircle(x, z, radius, rt.strikeSlots);
+  let count = rt.queryCircle(x, z, radius, rt.strikeSlots);
+  if (source.once) count = keepUnstruck(rt.strikeSlots, count, source.once);
   const shape = targetingShape(source.aoeRadius, RADIUS_ONLY_TAGS);
   return strikeOrdered(rt, rt.strikeSlots, count, source, shape, x, z);
+}
+
+function keepUnstruck(
+  slots: Uint16Array,
+  count: number,
+  { stamps, stamp }: StruckOnce,
+): number {
+  let kept = 0;
+  for (let index = 0; index < count; index += 1) {
+    const slot = slots[index]!;
+    if (stamps[slot] === stamp) continue;
+    stamps[slot] = stamp;
+    slots[kept] = slot;
+    kept += 1;
+  }
+  return kept;
 }
 
 export function strikeCone(

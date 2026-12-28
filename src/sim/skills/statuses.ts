@@ -70,7 +70,7 @@ export function applyScorch(
   hitDamage: number,
 ): void {
   const { burn } = form;
-  if (burn === null || !ctx.enemies.isAlive(slot)) return;
+  if (burn === null || hitDamage <= 0 || !ctx.enemies.isAlive(slot)) return;
   const { scorch, scorchStacks } = ctx.enemies.status;
   const ticks = Math.round(burn.seconds / SCORCH_TICK_SECONDS);
   const share = (hitDamage * burn.damagePct) / ticks;
@@ -78,10 +78,10 @@ export function applyScorch(
     ? burn.maxStacks
     : 1;
   if (scorch.ticks[slot] === 0) {
-    scorch.timer[slot] = SCORCH_TICK_SECONDS;
     scorch.damage[slot] = 0;
     scorchStacks[slot] = 0;
   }
+  scorch.timer[slot] = SCORCH_TICK_SECONDS;
   if (scorchStacks[slot]! < maxStacks) {
     scorchStacks[slot]! += 1;
     scorch.damage[slot]! += share;
@@ -97,18 +97,33 @@ export function placeSeal(
   seal: EffectOf<"seal">,
   damage: number,
   radius: number,
+  castId: number,
 ): void {
   const { status } = ctx.enemies;
-  status.sealSeconds[slot] = seal.delaySeconds;
+  const sealed = status.sealSeconds[slot]! > 0;
+  status.sealSeconds[slot] = sealed
+    ? Math.min(status.sealSeconds[slot]!, seal.delaySeconds)
+    : seal.delaySeconds;
   status.sealDelay[slot] = seal.delaySeconds;
-  status.sealDamage[slot] = damage;
-  status.sealAccum[slot] = 0;
-  status.sealEcho[slot] = hasElement(ctx, slot, seal.counterElement)
-    ? seal.counterPct
-    : seal.accumulatePct;
+  status.sealDamage[slot] = (sealed ? status.sealDamage[slot]! : 0) + damage;
+  if (!sealed) status.sealAccum[slot] = 0;
+  status.sealBasePct[slot] = seal.accumulatePct;
+  status.sealCounterPct[slot] = seal.counterPct;
+  status.sealCounterElement[slot] = ELEMENTS.indexOf(seal.counterElement);
+  status.sealCast[slot] = castId;
+  attuneSeal(ctx, slot);
   status.sealRadius[slot] = radius;
   status.sealSpread[slot] = seal.spreadTargets;
   status.sealSpreadPct[slot] = seal.spreadPct;
+}
+
+export function attuneSeal(ctx: SimContext, slot: number): void {
+  const { status, buffer } = ctx.enemies;
+  const countered =
+    buffer.elementIndex[slot] === status.sealCounterElement[slot];
+  status.sealEcho[slot] = countered
+    ? status.sealCounterPct[slot]!
+    : status.sealBasePct[slot]!;
 }
 
 export function markStorm(

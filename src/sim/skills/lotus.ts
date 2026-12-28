@@ -1,25 +1,17 @@
 import { MAX_ACTIVE_ENEMIES } from "../../contracts/constants.ts";
-import type { SimContext } from "../definitions.ts";
+import type { SimContext, StruckOnce } from "../definitions.ts";
 import { carrierMember } from "./carriers.ts";
 import type { SkillForm } from "./forms.ts";
 import { formHit } from "./hits.ts";
 import { isEliteOrBoss } from "./statuses.ts";
 
-const blastX = new Float32Array(MAX_ACTIVE_ENEMIES);
-const blastZ = new Float32Array(MAX_ACTIVE_ENEMIES);
-let blasts = 0;
+const struck: StruckOnce = {
+  stamps: new Uint32Array(MAX_ACTIVE_ENEMIES),
+  stamp: 0,
+};
 
 export function resetContactBlasts(): void {
-  blasts = 0;
-}
-
-function isBlasted(x: number, z: number, radius: number): boolean {
-  for (let index = 0; index < blasts; index += 1) {
-    const dx = x - blastX[index]!;
-    const dz = z - blastZ[index]!;
-    if (dx * dx + dz * dz <= radius * radius) return true;
-  }
-  return false;
+  struck.stamp += 1;
 }
 
 export function contactBlast(
@@ -31,11 +23,9 @@ export function contactBlast(
 ): void {
   const x = ctx.enemies.buffer.x[enemy]!;
   const z = ctx.enemies.buffer.z[enemy]!;
-  if (isBlasted(x, z, radius)) return;
-  blastX[blasts] = x;
-  blastZ[blasts] = z;
-  blasts += 1;
-  ctx.strikeCircle(x, z, radius, formHit(form, damage, radius));
+  const source = formHit(form, damage, radius);
+  source.once = struck;
+  ctx.strikeCircle(x, z, radius, source);
 }
 
 export function guardAgainstElite(
@@ -46,9 +36,13 @@ export function guardAgainstElite(
   const { eliteShield } = form;
   if (eliteShield === null || !isEliteOrBoss(ctx, enemy)) return false;
   const { maxHp } = ctx.stats;
-  const room = maxHp * eliteShield.capPct - ctx.hero.shield;
+  ctx.lotusShield = Math.min(ctx.lotusShield, ctx.hero.shield);
+  const room = maxHp * eliteShield.capPct - ctx.lotusShield;
   const gained = Math.min(maxHp * eliteShield.maxHpPct, room);
-  if (gained > 0) ctx.addShield(gained);
+  if (gained <= 0) return true;
+  const before = ctx.hero.shield;
+  ctx.addShield(gained);
+  ctx.lotusShield += ctx.hero.shield - before;
   return true;
 }
 

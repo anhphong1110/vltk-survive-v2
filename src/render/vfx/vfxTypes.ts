@@ -32,7 +32,14 @@ export type ReducedMotionMode = "staticRing" | "fadeOnly";
 
 export type SkillVfxAnchor = "caster" | "target";
 
+export interface SkillVfxPalette {
+  readonly outer: string;
+  readonly mid: string;
+  readonly core: string;
+}
+
 export interface SkillVfxSpec {
+  readonly palette?: SkillVfxPalette;
   readonly skillId: SkillId;
   readonly anchor: SkillVfxAnchor;
   readonly kind: SkillVfxKind;

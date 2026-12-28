@@ -175,17 +175,15 @@ function smite(
     sealImpact(ctx, cast, form, marked, damage, radius);
     return;
   }
-  if (index === 0) {
-    const caught = burstNova(ctx, cast, form, impactX, impactZ, damage);
-    mendOnHit(ctx, cast, form, caught, HEALS);
-  }
+  const caught =
+    index === 0 ? burstNova(ctx, cast, form, impactX, impactZ, damage) : 0;
   const count = orderFromImpact(ctx, cast, radius);
   for (let target = 0; target < count; target += 1) {
     const slot = areaTargets[target]!;
     smiteTarget(ctx, cast, form, slot, damage, radius, target + 1);
     markWounds(ctx, slot, form);
   }
-  mendOnHit(ctx, cast, form, count, HEALS);
+  mendOnHit(ctx, cast, form, caught + count > 0, HEALS);
   scorch(ctx, cast, form);
 }
 

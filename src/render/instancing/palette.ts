@@ -4,7 +4,9 @@ import {
   ELEMENT_VFX_PALETTES,
   HOSTILE_HEX,
   hexValue,
+  SKILL_PALETTE_OVERRIDES,
 } from "../vfx/elementPalettes.ts";
+import type { SkillVfxPalette } from "../vfx/vfxTypes.ts";
 
 export type ElementTone = "primary" | "core" | "trail" | "edge";
 
@@ -31,8 +33,25 @@ export function createElementPalette(
   return createPalette(elementHexes(tone));
 }
 
-export function createElementColors(tone: ElementTone): Color[] {
-  return elementHexes(tone).map((hex) => new Color(hex));
+const OVERRIDE_TONES: Readonly<
+  Record<ElementTone, keyof SkillVfxPalette>
+> = { primary: "mid", core: "core", trail: "outer", edge: "outer" };
+
+function skinHexes(tone: ElementTone): number[] {
+  const overrides = SKILL_PALETTE_OVERRIDES.map((palette) =>
+    hexValue(palette[OVERRIDE_TONES[tone]]),
+  );
+  return [...elementHexes(tone), ...overrides];
+}
+
+export function createSkinPalette(
+  tone: ElementTone = "primary",
+): Float32Array {
+  return createPalette(skinHexes(tone));
+}
+
+export function createSkinColors(tone: ElementTone): Color[] {
+  return skinHexes(tone).map((hex) => new Color(hex));
 }
 
 export function createAllegiancePalette(): Float32Array {

@@ -235,6 +235,8 @@ export class RuntimeContext implements SimRuntime {
     );
   }
 
+  lotusShield = 0;
+
   get bloodShield(): number {
     return this.legendary.bloodShield;
   }

@@ -3,7 +3,7 @@ import { dealDirect } from "../combat/strikes.ts";
 import type { HitSource } from "../definitions.ts";
 import { REACTIVE_CAST } from "../legendary/casts.ts";
 import { tickDot } from "../legendary/dot.ts";
-import { SCORCH_TICK_SECONDS } from "../skills/statuses.ts";
+import { attuneSeal, SCORCH_TICK_SECONDS } from "../skills/statuses.ts";
 import type { SimRuntime, Writable } from "../state.ts";
 
 const TIMER_EPSILON = 1e-6;
@@ -78,9 +78,30 @@ function spreadSeal(rt: SimRuntime, origin: number): void {
     status.sealDelay[slot] = status.sealDelay[origin]!;
     status.sealDamage[slot] = status.sealDamage[origin]! * share;
     status.sealAccum[slot] = 0;
-    status.sealEcho[slot] = status.sealEcho[origin]!;
+    status.sealBasePct[slot] = status.sealBasePct[origin]!;
+    status.sealCounterPct[slot] = status.sealCounterPct[origin]!;
+    status.sealCounterElement[slot] = status.sealCounterElement[origin]!;
+    status.sealCast[slot] = status.sealCast[origin]!;
+    attuneSeal(rt, slot);
     status.sealRadius[slot] = status.sealRadius[origin]!;
     status.sealSpread[slot] = 0;
+  }
+}
+
+function prepareSealHit(rt: SimRuntime, slot: number): void {
+  const { status } = rt.enemies;
+  prepareHit(
+    rt,
+    "chuTuocAn",
+    status.sealDamage[slot]!,
+    status.sealRadius[slot]!,
+  );
+  const { active } = rt.skillBar;
+  for (let index = 0; index < active.length; index += 1) {
+    const cast = active[index]!;
+    if (cast.skillId !== hit.skillId) continue;
+    hit.tags = cast.definition.formFor?.(cast).tags ?? cast.tags;
+    return;
   }
 }
 
@@ -89,10 +110,12 @@ function detonateSeal(rt: SimRuntime, slot: number): void {
   const echo = status.sealAccum[slot]! * status.sealEcho[slot]!;
   const radius = status.sealRadius[slot]!;
   status.sealSeconds[slot] = 0;
-  prepareHit(rt, "chuTuocAn", status.sealDamage[slot]!, radius);
+  prepareSealHit(rt, slot);
+  rt.activeCast = status.sealCast[slot]!;
   announceImpact(rt, slot, 1);
   rt.strikeCircle(buffer.x[slot]!, buffer.z[slot]!, radius, hit);
   if (echo > 0) dealDirect(rt, slot, echo, hit);
+  rt.activeCast = REACTIVE_CAST;
   if (rt.enemies.hp[slot]! <= 0) spreadSeal(rt, slot);
 }
 

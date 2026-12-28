@@ -12,7 +12,7 @@ import { VFX_CUES } from "../vfx/vfxCues.ts";
 import type { VfxCue } from "../vfx/vfxTypes.ts";
 import { BurstPool } from "./burstPool.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
-import { createElementPalette } from "./palette.ts";
+import { createSkinPalette } from "./palette.ts";
 
 export const MAX_ACTIVE_BURSTS = 48;
 export const MAX_ACTIVE_CUES = 8;
@@ -39,7 +39,7 @@ export class BurstBatch {
   private readonly sectors = this.batch.addAttribute(SECTOR_ATTRIBUTE, 1);
   private readonly hits = new BurstPool(MAX_ACTIVE_BURSTS);
   private readonly cues = new BurstPool(MAX_ACTIVE_CUES);
-  private readonly palette = createElementPalette();
+  private readonly palette = createSkinPalette();
   private count = 0;
 
   constructor() {

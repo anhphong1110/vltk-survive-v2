@@ -53,6 +53,11 @@ export type BuffSkillId =
   | (typeof LIET_HOA_BUFF_SKILLS)[number];
 export type SkillId = ActiveSkillId | BuffSkillId;
 
+export const ACTIVE_SKILL_ORDER: readonly ActiveSkillId[] = [
+  ...HUYEN_LOI_ACTIVE_SKILLS,
+  ...LIET_HOA_ACTIVE_SKILLS,
+];
+
 export const TREE_ONLY_SKILLS: readonly SkillId[] = [
   ...HUYEN_LOI_TREE_ACTIVES,
   ...HUYEN_LOI_TREE_BUFFS,

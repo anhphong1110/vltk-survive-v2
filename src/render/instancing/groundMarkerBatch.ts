@@ -1,5 +1,6 @@
 import { PlaneGeometry } from "three";
 import {
+  ACTIVE_SKILL_ORDER,
   ELEMENTS,
   MAX_ACTIVE_FIELDS,
   MAX_ACTIVE_TELEGRAPHS,
@@ -17,13 +18,19 @@ import {
   type MarkerAllegiance,
 } from "../shaders/groundMarker.ts";
 import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
-import { HOSTILE_HEX, hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
+import {
+  HOSTILE_HEX,
+  hexValue,
+  INK_HEX,
+  paletteIndexOf,
+} from "../vfx/elementPalettes.ts";
+import { SKILL_VFX_SPECS } from "../vfx/skillVfxCatalog.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
 import {
   allegiancePaletteIndex,
   createAllegiancePalette,
-  createElementPalette,
   createPalette,
+  createSkinPalette,
 } from "./palette.ts";
 
 const MARKER_HEIGHT = 0.01;
@@ -48,9 +55,15 @@ function borderPalette(
   allegiance: MarkerAllegiance,
   tone: "edge" | "core",
 ): Float32Array {
-  if (allegiance === "player") return createElementPalette(tone);
+  if (allegiance === "player") return createSkinPalette(tone);
   const hex = hexValue(tone === "edge" ? INK_HEX : HOSTILE_HEX);
   return createPalette(Array<number>(ELEMENTS.length).fill(hex));
+}
+
+function fieldPaletteIndex(fields: FieldBuffer, index: number): number {
+  const skillId = ACTIVE_SKILL_ORDER[fields.skillCode[index]! - 1];
+  const palette = skillId && SKILL_VFX_SPECS[skillId].palette;
+  return palette ? paletteIndexOf(palette) : fields.elementIndex[index]!;
 }
 
 export class GroundMarkerBatch {
@@ -59,7 +72,7 @@ export class GroundMarkerBatch {
   private readonly states: Float32Array;
   private readonly edges: Float32Array;
   private readonly cores: Float32Array;
-  private readonly palette = createAllegiancePalette();
+  private readonly palette: Float32Array;
   private readonly edgePalette: Float32Array;
   private readonly corePalette: Float32Array;
   private readonly telegraphOrder = new Uint8Array(MAX_ACTIVE_TELEGRAPHS);
@@ -79,6 +92,10 @@ export class GroundMarkerBatch {
     this.states = this.batch.addAttribute(MARKER_STATE_ATTRIBUTE, 3);
     this.edges = this.batch.addAttribute(MARKER_EDGE_ATTRIBUTE, 3);
     this.cores = this.batch.addAttribute(MARKER_CORE_ATTRIBUTE, 3);
+    this.palette =
+      allegiance === "player"
+        ? createSkinPalette()
+        : createAllegiancePalette();
     this.edgePalette = borderPalette(allegiance, "edge");
     this.corePalette = borderPalette(allegiance, "core");
   }
@@ -168,7 +185,10 @@ export class GroundMarkerBatch {
     this.batch.write(this.count);
     this.writeExtent(radius, radius, radius, 0);
     this.writeState(CIRCLE, clampUnit(fields.remainingRatio[index]!), true);
-    this.writeTint(fields.elementIndex[index]!, fields.hostile[index] !== 0);
+    this.writeTint(
+      fieldPaletteIndex(fields, index),
+      fields.hostile[index] !== 0,
+    );
     this.count += 1;
   }
 

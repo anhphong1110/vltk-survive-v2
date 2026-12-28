@@ -38,6 +38,13 @@ export interface HitSource {
   armorPen?: number;
   critBonus?: number;
   vsArmor?: ArmorBreaker | null;
+  once?: StruckOnce | null;
+  literal?: boolean;
+}
+
+export interface StruckOnce {
+  readonly stamps: Uint32Array;
+  stamp: number;
 }
 
 export interface ArmorBreaker {
@@ -56,6 +63,7 @@ export interface SkillCast extends HitSource {
   readonly facingRadians: number;
   readonly manualAim: boolean;
   readonly memory: Float64Array;
+  readonly castId: number;
   readonly rangeScale: number;
   readonly radiusScale: number;
   impactX: number;
@@ -173,6 +181,7 @@ export interface SimContext {
   addShield(amount: number): void;
   skillIndexOf(skillId: string): number;
   readonly bloodShield: number;
+  lotusShield: number;
   noteImpact(x: number, z: number, source: HitSource): void;
 }
 

@@ -1,4 +1,4 @@
-import { ELEMENTS, type ElementId } from "../../contracts/elements.ts";
+import type { ElementId } from "../../contracts/elements.ts";
 import type { HeroState } from "../../contracts/hero.ts";
 import type { SimEvent } from "../../contracts/simEvents.ts";
 import type { SkillId, SkillVariantId } from "../../contracts/skills.ts";
@@ -10,10 +10,12 @@ import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
   SKILL_VFX_SPECS,
+  skillNovaRadiusSu,
   skillRadiusSu,
 } from "../vfx/skillVfxCatalog.ts";
+import { paletteIndexOf } from "../vfx/elementPalettes.ts";
 import { SKILL_CUES, VFX_CUES } from "../vfx/vfxCues.ts";
-import type { VfxCue } from "../vfx/vfxTypes.ts";
+import type { SkillVfxPalette, VfxCue } from "../vfx/vfxTypes.ts";
 
 const HIT_RADIUS_SU = 26;
 const CRIT_RADIUS_SCALE = 1.6;
@@ -54,7 +56,7 @@ function spawn(
   x: number,
   z: number,
   radius: number,
-  element: ElementId,
+  tint: ElementId | SkillVfxPalette,
   durationMs?: number,
   cue?: VfxCue,
   followUid?: number,
@@ -63,7 +65,7 @@ function spawn(
     x,
     z,
     radius,
-    ELEMENTS.indexOf(element),
+    paletteIndexOf(tint),
     nowMs,
     durationMs,
     cue,
@@ -76,6 +78,12 @@ function isChainLightning(event: EnemyDamaged): boolean {
     event.skillId === "lienLoi" &&
     event.element === SKILL_VFX_SPECS.lienLoi.element
   );
+}
+
+function damageTint(event: EnemyDamaged): ElementId | SkillVfxPalette {
+  const spec = event.skillId ? SKILL_VFX_SPECS[event.skillId] : undefined;
+  if (spec?.element !== event.element) return event.element;
+  return spec.palette ?? event.element;
 }
 
 function showDamage(
@@ -98,7 +106,7 @@ function showDamage(
     event.x,
     event.z,
     HIT_RADIUS_SU * scale * profile.radiusScale,
-    event.element,
+    damageTint(event),
     durationMs * profile.durationScale,
     event.critical ? VFX_CUES.crit : VFX_CUES.hit,
   );
@@ -175,10 +183,10 @@ function showSkillArea(
   z: number,
   nowMs: number,
   radiusScale: number,
+  radius = skillRadiusSu(skillId, variantOf(build, skillId)),
 ): void {
   const spec = SKILL_VFX_SPECS[skillId];
   if (spec.kind === "projectile" || spec.kind === "ground") return;
-  const radius = skillRadiusSu(skillId, variantOf(build, skillId));
   if (radius === undefined) return;
   spawn(
     engine,
@@ -186,7 +194,7 @@ function showSkillArea(
     x,
     z,
     radius * radiusScale,
-    spec.element,
+    spec.palette ?? spec.element,
     spec.lifetimeMs,
     SKILL_CUES[skillId],
   );
@@ -205,7 +213,7 @@ function showSkillCast(
       event.x,
       event.z,
       event.range,
-      ELEMENTS.indexOf(spec.element),
+      paletteIndexOf(spec.palette ?? spec.element),
       nowMs,
       spec.lifetimeMs,
       SKILL_CUES[skillId],
@@ -217,6 +225,10 @@ function showSkillCast(
   const aimed = spec.anchor === "target";
   const x = aimed ? event.targetX : event.x;
   const z = aimed ? event.targetZ : event.z;
+  const nova = skillNovaRadiusSu(skillId, variantOf(build, skillId));
+  if (nova !== undefined) {
+    showSkillArea(engine, build, skillId, x, z, nowMs, radiusScale, nova);
+  }
   showSkillArea(engine, build, skillId, x, z, nowMs, radiusScale);
 }
 

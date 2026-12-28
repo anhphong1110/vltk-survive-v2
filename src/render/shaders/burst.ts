@@ -1,7 +1,10 @@
 import { NormalBlending, ShaderMaterial } from "three";
 import { ELEMENTS } from "../../contracts/index.ts";
-import { createElementColors } from "../instancing/palette.ts";
-import { ELEMENT_VFX_PALETTES } from "../vfx/elementPalettes.ts";
+import { createSkinColors } from "../instancing/palette.ts";
+import {
+  ELEMENT_VFX_PALETTES,
+  SKILL_PALETTE_OVERRIDES,
+} from "../vfx/elementPalettes.ts";
 import { ELEMENT_SHAPES, VFX_STYLES } from "../vfx/vfxTypes.ts";
 import { limitLayerToOneBlendPerPixel } from "./stencilLayer.ts";
 
@@ -24,11 +27,14 @@ void main() {
 }
 `;
 
+const PALETTE_SIZE = ELEMENTS.length + SKILL_PALETTE_OVERRIDES.length;
+const OVERRIDE_SHAPE = ELEMENT_SHAPES.indexOf("bolt");
+
 const FRAGMENT_SHADER = `
-uniform vec3 uCore[${ELEMENTS.length}];
-uniform vec3 uEdge[${ELEMENTS.length}];
-uniform vec3 uTrail[${ELEMENTS.length}];
-uniform float uShape[${ELEMENTS.length}];
+uniform vec3 uCore[${PALETTE_SIZE}];
+uniform vec3 uEdge[${PALETTE_SIZE}];
+uniform vec3 uTrail[${PALETTE_SIZE}];
+uniform float uShape[${PALETTE_SIZE}];
 varying vec2 vLocal;
 varying vec4 vBurst;
 varying vec3 vTint;
@@ -106,13 +112,16 @@ export function createBurstMaterial(): ShaderMaterial {
     fragmentShader: FRAGMENT_SHADER,
     blending: NormalBlending,
     uniforms: {
-      uCore: { value: createElementColors("core") },
-      uEdge: { value: createElementColors("edge") },
-      uTrail: { value: createElementColors("trail") },
+      uCore: { value: createSkinColors("core") },
+      uEdge: { value: createSkinColors("edge") },
+      uTrail: { value: createSkinColors("trail") },
       uShape: {
-        value: ELEMENTS.map((element) =>
-          ELEMENT_SHAPES.indexOf(ELEMENT_VFX_PALETTES[element].shape),
-        ),
+        value: [
+          ...ELEMENTS.map((element) =>
+            ELEMENT_SHAPES.indexOf(ELEMENT_VFX_PALETTES[element].shape),
+          ),
+          ...SKILL_PALETTE_OVERRIDES.map(() => OVERRIDE_SHAPE),
+        ],
       },
     },
   });

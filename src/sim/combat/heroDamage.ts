@@ -31,6 +31,7 @@ export function damageHeroFrom(
   const absorbed = Math.min(hero.shield, total);
   const hpBefore = hero.hp;
   hero.shield -= absorbed;
+  rt.lotusShield = Math.max(0, rt.lotusShield - absorbed);
   hero.hp = Math.max(0, hero.hp - (total - absorbed));
   notifyBuffs(rt, total);
   const event = rt.events.emit("heroDamaged");

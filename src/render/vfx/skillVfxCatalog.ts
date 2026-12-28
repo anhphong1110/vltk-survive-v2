@@ -2,10 +2,16 @@ import type { SkillId, SkillVariantId } from "../../contracts/skills.ts";
 import {
   buffWardRadius,
   deliveryAoeRadius,
+  type SkillEffect,
   type SkillSpec,
 } from "../../data/schema.ts";
 import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
-import type { SkillVfxAnchor, SkillVfxSpec } from "./vfxTypes.ts";
+import { HUYEN_LOI_GOLD } from "./elementPalettes.ts";
+import type {
+  SkillVfxAnchor,
+  SkillVfxPalette,
+  SkillVfxSpec,
+} from "./vfxTypes.ts";
 
 export const TAN_KHI_RADIUS_SU = 90;
 export const LUYEN_NGUC_SAFE_CORE_SU = 120;
@@ -43,6 +49,13 @@ const SKILL_VFX_STYLES: Readonly<Record<SkillId, SkillVfxStyle>> = {
   chuTuocAn: style("aoe", 2, 320),
   cuuDuongLienHoa: style("projectile", 2, 260),
   duongViemHoTam: style("buff", 2, 360),
+};
+
+const PALETTE_OVERRIDES: Partial<Record<SkillId, SkillVfxPalette>> = {
+  loiTruongTran: HUYEN_LOI_GOLD,
+  thienLoiVong: HUYEN_LOI_GOLD,
+  nguLoiOanhDinh: HUYEN_LOI_GOLD,
+  banThachLoiGiap: HUYEN_LOI_GOLD,
 };
 
 function style(
@@ -93,7 +106,34 @@ function createSpec(spec: SkillSpec): SkillVfxSpec {
     skillId: spec.id,
     element: spec.element,
     radiusSu: hitboxRadiusSu(spec, null),
+    ...(PALETTE_OVERRIDES[spec.id]
+      ? { palette: PALETTE_OVERRIDES[spec.id] }
+      : {}),
   };
+}
+
+function novaRadius(effects: readonly SkillEffect[]): number | undefined {
+  for (const effect of effects) {
+    if (effect.kind === "nova") return effect.radius;
+  }
+  return undefined;
+}
+
+const NOVA_RADII = new Map<SkillId | SkillVariantId, number | undefined>(
+  ALL_SKILL_SPECS.flatMap((spec) =>
+    spec.kind === "buff"
+      ? []
+      : [spec, ...spec.variants].map(
+          (form) => [form.id, novaRadius(form.effects)] as const,
+        ),
+  ),
+);
+
+export function skillNovaRadiusSu(
+  skillId: SkillId,
+  variantId: SkillVariantId | null,
+): number | undefined {
+  return NOVA_RADII.get(variantId ?? skillId);
 }
 
 export const SKILL_VFX_SPECS = Object.fromEntries(

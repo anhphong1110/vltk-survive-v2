@@ -1,5 +1,9 @@
-import type { ElementId } from "../../contracts/elements.ts";
-import type { ElementVfxPalette, ElementVfxRhythm } from "./vfxTypes.ts";
+import { ELEMENTS, type ElementId } from "../../contracts/elements.ts";
+import type {
+  ElementVfxPalette,
+  ElementVfxRhythm,
+  SkillVfxPalette,
+} from "./vfxTypes.ts";
 
 export const HOSTILE_HEX = "#FF1F5A";
 export const INK_HEX = "#101820";
@@ -54,6 +58,22 @@ export const ELEMENT_VFX_RHYTHMS: Readonly<
   hoa: { minMs: 200, maxMs: 380, minLayers: 2, maxLayers: 3 },
   tho: { minMs: 160, maxMs: 340, minLayers: 2, maxLayers: 2 },
 };
+
+export const HUYEN_LOI_GOLD: SkillVfxPalette = {
+  outer: "#F2B33D",
+  mid: "#FFE27A",
+  core: "#FFFDF2",
+};
+
+export const SKILL_PALETTE_OVERRIDES: readonly SkillVfxPalette[] = [
+  HUYEN_LOI_GOLD,
+];
+
+export function paletteIndexOf(tint: ElementId | SkillVfxPalette): number {
+  return typeof tint === "string"
+    ? ELEMENTS.indexOf(tint)
+    : ELEMENTS.length + SKILL_PALETTE_OVERRIDES.indexOf(tint);
+}
 
 export function hexValue(hex: string): number {
   return Number.parseInt(hex.slice(1), 16);

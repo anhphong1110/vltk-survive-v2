@@ -85,6 +85,7 @@ function reflectNova(
   reflectHit.element = cast.element;
   reflectHit.tags = cast.tags;
   reflectHit.damage = damage;
+  reflectHit.literal = true;
   reflectHit.aoeRadius = baseRadius * cast.radiusScale;
   const { x, z } = ctx.hero;
   ctx.strikeCircle(x, z, reflectHit.aoeRadius, reflectHit);

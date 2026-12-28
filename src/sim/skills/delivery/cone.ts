@@ -40,6 +40,10 @@ function quake(ctx: SimContext, cast: SkillCast, form: ConeForm): void {
   const radius = coneRadius(cast, form.delivery.radius);
   const count = gatherCone(ctx, cast, form);
   const damage = cast.damage * form.damageMultiplier;
+  const { struckDamage } = ctx.enemies.status;
+  for (let index = 0; index < count; index += 1) {
+    struckDamage[areaTargets[index]!] = 0;
+  }
   ctx.strikeCone(
     ctx.hero.x,
     ctx.hero.z,
@@ -50,7 +54,8 @@ function quake(ctx: SimContext, cast: SkillCast, form: ConeForm): void {
   );
   afflictAll(ctx, areaTargets, count, form);
   for (let index = 0; index < count; index += 1) {
-    applyScorch(ctx, areaTargets[index]!, form, damage);
+    const slot = areaTargets[index]!;
+    applyScorch(ctx, slot, form, struckDamage[slot]!);
   }
 }
 
