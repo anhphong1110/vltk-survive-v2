@@ -120,8 +120,9 @@ export class RenderEngine {
     zSu: number,
     radiusSu: number,
     nowMs: number,
+    startDelayMs?: number,
   ): void {
-    this.mobs.flipbooks.spawn(skill, xSu, zSu, radiusSu, nowMs);
+    this.mobs.flipbooks.spawn(skill, xSu, zSu, radiusSu, nowMs, startDelayMs);
   }
 
   chainHit(
@@ -138,6 +139,7 @@ export class RenderEngine {
   applyMotionSettings(
     settings: Pick<SettingsSave, "graphicsQuality" | "reducedMotion">,
   ): void {
+    this.arena.setPropsVisible(settings.graphicsQuality !== "low");
     this.mobs.setReducedMotion(
       settings.reducedMotion === true || settings.graphicsQuality === "low",
     );

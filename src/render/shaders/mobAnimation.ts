@@ -23,8 +23,7 @@ float mobAlive = (mobFlags & ${ENTITY_FLAGS.stunned}) != 0 ? 0.0 : 1.0;
 
 float pulse = mobWindup * (0.5 + 0.5 * uFlashing * sin(uTime * 18.0));
 
-vGlow = vec3(0.9) * mobHitFlash * uFlashing;
-vGlow += vec3(0.8, 0.08, 0.02) * pulse;
+vGlow = vec3(0.8, 0.08, 0.02) * pulse;
 if ((mobFlags & ${ENTITY_FLAGS.boss}) != 0) vGlow += vec3(0.3, 0.02, 0.3);
 else if ((mobFlags & ${ENTITY_FLAGS.elite}) != 0) vGlow += vec3(0.28, 0.2, 0.02);
 if ((mobFlags & ${ENTITY_FLAGS.shielded}) != 0) vGlow += vec3(0.12, 0.12, 0.16);
@@ -36,6 +35,7 @@ if (mobHpRatio < 0.3) vGlow += vec3(0.18, 0.0, 0.0) * (0.5 + 0.5 * uFlashing * s
 
 const VERTEX_ANIMATION = `
 ${MOB_GLOW_CHUNK}
+vGlow += vec3(0.9) * mobHitFlash * uFlashing;
 float bob = sin(uTime * mix(3.0, 9.0, mobMoving) + mobPhase) * mobAlive;
 float squash = 1.0 + bob * mix(0.03, 0.08, mobMoving);
 transformed.y *= squash * (1.0 - 0.12 * pulse);

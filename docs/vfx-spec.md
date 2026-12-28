@@ -68,14 +68,16 @@ Opaque geometry draws first, then transparent layers by `renderOrder`.
 
 | Layer | Pass | `renderOrder` | Stencil bit |
 |---|---|---|---|
-| Chain and tether links | opaque, no depth write | 3 | – |
 | Blob shadows | transparent | 1 | 2 |
 | Bursts | transparent | 2 | 4 |
 | Player fields | transparent | 3 | 4 |
-| Hostile telegraphs and fields | transparent | 4 | 1 |
+| Chain links | transparent | 3.2 | 4 |
+| Skill flipbooks | transparent | 3.5 | 4 |
+| Hostile telegraph outlines, telegraphs and fields | transparent | 4 | 1 |
 
-- Overdraw **≤ 3** blends per pixel: each stencil bit blends once per pixel, and bursts share a bit with player fields.
-- Links never write depth and draw before every transparent layer, so hostile telegraphs stay on top.
+- Overdraw **≤ 3** blends per pixel: each stencil bit blends once per pixel, and bursts, player fields, chain links and flipbooks share one bit.
+- Every player layer draws before the hostile layers, so hostile telegraphs stay on top.
+- At `renderOrder` 4 the outline batch is created first so its rim draws before the fill.
 - Draw calls **≤ 100**: every VFX family is one instanced batch (one per pickup marker shape).
 - Pools: 48 bursts, 8 priority cues (shield break, pulse, swap), 32 chain links. No allocation per frame.
 

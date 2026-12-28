@@ -17,6 +17,22 @@ export const FLIPBOOK_SKILLS = [
 
 export type FlipbookSkill = (typeof FLIPBOOK_SKILLS)[number];
 
+export interface FlipbookShape {
+  readonly width: number;
+  readonly height: number;
+  readonly lift: number;
+}
+
+const UPRIGHT_BOLT: FlipbookShape = { width: 0.7, height: 1.54, lift: 0.45 };
+const GROUND_IMPACT: FlipbookShape = { width: 1.25, height: 0.7, lift: 0.2 };
+
+export const FLIPBOOK_SHAPES: Readonly<Record<FlipbookSkill, FlipbookShape>> = {
+  lienLoi: UPRIGHT_BOLT,
+  loiTrong: GROUND_IMPACT,
+  thienTeTanLoi: UPRIGHT_BOLT,
+  tranPhu: GROUND_IMPACT,
+};
+
 const sheet = (u0: number, v0: number): FlipbookSheet => ({
   u0,
   v0,

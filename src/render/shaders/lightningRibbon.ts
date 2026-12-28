@@ -11,18 +11,25 @@ import {
   hexValue,
   INK_HEX,
 } from "../vfx/elementPalettes.ts";
+import { limitLayerToOneBlendPerPixel } from "./stencilLayer.ts";
 
 export const RIBBON_JAG_ATTRIBUTE = "instanceJag";
+export const RIBBON_MAX_OPACITY = 0.65;
+
+export type RibbonKind = "chain" | "tether";
 
 const SEGMENTS = 12;
 const CORE_WIDTH = 0.45;
 const CORE_LIFT = 0.001;
+const OVER_SPRITES_DEPTH = -0.9;
 
 const VERTEX_SHADER = `
 attribute float band;
+#ifdef RIBBON_CHAIN
 attribute float ${RIBBON_JAG_ATTRIBUTE};
+#endif
 varying float vBand;
-varying float vJag;
+varying float vAcross;
 varying vec3 vTint;
 
 float hash(float n) {
@@ -31,28 +38,38 @@ float hash(float n) {
 
 void main() {
   vec3 local = position;
-  float along = position.x + 0.5;
+#ifdef RIBBON_CHAIN
   if (${RIBBON_JAG_ATTRIBUTE} > 0.0) {
+    float along = position.x + 0.5;
     float kink = hash(floor(along * ${SEGMENTS}.0 + 0.5) * 12.9898 + ${RIBBON_JAG_ATTRIBUTE} * 78.233);
     local.z += (kink - 0.5) * 1.6 * sin(along * 3.14159265);
   }
+#endif
   vBand = band;
-  vJag = ${RIBBON_JAG_ATTRIBUTE};
+  vAcross = uv.y;
   vTint = instanceColor;
   gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(local, 1.0);
+  gl_Position.z = (${OVER_SPRITES_DEPTH} - band * ${CORE_LIFT}) * gl_Position.w;
 }
 `;
 
 const FRAGMENT_SHADER = `
 uniform vec3 uCore;
+uniform vec3 uTrail;
+uniform vec3 uEdge;
 uniform vec3 uInk;
 varying float vBand;
-varying float vJag;
+varying float vAcross;
 varying vec3 vTint;
 void main() {
-  vec3 chain = mix(vTint, uCore, vBand);
-  vec3 tether = mix(uInk, vTint, vBand);
-  gl_FragColor = vec4(vJag > 0.0 ? chain : tether, 1.0);
+#ifdef RIBBON_CHAIN
+  float rim = abs(vAcross - 0.5) * 2.0;
+  vec3 glow = mix(vTint, uTrail, smoothstep(0.45, 0.75, rim));
+  glow = mix(glow, uEdge, smoothstep(0.75, 0.9, rim));
+  gl_FragColor = vec4(mix(glow, uCore, vBand), ${RIBBON_MAX_OPACITY});
+#else
+  gl_FragColor = vec4(mix(uInk, vTint, vBand), 1.0);
+#endif
   #include <colorspace_fragment>
 }
 `;
@@ -69,17 +86,23 @@ function strip(width: number, lift: number, band: number): BufferGeometry {
 }
 
 export function createRibbonGeometry(): BufferGeometry {
-  return mergeParts([strip(1, 0, 0), strip(CORE_WIDTH, CORE_LIFT, 1)]);
+  return mergeParts([strip(CORE_WIDTH, CORE_LIFT, 1), strip(1, 0, 0)]);
 }
 
-export function createRibbonMaterial(): ShaderMaterial {
-  return new ShaderMaterial({
+export function createRibbonMaterial(kind: RibbonKind): ShaderMaterial {
+  const defines: Record<string, string> = {};
+  if (kind === "chain") defines.RIBBON_CHAIN = "";
+  const material = new ShaderMaterial({
     vertexShader: VERTEX_SHADER,
     fragmentShader: FRAGMENT_SHADER,
+    defines,
     uniforms: {
       uCore: { value: new Color(hexValue(ELEMENT_VFX_PALETTES.tho.core)) },
+      uTrail: { value: new Color(hexValue(ELEMENT_VFX_PALETTES.tho.trail)) },
+      uEdge: { value: new Color(hexValue(ELEMENT_VFX_PALETTES.tho.edge)) },
       uInk: { value: new Color(hexValue(INK_HEX)) },
     },
-    depthWrite: false,
   });
+  if (kind === "chain") limitLayerToOneBlendPerPixel(material, "chainLink");
+  return material;
 }

@@ -19,6 +19,7 @@ export const SPRITE_OUTLINE_ATTRIBUTE = "instanceOutlineColor";
 export const SPRITE_FOOT_V = 0.12;
 
 const DITHER_DISCARD_RATIO = 0.6;
+export const MAX_STATUS_TINT = 0.35;
 
 const VERTEX_SHADER = `
 attribute vec4 ${SPRITE_UV_ATTRIBUTE};
@@ -36,6 +37,7 @@ varying vec2 vUv;
 varying vec4 vRect;
 varying vec3 vTint;
 varying vec3 vGlow;
+varying vec3 vFlash;
 varying vec3 vOutline;
 varying vec3 vStyle;
 varying vec2 vGround;
@@ -52,12 +54,12 @@ void main() {
   vTint = vec3(1.0);
 #endif
   vGlow = vec3(0.0);
-  float flash = ${SPRITE_STYLE_ATTRIBUTE}.w;
+  vFlash = vec3(${SPRITE_STYLE_ATTRIBUTE}.w);
 #ifdef SPRITE_MOB
   ${MOB_GLOW_CHUNK}
   vGlow *= 0.6;
+  vFlash += vec3(0.35) * mobHitFlash * uFlashing;
 #endif
-  vGlow += vec3(flash);
   vOutline = ${SPRITE_OUTLINE_ATTRIBUTE};
   float inFront = step(uHeroPos.x + uHeroPos.z + 0.001, pivot.x + pivot.z);
   float near = step(length(pivot.xz - uHeroPos.xz), uDitherRadius);
@@ -75,6 +77,7 @@ varying vec2 vUv;
 varying vec4 vRect;
 varying vec3 vTint;
 varying vec3 vGlow;
+varying vec3 vFlash;
 varying vec3 vOutline;
 varying vec3 vStyle;
 varying vec2 vGround;
@@ -92,27 +95,35 @@ vec4 fallbackSprite(vec2 p) {
   return vec4(vec3(shape > -0.025 ? 0.01 : 0.55), 1.0);
 }
 
-float neighbourAlpha(vec2 at) {
+float neighbourAlpha(vec2 at, vec2 dx, vec2 dy) {
   vec2 reach = vec2(vStyle.x * uTexel);
   vec2 low = vRect.xy;
   vec2 high = vRect.xy + vRect.zw;
-  float alpha = texture2D(uAtlas, clamp(at + vec2(reach.x, 0.0), low, high)).a;
-  alpha = max(alpha, texture2D(uAtlas, clamp(at - vec2(reach.x, 0.0), low, high)).a);
-  alpha = max(alpha, texture2D(uAtlas, clamp(at + vec2(0.0, reach.y), low, high)).a);
-  return max(alpha, texture2D(uAtlas, clamp(at - vec2(0.0, reach.y), low, high)).a);
+  float alpha = textureGrad(uAtlas, clamp(at + vec2(reach.x, 0.0), low, high), dx, dy).a;
+  alpha = max(alpha, textureGrad(uAtlas, clamp(at - vec2(reach.x, 0.0), low, high), dx, dy).a);
+  alpha = max(alpha, textureGrad(uAtlas, clamp(at + vec2(0.0, reach.y), low, high), dx, dy).a);
+  return max(alpha, textureGrad(uAtlas, clamp(at - vec2(0.0, reach.y), low, high), dx, dy).a);
 }
 
 void main() {
-  if (vStyle.y > 0.5 && bayer4(gl_FragCoord.xy) < ${DITHER_DISCARD_RATIO}) discard;
   bool ready = uAtlasReady > 0.5 && vRect.z > 0.0;
+  vec2 at = vRect.xy + vUv * vRect.zw;
+  vec2 dx = dFdx(at);
+  vec2 dy = dFdy(at);
+  vec4 tex = ready ? texture2D(uAtlas, at) : fallbackSprite(vUv);
+  if (vStyle.y > 0.5 && bayer4(gl_FragCoord.xy) < ${DITHER_DISCARD_RATIO}) discard;
 #ifdef SPRITE_HAZE
   if (!ready) discard;
 #endif
-  vec2 at = vRect.xy + vUv * vRect.zw;
-  vec4 tex = ready ? texture2D(uAtlas, at) : fallbackSprite(vUv);
-  vec3 color = tex.rgb * vTint + vGlow;
+  vec3 color = tex.rgb * vTint;
+  float glow = max(vGlow.r, max(vGlow.g, vGlow.b));
+  if (glow > 0.0) {
+    float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    color = mix(color, (vGlow / glow) * (0.2 + luminance), min(glow, ${MAX_STATUS_TINT}));
+  }
+  color += vFlash;
   if (tex.a < 0.5) {
-    if (!ready || vStyle.x <= 0.0 || neighbourAlpha(at) < 0.5) discard;
+    if (!ready || vStyle.x <= 0.0 || neighbourAlpha(at, dx, dy) < 0.5) discard;
     color = vOutline;
   }
 #ifdef SPRITE_HAZE

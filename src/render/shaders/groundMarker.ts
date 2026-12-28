@@ -133,10 +133,12 @@ void main() {
   float edge;
   float reach;
   markerShape(edge, reach);
+  float softness = max(fwidth(edge), 0.0001);
+  float reachWidth = max(fwidth(reach), 0.0001);
   if (edge > 0.0) discard;
 
-  float outline = step(-2.0 * max(fwidth(edge), 0.0001), edge);
-  float ring = 1.0 - step(1.5 * max(fwidth(reach), 0.0001), abs(reach - progress));
+  float outline = step(-2.0 * softness, edge);
+  float ring = 1.0 - step(1.5 * reachWidth, abs(reach - progress));
   if (max(outline, ring) < 0.5) discard;
 
   bool flash = progress >= ${OUTLINE_FLASH_PROGRESS};

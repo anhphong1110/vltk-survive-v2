@@ -8,6 +8,7 @@ import { TRANSPARENT_LAYERS } from "../shaders/stencilLayer.ts";
 import { loadManifest } from "../sprites/assetLoader.ts";
 import {
   DEFAULT_FLIPBOOK_SHEETS,
+  FLIPBOOK_SHAPES,
   FLIPBOOK_SKILLS,
   flipbookFrameAt,
   flipbookFrameUv,
@@ -15,14 +16,14 @@ import {
 import type { FlipbookSheet, FlipbookSkill } from "../vfx/flipbookFrames.ts";
 import { InstanceBatch } from "./instanceBatch.ts";
 
-export const MAX_ACTIVE_FLIPBOOKS = 16;
+export const MAX_ACTIVE_FLIPBOOKS = 32;
 export const FLIPBOOK_MS = 360;
 export const REDUCED_FLIPBOOK_MS = 240;
+export const MAX_SEQUENCE_MS = 380;
 
-const STILL_FRAME = 8;
+const STILL_FRAME = 5;
 const MIN_SIZE = 1.4;
 const MAX_SIZE = 6;
-const HEIGHT_RATIO = 0.4;
 
 interface FlipbookManifest {
   readonly skills: Partial<Record<FlipbookSkill, FlipbookSheet>>;
@@ -66,7 +67,9 @@ export class VfxFlipbookBatch {
     zSu: number,
     radiusSu: number,
     nowMs: number,
+    startDelayMs = 0,
   ): void {
+    if (this.reducedMotion && startDelayMs > 0) return;
     const slot = this.cursor;
     this.cursor = (slot + 1) % MAX_ACTIVE_FLIPBOOKS;
     this.x[slot] = suToWorldUnits(xSu);
@@ -76,15 +79,17 @@ export class VfxFlipbookBatch {
       Math.max(MIN_SIZE, suToWorldUnits(radiusSu) * 2),
     );
     this.skill[slot] = FLIPBOOK_SKILLS.indexOf(skill);
-    this.startMs[slot] = nowMs;
-    this.lifeMs[slot] = this.reducedMotion ? REDUCED_FLIPBOOK_MS : FLIPBOOK_MS;
+    this.startMs[slot] = nowMs + startDelayMs;
+    this.lifeMs[slot] = this.reducedMotion
+      ? REDUCED_FLIPBOOK_MS
+      : Math.min(FLIPBOOK_MS, MAX_SEQUENCE_MS - startDelayMs);
   }
 
   update(nowMs: number): void {
     let count = 0;
     for (let slot = 0; slot < MAX_ACTIVE_FLIPBOOKS; slot += 1) {
       const age = nowMs - this.startMs[slot]!;
-      if (age >= this.lifeMs[slot]!) continue;
+      if (age < 0 || age >= this.lifeMs[slot]!) continue;
       this.write(slot, age, count);
       count += 1;
     }
@@ -94,8 +99,11 @@ export class VfxFlipbookBatch {
   private write(slot: number, age: number, index: number): void {
     const sheet = this.sheets[this.skill[slot]!]!;
     const size = this.size[slot]!;
-    this.batch.position.set(this.x[slot]!, size * HEIGHT_RATIO, this.z[slot]!);
-    this.batch.scale.set(size, size, size);
+    const shape = FLIPBOOK_SHAPES[FLIPBOOK_SKILLS[this.skill[slot]!]!];
+    const width = size * shape.width;
+    const height = size * shape.height;
+    this.batch.position.set(this.x[slot]!, height * shape.lift, this.z[slot]!);
+    this.batch.scale.set(width, height, width);
     this.batch.write(index);
     const frame = this.reducedMotion
       ? STILL_FRAME

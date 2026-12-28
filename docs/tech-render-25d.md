@@ -51,6 +51,8 @@
 - Place Trúc Lâm bamboo clusters, mossy boulders, and bamboo archway billboards outside `±24.5 wu` (keeping `±23.5 wu` playable arena clear).
 
 ## 7. Eteru VFX & Provenance
-- Flipbooks for Huyền Lôi skills (`loiTrong`, `thienTeTanLoi`, `tranPhu`, `lienLoi` hit) are baked from `Eteru-ThreeJS-VFX` (Apache-2.0, SunneV) via its Three.js renderer in headless Chrome and graded to the `tho` palette (`#D4B0FF / #F6EAFF / #9571C1`).
+- Flipbooks for Huyền Lôi skills (`loiTrong`, `thienTeTanLoi`, `tranPhu`, `lienLoi` hit) are baked from `Eteru-ThreeJS-VFX` (Apache-2.0, SunneV) via its Three.js renderer in headless Chrome and graded to the yellow-gold thunder `tho` palette (core `#FFFDF0`, glow `#FFE27A` to `#F2B33D`, edge `#E8832A`).
+- JXDocs is the visual base reference for skill colour, shape and timing; none of its assets are copied or traced.
+- Thunder staging follows the JXDocs Côn Lôn references in yellow-gold: a tall upright strike (`lienLoi` hit, `thienTeTanLoi`, `loiTrong` cast; 1:2.2), then a wider ground burst (`loiTrong` sheet) 70 ms later, the whole sequence ending within 380 ms. `tranPhu` is a single wide ground impact. Both stages share one `InstancedMesh` (no extra draw call). Reduced motion drops the follow-up and shows one still frame for 240 ms.
 - Eteru `NOTICE` is copied to `assets-provenance/ETERU-NOTICE.txt`, Eteru is credited in `src/ui/screens/credits.ts`, and no ElevenLabs audio is used.
 - Every generated sprite and texture is logged in `assets-provenance/25d-truc-lam-sample.md`.

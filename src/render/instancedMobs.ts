@@ -28,8 +28,8 @@ export class InstancedMobs {
   readonly projectiles = new ProjectileBatch();
   readonly shadows = new BlobShadowBatch();
   readonly playerFields = new GroundMarkerBatch("player");
-  readonly groundMarkers = new GroundMarkerBatch("hostile");
   readonly telegraphOutlines = new GroundMarkerBatch("hostileOutline");
+  readonly groundMarkers = new GroundMarkerBatch("hostile");
   readonly pickups = new PickupBatch();
   readonly bursts = new BurstBatch();
   readonly links = new LinkBatch();
@@ -51,6 +51,7 @@ export class InstancedMobs {
       ...this.pickups.markers,
       this.bursts.batch,
       this.links.batch,
+      this.links.tethers,
       this.statusMarkers.batch,
       this.telegraphOutlines.batch,
       this.flipbooks.batch,
@@ -76,6 +77,7 @@ export class InstancedMobs {
     this.time.value = (nowMs / 1000) % ANIMATION_PERIOD_SECONDS;
     this.heroPosition.value.copy(hero.position);
     this.shadows.begin();
+    this.projectiles.update(world.projectiles, alpha, this.shadows);
     this.shadows.addUnder(hero.position, this.heroRing, RING_STYLE.hero);
     this.enemies.update(
       world.enemies,
@@ -83,7 +85,6 @@ export class InstancedMobs {
       alpha,
       this.shadows,
     );
-    this.projectiles.update(world.projectiles, alpha, this.shadows);
     this.shadows.commit();
     this.playerFields.update(world.telegraphs, world.fields);
     this.groundMarkers.update(world.telegraphs, world.fields);

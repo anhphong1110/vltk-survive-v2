@@ -74,7 +74,7 @@ describe("worst-case frame", () => {
 
   test("stays far below the draw call budget", () => {
     const stats = engine.perf.sample();
-    expect(sceneMeshes(engine)).toHaveLength(21);
+    expect(sceneMeshes(engine)).toHaveLength(22);
     expect(stats.drawCalls).toBe(19);
     expect(stats.drawCalls).toBeLessThanOrEqual(
       PERFORMANCE_TARGETS.maxDrawCalls,

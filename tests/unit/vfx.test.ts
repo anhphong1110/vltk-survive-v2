@@ -16,6 +16,9 @@ import { LEGENDARY_SPECS_BY_ID } from "../../src/data/gear/legendaries.ts";
 import { RELIC_SPECS } from "../../src/data/gear/relics.ts";
 import { ALL_SKILL_SPECS } from "../../src/data/skills/catalog.ts";
 import { RenderEngine } from "../../src/render/index.ts";
+import { MAX_BURST_OPACITY } from "../../src/render/instancing/burstPool.ts";
+import { MAX_PLAYER_BURST_MS } from "../../src/render/loop/combatEffects.ts";
+import { STATUS_GLYPHS } from "../../src/render/shaders/statusGlyph.ts";
 import { TRANSPARENT_LAYERS } from "../../src/render/shaders/stencilLayer.ts";
 import { ELEMENT_VFX_PALETTES } from "../../src/render/vfx/elementPalettes.ts";
 import * as catalog from "../../src/render/vfx/skillVfxCatalog.ts";
@@ -165,7 +168,7 @@ describe("element palettes", () => {
       moc: "#82E6A3 #DAFFCF #409A70 #103725 leaf",
       thuy: "#80DCFF #E0FAFF #478FC4 #102B45 drop",
       hoa: "#FF946F #FFE4A3 #D25943 #481D21 flame",
-      tho: "#D4B0FF #F6EAFF #9571C1 #302043 bolt",
+      tho: "#FFE27A #FFFDF0 #F2B33D #E8832A bolt",
     });
     expect(JSON.stringify(ELEMENT_VFX_PALETTES)).not.toMatch(/FF1F5A/i);
   });
@@ -204,14 +207,18 @@ describe("element palettes", () => {
     expect(hostile).toBe(TRANSPARENT_LAYERS.groundMarker.renderOrder);
   });
 
-  test("keeps chain and tether links from occluding hostile telegraphs", () => {
+  test("keeps chain links and flipbooks below hostile telegraphs", () => {
     const { mobs } = new RenderEngine();
-    const { mesh } = mobs.links.batch;
+    const telegraph = mobs.groundMarkers.batch.mesh;
+    const outline = mobs.telegraphOutlines.batch.mesh;
 
-    expect((mesh.material as Material).depthWrite).toBe(false);
-    expect(mesh.renderOrder).toBeLessThan(
-      mobs.groundMarkers.batch.mesh.renderOrder,
-    );
+    for (const { mesh } of [mobs.links.batch, mobs.flipbooks.batch]) {
+      const { stencilRef } = mesh.material as Material;
+      expect(stencilRef).not.toBe((telegraph.material as Material).stencilRef);
+      expect(mesh.renderOrder).toBeLessThan(telegraph.renderOrder);
+      expect(mesh.renderOrder).toBeLessThan(outline.renderOrder);
+    }
+    expect(outline.id).toBeLessThan(telegraph.id);
   });
 });
 
@@ -353,10 +360,48 @@ describe("combat cues", () => {
     const engine = new RenderEngine();
 
     draw(engine, 0, world);
-    expect(engine.mobs.links.batch.mesh.count).toBe(1);
+    expect(engine.mobs.links.tethers.mesh.count).toBe(1);
     enemies.x[1] = enemies.previousX[1] = 261;
     draw(engine, 16, world);
-    expect(engine.mobs.links.batch.mesh.count).toBe(0);
+    expect(engine.mobs.links.tethers.mesh.count).toBe(0);
+  });
+
+  test("caps player burst opacity and kill and stun pulse durations", () => {
+    const engine = new RenderEngine();
+    show(engine, {
+      type: "enemyKilled",
+      enemyUid: 1,
+      kindId: "voDienTongSu",
+      elite: true,
+      x: 0,
+      z: 0,
+    });
+    draw(engine, 1);
+    const { batch } = engine.mobs.bursts;
+
+    expect(batch.mesh.count).toBeGreaterThan(0);
+    for (let index = 0; index < batch.mesh.count; index += 1) {
+      expect(attribute(batch, "instanceBurst", index)[2]).toBeLessThanOrEqual(
+        Math.fround(MAX_BURST_OPACITY),
+      );
+    }
+    draw(engine, MAX_PLAYER_BURST_MS);
+    expect(batch.mesh.count).toBe(0);
+  });
+
+  test("shows Tán Khí above an elite ahead of lower priority glyphs", () => {
+    const world = createWorldSnapshot();
+    const enemies = addEnemies(world, [0]);
+    enemies.affixMask[0] = affixBit("tanKhi") | affixBit("hoGiap");
+    enemies.flags[0] = ENTITY_FLAGS.slowed;
+    const engine = new RenderEngine();
+    draw(engine, 0, world);
+    const { batch } = engine.mobs.statusMarkers;
+
+    expect(batch.mesh.count).toBe(2);
+    expect(attribute(batch, "instanceGlyph", 0)[0]).toBe(
+      STATUS_GLYPHS.indexOf("tanKhi"),
+    );
   });
 
   test("marks stunned, shielded and slowed enemies", () => {

@@ -29,6 +29,7 @@ import {
   SECTOR_FLIP,
 } from "../sprites/spriteDirections.ts";
 import { PAPER_HEX } from "../vfx/elementPalettes.ts";
+import { AnimationClock } from "./animationClock.ts";
 import { enemyAnimation, enemyFrame, isMoving } from "./enemySprites.ts";
 import type { InstanceBatch } from "./instanceBatch.ts";
 import { createElementPalette, createPalette } from "./palette.ts";
@@ -65,6 +66,7 @@ export class EnemyBatch {
   private readonly outlinePalette = createPalette(OUTLINE_HEXES);
   private readonly elementPalette = createElementPalette();
   private readonly kinds = new EnemyKindTable();
+  private readonly animationClock = new AnimationClock();
   private readonly atlas = new AtlasUvTable(MOB_CHARACTERS);
   private readonly matrix = new Matrix4();
   private readonly shadowPosition = new Vector3();
@@ -102,6 +104,7 @@ export class EnemyBatch {
     shadows: BlobShadowBatch,
   ): void {
     this.kinds.sync(hostileKinds);
+    this.animationClock.beginFrame();
     const count = Math.min(enemies.count, this.batch.capacity);
     for (let index = 0; index < count; index += 1) {
       this.batch.position.set(
@@ -182,7 +185,13 @@ export class EnemyBatch {
         this.kinds.characterOf(enemies.kindIndex[index]!),
         animation,
         SECTOR_DIRECTION[facing]!,
-        enemyFrame(enemies, index, animation, this.time.value),
+        enemyFrame(
+          enemies,
+          index,
+          animation,
+          this.time.value,
+          this.animationClock,
+        ),
       ),
       this.sprites.uvRects,
       index,

@@ -1,6 +1,15 @@
-import { Matrix4, Vector3 } from "three";
+import { Matrix4, Mesh, Vector3 } from "three";
 import type { PlaneGeometry, ShaderMaterial } from "three";
 import { describe, expect, test, vi } from "vitest";
+import { AnimationClock } from "../../../src/render/instancing/animationClock.ts";
+import {
+  enemyAnimation,
+  enemyFrame,
+} from "../../../src/render/instancing/enemySprites.ts";
+import {
+  ANIMATION,
+  ANIMATION_FRAMES,
+} from "../../../src/render/sprites/spriteAnimations.ts";
 import {
   createWorldSnapshot,
   ENTITY_FLAGS,
@@ -118,6 +127,57 @@ describe("2.5D sprites", () => {
     expect(engine.perf.sample().drawCalls).toBeLessThanOrEqual(28);
   });
 
+  test("shows windup over a recent hit and holds the last attack frame", () => {
+    const { enemies } = createWorldSnapshot();
+    enemies.count = 1;
+    enemies.uid[0] = 7;
+    enemies.flags[0] = ENTITY_FLAGS.windup | ENTITY_FLAGS.recentlyHit;
+    const clock = new AnimationClock();
+    const frameAt = (seconds: number) => {
+      clock.beginFrame();
+      return enemyFrame(enemies, 0, ANIMATION.attack, seconds, clock);
+    };
+
+    expect(enemyAnimation(enemies, 0)).toBe(ANIMATION.attack);
+    expect(frameAt(10)).toBe(0);
+    expect(frameAt(15)).toBe(ANIMATION_FRAMES[ANIMATION.attack]! - 1);
+  });
+
+  test("grounds hostile bullet dots ahead of enemy shadows", () => {
+    const world = createWorldSnapshot();
+    world.enemies.count = 1;
+    world.projectiles.count = 1;
+    world.projectiles.hostile[0] = 1;
+    world.projectiles.radius[0] = 10;
+    world.projectiles.x[0] = world.projectiles.previousX[0] = 400;
+    const engine = new RenderEngine();
+
+    engine.render(renderSnapshot(world), 0);
+
+    const matrix = new Matrix4();
+    engine.mobs.shadows.batch.mesh.getMatrixAt(0, matrix);
+    expect(new Vector3().setFromMatrixPosition(matrix).x).toBeCloseTo(
+      suToWorldUnits(400),
+    );
+  });
+
+  test("drops the arena props draw on low graphics", () => {
+    const engine = new RenderEngine();
+    const countMeshes = () => {
+      let meshes = 0;
+      engine.scene.traverse((object) => {
+        if (object instanceof Mesh) meshes += 1;
+      });
+      return meshes;
+    };
+    const full = countMeshes();
+
+    engine.applyMotionSettings({ graphicsQuality: "low" });
+    expect(countMeshes()).toBe(full - 1);
+    engine.applyMotionSettings({ graphicsQuality: "high" });
+    expect(countMeshes()).toBe(full);
+  });
+
   test("keeps player fields translucent", () => {
     const material = new RenderEngine().mobs.playerFields.batch.mesh
       .material as ShaderMaterial;
@@ -154,6 +214,47 @@ describe("Eteru flipbooks", () => {
     );
 
     expect(spawned).toHaveBeenCalledWith("tranPhu", 200, -100, 85, 0);
+  });
+
+  test("follows a tall bolt with a wider ground burst 70ms later", () => {
+    const engine = new RenderEngine();
+    const { flipbooks } = engine.mobs;
+    const world = createWorldSnapshot();
+    const hit = {
+      type: "enemyDamaged",
+      skillId: "lienLoi",
+      element: "tho",
+      x: 0,
+      z: 0,
+      critical: false,
+    } as SimEvent;
+    const scaleOf = (index: number) => {
+      const matrix = new Matrix4();
+      flipbooks.batch.mesh.getMatrixAt(index, matrix);
+      return new Vector3().setFromMatrixScale(matrix);
+    };
+
+    showCombatEffect(engine, world, { activeSkills: [] }, hit, 0);
+    flipbooks.update(69);
+    expect(flipbooks.batch.mesh.count).toBe(1);
+    flipbooks.update(70);
+    expect(flipbooks.batch.mesh.count).toBe(2);
+    expect(scaleOf(0).y / scaleOf(0).x).toBeCloseTo(2.2);
+    expect(scaleOf(1).x).toBeGreaterThan(scaleOf(1).y);
+    expect(scaleOf(1).x).toBeGreaterThan(scaleOf(0).x);
+    flipbooks.update(380);
+    expect(flipbooks.batch.mesh.count).toBe(0);
+  });
+
+  test("drops the staged follow-up under reduced motion", () => {
+    const { flipbooks } = new RenderEngine().mobs;
+    flipbooks.reducedMotion = true;
+    flipbooks.spawn("lienLoi", 0, 0, 40, 0);
+    flipbooks.spawn("loiTrong", 0, 0, 40, 0, 70);
+
+    flipbooks.update(100);
+
+    expect(flipbooks.batch.mesh.count).toBe(1);
   });
 
   test("walks the 4x4 sheet from its top row", () => {

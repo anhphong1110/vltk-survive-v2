@@ -12,11 +12,11 @@ import {
   GROUND_TILE_SPAN,
   GROUND_TILES_PER_SIDE,
 } from "../shaders/arenaGround.ts";
-import { HAZE_HEX } from "../shaders/glslChunks.ts";
+import { TONE_MAPPED_HAZE_HEX } from "../shaders/glslChunks.ts";
 import { ArenaDecalsBatch } from "./arenaDecals.ts";
 import { ArenaPropsBatch } from "./arenaProps.ts";
 
-export const ARENA_BACKGROUND_HEX = HAZE_HEX;
+export const ARENA_BACKGROUND_HEX = TONE_MAPPED_HAZE_HEX;
 
 const HAZE_MARGIN = 16;
 const GROUND_SPAN = GROUND_TILES_PER_SIDE * GROUND_TILE_SPAN + HAZE_MARGIN;
@@ -45,6 +45,13 @@ export class Arena {
       this.skyLight,
       this.sunLight,
     );
+  }
+
+  setPropsVisible(visible: boolean): void {
+    const { mesh } = this.props.sprites.batch;
+    if ((mesh.parent === this.group) === visible) return;
+    if (visible) this.group.add(mesh);
+    else this.group.remove(mesh);
   }
 
   dispose(): void {

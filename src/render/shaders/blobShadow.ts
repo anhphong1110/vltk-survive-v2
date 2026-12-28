@@ -3,17 +3,23 @@ import { PAPER_HEX, hexValue, INK_HEX } from "../vfx/elementPalettes.ts";
 import { limitLayerToOneBlendPerPixel } from "./stencilLayer.ts";
 
 export const RING_STYLE_ATTRIBUTE = "instanceRingStyle";
+export const SHADOW_SHIFT_ATTRIBUTE = "instanceShadowShift";
 export const SHADOW_SPREAD = 2.6;
 export const RING_RADIUS_IN_QUAD = 2 / SHADOW_SPREAD;
 
 const VERTEX_SHADER = `
 attribute float ${RING_STYLE_ATTRIBUTE};
+attribute vec2 ${SHADOW_SHIFT_ATTRIBUTE};
 varying vec2 vDisc;
+varying vec2 vShift;
 varying float vStyle;
 void main() {
-  vDisc = uv * 2.0 - 1.0;
+  vShift = ${SHADOW_SHIFT_ATTRIBUTE};
+  float grow = 1.0 + max(abs(vShift.x), abs(vShift.y));
+  vDisc = position.xz * 2.0 * grow;
   vStyle = ${RING_STYLE_ATTRIBUTE};
-  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+  vec3 local = vec3(position.x * grow, position.y, position.z * grow);
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(local, 1.0);
 }
 `;
 
@@ -25,6 +31,7 @@ uniform vec3 uInk;
 uniform vec3 uEliteGold;
 uniform vec3 uBossPaper;
 varying vec2 vDisc;
+varying vec2 vShift;
 varying float vStyle;
 
 float band(float distance, float centre, float halfWidth) {
@@ -45,11 +52,17 @@ void main() {
   } else if (style == 3) {
     vec2 folded = abs(vDisc);
     float octagon = max(max(folded.x, folded.y), (folded.x + folded.y) * 0.70710678);
-    float outer = band(octagon, uRingRadius * 0.97, 0.022);
-    float inner = band(octagon, uRingRadius * 0.82, 0.018);
-    ring = vec4(uBossPaper, 0.95 * max(outer, inner));
+    float paper = max(
+      band(octagon, uRingRadius * 0.97, 0.022),
+      band(octagon, uRingRadius * 0.82, 0.018)
+    );
+    float ink = max(
+      band(octagon, uRingRadius * 0.97, 0.045),
+      band(octagon, uRingRadius * 0.82, 0.04)
+    );
+    ring = vec4(mix(uInk, uBossPaper, paper), 0.95 * ink);
   }
-  float shadow = uOpacity * (1.0 - smoothstep(0.35, 1.0, radial));
+  float shadow = uOpacity * (1.0 - smoothstep(0.35, 1.0, length(vDisc - vShift)));
   vec4 color = ring.a > 0.0 ? ring : vec4(0.0, 0.0, 0.0, shadow);
   if (color.a < 0.01) discard;
   gl_FragColor = color;

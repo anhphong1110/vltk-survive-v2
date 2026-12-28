@@ -5,6 +5,14 @@ export const HOSTILE_HEX = "#FF1F5A";
 export const INK_HEX = "#101820";
 export const PAPER_HEX = "#F0E7D3";
 
+export const PLAYER_THUNDER_VFX_PALETTE: ElementVfxPalette = {
+  primary: "#FFE27A",
+  core: "#FFFDF0",
+  trail: "#F2B33D",
+  edge: "#E8832A",
+  shape: "bolt",
+};
+
 export const ELEMENT_VFX_PALETTES: Readonly<
   Record<ElementId, ElementVfxPalette>
 > = {
@@ -36,13 +44,7 @@ export const ELEMENT_VFX_PALETTES: Readonly<
     edge: "#481D21",
     shape: "flame",
   },
-  tho: {
-    primary: "#D4B0FF",
-    core: "#F6EAFF",
-    trail: "#9571C1",
-    edge: "#302043",
-    shape: "bolt",
-  },
+  tho: PLAYER_THUNDER_VFX_PALETTE,
 };
 
 export const ELEMENT_VFX_RHYTHMS: Readonly<

@@ -10,6 +10,13 @@ export const STATUS_GLYPHS = [
   "burning",
   "bleeding",
   "slowed",
+  "tanKhi",
+  "tocHanh",
+  "phanTach",
+  "hoaHoan",
+  "hanSuong",
+  "lienKet",
+  "phanChan",
 ] as const;
 export type StatusGlyph = (typeof STATUS_GLYPHS)[number];
 
@@ -58,7 +65,52 @@ bool chevron(vec2 p) {
   return abs(p.x) < 0.52 && abs(p.y - abs(p.x) * 0.7) < 0.11;
 }
 
+bool annulus(vec2 p, float radius, float halfWidth) {
+  return abs(length(p) - radius) < halfWidth;
+}
+
+bool dispersed(vec2 p) {
+  bool broken = annulus(p, 0.48, 0.1) && abs(abs(p.x) - abs(p.y)) > 0.16;
+  return broken || length(p) < 0.15;
+}
+
+bool arrows(vec2 p) {
+  vec2 side = vec2(p.y, -p.x);
+  return chevron(side - vec2(0.0, -0.42)) || chevron(side - vec2(0.0, -0.02));
+}
+
+bool split(vec2 p) {
+  return abs(p.x + 0.34) + abs(p.y) < 0.27 || abs(p.x - 0.34) + abs(p.y) < 0.27;
+}
+
+bool fireRing(vec2 p) {
+  float spikes = 0.5 + 0.08 * step(0.5, fract(atan(p.y, p.x) * 8.0 / 6.28318530718));
+  return annulus(p, spikes, 0.09) || length(p) < 0.2;
+}
+
+bool frost(vec2 p) {
+  vec2 q = abs(p);
+  bool upright = q.x < 0.08 && q.y < 0.6;
+  bool diagonal = abs(dot(q, vec2(-0.5, 0.8660254))) < 0.08 && length(q) < 0.6;
+  return upright || diagonal;
+}
+
+bool links(vec2 p) {
+  return annulus(p - vec2(-0.22, 0.0), 0.3, 0.08) || annulus(p - vec2(0.22, 0.0), 0.3, 0.08);
+}
+
+bool shockwave(vec2 p) {
+  return length(p) < 0.14 || annulus(p, 0.36, 0.07) || annulus(p, 0.62, 0.07);
+}
+
 bool glyphAt(int glyph, vec2 p) {
+  if (glyph == ${STATUS_GLYPHS.indexOf("tanKhi")}) return dispersed(p);
+  if (glyph == ${STATUS_GLYPHS.indexOf("tocHanh")}) return arrows(p);
+  if (glyph == ${STATUS_GLYPHS.indexOf("phanTach")}) return split(p);
+  if (glyph == ${STATUS_GLYPHS.indexOf("hoaHoan")}) return fireRing(p);
+  if (glyph == ${STATUS_GLYPHS.indexOf("hanSuong")}) return frost(p);
+  if (glyph == ${STATUS_GLYPHS.indexOf("lienKet")}) return links(p);
+  if (glyph == ${STATUS_GLYPHS.indexOf("phanChan")}) return shockwave(p);
   if (glyph == ${STATUS_GLYPHS.indexOf("stunned")}) {
     return star(p - vec2(-0.45, -0.12)) || star(p - vec2(0.0, 0.3)) || star(p - vec2(0.45, -0.12));
   }

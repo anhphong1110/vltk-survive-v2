@@ -13,10 +13,10 @@ varying vec2 vLocal;
 void main() {
   vLocal = position.xy * 2.0;
   vUv = ${FLIPBOOK_UV_ATTRIBUTE}.xy + uv * ${FLIPBOOK_UV_ATTRIBUTE}.zw;
-  float size = length(instanceMatrix[0].xyz);
+  vec2 size = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz));
   vec4 centre = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
   centre.xy += position.xy * size;
-  centre.z += size * 0.5;
+  centre.z += size.y * 0.5;
   gl_Position = projectionMatrix * centre;
 }
 `;

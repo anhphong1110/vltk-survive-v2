@@ -20,6 +20,7 @@ import { createElementPalette, createPalette } from "./palette.ts";
 
 export const MAX_ACTIVE_CHAIN_LINKS = 32;
 
+const MAX_TETHERS = MAX_ACTIVE_ENEMIES / 2;
 const CHAIN_WIDTH = 0.42;
 const TETHER_WIDTH = 0.14;
 const CHAIN_HEIGHT = 0.6;
@@ -28,18 +29,26 @@ const CHAIN_MS = SKILL_VFX_SPECS.lienLoi.lifetimeMs;
 const CHAIN_ELEMENT = ELEMENTS.indexOf(SKILL_VFX_SPECS.lienLoi.element);
 const FLICKER_MS = 60;
 const FLICKER_SHAPES = 8;
+const TETHER_ORDER = 4.8;
 
 export class LinkBatch {
   readonly batch = new InstanceBatch({
     name: "links",
     geometry: createRibbonGeometry(),
-    material: createRibbonMaterial(),
-    capacity: MAX_ACTIVE_CHAIN_LINKS + MAX_ACTIVE_ENEMIES / 2,
+    material: createRibbonMaterial("chain"),
+    capacity: MAX_ACTIVE_CHAIN_LINKS,
+    tinted: true,
+  });
+  readonly tethers = new InstanceBatch({
+    name: "tethers",
+    geometry: createRibbonGeometry(),
+    material: createRibbonMaterial("tether"),
+    capacity: MAX_TETHERS,
     tinted: true,
   });
   reducedMotion = false;
   private readonly jags = this.batch.addAttribute(RIBBON_JAG_ATTRIBUTE, 1);
-  private readonly tethers = new LienKetPairs();
+  private readonly pairs = new LienKetPairs();
   private readonly fromX = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
   private readonly fromZ = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
   private readonly toX = new Float32Array(MAX_ACTIVE_CHAIN_LINKS);
@@ -51,10 +60,10 @@ export class LinkBatch {
   private chainTick = -1;
   private lastX = 0;
   private lastZ = 0;
-  private count = 0;
 
   constructor() {
-    this.batch.mesh.renderOrder = TRANSPARENT_LAYERS.playerField.renderOrder;
+    this.batch.mesh.renderOrder = TRANSPARENT_LAYERS.chainLink.renderOrder;
+    this.tethers.mesh.renderOrder = TETHER_ORDER;
   }
 
   chainHit(
@@ -79,20 +88,20 @@ export class LinkBatch {
   }
 
   update(nowMs: number, enemies: EnemyBuffer, alpha: number): void {
-    this.count = 0;
     this.writeChains(nowMs);
     this.writeTethers(enemies, alpha);
-    this.batch.commit(this.count);
   }
 
   private writeChains(nowMs: number): void {
-    const shape = this.reducedMotion
-      ? 0
-      : Math.floor(nowMs / FLICKER_MS) % FLICKER_SHAPES;
+    const shape = Math.floor(nowMs / FLICKER_MS) % FLICKER_SHAPES;
+    let count = 0;
     for (let slot = 0; slot < MAX_ACTIVE_CHAIN_LINKS; slot += 1) {
       if (nowMs >= this.endMs[slot]!) continue;
-      this.jags[this.count] = 1 + slot * FLICKER_SHAPES + shape;
+      this.jags[count] = this.reducedMotion
+        ? 0
+        : 1 + slot * FLICKER_SHAPES + shape;
       this.place(
+        this.batch,
         this.fromX[slot]!,
         this.fromZ[slot]!,
         this.toX[slot]!,
@@ -100,18 +109,20 @@ export class LinkBatch {
         CHAIN_HEIGHT,
         CHAIN_WIDTH,
       );
-      this.batch.tint(this.count, this.chainPalette, CHAIN_ELEMENT);
-      this.count += 1;
+      this.batch.write(count);
+      this.batch.tint(count, this.chainPalette, CHAIN_ELEMENT);
+      count += 1;
     }
+    this.batch.commit(count);
   }
 
   private writeTethers(enemies: EnemyBuffer, alpha: number): void {
-    this.tethers.update(enemies);
-    for (let index = 0; index < this.tethers.count; index += 1) {
-      const from = this.tethers.ownerSlot[index]!;
-      const to = this.tethers.partnerSlot[index]!;
-      this.jags[this.count] = 0;
+    this.pairs.update(enemies);
+    for (let index = 0; index < this.pairs.count; index += 1) {
+      const from = this.pairs.ownerSlot[index]!;
+      const to = this.pairs.partnerSlot[index]!;
       this.place(
+        this.tethers,
         suToWorldUnits(
           interpolate(enemies.previousX[from]!, enemies.x[from]!, alpha),
         ),
@@ -127,12 +138,14 @@ export class LinkBatch {
         TETHER_HEIGHT,
         TETHER_WIDTH,
       );
-      this.batch.tint(this.count, this.tetherPalette, 0);
-      this.count += 1;
+      this.tethers.write(index);
+      this.tethers.tint(index, this.tetherPalette, 0);
     }
+    this.tethers.commit(this.pairs.count);
   }
 
   private place(
+    batch: InstanceBatch,
     fromX: number,
     fromZ: number,
     toX: number,
@@ -142,9 +155,8 @@ export class LinkBatch {
   ): void {
     const dx = toX - fromX;
     const dz = toZ - fromZ;
-    this.batch.position.set(fromX + dx / 2, height, fromZ + dz / 2);
-    this.batch.scale.set(Math.hypot(dx, dz), 1, width);
-    this.batch.yaw = yawFromFacing(Math.atan2(dz, dx));
-    this.batch.write(this.count);
+    batch.position.set(fromX + dx / 2, height, fromZ + dz / 2);
+    batch.scale.set(Math.hypot(dx, dz), 1, width);
+    batch.yaw = yawFromFacing(Math.atan2(dz, dx));
   }
 }

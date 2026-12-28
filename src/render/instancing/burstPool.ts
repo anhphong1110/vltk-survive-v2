@@ -2,6 +2,8 @@ import { suToWorldUnits } from "../../contracts/index.ts";
 import { cappedLayers, cappedLifetimeMs } from "../vfx/vfxCues.ts";
 import { VFX_STYLES, type VfxCue, type VfxMotion } from "../vfx/vfxTypes.ts";
 
+export const MAX_BURST_OPACITY = 0.65;
+
 const START_SCALE = 0.3;
 const MOTIONS: readonly VfxMotion[] = ["grow", "staticRing", "fadeOnly"];
 const GROW = MOTIONS.indexOf("grow");
@@ -95,6 +97,7 @@ export class BurstPool {
   }
 
   alpha(slot: number, age: number): number {
-    return this.motion[slot] === STATIC ? 1 : 1 - age;
+    const fade = this.motion[slot] === STATIC ? 1 : 1 - age;
+    return Math.min(fade, MAX_BURST_OPACITY);
   }
 }

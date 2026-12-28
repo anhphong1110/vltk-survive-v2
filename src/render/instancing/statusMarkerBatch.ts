@@ -1,7 +1,7 @@
 import { PlaneGeometry } from "three";
 import {
-  affixBit,
   ENTITY_FLAGS,
+  hasAffix,
   MAX_ACTIVE_ENEMIES,
   suToWorldUnits,
 } from "../../contracts/index.ts";
@@ -19,12 +19,19 @@ export const MAX_GLYPHS_PER_ENEMY = 2;
 
 const HEIGHT_GAP = 0.25;
 const PAIR_OFFSET = 0.52;
-const ARMOR_BIT = affixBit("hoGiap");
+const SHIELDED_BIT = ENTITY_FLAGS.shielded;
 
 const GLYPH_PRIORITY: readonly StatusGlyph[] = [
   "stunned",
   "shielded",
+  "tanKhi",
   "armored",
+  "lienKet",
+  "phanChan",
+  "hoaHoan",
+  "hanSuong",
+  "phanTach",
+  "tocHanh",
   "burning",
   "bleeding",
   "slowed",
@@ -35,12 +42,18 @@ function hasGlyph(
   flags: number,
   affixMask: number,
 ): boolean {
-  if (glyph === "armored") {
-    return (
-      (affixMask & ARMOR_BIT) !== 0 && (flags & ENTITY_FLAGS.shielded) === 0
-    );
+  switch (glyph) {
+    case "stunned":
+    case "shielded":
+    case "burning":
+    case "bleeding":
+    case "slowed":
+      return (flags & ENTITY_FLAGS[glyph]) !== 0;
+    case "armored":
+      return hasAffix(affixMask, "hoGiap") && (flags & SHIELDED_BIT) === 0;
+    default:
+      return hasAffix(affixMask, glyph);
   }
-  return (flags & ENTITY_FLAGS[glyph]) !== 0;
 }
 
 export class StatusMarkerBatch {

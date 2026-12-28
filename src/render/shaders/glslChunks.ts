@@ -1,6 +1,7 @@
 import { Color } from "three";
 
 export const HAZE_HEX = 0x91ad9c;
+export const TONE_MAPPED_HAZE_HEX = 0xa8bdb0;
 
 export function hazeUniform(): { value: Color } {
   return { value: new Color(HAZE_HEX) };
@@ -10,7 +11,8 @@ export const EDGE_HAZE_CHUNK = `
 uniform vec3 uHaze;
 vec3 edgeHaze(vec3 color, vec2 ground) {
   float reach = max(abs(ground.x), abs(ground.y));
-  return mix(color, uHaze, 0.85 * smoothstep(22.0, 31.0, reach));
+  float haze = 0.85 * smoothstep(22.0, 31.0, reach) + 0.15 * smoothstep(29.0, 32.0, reach);
+  return mix(color, uHaze, haze);
 }
 `;
 

@@ -6,7 +6,7 @@ import type { WorldSnapshot } from "../../contracts/snapshot.ts";
 import type { SettingsSave } from "../../contracts/storage.ts";
 import type { RenderEngine } from "../engine.ts";
 import { DEFAULT_BURST_MS } from "../instancing/burstBatch.ts";
-import { isFlipbookSkill } from "../vfx/flipbookFrames.ts";
+import { isFlipbookSkill, type FlipbookSkill } from "../vfx/flipbookFrames.ts";
 import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
@@ -25,10 +25,18 @@ const HIT_BURST_MS = 180;
 const CRIT_BURST_MS = 260;
 const SHATTER_RADIUS_SU = 56;
 const SHATTER_MS = 360;
-const STUN_PULSE_MS = 400;
+export const MAX_PLAYER_BURST_MS = 380;
+const STUN_PULSE_MS = MAX_PLAYER_BURST_MS;
 const SWAP_RADIUS_PER_BOSS_RADIUS = 3;
 const SWAP_BOSS_ID = "voDienTongSu";
 const CHAIN_FLIPBOOK_RADIUS_SU = 40;
+export const FOLLOW_UP_DELAY_MS = 70;
+const FOLLOW_UP_SKILL: FlipbookSkill = "loiTrong";
+const MAIN_BOLTS: Partial<Record<FlipbookSkill, FlipbookSkill>> = {
+  lienLoi: "lienLoi",
+  loiTrong: "lienLoi",
+  thienTeTanLoi: "thienTeTanLoi",
+};
 
 type EnemyDamaged = Extract<SimEvent, { type: "enemyDamaged" }>;
 type BossPhaseChanged = Extract<SimEvent, { type: "bossPhaseChanged" }>;
@@ -80,6 +88,30 @@ function isChainLightning(event: EnemyDamaged): boolean {
   );
 }
 
+function showSkillFlipbook(
+  engine: RenderEngine,
+  skill: FlipbookSkill,
+  x: number,
+  z: number,
+  radius: number,
+  nowMs: number,
+): void {
+  const bolt = MAIN_BOLTS[skill];
+  if (bolt === undefined) {
+    engine.spawnFlipbook(skill, x, z, radius, nowMs);
+    return;
+  }
+  engine.spawnFlipbook(bolt, x, z, radius, nowMs);
+  engine.spawnFlipbook(
+    FOLLOW_UP_SKILL,
+    x,
+    z,
+    radius,
+    nowMs,
+    FOLLOW_UP_DELAY_MS,
+  );
+}
+
 function showDamage(
   engine: RenderEngine,
   world: Readonly<WorldSnapshot>,
@@ -90,7 +122,8 @@ function showDamage(
   if (isChainLightning(event)) {
     const { x, z } = world.hero;
     engine.chainHit(event.x, event.z, x, z, world.tick, nowMs);
-    engine.spawnFlipbook(
+    showSkillFlipbook(
+      engine,
       "lienLoi",
       event.x,
       event.z,
@@ -188,7 +221,8 @@ function showSkillArea(
   const spec = SKILL_VFX_SPECS[skillId];
   const radius = skillRadiusSu(skillId, variantOf(build, skillId));
   if (skillId !== "lienLoi" && isFlipbookSkill(skillId)) {
-    engine.spawnFlipbook(
+    showSkillFlipbook(
+      engine,
       skillId,
       x,
       z,
@@ -261,7 +295,10 @@ export function showCombatEffect(
         event.z,
         KILL_RADIUS_SU * profile.radiusScale,
         "kim",
-        DEFAULT_BURST_MS * profile.durationScale,
+        Math.min(
+          DEFAULT_BURST_MS * profile.durationScale,
+          MAX_PLAYER_BURST_MS,
+        ),
         VFX_CUES.kill,
       );
       break;

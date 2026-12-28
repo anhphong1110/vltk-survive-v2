@@ -13,7 +13,7 @@
   --moc: #82e6a3;
   --thuy: #80dcff;
   --hoa: #ff946f;
-  --tho: #d4b0ff;
+  --tho: #ffe27a;
   --gold: #f2c45a;
   --panel-scrim: #101820cc;
   --panel-chip: #101820dd;
@@ -88,7 +88,7 @@
 
 .element-tho {
   --element: var(--tho);
-  --element-core: #f6eaff;
+  --element-core: #fffce8;
 }
 
 html,

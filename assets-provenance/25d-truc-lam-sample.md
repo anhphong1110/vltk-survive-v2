@@ -16,7 +16,8 @@ All assets in this sample are original or licensed under Apache-2.0. No Kingsoft
 | `public/assets/ground/truc_lam_decals.webp` + `.json` | Trúc Lâm ground decals (flagstones, bamboo leaves, moss roots, ink seal) | 1024×1024 |
 
 ## Eteru ThreeJS VFX Flipbooks (Apache-2.0)
-- **Origin:** Baked from [Eteru-ThreeJS-VFX](https://github.com/sunnev/Eteru-ThreeJS-VFX) by SunneV (Apache License 2.0) via its Three.js renderer in headless Chrome and color-graded to Huyền Lôi's `tho` palette (`#D4B0FF / #F6EAFF / #9571C1`).
+- **Origin:** Baked from [Eteru-ThreeJS-VFX](https://github.com/sunnev/Eteru-ThreeJS-VFX) by SunneV (Apache License 2.0) via its Three.js renderer in headless Chrome and color-graded to Huyền Lôi's yellow-gold thunder `tho` palette (`#FFFCE8 / #FFE27A / #F2B33D / #D97828`).
+- **Visual reference:** JXDocs is the visual base reference for skill color, shape and timing. No JXDocs assets are copied or traced.
 - **Notice:** Upstream `NOTICE` preserved at `assets-provenance/ETERU-NOTICE.txt`. Credited in `src/ui/screens/credits.ts`.
 - **Audio:** Zero audio files from Eteru (no ElevenLabs / Stability audio used).
 

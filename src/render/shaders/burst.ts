@@ -1,5 +1,6 @@
 import { NormalBlending, ShaderMaterial } from "three";
 import { ELEMENTS } from "../../contracts/index.ts";
+import { MAX_BURST_OPACITY } from "../instancing/burstPool.ts";
 import { createElementColors } from "../instancing/palette.ts";
 import { ELEMENT_VFX_PALETTES } from "../vfx/elementPalettes.ts";
 import { ELEMENT_SHAPES, VFX_STYLES } from "../vfx/vfxTypes.ts";
@@ -95,7 +96,7 @@ void main() {
     } else discard;
   }
 
-  gl_FragColor = vec4(color, alpha);
+  gl_FragColor = vec4(color, min(alpha, ${MAX_BURST_OPACITY}));
   #include <colorspace_fragment>
 }
 `;
