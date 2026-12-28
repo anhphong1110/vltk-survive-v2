@@ -44,6 +44,7 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
   castId = 0;
   rangeScale = 1;
   radiusScale = 1;
+  powerScale = 1;
   readonly params = emptySkillParams();
 
   constructor(readonly definition: Definition) {
@@ -54,7 +55,8 @@ export class SkillSlot<Definition extends SkillDefinition> implements SkillCast 
 
   refreshPower(): void {
     const { baseDamage, damagePerLevel, aoeRadius } = this.definition;
-    this.damage = baseDamage + damagePerLevel * (this.level - 1);
+    this.damage =
+      (baseDamage + damagePerLevel * (this.level - 1)) * this.powerScale;
     this.aoeRadius = aoeRadius;
   }
 }

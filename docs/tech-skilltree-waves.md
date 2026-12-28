@@ -74,7 +74,7 @@
 In `src/save/codecs.ts` (`runInProgress` codec `repair`):
 1. If `hero.unspentSkillPoints` is missing or invalid: default to `pendingLevelUps` (if valid non-negative integer) else `0`.
 2. If `hero.reserveActiveSkills` or `hero.reserveBuffSkills` is missing: default to `[]`.
-3. If `phase === "levelUp"` (legacy mid-combat or post-event save): convert `pendingLevelUps` (plus 1 if `levelUpOffer !== null`) into `hero.unspentSkillPoints`, set `phase = levelUpOffer?.resumePhase ?? "pathMap"`, `levelUpOffer = null`, `pendingLevelUps = 0`.
+3. If `phase === "levelUp"` (legacy mid-combat or post-event save): convert `Math.max(pendingLevelUps, levelUpOffer !== null ? 1 : 0)` into `hero.unspentSkillPoints`, set `phase = levelUpOffer?.resumePhase ?? "pathMap"`, `levelUpOffer = null`, `pendingLevelUps = 0`.
 4. Existing `codex`, `history`, `meta`, `settings` remain backward-compatible because new skill IDs are additive.
 
 ---

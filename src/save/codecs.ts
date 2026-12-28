@@ -204,7 +204,7 @@ function withBankedPoints(
   const legacyPhase = state.phase === "levelUp";
   const offer = legacyPhase && isRecord(levelUpOffer) ? levelUpOffer : null;
   const unspentSkillPoints = legacyPhase
-    ? (stored ?? 0) + pending + (offer === null ? 0 : 1)
+    ? (stored ?? 0) + Math.max(pending, offer === null ? 0 : 1)
     : (stored ?? pending);
   return {
     ...state,

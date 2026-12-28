@@ -56,7 +56,8 @@ export function buildSkillBar(
         learned.level,
       );
       slot.variantId = learned.variantId;
-      slot.damage *= starterFloorMultiplier(hero, learned.skillId);
+      slot.powerScale = starterFloorMultiplier(hero, learned.skillId);
+      slot.refreshPower();
       resolveSkillParams(slot, tagParams);
       return slot;
     });

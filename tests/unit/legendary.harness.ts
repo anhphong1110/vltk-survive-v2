@@ -143,6 +143,7 @@ export interface GearLoadout {
   )[];
   readonly buffs?: readonly LearnedBuffSkill["skillId"][];
   readonly maxHp?: number;
+  readonly heroLevel?: number;
   readonly critChance?: number;
   readonly lifeSteal?: number;
   readonly damageMultiplier?: number;
@@ -163,6 +164,7 @@ export function createGearArena(loadout: GearLoadout = {}) {
     ...FIXTURE_HERO,
     sectId: loadout.school ?? FIXTURE_HERO.sectId,
     hp: maxHp,
+    level: loadout.heroLevel ?? FIXTURE_HERO.level,
     activeSkills: (loadout.actives ?? []).map((active) =>
       typeof active === "string"
         ? { skillId: active, level: 1 as const, variantId: null }

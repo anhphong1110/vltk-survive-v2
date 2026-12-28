@@ -350,4 +350,22 @@ describe("manual draw", () => {
       drawable({ activeSkills: [...starter, active(skillId)] }),
     ).toContain(manual.id);
   });
+
+  test("draws nothing once every matching manual is owned", () => {
+    const hero = heroWith({
+      activeSkills: SECT_SPECS.huyenLoi.activeSkills
+        .slice(0, 4)
+        .map((skillId) => active(skillId)),
+      buffSkills: SECT_SPECS.huyenLoi.buffSkills
+        .slice(0, 2)
+        .map((skillId) => ({ skillId, level: 1 })),
+    });
+    const matching = eligibleManuals(runState({ hero })).map((spec) => spec.id);
+
+    expect(matching.length).toBeGreaterThan(0);
+    expect(matching.length).toBeLessThan(MANUAL_SPECS.length);
+    expect(
+      eligibleManuals(runState({ hero, manualIds: matching })),
+    ).toEqual([]);
+  });
 });

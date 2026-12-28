@@ -101,11 +101,10 @@ function equippedTags(hero: HeroState) {
 
 export function eligibleManuals(state: RunState): readonly TomeSpec[] {
   const tags = equippedTags(state.hero);
-  const unowned = MANUAL_SPECS.filter(
-    (manual) => !state.manualIds.includes(manual.id),
+  return MANUAL_SPECS.filter(
+    (manual) =>
+      !state.manualIds.includes(manual.id) && isManualEligible(manual, tags),
   );
-  const matching = unowned.filter((manual) => isManualEligible(manual, tags));
-  return matching.length > 0 ? matching : unowned;
 }
 
 export function rollManual(state: RunState): Rolled<ManualId> {

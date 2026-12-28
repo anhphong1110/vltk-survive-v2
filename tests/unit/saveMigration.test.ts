@@ -60,7 +60,17 @@ describe("legacy run migration", () => {
     expect(state.phase).toBe("combat");
     expect(state.levelUpOffer).toBeNull();
     expect(state.pendingLevelUps).toBe(0);
-    expect(state.hero.unspentSkillPoints).toBe(3);
+    expect(state.hero.unspentSkillPoints).toBe(2);
+  });
+
+  test("banks one point for an open offer with nothing pending", () => {
+    const state = loadLegacy({
+      phase: "levelUp",
+      pendingLevelUps: 0,
+      levelUpOffer: OFFER,
+    });
+
+    expect(state.hero.unspentSkillPoints).toBe(1);
   });
 
   test("falls back to the path map without an offer", () => {

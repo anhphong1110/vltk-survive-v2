@@ -39,6 +39,7 @@ export class EchoCaster {
     if (original === undefined || echo === undefined) return;
     echo.level = original.level;
     echo.variantId = original.variantId;
+    echo.powerScale = original.powerScale;
     resolveSkillParams(echo, this.rt.loadout.tagParams);
     echo.refreshPower();
     echo.damage *= this.params.damagePct;
