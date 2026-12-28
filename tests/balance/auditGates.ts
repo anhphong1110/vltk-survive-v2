@@ -69,6 +69,10 @@ function gate(
   return { name, measured, limit, pass };
 }
 
+export function formatGate({ name, measured, limit, pass }: Gate): string {
+  return `${pass ? "PASS" : "FAIL"}  ${name}: ${measured}  [limit ${limit}]`;
+}
+
 function powerCreepGates(): Gate[] {
   const differences = permanentStartDifferences();
   const { total, sidegrades } = relicSidegrades();

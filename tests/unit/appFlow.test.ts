@@ -400,7 +400,7 @@ describe("skill texts", () => {
       { kind: "upgrade", skillId: "thienTeTanLoi", toLevel: 5 },
     );
     expect(card.name).toBe("Cửu Thiên Đoạn");
-    expect(card.details).toEqual([{ text: "Sát thương 253.4 → 296.8" }]);
+    expect(card.details).toEqual([{ text: "Sát thương 177.1 → 207" }]);
   });
 
   test("execute is described as a damage bonus at low health", () => {

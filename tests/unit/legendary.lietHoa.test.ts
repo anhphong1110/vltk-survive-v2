@@ -226,7 +226,7 @@ describe("muLongHac on Liệt Hỏa", () => {
 
 describe("voAnhQuan on Liệt Hỏa", () => {
   it.each([
-    ["viemBocTram", null, 13.8],
+    ["viemBocTram", null, 12],
     ["hoaVuManThien", null, 54],
     ["xichViemXung", "xichViemXung-a", 72.24],
     ["phuongHoangNietBan", null, 129],

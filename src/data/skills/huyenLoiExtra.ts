@@ -41,8 +41,8 @@ const loiTruongTran: ActiveSkillSpec = {
   cooldownSeconds: 2.4,
   range: 280,
   aoeRadius: 45,
-  baseDamage: 86.4,
-  damagePerLevel: 24.96,
+  baseDamage: 72,
+  damagePerLevel: 20.8,
   delivery: {
     kind: "strike",
     radius: 45,
@@ -56,7 +56,7 @@ const loiTruongTran: ActiveSkillSpec = {
       id: "loiTruongTran-a",
       name: "Địa Lôi Xuyên Tâm",
       tags: ["strike", "multi-hit", "single", "element"],
-      damageMultiplier: 0.38,
+      damageMultiplier: 0.34,
       delivery: {
         kind: "strike",
         radius: 45,
@@ -98,8 +98,8 @@ const thienLoiVong: ActiveSkillSpec = {
   cooldownSeconds: 5.5,
   range: 300,
   aoeRadius: 115,
-  baseDamage: 17.29,
-  damagePerLevel: 4.09,
+  baseDamage: 30,
+  damagePerLevel: 7.1,
   delivery: {
     kind: "zone",
     radius: 115,

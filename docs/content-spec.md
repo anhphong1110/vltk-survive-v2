@@ -24,11 +24,11 @@ Mỗi phái mở đầu bằng chiêu 1 trong bảng. Tối đa 4 chiêu + 2 buf
 | ID | Tên | Tag gốc | windup / active / recovery | CD | Tầm | `aoeRadius` | Lv1 / 2 / 3 (+/cấp) | Cách đánh | Hiệu ứng | DPS Lv1 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `lienLoi` | Liên Lôi | `chain` `element` | 0.1 / 0.05 / 0.1 | 0.9s | 320 | `null` | 22 / 30 / 38 (+8) | 4 lượt nảy, nảy ≤ 180 su, tối đa 1 đòn/mục tiêu | — | 24.4 |
-| `loiTrong` | Lôi Trống | `nova` `aoe` `element` | 0.2 / 0.4 / 0.15 | 2.5s | 90 | 110 | 28 / 38 / 48 (+10) | nova r110 | choáng 0.35s | 11.2 |
-| `tranPhu` | Trấn Phù | `zone` `aoe` `element` | 0.25 / 0.1 / 0.15 | 5s | 300 | 85 | 10 / 14 / 18 (+4) | vùng r85, 3s, tick 0.5s | chậm còn ×0.7 trong 0.6s | 12 |
-| `thienTeTanLoi` | Thiên Tế Tấn Lôi | `strike` `single` `element` | 0.35 / 0.4 / 0.2 | 3.2s | 360 | 50 | 88 / 119 / 150 (+31) | 1 đòn r50 | — | 27.5 |
+| `loiTrong` | Lôi Trống | `nova` `aoe` `element` | 0.2 / 0.4 / 0.15 | 2.5s | 90 | 110 | 34 / 46 / 58 (+12) | nova r110 | choáng 0.35s | 13.6 |
+| `tranPhu` | Trấn Phù | `zone` `aoe` `element` | 0.25 / 0.1 / 0.15 | 5s | 300 | 85 | 13 / 18.2 / 23.4 (+5.2) | vùng r85, 3s, tick 0.5s | chậm còn ×0.7 trong 0.6s | 15.6 |
+| `thienTeTanLoi` | Thiên Tế Tấn Lôi | `strike` `single` `element` | 0.35 / 0.4 / 0.2 | 3.2s | 360 | 50 | 76 / 102 / 128 (+26) | 1 đòn r50 | — | 23.8 |
 | `loiKiemTran` | Lôi Kiếm Trận | `orbit` `multi-hit` `element` | 0.15 / 0.1 / 0.15 | 6s | 110 | 28 | 14 / 19 / 24 (+5) | 3 kiếm r28, quỹ đạo 90 su, 4s, tick 0.5s | — | 18.7 |
-| `lietDiaChan` | Liệt Địa Chấn | `cone` `aoe` `element` | 0.3 / 0.4 / 0.2 | 3.6s | 180 | 190 | 60 / 81 / 102 (+21) | quạt 190 su, nửa góc 0.61 rad (35°) | chậm còn ×0.65 trong 1.2s | 16.7 |
+| `lietDiaChan` | Liệt Địa Chấn | `cone` `aoe` `element` | 0.3 / 0.4 / 0.2 | 3.6s | 180 | 190 | 72 / 97 / 122 (+25) | quạt 190 su, nửa góc 0.61 rad (35°) | chậm còn ×0.65 trong 1.2s | 20 |
 
 **Biến thể Lv4** (chọn 1, giữ tới Lv6; thay hẳn tag, cách đánh và hiệu ứng gốc):
 
@@ -36,23 +36,23 @@ Mỗi phái mở đầu bằng chiêu 1 trong bảng. Tối đa 4 chiêu + 2 buf
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `lienLoi-a` | Vạn Lôi Liên Hoàn | `chain` `element` `aoe` | ×0.9 | 41.4 / 48.6 / 55.8 | 8 lượt nảy, nảy ≤ 200 su, tối đa 1 đòn/mục tiêu | — | 46 → 62 |
 | `lienLoi-b` | Hồi Lôi Kích | `chain` `element` `multi-hit` `single` | ×0.55 | 25.3 / 29.7 / 34.1 | 5 lượt nảy, nảy ≤ 180 su, tối đa 3 đòn/mục tiêu | — | 84 → 114 |
-| `loiTrong-a` | Tam Trùng Lôi Cổ | `nova` `aoe` `multi-hit` `element` | ×0.5 | 29 / 34 / 39 | 3 nova r95/130/165, cách 0.18s | choáng 0.35s | 35 → 47 |
-| `loiTrong-b` | Trấn Tâm Cổ | `nova` `single` `element` | ×1.6 | 92.8 / 108.8 / 124.8 | nova r90 | choáng 1s | 37 → 50 |
-| `tranPhu-a` | Dẫn Lôi Phù | `zone` `aoe` `element` | ×1.15 | 25.3 / 29.9 / 34.5 | vùng r110, 3.5s, tick 0.5s | kéo về tâm 90 su/s; chậm còn ×0.7 trong 0.6s | 35 → 48 |
-| `tranPhu-b` | Bạo Ấn Phù | `zone` `single` `element` | ×1 | 22 / 26 / 30 | vùng r85, 3s, tick 0.5s | chậm còn ×0.7 trong 0.6s; nổ r58 @400% khi hết thời gian | 44 → 60 |
-| `thienTeTanLoi-a` | Tam Tiêu Lôi | `strike` `aoe` `element` | ×0.6 | 108.6 / 127.2 / 145.8 | 3 đòn r58, cách 0.18s, 3 mục tiêu khác nhau | — | 34 → 46 |
-| `thienTeTanLoi-b` | Cửu Thiên Đoạn | `strike` `single` `element` | ×1.4 | 253.4 / 296.8 / 340.2 | 1 đòn r50 | mục tiêu ≤ 30% HP nhận ×1.4; choáng 0.5s | 79 → 106 |
+| `loiTrong-a` | Tam Trùng Lôi Cổ | `nova` `aoe` `multi-hit` `element` | ×0.5 | 35 / 41 / 47 | 3 nova r95/130/165, cách 0.18s | choáng 0.35s | 42 → 56 |
+| `loiTrong-b` | Trấn Tâm Cổ | `nova` `single` `element` | ×1.6 | 112 / 131.2 / 150.4 | nova r90 | choáng 1s | 45 → 60 |
+| `tranPhu-a` | Dẫn Lôi Phù | `zone` `aoe` `element` | ×1.15 | 32.9 / 38.9 / 44.9 | vùng r110, 3.5s, tick 0.5s | kéo về tâm 90 su/s; chậm còn ×0.7 trong 0.6s | 46 → 63 |
+| `tranPhu-b` | Bạo Ấn Phù | `zone` `single` `element` | ×1 | 28.6 / 33.8 / 39 | vùng r85, 3s, tick 0.5s | chậm còn ×0.7 trong 0.6s; nổ r58 @400% khi hết thời gian | 57 → 78 |
+| `thienTeTanLoi-a` | Tam Tiêu Lôi | `strike` `aoe` `element` | ×0.6 | 92.4 / 108 / 123.6 | 3 đòn r58, cách 0.18s, 3 mục tiêu khác nhau | — | 29 → 39 |
+| `thienTeTanLoi-b` | Cửu Thiên Đoạn | `strike` `single` `element` | ×1.15 | 177.1 / 207 / 236.9 | 1 đòn r50 | mục tiêu ≤ 30% HP nhận ×1.4; choáng 0.5s | 55 → 74 |
 | `loiKiemTran-a` | Ngũ Kiếm Lôi Trận | `orbit` `multi-hit` `aoe` `element` | ×1 | 29 / 34 / 39 | 5 kiếm r32, quỹ đạo 105 su, 4.5s, tick 0.35s | — | 63 → 85 |
 | `loiKiemTran-b` | Quy Kiếm Bạo | `orbit` `multi-hit` `single` `element` | ×1.2 | 34.8 / 40.8 / 46.8 | 3 kiếm r28, quỹ đạo 90 su, 4s, tick 0.5s | nổ r58 @300% khi hết thời gian | 64 → 86 |
-| `lietDiaChan-a` | Băng Sơn Liệt Địa | `cone` `aoe` `element` | ×1.1 | 135.3 / 158.4 / 181.5 | quạt 220 su, nửa góc 1.05 rad (60°) | choáng 0.6s | 38 → 50 |
-| `lietDiaChan-b` | Địa Mạch Tam Chấn | `cone` `multi-hit` `single` `element` | ×0.55 | 67.7 / 79.2 / 90.8 | quạt 260 su, nửa góc 0.26 rad (15°), 3 đòn cách 0.18s | chậm còn ×0.65 trong 1.2s | 56 → 76 |
+| `lietDiaChan-a` | Băng Sơn Liệt Địa | `cone` `aoe` `element` | ×1.1 | 161.7 / 189.2 / 216.7 | quạt 220 su, nửa góc 1.05 rad (60°) | choáng 0.6s | 45 → 60 |
+| `lietDiaChan-b` | Địa Mạch Tam Chấn | `cone` `multi-hit` `single` `element` | ×0.55 | 80.9 / 94.6 / 108.4 | quạt 260 su, nửa góc 0.26 rad (15°), 3 đòn cách 0.18s | chậm còn ×0.65 trong 1.2s | 67 → 90 |
 
 **2 Buff** (không có biến thể Lv4):
 
 | ID | Tên | Vai trò | Tag | CD / kéo dài | Lv1 | Mỗi cấp | Lv6 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hoTheLoiCuong` | Hộ Thể Lôi Cương | `defense` | `nova` `aoe` `element` | 14s / 5s | +15% `damageReductionPct`, hào quang r85 tick 0.5s 6, khiên 18% Max HP | +2% `damageReductionPct`, +2.5/tick | +25% `damageReductionPct`, hào quang r85 tick 0.5s 18.5, khiên 18% Max HP |
-| `danLoiQuyNguyen` | Dẫn Lôi Quy Nguyên | `offense` | `element` | 16s / 6s | +12% `damagePct`, +15% `attackSpeedPct` | +3% `damagePct`, +3% `attackSpeedPct` | +27% `damagePct`, +30% `attackSpeedPct` |
+| `danLoiQuyNguyen` | Dẫn Lôi Quy Nguyên | `offense` | `element` | 16s / 6s | +6% `damagePct`, +8% `attackSpeedPct` | +1.5% `damagePct`, +1.5% `attackSpeedPct` | +13.5% `damagePct`, +15.5% `attackSpeedPct` |
 
 Ghi chú: `lienLoi-b` nảy qua lại; khi chỉ còn một mục tiêu thì nảy lại chính nó tới `maxHitsPerTarget`. `tranPhu-a` không kéo Trùm. `loiKiemTran` xoay 1 vòng/1.6s, mỗi mục tiêu nhận tối đa 1 đòn mỗi tick. Choáng và chậm lên Trùm chỉ còn 30% thời lượng.
 
@@ -61,7 +61,7 @@ Ghi chú: `lienLoi-b` nảy qua lại; khi chỉ còn một mục tiêu thì n�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `hoaTienLienChau` | Hỏa Tiễn Liên Châu | `projectile` `multi-hit` `pierce` `single` `element` | 0.08 / 0.14 / 0.22 | 1s | 400 | `null` | 9.8 / 12.4 / 15 (+2.6) | 3 đạn cách 0.03s, tỏa 0.08 rad, 620 su/s, r14, xa 460 su, xuyên 1 | — | 29.4 |
 | `phiDaoHoiToan` | Phi Đao Hồi Toàn | `boomerang` `pierce` `element` | 0.12 / 0.1 / 0.12 | 2.2s | 280 | `null` | 25 / 32.6 / 40.2 (+7.6) | 1 đao, tỏa 0 rad, 560 su/s, r20, xa 300 su, xuyên 7/lượt | — | 22.7 |
-| `viemBocTram` | Viêm Bộc Trảm | `strike` `multi-hit` `single` `element` | 0.15 / 0.25 / 0.15 | 1.6s | 180 | 55 | 23 / 30.8 / 38.6 (+7.8) | 2 đòn r55, cách 0.18s, cùng 1 mục tiêu | — | 28.8 |
+| `viemBocTram` | Viêm Bộc Trảm | `strike` `multi-hit` `single` `element` | 0.15 / 0.25 / 0.15 | 1.6s | 180 | 55 | 20 / 26.8 / 33.6 (+6.8) | 2 đòn r55, cách 0.18s, cùng 1 mục tiêu | — | 25 |
 | `hoaVuManThien` | Hỏa Vũ Mãn Thiên | `zone` `aoe` `element` | 0.3 / 0.1 / 0.2 | 5.5s | 340 | 120 | 9 / 11.3 / 13.6 (+2.3) | vùng r120, 2.5s, tick 0.25s | — | 16.4 |
 | `xichViemXung` | Xích Viêm Xung | `dash` `pierce` `aoe` `element` | 0.12 / 0.35 / 0.13 | 3s | 200 | `null` | 82 / 94.8 / 107.6 (+12.8) | xung 220 su, nửa rộng 26 su, 1 lượt | — | 27.3 |
 | `phuongHoangNietBan` | Phượng Hoàng Niết Bàn | `strike` `single` `element` | 0.5 / 0.15 / 0.35 | 8s | 300 | 58 | 215 / 290 / 365 (+75) | 1 đòn r58 | — | 26.9 |
@@ -74,8 +74,8 @@ Ghi chú: `lienLoi-b` nảy qua lại; khi chỉ còn một mục tiêu thì n�
 | `hoaTienLienChau-b` | Ngũ Tiễn Tụ Hỏa | `projectile` `multi-hit` `single` `element` | ×0.95 | 16.7 / 19.2 / 21.7 | 5 đạn cách 0.02s, tỏa 0.04 rad, 680 su/s, r14, xa 460 su, xuyên 0 | — | 84 → 108 |
 | `phiDaoHoiToan-a` | Tam Yến Hồi Sào | `boomerang` `pierce` `aoe` `element` | ×0.75 | 35.9 / 41.6 / 47.3 | 3 đao, tỏa 1.6 rad, 560 su/s, r20, xa 300 su, xuyên 7/lượt | — | 33 → 43 |
 | `phiDaoHoiToan-b` | Huyền Đao Trụ Hỏa | `boomerang` `pierce` `multi-hit` `single` `element` | ×0.6 | 28.7 / 33.2 / 37.8 | 1 đao, tỏa 0 rad, 560 su/s, r26, xa 300 su, xuyên 7/lượt, treo ở đỉnh 3 đòn mỗi 0.15s | — | 65 → 86 |
-| `viemBocTram-a` | Bộc Liệt Trảm | `strike` `multi-hit` `aoe` `element` | ×1 | 46.4 / 54.2 / 62 | 2 đòn r70, cách 0.18s, cùng 1 mục tiêu | nổ r90 @100% khi hạ mục tiêu | 58 → 78 |
-| `viemBocTram-b` | Tuyệt Mệnh Trảm | `strike` `multi-hit` `single` `element` | ×1.3 | 60.3 / 70.5 / 80.6 | 2 đòn r50, cách 0.18s, cùng 1 mục tiêu | mục tiêu ≤ 35% HP nhận ×1.35 | 75 → 101 |
+| `viemBocTram-a` | Bộc Liệt Trảm | `strike` `multi-hit` `aoe` `element` | ×1 | 40.4 / 47.2 / 54 | 2 đòn r70, cách 0.18s, cùng 1 mục tiêu | nổ r90 @100% khi hạ mục tiêu | 51 → 68 |
+| `viemBocTram-b` | Tuyệt Mệnh Trảm | `strike` `multi-hit` `single` `element` | ×1.3 | 52.5 / 61.4 / 70.2 | 2 đòn r50, cách 0.18s, cùng 1 mục tiêu | mục tiêu ≤ 35% HP nhận ×1.35 | 66 → 88 |
 | `hoaVuManThien-a` | Liêu Nguyên Hỏa Vũ | `zone` `aoe` `element` | ×0.95 | 15.1 / 17.3 / 19.5 | vùng r140, 3s, tick 0.25s | lửa đất r140, 2s, tick 0.5s gây 8.4 / 9.9 / 11.4 | 39 → 51 |
 | `hoaVuManThien-b` | Tụ Hỏa Vũ | `zone` `single` `multi-hit` `element` | ×1.65 | 26.2 / 30 / 33.8 | vùng r58, 2.5s, tick 0.25s | — | 48 → 62 |
 | `xichViemXung-a` | Hỏa Lộ | `dash` `pierce` `aoe` `zone` `element` | ×1 | 120.4 / 133.2 / 146 | xung 260 su, nửa rộng 34 su, 1 lượt, vệt lửa 2.5s tick 0.5s gây 13.9 / 16.2 / 18.6 | — | 63 → 80 |
@@ -88,7 +88,7 @@ Ghi chú: `lienLoi-b` nảy qua lại; khi chỉ còn một mục tiêu thì n�
 | ID | Tên | Vai trò | Tag | CD / kéo dài | Lv1 | Mỗi cấp | Lv6 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `phanThanQuyet` | Phần Thân Quyết | `defense` | `nova` `aoe` `element` | 12s / 6s | +8% `moveSpeedPct`, +18% `damageReductionPct`, hào quang r120 tick 0.5s 7, khiên 15% Max HP | +1% `moveSpeedPct`, +2% `damageReductionPct`, +2.8/tick | +13% `moveSpeedPct`, +28% `damageReductionPct`, hào quang r120 tick 0.5s 21, khiên 15% Max HP |
-| `nhienHuyetCong` | Nhiên Huyết Công | `offense` | `element` | 16s / 6s | +25% `damagePct`, trả 4% HP hiện tại | +5% `damagePct` | +50% `damagePct`, trả 4% HP hiện tại |
+| `nhienHuyetCong` | Nhiên Huyết Công | `offense` | `element` | 16s / 6s | +12% `damagePct`, trả 4% HP hiện tại | +2.5% `damagePct` | +24.5% `damagePct`, trả 4% HP hiện tại |
 
 Ghi chú: "lửa đất" và vệt lửa là `field` của sim. `xichViemXung` là **phân thân lửa** xung theo hướng mục tiêu, hero không đổi vị trí, vì `SimContext.hero` chỉ đọc. `phiDaoHoiToan` đánh mỗi mục tiêu tối đa 1 lần lượt đi và 1 lần lượt về. `nhienHuyetCong` không thể hạ hero dưới 1 HP. Lửa đất và vệt lửa gây **sát thương cố định mỗi nhịp**, không nhân `@%`. Khi tự động ngắm, đạn, phi đao và phân thân lửa nhắm từ vị trí hiện tại của hero tới điểm mục tiêu của lần ra chiêu; khi ngắm tay, đạn đi theo hướng đang giữ tại lúc bắn, dù hero di chuyển. Đòn `strike` bán kính ≥ 60 su giảm sát thương theo số mục tiêu (GDD), xếp theo khoảng cách tới điểm đánh rồi tới uid.
 
@@ -526,6 +526,10 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 | T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~650g của GDD §5.1. |
 
 ## 10. Nhật ký thay đổi
+- **T39 (cân bằng 5 lối chơi × 2 phái):**
+  - Chiêu Huyền Lôi: `loiTrong` 28 → 34 (+12/cấp); `tranPhu` 10 → 13 (+5.2); `thienTeTanLoi` 88 → 76 (+26), `-b` ×1.4 → ×1.15; `lietDiaChan` 60 → 72 (+25); `thienLoiVong` 17.29 → 30 (+7.1); `loiTruongTran` 86.4 → 72 (+20.8), `-a` ×0.38 → ×0.34; `danLoiQuyNguyen` +6% sát thương, +8% tốc đánh (+1.5%/cấp).
+  - Chiêu Liệt Hỏa: `viemBocTram` 23 → 20 (+6.8); `chuTuocAn` 126 → 100 (+24.5); `cuuDuongLienHoa-a` quỹ đạo 105 → 80, bán kính lưỡi 22 → 40; `nhienHuyetCong` +12% (+2.5%/cấp).
+  - `hpScale` Trùm M10 0.89 → 0.86, M15 0.915 → 0.93, M20 0.58 → 0.66, M25 0.45 → 0.48; hệ số sát thương Vùng 3 đầu 0.6 → 0.54, Vùng 3 cuối 0.55 → 0.49, Vùng 4 0.18 → 0.17.
 - **T37 (cây kỹ năng, tích điểm giữa màn):**
   - Lên cấp không còn mở bảng chọn trong màn; điểm được tích và cộng ở khoảng nghỉ (ngã rẽ, cửa hàng, lò rèn).
   - `POWER_ANCHORS.dpsSingleP50` M1 28 → 26 (màn đầu không còn sức mạnh giữa màn); `hpScale` Trùm M15 0.834 → 0.915 (bot dồn điểm và sàn chiêu mở đường làm Huyền Lôi M15 p90 dưới 60s); Ải 16–19 `standard` 0.78 → 0.82, `swarm` 0.53 → 0.535 (giữ p50 M16 trong 71–136s).

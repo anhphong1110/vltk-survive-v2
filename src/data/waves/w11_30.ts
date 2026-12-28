@@ -69,9 +69,9 @@ function bossTuning(
 const SWARM_TARGET_ALIVE = 40;
 const ZONE2_SWARM_DAMAGE = 0.8;
 const ZONE2_DAMAGE = 0.92;
-const ZONE3_EARLY_DAMAGE = 0.6;
-const ZONE3_LATE_DAMAGE = 0.55;
-const ZONE4_DAMAGE = 0.18;
+const ZONE3_EARLY_DAMAGE = 0.54;
+const ZONE3_LATE_DAMAGE = 0.49;
+const ZONE4_DAMAGE = 0.17;
 
 export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
   densityTuning("swarm", 11, 14, 0.5, ZONE2_SWARM_DAMAGE, SWARM_TARGET_ALIVE),
@@ -86,9 +86,9 @@ export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
   densityTuning("elite", 16, 19, 0.72, ZONE3_EARLY_DAMAGE),
   densityTuning("elite", 21, 23, 0.66, ZONE3_LATE_DAMAGE),
   densityTuning("elite", 24, 29, 0.5, ZONE4_DAMAGE),
-  bossTuning(15, 0.915, ZONE3_EARLY_DAMAGE),
-  bossTuning(20, 0.58, 0.22),
-  bossTuning(25, 0.45, ZONE4_DAMAGE),
+  bossTuning(15, 0.93, ZONE3_EARLY_DAMAGE),
+  bossTuning(20, 0.66, 0.22),
+  bossTuning(25, 0.48, ZONE4_DAMAGE),
   bossTuning(30, 0.543, 0.25),
 ];
 

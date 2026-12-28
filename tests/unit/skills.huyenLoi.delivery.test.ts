@@ -41,50 +41,50 @@ const CASTS: readonly Cast[] = [
     damage: 25.3,
     offsets: [0, 0, 0],
   },
-  { skillId: "loiTrong", distance: 60, damage: 28, offsets: [0] },
+  { skillId: "loiTrong", distance: 60, damage: 34, offsets: [0] },
   {
     skillId: "loiTrong",
     variantId: "loiTrong-a",
     distance: 60,
-    damage: 29,
+    damage: 35,
     offsets: BURSTS,
   },
   {
     skillId: "loiTrong",
     variantId: "loiTrong-b",
     distance: 60,
-    damage: 92.8,
+    damage: 112,
     offsets: [0],
   },
-  { skillId: "tranPhu", distance: 100, damage: 10, offsets: lasting(30, 6) },
+  { skillId: "tranPhu", distance: 100, damage: 13, offsets: lasting(30, 6) },
   {
     skillId: "tranPhu",
     variantId: "tranPhu-a",
     distance: 100,
-    damage: 25.3,
+    damage: 32.89,
     offsets: lasting(30, 7),
   },
   {
     skillId: "tranPhu",
     variantId: "tranPhu-b",
     distance: 100,
-    damage: 22,
+    damage: 28.6,
     offsets: lasting(30, 6),
-    finisher: 88,
+    finisher: 114.4,
   },
-  { skillId: "thienTeTanLoi", distance: 100, damage: 88, offsets: [0] },
+  { skillId: "thienTeTanLoi", distance: 100, damage: 76, offsets: [0] },
   {
     skillId: "thienTeTanLoi",
     variantId: "thienTeTanLoi-a",
     distance: 100,
-    damage: 108.6,
+    damage: 92.4,
     offsets: [0],
   },
   {
     skillId: "thienTeTanLoi",
     variantId: "thienTeTanLoi-b",
     distance: 100,
-    damage: 253.4,
+    damage: 177.1,
     offsets: [0],
   },
   { skillId: "loiKiemTran", distance: 90, damage: 14, offsets: lasting(30, 8) },
@@ -103,19 +103,19 @@ const CASTS: readonly Cast[] = [
     offsets: lasting(30, 8),
     finisher: 104.4,
   },
-  { skillId: "lietDiaChan", distance: 100, damage: 60, offsets: [0] },
+  { skillId: "lietDiaChan", distance: 100, damage: 72, offsets: [0] },
   {
     skillId: "lietDiaChan",
     variantId: "lietDiaChan-a",
     distance: 100,
-    damage: 135.3,
+    damage: 161.7,
     offsets: [0],
   },
   {
     skillId: "lietDiaChan",
     variantId: "lietDiaChan-b",
     distance: 100,
-    damage: 67.65,
+    damage: 80.85,
     offsets: BURSTS,
   },
 ];
@@ -185,7 +185,7 @@ describe("active skills and Lv4 variants", () => {
     });
     arena.spawn(60, 0);
     const hits = hitsIn(arena.run(60));
-    expect(hits.map((hit) => hit.amount)).toStrictEqual([48]);
+    expect(hits.map((hit) => hit.amount)).toStrictEqual([58]);
   });
 
   test("lands every pulse when attack speed shortens the phase", () => {
@@ -225,7 +225,7 @@ describe("delivery shapes", () => {
     const { slot } = arena.spawn(100, 0);
     arena.rt.enemies.hp[slot] = arena.rt.enemies.maxHp[slot]! * 0.2;
     const hits = hitsIn(arena.run(1 + ticksFor(0.35)));
-    expect(hits[0]!.amount).toBeCloseTo(253.4 * 1.4, 3);
+    expect(hits[0]!.amount).toBeCloseTo(177.1 * 1.4, 3);
     expect(arena.rt.enemies.stunSeconds[slot]).toBeCloseTo(0.5);
   });
 

@@ -142,8 +142,8 @@ const viemBocTram: ActiveSkillSpec = {
   cooldownSeconds: 1.6,
   range: 180,
   aoeRadius: 55,
-  baseDamage: 23,
-  damagePerLevel: 7.8,
+  baseDamage: 20,
+  damagePerLevel: 6.8,
   delivery: {
     kind: "strike",
     radius: 55,
@@ -415,13 +415,13 @@ const nhienHuyetCong: BuffSkillSpec = {
   baseDamage: 0,
   damagePerLevel: 0,
   modifiers: {
-    damagePct: 0.25,
+    damagePct: 0.12,
     attackSpeedPct: 0,
     moveSpeedPct: 0,
     damageReductionPct: 0,
   },
   modifiersPerLevel: {
-    damagePct: 0.05,
+    damagePct: 0.025,
     attackSpeedPct: 0,
     moveSpeedPct: 0,
     damageReductionPct: 0,

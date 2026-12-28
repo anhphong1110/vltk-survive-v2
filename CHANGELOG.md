@@ -9,11 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Stages are split into sub-waves: 4 on standard, 5 on swarm and 3 on elite stages. The next one opens 1s after 70% of the current one is killed, with a hidden safety limit, and the opening elite sub-wave rolls at most one affix.
+- 2.5D sample for Zone 1 (Trúc Lâm): sprite billboards for the hero, mobs and props, a textured ground with decals, flipbook VFX and telegraph outlines drawn above sprites.
+- Eight new skills, four per school: Lôi Trượng Trấn, Thiên Lôi Võng, Ngũ Lôi Oanh Đỉnh, Bàn Thạch Lôi Giáp, Chu Tước Ấn, Hỏa Liêm Trảm, Dương Viêm Hộ Tâm and Cửu Dương Liên Hoa.
+- Skill tree of 3 branches × 4 tiers (12 skills per school) with its screen: tiers unlock at 3, 6 and 10 points in a branch, points are banked in combat and spent between stages, there is no respec, and equipped skills can be swapped between stages. Old saves migrate.
+- Balance audit for skill-tree builds (`npm run test:archetypes`, part of `verify`): boss focus, swarm focus, survival hybrid, balanced and two misbuilds, for both schools over 10 seeds and 30 stages.
+- Stages are split into sub-waves: 4 on standard, 5 on swarm and 3 on elite stages (bosses stay single). The next one opens 1s after 70% of the current one is killed, with a hidden safety limit, and the opening elite sub-wave rolls at most one affix.
 - Wave HUD: "Đợt x/y" with a segmented bar, a remaining-enemy hint for the last five, a new-wave banner with a drum cue and a direction arrow.
 
 ### Changed
 
+- Leveling up no longer opens a choice dialog during combat.
+- Skill-tree balance pass: Huyền Lôi's Lôi Trống, Trấn Phù, Liệt Địa Chấn and Thiên Lôi Võng are stronger; Thiên Tế Tấn Lôi, Lôi Trượng Trấn, Viêm Bộc Trảm, Chu Tước Ấn and both damage buffs are weaker; Cửu Dương Liên Hoa's Lv4 ring now reaches close targets.
+- Boss HP of stages 10, 15, 20 and 25 and enemy damage in zones 3 and 4 are retuned.
 - Boss stage 5 HP and the standard and swarm HP scales of stages 11–14 and 21–29 are retuned for sub-wave pacing.
 - Economy tune: route and event bonus gold is capped at 650g in the worst case; potion caps drop to 12 with steeper prices.
 - Reforge and element changes are cheaper; Reforge rolls in the top 70% of the range and never repeats the current stat.

@@ -172,7 +172,7 @@ describe("set and relic triggers", () => {
     const opening = arena.run(seconds(1));
     arena.rt.skillBar.active[0]!.cooldownSeconds = 999;
     const strikes = hitsIn([...opening, ...arena.run(seconds(3))]).filter(
-      (hit) => Math.abs(hit.amount - 8) < 0.01,
+      (hit) => Math.abs(hit.amount - 10.4) < 0.01,
     );
 
     expect(strikes).toHaveLength(2);

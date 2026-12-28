@@ -94,8 +94,8 @@ describe("voAnhQuan", () => {
 
     expect(triggersIn(events, "voAnhQuan")).toHaveLength(1);
     expect(hitsIn(events).map((hit) => hit.amount)).toEqual([
-      expect.closeTo(88),
-      expect.closeTo(88 * 0.6),
+      expect.closeTo(76),
+      expect.closeTo(76 * 0.6),
     ]);
   });
 
@@ -170,7 +170,7 @@ describe("hanBangLy", () => {
     expect(triggersIn(events, "hanBangLy")).toHaveLength(1);
     expect(hitsIn(events, victim.uid)).toHaveLength(1);
     expect(hitsIn(events, fragile.uid)).toHaveLength(1);
-    expect(hitsIn(events, sturdy.uid)[0]!.amount).toBeCloseTo(88 * 0.5);
+    expect(hitsIn(events, sturdy.uid)[0]!.amount).toBeCloseTo(76 * 0.5);
     expect(hitsIn(events, bystander.uid)).toHaveLength(0);
   });
 

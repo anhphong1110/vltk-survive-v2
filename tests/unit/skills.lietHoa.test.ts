@@ -150,7 +150,7 @@ describe("viemBocTram", () => {
     const arena = arenaFor("viemBocTram");
     const { uid } = arena.spawn(60, 0);
 
-    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(2, 23));
+    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(2, 20));
   });
 
   it("explodes on a kill with Bộc Liệt Trảm", () => {
@@ -160,7 +160,7 @@ describe("viemBocTram", () => {
     const neighbor = arena.spawn(60, 95);
 
     expect(amounts(castOnce(arena, 1), neighbor.uid)).toEqual(
-      repeated(1, 46.4),
+      repeated(1, 40.4),
     );
   });
 
@@ -170,7 +170,7 @@ describe("viemBocTram", () => {
     arena.rt.enemies.hp[slot] = arena.rt.enemies.maxHp[slot]! * 0.3;
 
     expect(amounts(castOnce(arena, 1), uid)).toEqual(
-      repeated(2, 60.32 * 1.35),
+      repeated(2, 52.52 * 1.35),
     );
   });
 });
@@ -306,7 +306,7 @@ describe("wide strike falloff", () => {
 
   it.each([
     ["phuongHoangNietBan", "phuongHoangNietBan-a", 365.2],
-    ["viemBocTram", "viemBocTram-a", 46.4],
+    ["viemBocTram", "viemBocTram-a", 40.4],
   ] as const)(
     "fades %s from the 4th target out from the impact",
     (skillId, variantId, damage) => {
@@ -386,7 +386,7 @@ describe("Liệt Hỏa buffs", () => {
     expect(arena.rt.status).toBe("running");
   });
 
-  it("adds 25% damage with Nhiên Huyết", () => {
+  it("adds 12% damage with Nhiên Huyết", () => {
     const arena = arenaFor("hoaTienLienChau", null, {
       buffs: ["nhienHuyetCong"],
     });
@@ -395,6 +395,6 @@ describe("Liệt Hỏa buffs", () => {
     arena.run(1, { buffSlot0: true });
     arena.rt.skillBar.active[0]!.cooldownSeconds = 0;
 
-    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(3, 12.25));
+    expect(amounts(castOnce(arena, 1), uid)).toEqual(repeated(3, 10.976));
   });
 });

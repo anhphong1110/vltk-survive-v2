@@ -33,7 +33,7 @@ describe("giapVayDong", () => {
 
     expect(triggersIn(events, "giapVayDong")).toHaveLength(1);
     expect(hitsIn(events).map((hit) => hit.amount)).toEqual([
-      expect.closeTo(88 * 1.5),
+      expect.closeTo(76 * 1.5),
     ]);
     expect(defense!.cooldownSeconds).toBeCloseTo(10 - 14 * 0.4, 1);
     expect(offense!.cooldownSeconds).toBeCloseTo(10, 1);

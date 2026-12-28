@@ -25,6 +25,7 @@ export interface CampaignPlan {
   readonly seed: number;
   readonly profile: PowerProfile;
   readonly shopper?: ShopperProfile;
+  readonly spend?: (run: Run) => void;
 }
 
 function unreached(wave: number): WaveOutcome {
@@ -45,6 +46,7 @@ function playStages(
   track: GearTrack,
 ): { waves: WaveOutcome[]; economy: RunEconomy } {
   const { options, content, hero, seed, profile } = plan;
+  const spend = plan.spend ?? spendSkillPoints;
   const { pickupRate } = BOT_PROFILE_SPECS[profile];
   const autopilot = createAutopilot(profile, seed);
   const run = new Run({
@@ -88,7 +90,7 @@ function playStages(
       });
     }
     if (play.status !== "cleared" || wave >= lastWave) break;
-    spendSkillPoints(run);
+    spend(run);
     run.startNextWave();
   }
   const reached = new Set(waves.map((outcome) => outcome.wave));

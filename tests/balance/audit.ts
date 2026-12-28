@@ -1,9 +1,12 @@
-import { fork } from "node:child_process";
-import { availableParallelism } from "node:os";
 import process from "node:process";
 import type { SectId } from "../../src/contracts/index.ts";
-import { describeSinkShares, evaluateGates, type Gate } from "./auditGates.ts";
+import {
+  describeSinkShares,
+  evaluateGates,
+  formatGate,
+} from "./auditGates.ts";
 import { fullOptions } from "./options.ts";
+import { runShards } from "./shardPool.ts";
 import type { BalanceResult, CampaignRun } from "./types.ts";
 
 export interface AuditShard {
@@ -13,39 +16,6 @@ export interface AuditShard {
 }
 
 type ShardResult = Pick<BalanceResult, "runs" | "dps">;
-
-function simulate(shard: AuditShard): Promise<ShardResult> {
-  return new Promise((resolve, reject) => {
-    const child = fork(new URL("./auditShard.ts", import.meta.url));
-    let result: ShardResult | null = null;
-    child.on("message", (message) => {
-      result = message as ShardResult;
-    });
-    child.on("error", reject);
-    child.on("exit", (code) => {
-      if (result) resolve(result);
-      else reject(new Error(`audit shard ${shard.sectId} exited ${code}`));
-    });
-    child.send(shard);
-  });
-}
-
-async function simulateAll(
-  shards: readonly AuditShard[],
-): Promise<ShardResult[]> {
-  const results: ShardResult[] = [];
-  let next = 0;
-  const worker = async (): Promise<void> => {
-    while (next < shards.length) {
-      const index = next;
-      next += 1;
-      results[index] = await simulate(shards[index]!);
-    }
-  };
-  const workers = Math.min(availableParallelism(), shards.length);
-  await Promise.all(Array.from({ length: workers }, worker));
-  return results;
-}
 
 interface Audit {
   readonly result: BalanceResult;
@@ -61,7 +31,10 @@ async function runAudit(): Promise<Audit> {
     ...shard,
     unconstrained: true,
   }));
-  const shards = await simulateAll([...planned, ...diagnostics]);
+  const shards = await runShards<AuditShard, ShardResult>(
+    new URL("./auditShard.ts", import.meta.url),
+    [...planned, ...diagnostics],
+  );
   const results = shards.slice(0, planned.length);
   const result: BalanceResult = {
     mode,
@@ -80,10 +53,6 @@ async function runAudit(): Promise<Audit> {
     .slice(planned.length)
     .flatMap((shard) => shard.runs);
   return { result, unconstrained };
-}
-
-function formatGate({ name, measured, limit, pass }: Gate): string {
-  return `${pass ? "PASS" : "FAIL"}  ${name}: ${measured}  [limit ${limit}]`;
 }
 
 const { result, unconstrained } = await runAudit();

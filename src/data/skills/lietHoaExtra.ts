@@ -94,8 +94,8 @@ const chuTuocAn: ActiveSkillSpec = {
   cooldownSeconds: 3.6,
   range: 300,
   aoeRadius: 48,
-  baseDamage: 126,
-  damagePerLevel: 30.96,
+  baseDamage: 100,
+  damagePerLevel: 24.5,
   delivery: {
     kind: "strike",
     radius: 48,
@@ -196,8 +196,8 @@ const cuuDuongLienHoa: ActiveSkillSpec = {
       damageMultiplier: 0.75,
       delivery: {
         kind: "orbit",
-        orbitRadius: 105,
-        bladeRadius: 22,
+        orbitRadius: 80,
+        bladeRadius: 40,
         blades: 6,
         durationSeconds: 4.5,
         tickSeconds: 0.5,

@@ -40,7 +40,7 @@ describe("waves 1-10 data", () => {
 
   test("applies the tuned M10 boss scale so the p25 bot survives", () => {
     const boss = runWaveSpec(WAVE_TABLES_01_10[9]!, "boss");
-    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(0.89, 3);
+    expect(boss.totalHp / waveBudget(10, "boss").totalHp).toBeCloseTo(0.86, 3);
     expect(boss.damageScale).toBeCloseTo(0.85, 10);
   });
 

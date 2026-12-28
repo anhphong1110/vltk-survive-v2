@@ -118,8 +118,8 @@ describe("buffs", () => {
   });
 
   test.each([
-    { level: 1, damage: 1.12, attackSpeed: 1.15 },
-    { level: 6, damage: 1.27, attackSpeed: 1.3 },
+    { level: 1, damage: 1.06, attackSpeed: 1.08 },
+    { level: 6, damage: 1.135, attackSpeed: 1.155 },
   ] as const)(
     "Dẫn Lôi Quy Nguyên level $level empowers the next casts",
     ({ level, damage, attackSpeed }) => {
