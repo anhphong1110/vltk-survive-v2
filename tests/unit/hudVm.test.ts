@@ -181,6 +181,8 @@ describe("wave progress on the hud", () => {
     const loadout = createSimulatedGear(content);
     const run = new Run({ seed: 3, content, loadout, firstWave: 5 });
     expect(read(run)).toMatchObject({ bossStage: true, waveLabel: "Trùm" });
+    expect(reading(run, 1).remainingLabel).toBe("");
+    expect(reading(run, 0).remainingLabel).toBe("✓ Sạch ải");
   });
 
   test.each([

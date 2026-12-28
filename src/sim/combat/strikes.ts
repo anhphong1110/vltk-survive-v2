@@ -21,7 +21,7 @@ import {
   linkedPartnerSlot,
   recordDamageTaken,
 } from "../affixes.ts";
-import type { HitSource } from "../definitions.ts";
+import type { HitSource, StruckOnce } from "../definitions.ts";
 import { noteSubWaveKill } from "../spawner.ts";
 import type { DamageScratch, SimRuntime } from "../state.ts";
 import { isInsideCone } from "./shapes.ts";
@@ -47,6 +47,12 @@ export function createDamageScratch(): DamageScratch {
   };
 }
 
+function armorBreakMultiplier(source: HitSource, armor: number): number {
+  const { vsArmor } = source;
+  if (!vsArmor || armor < vsArmor.minArmor) return 1;
+  return vsArmor.damageMultiplier;
+}
+
 function rollDamage(
   rt: SimRuntime,
   slot: number,
@@ -61,24 +67,27 @@ function rollDamage(
   packet.amount = source.damage;
   packet.element = source.element;
   const adjustment = rt.legendary.beforeHit(slot);
-  packet.armorPen = stats.armorPen + adjustment.armorPenBonus;
-  packet.critChance = stats.critChance;
-  packet.critMultiplier = stats.critMultiplier;
+  packet.armorPen =
+    stats.armorPen + adjustment.armorPenBonus + (source.armorPen ?? 0);
+  packet.critChance = source.literal ? 0 : stats.critChance;
+  packet.critMultiplier = stats.critMultiplier + (source.critBonus ?? 0);
   packet.aoeRadius = source.aoeRadius;
   packet.tags = shapeTags;
-  modifiers.skillScale =
-    (stats.damageMultiplier + rt.legendary.damagePctBonus) *
-    rt.buffModifiers.damageMultiplier *
-    adjustment.damageMultiplier *
-    ringDamageMultiplier(rt.modifiers.ringBonus) *
-    tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
+  modifiers.skillScale = source.literal
+    ? 1
+    : (stats.damageMultiplier + rt.legendary.damagePctBonus) *
+      rt.buffModifiers.damageMultiplier *
+      adjustment.damageMultiplier *
+      armorBreakMultiplier(source, enemies.armor[slot]!) *
+      ringDamageMultiplier(rt.modifiers.ringBonus) *
+      tagBonusMultiplier(source.tags, rt.modifiers.tagBonuses);
   modifiers.tagBonuses = PREAPPLIED_TAG_BONUSES;
   modifiers.elementMultiplier = elementMultipliers(
     source.element,
     enemyElement,
     rt.modifiers.ringBonus,
   ).damageDealt;
-  target.armor = enemies.armor[slot]!;
+  target.armor = enemies.armor[slot]! * (1 - enemies.status.armorShred[slot]!);
   target.affixMask = enemies.buffer.affixMask[slot]!;
   target.falloffMultiplier = falloff;
   return resolveDamage(outcome, packet, modifiers, target, rt.rng);
@@ -102,7 +111,7 @@ export function hitEnemy(
     partner < 0
       ? 0
       : Math.min(enemies.hp[slot]!, amount) * LINK_DAMAGE_SHARE;
-  loseHp(rt, slot, amount - shared, outcome.critical, source);
+  const dealt = loseHp(rt, slot, amount - shared, outcome.critical, source);
   if (partner >= 0) loseHp(rt, partner, shared, false, source);
   rt.legendary.afterHit(
     slot,
@@ -111,6 +120,7 @@ export function hitEnemy(
     falloff,
     outcome.critical,
   );
+  enemies.status.struckDamage[slot] = dealt;
 }
 
 export function dealDirect(
@@ -129,7 +139,7 @@ function loseHp(
   amount: number,
   critical: boolean,
   source: HitSource,
-): void {
+): number {
   const { enemies } = rt;
   const hp = enemies.hp[slot]!;
   let dealt = Math.min(hp, amount);
@@ -143,7 +153,14 @@ function loseHp(
   enemies.hitSeconds[slot] = HIT_FLASH_SECONDS;
   enemies.buffer.hpRatio[slot] =
     enemies.hp[slot]! / enemies.maxHp[slot]!;
-  const heal = dealt * (rt.stats.lifeSteal + rt.legendary.lifeStealBonus);
+  if (enemies.status.sealSeconds[slot]! > 0) {
+    enemies.status.sealAccum[slot]! += dealt;
+  }
+  const fireSteal =
+    source.element === "hoa" ? rt.buffModifiers.fireLifeSteal : 0;
+  const heal =
+    dealt *
+    (rt.stats.lifeSteal + rt.legendary.lifeStealBonus + fireSteal);
   rt.pendingHeal += heal;
   rt.legendary.onLifeSteal(heal);
   const event = rt.events.emit("enemyDamaged");
@@ -158,6 +175,7 @@ function loseHp(
     announceKill(rt, slot);
     rt.legendary.onKill(slot, amount, source);
   }
+  return dealt;
 }
 
 export function destroyEnemy(rt: SimRuntime, slot: number): void {
@@ -233,9 +251,26 @@ export function strikeCircle(
   radius: number,
   source: HitSource,
 ): number {
-  const count = rt.queryCircle(x, z, radius, rt.strikeSlots);
+  let count = rt.queryCircle(x, z, radius, rt.strikeSlots);
+  if (source.once) count = keepUnstruck(rt.strikeSlots, count, source.once);
   const shape = targetingShape(source.aoeRadius, RADIUS_ONLY_TAGS);
   return strikeOrdered(rt, rt.strikeSlots, count, source, shape, x, z);
+}
+
+function keepUnstruck(
+  slots: Uint16Array,
+  count: number,
+  { stamps, stamp }: StruckOnce,
+): number {
+  let kept = 0;
+  for (let index = 0; index < count; index += 1) {
+    const slot = slots[index]!;
+    if (stamps[slot] === stamp) continue;
+    stamps[slot] = stamp;
+    slots[kept] = slot;
+    kept += 1;
+  }
+  return kept;
 }
 
 export function strikeCone(
@@ -292,10 +327,13 @@ export function mitigatedHeroDamage(
     element,
     rt.modifiers.ringBonus,
   ).damageTaken;
+  const resisted =
+    rt.buffModifiers.elementResist[ELEMENTS.indexOf(element)]!;
   return (
     amount *
     taken *
-    armorMitigation(rt.stats.armor, 0) *
+    armorMitigation(rt.stats.armor + rt.buffModifiers.armorBonus, 0) *
+    (1 - resisted) *
     rt.buffModifiers.damageTakenMultiplier *
     rt.legendary.damageTakenMultiplier
   );

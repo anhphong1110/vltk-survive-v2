@@ -7,9 +7,9 @@ import {
 import type {
   BuffModifierSpec,
   BuffSkillSpec,
-  SkillEffect,
   SkillSpec,
 } from "../../data/schema/skills.ts";
+import { effectText, wardTexts } from "./skillEffectText.ts";
 
 export interface DetailLineVm {
   readonly text: string;
@@ -69,10 +69,12 @@ function deliveryText(
         `${delivery.strikes} đòn giáng${sameTarget}, bán kính ${delivery.radius}`,
       ];
     }
-    case "orbit":
+    case "orbit": {
+      const orbiters = element === "hoa" ? "đóa sen" : "kiếm";
       return [
-        `${delivery.blades} kiếm bay quanh ${delivery.durationSeconds}s, chém mỗi ${delivery.tickSeconds}s`,
+        `${delivery.blades} ${orbiters} bay quanh ${delivery.durationSeconds}s, chém mỗi ${delivery.tickSeconds}s`,
       ];
+    }
     case "cone":
       return [
         `${delivery.hits} nhát quét, tầm ${delivery.radius}, góc ${degrees(2 * delivery.halfAngleRadians)}°`,
@@ -96,30 +98,6 @@ function deliveryText(
         `Vệt${fire} ${delivery.trailSeconds}s: ${variantLevelValue(delivery.trailTickDamage, level)} sát thương mỗi ${delivery.trailTickSeconds}s`,
       ];
     }
-  }
-}
-
-function effectText(
-  effect: SkillEffect,
-  level: number,
-): string {
-  switch (effect.kind) {
-    case "stun":
-      return `Choáng ${effect.seconds}s`;
-    case "slow":
-      return `Làm chậm còn ${percent(effect.speedMultiplier)} trong ${effect.seconds}s`;
-    case "pull":
-      return "Kéo địch về tâm";
-    case "execute":
-      return `Sát thương ×${effect.damageMultiplier} khi máu địch từ ${percent(effect.hpRatio)} trở xuống`;
-    case "groundFire":
-      return `Vùng lửa bán kính ${effect.radius}, ${effect.seconds}s: ${variantLevelValue(effect.tickDamage, level)} sát thương mỗi ${effect.tickSeconds}s`;
-    case "explosion": {
-      const when = effect.trigger === "kill" ? "hạ mục tiêu" : "kết thúc";
-      return `Nổ khi ${when}: ${percent(effect.damagePct)} sát thương đòn, bán kính ${effect.radius}`;
-    }
-    case "healOnKill":
-      return `Kết liễu hồi ${percent(effect.maxHpPct)} Max HP (tối đa ${effect.maxKillsPerCast}/lần)`;
   }
 }
 
@@ -172,6 +150,7 @@ export function buffUpgradeDetails(
   }
   const aura = auraText(spec, from, to);
   if (aura !== null) details.push(line(aura));
+  if (spec.ward) details.push(...wardTexts(spec.ward, from, to).map(line));
   if (spec.hpCostPct > 0) {
     details.push({
       text: `↓ −${percent(spec.hpCostPct)} HP hiện tại khi kích hoạt (không hạ dưới 1 HP)`,

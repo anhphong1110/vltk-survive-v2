@@ -6,6 +6,7 @@ import {
   SKILL_VARIANT_KEYS,
   SKILL_VARIANT_LEVEL,
   skillVariantId,
+  TREE_ONLY_SKILLS,
   type ActiveSkillId,
   type SkillId,
   type SkillLevel,
@@ -13,8 +14,7 @@ import {
 import type { HeroState } from "../../contracts/hero.ts";
 import type { Rng } from "../../contracts/rng.ts";
 import type { LevelUpOption } from "../../contracts/run.ts";
-import { HUYEN_LOI_SKILL_SPECS } from "../../data/skills/huyenLoi.ts";
-import { LIET_HOA_SKILL_SPECS } from "../../data/skills/lietHoa.ts";
+import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
 
 export const LEVEL_UP_CHOICES = 3;
 
@@ -26,7 +26,14 @@ export function levelUpCandidates(
   const learned = [...hero.activeSkills, ...hero.buffSkills];
   const owned = new Set<SkillId>(learned.map((skill) => skill.skillId));
   const unlearned = (ids: readonly SkillId[], hasRoom: boolean): SkillId[] =>
-    hasRoom ? ids.filter((id) => !owned.has(id) && isAvailable(id)) : [];
+    hasRoom
+      ? ids.filter(
+          (id) =>
+            !owned.has(id) &&
+            !TREE_ONLY_SKILLS.includes(id) &&
+            isAvailable(id),
+        )
+      : [];
   const learnable = [
     ...unlearned(
       sect.activeSkills,
@@ -131,7 +138,7 @@ export function applyLevelUp(hero: HeroState, option: LevelUpOption): HeroState 
 }
 
 const DEFENSIVE_BUFF_IDS: ReadonlySet<SkillId> = new Set(
-  [...HUYEN_LOI_SKILL_SPECS, ...LIET_HOA_SKILL_SPECS]
+  ALL_SKILL_SPECS
     .filter((spec) => spec.kind === "buff" && spec.role === "defense")
     .map((spec) => spec.id),
 );

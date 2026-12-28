@@ -25,13 +25,12 @@ import {
 import {
   arrayOf,
   between,
-  byKind,
-  fraction,
   inspectTick,
   nonNegative,
   nullable,
   object,
   oneOf,
+  optional,
   positive,
   positiveUpTo,
   refine,
@@ -44,42 +43,13 @@ import {
   deliveryAoeRadius,
   inspectDelivery,
   skillDeliveryRule,
-  variantLevelValuesRule,
   type SkillDelivery,
-  type VariantLevelValues,
 } from "./skillDelivery.ts";
+import { skillEffectRule, type SkillEffect } from "./skillEffects.ts";
+import { buffWardRule, type BuffWardSpec } from "./skillWard.ts";
 
-export type SkillEffect =
-  | { readonly kind: "stun"; readonly seconds: number }
-  | {
-      readonly kind: "slow";
-      readonly speedMultiplier: number;
-      readonly seconds: number;
-    }
-  | { readonly kind: "pull"; readonly suPerSecond: number }
-  | {
-      readonly kind: "execute";
-      readonly hpRatio: number;
-      readonly damageMultiplier: number;
-    }
-  | {
-      readonly kind: "groundFire";
-      readonly radius: number;
-      readonly seconds: number;
-      readonly tickSeconds: number;
-      readonly tickDamage: VariantLevelValues;
-    }
-  | {
-      readonly kind: "explosion";
-      readonly trigger: "expire" | "kill";
-      readonly radius: number;
-      readonly damagePct: number;
-    }
-  | {
-      readonly kind: "healOnKill";
-      readonly maxHpPct: number;
-      readonly maxKillsPerCast: number;
-    };
+export { skillEffectRule, type SkillEffect };
+export type { BuffWardSpec };
 
 export interface SkillVariantSpec {
   readonly id: SkillVariantId;
@@ -128,42 +98,13 @@ export interface BuffSkillSpec extends SkillSpecBase {
   readonly modifiersPerLevel: BuffModifierSpec;
   readonly shieldMaxHpPct: number;
   readonly hpCostPct: number;
+  readonly ward?: BuffWardSpec;
 }
 
 export type SkillSpec = ActiveSkillSpec | BuffSkillSpec;
 
 const MAX_DAMAGE_REDUCTION = 0.6;
 const distance = positiveUpTo(ARENA_HALF_WIDTH_SU);
-
-export const skillEffectRule = refine(
-  byKind<SkillEffect>({
-    stun: { seconds: positiveUpTo(3) },
-    slow: { speedMultiplier: between(0.2, 0.95), seconds: positive },
-    pull: { suPerSecond: positive },
-    execute: { hpRatio: fraction, damageMultiplier: between(1, 3) },
-    groundFire: {
-      radius: distance,
-      seconds: positive,
-      tickSeconds: positive,
-      tickDamage: variantLevelValuesRule,
-    },
-    explosion: {
-      trigger: oneOf(["expire", "kill"]),
-      radius: distance,
-      damagePct: positive,
-    },
-    healOnKill: { maxHpPct: fraction, maxKillsPerCast: positive },
-  }),
-  (effect, path, report) => {
-    if (effect.kind !== "groundFire") return;
-    inspectTick(
-      effect.tickSeconds,
-      effect.seconds,
-      childPath(path, "tickSeconds"),
-      report,
-    );
-  },
-);
 
 const variantRule = object<SkillVariantSpec>({
   id: oneOf(
@@ -355,6 +296,7 @@ const buffRule = refine(
     modifiersPerLevel: modifierRule,
     shieldMaxHpPct: between(0, 1),
     hpCostPct: between(0, 0.5),
+    ward: optional(buffWardRule),
   }) as Rule<BuffSkillSpec>,
   inspectSect,
   inspectBuff,

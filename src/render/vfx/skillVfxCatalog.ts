@@ -1,5 +1,10 @@
 import type { SkillId, SkillVariantId } from "../../contracts/skills.ts";
-import { deliveryAoeRadius, type SkillSpec } from "../../data/schema.ts";
+import {
+  buffWardRadius,
+  deliveryAoeRadius,
+  type SkillEffect,
+  type SkillSpec,
+} from "../../data/schema.ts";
 import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
 import type { SkillVfxAnchor, SkillVfxSpec } from "./vfxTypes.ts";
 
@@ -31,6 +36,14 @@ const SKILL_VFX_STYLES: Readonly<Record<SkillId, SkillVfxStyle>> = {
   phuongHoangNietBan: style("aoe", 3, 380),
   phanThanQuyet: style("buff", 2, 360),
   nhienHuyetCong: style("buff", 2, 320),
+  loiTruongTran: style("aoe", 2, 260),
+  thienLoiVong: style("ground", 2, 340),
+  nguLoiOanhDinh: style("aoe", 2, 240),
+  banThachLoiGiap: style("buff", 2, 320),
+  hoaLienTram: style("aoe", 2, 240),
+  chuTuocAn: style("aoe", 2, 320),
+  cuuDuongLienHoa: style("projectile", 2, 260),
+  duongViemHoTam: style("buff", 2, 360),
 };
 
 function style(
@@ -51,7 +64,10 @@ function hitboxRadiusSu(
   spec: SkillSpec,
   variantId: SkillVariantId | null,
 ): number | undefined {
-  if (spec.kind === "buff") return spec.aoeRadius ?? undefined;
+  if (spec.kind === "buff") {
+    const warded = spec.ward ? buffWardRadius(spec.ward) : null;
+    return spec.aoeRadius ?? warded ?? undefined;
+  }
   const variant = spec.variants.find((entry) => entry.id === variantId);
   const delivery = variant?.delivery ?? spec.delivery;
   switch (delivery.kind) {
@@ -79,6 +95,30 @@ function createSpec(spec: SkillSpec): SkillVfxSpec {
     element: spec.element,
     radiusSu: hitboxRadiusSu(spec, null),
   };
+}
+
+function novaRadius(effects: readonly SkillEffect[]): number | undefined {
+  for (const effect of effects) {
+    if (effect.kind === "nova") return effect.radius;
+  }
+  return undefined;
+}
+
+const NOVA_RADII = new Map<SkillId | SkillVariantId, number | undefined>(
+  ALL_SKILL_SPECS.flatMap((spec) =>
+    spec.kind === "buff"
+      ? []
+      : [spec, ...spec.variants].map(
+          (form) => [form.id, novaRadius(form.effects)] as const,
+        ),
+  ),
+);
+
+export function skillNovaRadiusSu(
+  skillId: SkillId,
+  variantId: SkillVariantId | null,
+): number | undefined {
+  return NOVA_RADII.get(variantId ?? skillId);
 }
 
 export const SKILL_VFX_SPECS = Object.fromEntries(

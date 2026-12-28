@@ -291,9 +291,10 @@ function isBetweenWaves(run: Run): boolean {
   return phase !== "combat" && phase !== "gameOver";
 }
 
-function remainingLabelOf(remaining: number): string {
+function remainingLabelOf(remaining: number, bossStage: boolean): string {
   if (remaining === 0) return "✓ Sạch ải";
-  return remaining <= REMAINING_HINT_LIMIT ? `Còn ${remaining}` : "";
+  if (bossStage || remaining > REMAINING_HINT_LIMIT) return "";
+  return `Còn ${remaining}`;
 }
 
 function updateSubWaves(vm: HudVm, run: Run, between: boolean): void {
@@ -305,7 +306,7 @@ function updateSubWaves(vm: HudVm, run: Run, between: boolean): void {
   vm.waveLabel = vm.bossStage
     ? "Trùm"
     : `Đợt ${vm.subWave}/${vm.subWaveCount}`;
-  vm.remainingLabel = remainingLabelOf(remaining);
+  vm.remainingLabel = remainingLabelOf(remaining, vm.bossStage);
   vm.stageCleared = remaining === 0;
   if (between || vm.cue.sim !== run.sim) vm.cue.label = "";
 }

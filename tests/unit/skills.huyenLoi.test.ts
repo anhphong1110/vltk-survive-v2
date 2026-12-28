@@ -4,6 +4,7 @@ import {
   validateSkillSpec,
   validateSkillSpecs,
 } from "../../src/data/index.ts";
+import { SECT_SKILL_SPECS } from "../../src/data/skills/catalog.ts";
 import {
   createSkillRegistry,
   registerHuyenLoiSkills,
@@ -38,7 +39,7 @@ describe("Huyền Lôi data", () => {
   test("registers every Huyền Lôi skill", () => {
     const registry = registerHuyenLoiSkills(createSkillRegistry());
     expect(registry.all().map((definition) => definition.id)).toStrictEqual(
-      HUYEN_LOI_SKILL_SPECS.map((spec) => spec.id),
+      SECT_SKILL_SPECS.huyenLoi.map((spec) => spec.id),
     );
   });
 });

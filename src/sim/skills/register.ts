@@ -1,6 +1,5 @@
 import type { SkillSpec } from "../../data/schema.ts";
-import { HUYEN_LOI_SKILL_SPECS } from "../../data/skills/huyenLoi.ts";
-import { LIET_HOA_SKILL_SPECS } from "../../data/skills/lietHoa.ts";
+import { SECT_SKILL_SPECS } from "../../data/skills/catalog.ts";
 import type { SkillDefinition } from "../definitions.ts";
 import type { SkillRegistry } from "../registries.ts";
 import { createActiveSkill } from "./activeSkill.ts";
@@ -23,11 +22,11 @@ function registerSpecs(
 export function registerHuyenLoiSkills(
   registry: SkillRegistry,
 ): SkillRegistry {
-  return registerSpecs(registry, HUYEN_LOI_SKILL_SPECS);
+  return registerSpecs(registry, SECT_SKILL_SPECS.huyenLoi);
 }
 
 export function registerLietHoaSkills(
   registry: SkillRegistry,
 ): SkillRegistry {
-  return registerSpecs(registry, LIET_HOA_SKILL_SPECS);
+  return registerSpecs(registry, SECT_SKILL_SPECS.lietHoa);
 }

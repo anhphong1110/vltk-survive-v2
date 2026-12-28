@@ -16,6 +16,7 @@ import type { SkillRegistry } from "../registries.ts";
 import { resolveSkillParams, type TagParamEffect } from "../loadout.ts";
 import { assistTarget } from "../skills/aimAssist.ts";
 import { activateCast, announceCast } from "../skills/castAnnouncement.ts";
+import { resetBuffModifiers } from "../skills/wards.ts";
 import { IDLE_PHASE, SkillSlot, type SkillBar } from "../skillSlot.ts";
 import type { SimRuntime } from "../state.ts";
 
@@ -241,10 +242,7 @@ function startBuff(
 
 function applyBuffModifiers(rt: SimRuntime): void {
   const modifiers = rt.buffModifiers;
-  modifiers.damageMultiplier = 1;
-  modifiers.attackSpeedMultiplier = 1;
-  modifiers.moveSpeedMultiplier = 1;
-  modifiers.damageTakenMultiplier = 1;
+  resetBuffModifiers(modifiers);
   const { buffs } = rt.skillBar;
   for (let index = 0; index < buffs.length; index += 1) {
     const slot = buffs[index]!;

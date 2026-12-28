@@ -15,12 +15,19 @@ type EffectOf<Kind extends SkillEffect["kind"]> = Extract<
   { kind: Kind }
 >;
 
+type EffectKind = SkillEffect["kind"];
+
+type EffectSlots = {
+  readonly [Kind in EffectKind]: EffectOf<Kind> | null;
+};
+
 export type DeliveryOf<Kind extends SkillDelivery["kind"]> = Extract<
   SkillDelivery,
   { kind: Kind }
 >;
 
-export interface SkillForm<Delivery extends SkillDelivery = SkillDelivery> {
+export interface SkillForm<Delivery extends SkillDelivery = SkillDelivery>
+  extends EffectSlots {
   readonly code: number;
   readonly skillId: ActiveSkillId;
   readonly element: ElementId;
@@ -32,16 +39,9 @@ export interface SkillForm<Delivery extends SkillDelivery = SkillDelivery> {
   readonly activeSeconds: number;
   readonly baseDamage: number;
   readonly damagePerLevel: number;
-  readonly stun: EffectOf<"stun"> | null;
-  readonly slow: EffectOf<"slow"> | null;
-  readonly pull: EffectOf<"pull"> | null;
-  readonly execute: EffectOf<"execute"> | null;
-  readonly explosion: EffectOf<"explosion"> | null;
-  readonly groundFire: EffectOf<"groundFire"> | null;
-  readonly healOnKill: EffectOf<"healOnKill"> | null;
 }
 
-function effectOf<Kind extends SkillEffect["kind"]>(
+function effectOf<Kind extends EffectKind>(
   effects: readonly SkillEffect[],
   kind: Kind,
 ): EffectOf<Kind> | null {
@@ -61,10 +61,7 @@ const CROWD_CONTROL_DELIVERIES: readonly DeliveryKind[] = [
 ];
 
 const EFFECT_DELIVERIES: Readonly<
-  Record<
-    Exclude<SkillEffect["kind"], "explosion">,
-    readonly DeliveryKind[]
-  >
+  Record<Exclude<EffectKind, "explosion">, readonly DeliveryKind[]>
 > = {
   stun: CROWD_CONTROL_DELIVERIES,
   slow: CROWD_CONTROL_DELIVERIES,
@@ -72,7 +69,35 @@ const EFFECT_DELIVERIES: Readonly<
   execute: ["orbit", "strike"],
   groundFire: ["strike", "zone"],
   healOnKill: ["strike"],
+  armorPen: ["cone", "strike"],
+  vsArmor: ["cone"],
+  numb: ["strike"],
+  shred: ["strike"],
+  burn: ["cone"],
+  chainOnDeath: ["zone"],
+  linger: ["orbit", "zone"],
+  eliteBonus: ["zone"],
+  nova: ["strike"],
+  healOnHit: ["strike"],
+  resonanceStrike: ["strike"],
+  critBonus: ["strike"],
+  seal: ["strike"],
+  contactBlast: ["orbit"],
+  fireTrail: ["orbit"],
+  sparks: ["orbit"],
+  eliteShield: ["orbit"],
 };
+
+const EFFECT_KINDS: readonly EffectKind[] = [
+  "explosion",
+  ...(Object.keys(EFFECT_DELIVERIES) as EffectKind[]),
+];
+
+function effectSlots(effects: readonly SkillEffect[]): EffectSlots {
+  return Object.fromEntries(
+    EFFECT_KINDS.map((kind) => [kind, effectOf(effects, kind)]),
+  ) as unknown as EffectSlots;
+}
 
 const EXPLOSION_DELIVERIES: Readonly<
   Record<ExplosionTrigger, readonly DeliveryKind[]>
@@ -125,13 +150,7 @@ export function createSkillForms(spec: ActiveSkillSpec): readonly SkillForm[] {
       activeSeconds: spec.phases.active,
       baseDamage: spec.baseDamage,
       damagePerLevel: spec.damagePerLevel,
-      stun: effectOf(source.effects, "stun"),
-      slow: effectOf(source.effects, "slow"),
-      pull: effectOf(source.effects, "pull"),
-      execute: effectOf(source.effects, "execute"),
-      explosion: effectOf(source.effects, "explosion"),
-      groundFire: effectOf(source.effects, "groundFire"),
-      healOnKill: effectOf(source.effects, "healOnKill"),
+      ...effectSlots(source.effects),
     };
   });
 }

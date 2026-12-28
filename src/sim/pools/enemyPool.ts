@@ -4,6 +4,7 @@ import {
 } from "../../contracts/constants.ts";
 import type { EnemyBuffer } from "../../contracts/snapshot.ts";
 import { ELITE_AFFIX_CATALOG } from "../../data/enemies/affixes.ts";
+import { SkillStatusColumns } from "./skillStatusColumns.ts";
 import { clearRow, moveRow, type Column } from "./columns.ts";
 import { DotColumns } from "./dotColumns.ts";
 
@@ -27,6 +28,7 @@ export class EnemyPool {
   readonly trailSlowSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly bleed = new DotColumns();
   readonly burn = new DotColumns();
+  readonly status = new SkillStatusColumns();
   readonly stunSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly hitSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly behaviorState = new Uint8Array(MAX_ACTIVE_ENEMIES);
@@ -131,6 +133,7 @@ export class EnemyPool {
       this.trailSlowSeconds,
       ...this.bleed.columns,
       ...this.burn.columns,
+      ...this.status.columns,
     ];
   }
 

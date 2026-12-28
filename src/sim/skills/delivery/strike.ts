@@ -9,6 +9,7 @@ import {
 } from "../distanceOrder.ts";
 import type { DeliveryOf, SkillForm } from "../forms.ts";
 import { areaTargets, formHit, strikeTarget } from "../hits.ts";
+import { burstNova, markWounds, mendOnHit, sealImpact } from "../strikeExtras.ts";
 import { markHit, pickTarget, targetSearch } from "../targeting.ts";
 import type { DeliveryExecutor } from "./executor.ts";
 
@@ -17,7 +18,7 @@ type StrikeForm = SkillForm<DeliveryOf<"strike">>;
 const IMPACT_X = FIRST_FREE_MEMORY;
 const IMPACT_Z = FIRST_FREE_MEMORY + 1;
 const STRUCK_UIDS = FIRST_FREE_MEMORY + 2;
-export const MAX_DISTINCT_STRIKES = 4;
+export const MAX_DISTINCT_STRIKES = 8;
 const HEALS = STRUCK_UIDS + MAX_DISTINCT_STRIKES;
 const impactOrder = createDistanceOrder();
 
@@ -56,9 +57,10 @@ function aimImpact(
   const slot = pickFresh(ctx, cast, form, index);
   if (slot < 0) {
     cast.memory[STRUCK_UIDS + index] = 0;
+    if (index > 0) return form.nova !== null;
     cast.memory[IMPACT_X] = cast.targetX;
     cast.memory[IMPACT_Z] = cast.targetZ;
-    return index === 0;
+    return true;
   }
   const { x, z, uid } = ctx.enemies.buffer;
   cast.memory[STRUCK_UIDS + index] = uid[slot]!;
@@ -164,17 +166,24 @@ function smite(
     cast.impactZ = cast.memory[IMPACT_Z]!;
   } else announceStrike(ctx, cast);
   const radius = form.delivery.radius * cast.radiusScale;
-  const count = orderFromImpact(ctx, cast, radius);
   const damage = cast.damage * form.damageMultiplier;
-  ctx.noteImpact(
-    cast.memory[IMPACT_X]!,
-    cast.memory[IMPACT_Z]!,
-    formHit(form, damage, radius),
-  );
+  const impactX = cast.memory[IMPACT_X]!;
+  const impactZ = cast.memory[IMPACT_Z]!;
+  ctx.noteImpact(impactX, impactZ, formHit(form, damage, radius));
+  if (form.seal !== null) {
+    const marked = ctx.enemies.slotOfUid(cast.memory[STRUCK_UIDS + index]!);
+    sealImpact(ctx, cast, form, marked, damage, radius);
+    return;
+  }
+  const caught =
+    index === 0 ? burstNova(ctx, cast, form, impactX, impactZ, damage) : 0;
+  const count = orderFromImpact(ctx, cast, radius);
   for (let target = 0; target < count; target += 1) {
     const slot = areaTargets[target]!;
     smiteTarget(ctx, cast, form, slot, damage, radius, target + 1);
+    markWounds(ctx, slot, form);
   }
+  mendOnHit(ctx, cast, form, caught + count > 0, HEALS);
   scorch(ctx, cast, form);
 }
 
@@ -184,7 +193,10 @@ function fireStrikes(
   form: StrikeForm,
 ): void {
   const { strikes, strikeIntervalSeconds } = form.delivery;
-  fireDueBursts(ctx, cast, form, strikes, strikeIntervalSeconds, smite);
+  const resonant = ctx.modifiers.ringBonus !== null;
+  const bonus = resonant ? (form.resonanceStrike?.strikes ?? 0) : 0;
+  const total = strikes + bonus;
+  fireDueBursts(ctx, cast, form, total, strikeIntervalSeconds, smite);
 }
 
 export const strikeDelivery: DeliveryExecutor<"strike"> = {

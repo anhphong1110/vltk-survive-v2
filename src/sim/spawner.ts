@@ -17,6 +17,9 @@ import type { HostileDefinition } from "./definitions.ts";
 
 const XP_ROUNDING_EPSILON = 1e-9;
 const TIME_EPSILON = 1e-9;
+const LATE_SUB_WAVE_INDEX = 2;
+const EARLY_LIGHT_FAVOR = 1.25;
+const LATE_HEAVY_FAVOR = 1.3;
 
 export interface SpawnPlan {
   readonly kinds: Uint16Array;
@@ -62,15 +65,74 @@ function pickKind(
   roster: readonly number[],
   hostiles: readonly HostileDefinition[],
   rng: Rng,
+  favorsHeavy: boolean | null,
 ): number {
   let total = 0;
-  for (const kind of roster) total += spawnWeightOf(hostiles[kind]!);
+  for (const kind of roster) {
+    total += phaseWeightOf(hostiles[kind]!, favorsHeavy);
+  }
   let roll = rng.nextFloat() * total;
   for (const kind of roster) {
-    roll -= spawnWeightOf(hostiles[kind]!);
+    roll -= phaseWeightOf(hostiles[kind]!, favorsHeavy);
     if (roll < 0) return kind;
   }
   return roster[roster.length - 1]!;
+}
+
+function isHeavyOrRanged(definition: HostileDefinition): boolean {
+  if (hpWeightOf(definition) > 1) return true;
+  return "archetype" in definition && definition.archetype === "ranged";
+}
+
+function phaseWeightOf(
+  definition: HostileDefinition,
+  favorsHeavy: boolean | null,
+): number {
+  const weight = spawnWeightOf(definition);
+  if (isHeavyOrRanged(definition) !== favorsHeavy) return weight;
+  return weight * (favorsHeavy ? LATE_HEAVY_FAVOR : EARLY_LIGHT_FAVOR);
+}
+
+function pickKinds(
+  spec: WaveSpec,
+  subWaves: readonly SubWaveSlice[],
+  roster: readonly number[],
+  hostiles: readonly HostileDefinition[],
+  rng: Rng,
+): Uint16Array {
+  const kinds = new Uint16Array(spec.enemyCount);
+  subWaves.forEach(({ startIndex, count }, subWave) => {
+    const favorsHeavy =
+      spec.morphology === "standard" ? subWave >= LATE_SUB_WAVE_INDEX : null;
+    for (let index = startIndex; index < startIndex + count; index += 1) {
+      kinds[index] = pickKind(roster, hostiles, rng, favorsHeavy);
+    }
+  });
+  return kinds;
+}
+
+function shareHp(
+  totalHp: number,
+  kinds: Uint16Array,
+  subWaves: readonly SubWaveSlice[],
+  hostiles: readonly HostileDefinition[],
+): Float64Array {
+  const hp = new Float64Array(kinds.length);
+  let totalWeight = 0;
+  for (const { startIndex, count, hpTierMult } of subWaves) {
+    for (let index = startIndex; index < startIndex + count; index += 1) {
+      hp[index] = hpWeightOf(hostiles[kinds[index]!]!) * hpTierMult;
+      totalWeight += hp[index]!;
+    }
+  }
+  const last = kinds.length - 1;
+  let shared = 0;
+  for (let index = 0; index < last; index += 1) {
+    hp[index] = (totalHp * hp[index]!) / totalWeight;
+    shared += hp[index]!;
+  }
+  hp[last] = totalHp - shared;
+  return hp;
 }
 
 export function createSpawnPlan(
@@ -84,22 +146,9 @@ export function createSpawnPlan(
   if (roster.length === 0) {
     throw new Error(`No hostile is registered for wave ${spec.wave}`);
   }
-  const kinds = new Uint16Array(spec.enemyCount);
-  const hp = new Float64Array(spec.enemyCount);
-  for (let index = 0; index < spec.enemyCount; index += 1) {
-    kinds[index] = pickKind(roster, hostiles, rng);
-  }
   const subWaves = subWaveSlices(spec.wave, spec.morphology, spec.enemyCount);
-  let totalWeight = 0;
-  for (const { startIndex, count, hpTierMult } of subWaves) {
-    for (let index = startIndex; index < startIndex + count; index += 1) {
-      hp[index] = hpWeightOf(hostiles[kinds[index]!]!) * hpTierMult;
-      totalWeight += hp[index]!;
-    }
-  }
-  for (let index = 0; index < spec.enemyCount; index += 1) {
-    hp[index] = (spec.totalHp * hp[index]!) / totalWeight;
-  }
+  const kinds = pickKinds(spec, subWaves, roster, hostiles, rng);
+  const hp = shareHp(spec.totalHp, kinds, subWaves, hostiles);
   const pacing =
     spec.morphology === "boss" ? null : spawnPacing(spec.wave, spec);
   return {

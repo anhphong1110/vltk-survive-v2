@@ -35,6 +35,21 @@ export interface HitSource {
   readonly tags: readonly SkillTag[];
   damage: number;
   aoeRadius: number | null;
+  armorPen?: number;
+  critBonus?: number;
+  vsArmor?: ArmorBreaker | null;
+  once?: StruckOnce | null;
+  literal?: boolean;
+}
+
+export interface StruckOnce {
+  readonly stamps: Uint32Array;
+  stamp: number;
+}
+
+export interface ArmorBreaker {
+  readonly minArmor: number;
+  readonly damageMultiplier: number;
 }
 
 export type SkillParams = Record<SkillParam, number>;
@@ -48,6 +63,7 @@ export interface SkillCast extends HitSource {
   readonly facingRadians: number;
   readonly manualAim: boolean;
   readonly memory: Float64Array;
+  readonly castId: number;
   readonly rangeScale: number;
   readonly radiusScale: number;
   impactX: number;
@@ -69,6 +85,9 @@ export interface BuffModifiers {
   attackSpeedMultiplier: number;
   moveSpeedMultiplier: number;
   damageTakenMultiplier: number;
+  armorBonus: number;
+  fireLifeSteal: number;
+  readonly elementResist: Float64Array;
 }
 
 export interface ProjectileRequest {
@@ -160,7 +179,9 @@ export interface SimContext {
   healHero(amount: number): void;
   payHealthShare(share: number): void;
   addShield(amount: number): void;
+  skillIndexOf(skillId: string): number;
   readonly bloodShield: number;
+  lotusShield: number;
   noteImpact(x: number, z: number, source: HitSource): void;
 }
 
@@ -192,6 +213,7 @@ export interface BuffSkillDefinition extends SkillDefinitionBase {
   apply?(modifiers: BuffModifiers, cast: SkillCast): void;
   onStart?(ctx: SimContext, cast: SkillCast): void;
   onTick?(ctx: SimContext, cast: SkillCast): void;
+  onHeroDamaged?(cast: SkillCast, amount: number): void;
   onEnd?(ctx: SimContext, cast: SkillCast): void;
 }
 

@@ -58,9 +58,9 @@ function expectWithin5Percent(
 }
 
 describe("skill VFX catalog", () => {
-  test("covers all 16 skills inside their element rhythm", () => {
+  test("covers all 24 skills inside their element rhythm", () => {
     const ids = ALL_SKILL_SPECS.map((spec) => spec.id).sort();
-    expect(ids).toHaveLength(16);
+    expect(ids).toHaveLength(24);
     expect(Object.keys(SKILL_VFX_SPECS).sort()).toEqual(ids);
     const bands = {
       kim: [180, 320],

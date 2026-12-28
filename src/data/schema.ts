@@ -20,10 +20,12 @@ export {
   type ActiveSkillSpec,
   type BuffModifierSpec,
   type BuffSkillSpec,
+  type BuffWardSpec,
   type SkillEffect,
   type SkillSpec,
   type SkillVariantSpec,
 } from "./schema/skills.ts";
+export { buffWardRadius } from "./schema/skillWard.ts";
 export type {
   GroundFieldSpec,
   HostileAttackSpec,

@@ -28,6 +28,10 @@ export function formHit(
   hit.tags = form.tags;
   hit.damage = damage;
   hit.aoeRadius = aoeRadius;
+  hit.armorPen = form.armorPen?.ratio ?? 0;
+  hit.critBonus = form.critBonus?.bonus ?? 0;
+  hit.vsArmor = form.vsArmor;
+  hit.once = null;
   return hit;
 }
 

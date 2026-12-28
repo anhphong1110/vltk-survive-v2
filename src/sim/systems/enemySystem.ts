@@ -25,21 +25,29 @@ function countDown(column: Float32Array, index: number, dt: number): void {
   column[index] = Math.max(0, column[index]! - dt);
 }
 
+function attackRate(rt: SimRuntime, slot: number): number {
+  const { status } = rt.enemies;
+  if (status.numbSeconds[slot]! <= 0) return 1;
+  return status.numbRate[slot]!;
+}
+
 function tickTimers(rt: SimRuntime, slot: number): void {
   const { enemies, dt } = rt;
-  countDown(enemies.attackCooldown, slot, dt);
+  const attackDt = dt * attackRate(rt, slot);
+  countDown(enemies.status.numbSeconds, slot, dt);
+  countDown(enemies.attackCooldown, slot, attackDt);
   countDown(enemies.windupSeconds, slot, dt);
   countDown(enemies.slowSeconds, slot, dt);
   countDown(enemies.stunSeconds, slot, dt);
   countDown(enemies.hitSeconds, slot, dt);
-  countDown(enemies.contactCooldown, slot, dt);
+  countDown(enemies.contactCooldown, slot, attackDt);
   countDown(enemies.actionSeconds, slot, dt);
   countDown(enemies.guardSeconds, slot, dt);
   countDown(enemies.markLockSeconds, slot, dt);
   countDown(enemies.transitionCapSeconds, slot, dt);
   const first = slot * MAX_HOSTILE_ATTACKS;
   for (let index = first; index < first + MAX_HOSTILE_ATTACKS; index += 1) {
-    countDown(enemies.cooldownsByAttack, index, dt);
+    countDown(enemies.cooldownsByAttack, index, attackDt);
   }
 }
 
@@ -104,7 +112,12 @@ function composeFlags(rt: SimRuntime, slot: number): number {
   if (enemies.hitSeconds[slot]! > 0) flags |= ENTITY_FLAGS.recentlyHit;
   if (enemies.guardSeconds[slot]! > 0) flags |= ENTITY_FLAGS.shielded;
   if (enemies.bleed.ticks[slot]! > 0) flags |= ENTITY_FLAGS.bleeding;
-  if (enemies.burn.ticks[slot]! > 0) flags |= ENTITY_FLAGS.burning;
+  if (
+    enemies.burn.ticks[slot]! > 0 ||
+    enemies.status.scorch.ticks[slot]! > 0
+  ) {
+    flags |= ENTITY_FLAGS.burning;
+  }
   return flags;
 }
 

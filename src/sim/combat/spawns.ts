@@ -6,6 +6,10 @@ import {
 } from "../../contracts/combat.ts";
 import { ARENA_BOUNDS } from "../../contracts/constants.ts";
 import { ELEMENTS } from "../../contracts/elements.ts";
+import {
+  ACTIVE_SKILL_ORDER,
+  type ActiveSkillId,
+} from "../../contracts/skills.ts";
 import { ENTITY_FLAGS } from "../../contracts/snapshot.ts";
 import type { SimRuntime } from "../state.ts";
 import type { HitSource, TelegraphRequest } from "../definitions.ts";
@@ -171,6 +175,8 @@ export function addSkillField(rt: SimRuntime, source: HitSource): number {
   const slot = addField(rt, ELEMENTS.indexOf(source.element), skillIndex);
   if (slot < 0) return slot;
   rt.fields.skillIndex[slot] = skillIndex;
+  rt.fields.buffer.skillCode[slot] =
+    ACTIVE_SKILL_ORDER.indexOf(source.skillId as ActiveSkillId) + 1;
   rt.fields.tags[slot] = source.tags;
   rt.fields.castId[slot] = rt.activeCast;
   return slot;

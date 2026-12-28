@@ -23,8 +23,12 @@ const TICK = 1 / 60;
 const content = createGameContent();
 const hostiles = content.enemies.all();
 
-function planFor(wave: number, morphology: WaveMorphology): SpawnPlan {
-  const rng = createRng(seedRngState(1, "combat"));
+function planFor(
+  wave: number,
+  morphology: WaveMorphology,
+  seed = 1,
+): SpawnPlan {
+  const rng = createRng(seedRngState(seed, "combat"));
   return createSpawnPlan(waveBudget(wave, morphology), hostiles, rng);
 }
 
@@ -77,9 +81,32 @@ describe("sub-wave plan", () => {
       for (const morphology of ["standard", "swarm", "elite"] as const) {
         const total = planFor(wave, morphology).hp.reduce((a, b) => a + b, 0);
         const { totalHp } = waveBudget(wave, morphology);
-        expect(total / totalHp).toBeCloseTo(1, 10);
+        expect(total).toBe(totalHp);
       }
     }
+  });
+
+  test("leans standard stages towards heavy or ranged enemies late", () => {
+    const heavy = [0, 0];
+    const all = [0, 0];
+    for (let sample = 0; sample < 25 * 30; sample += 1) {
+      const wave = (sample % 30) + 1;
+      if (isBossWave(wave)) continue;
+      const { kinds, subWaves } = planFor(wave, "standard", sample);
+      subWaves.forEach(({ startIndex, count }, index) => {
+        const half = index < 2 ? 0 : 1;
+        for (const kind of kinds.subarray(startIndex, startIndex + count)) {
+          const hostile = hostiles[kind]!;
+          if (!("archetype" in hostile)) continue;
+          all[half]! += 1;
+          if (hostile.hpWeight > 1 || hostile.archetype === "ranged") {
+            heavy[half]! += 1;
+          }
+        }
+      });
+    }
+
+    expect(heavy[1]! / all[1]!).toBeGreaterThan(heavy[0]! / all[0]! + 0.02);
   });
 
   test("caps elite affixes only in the opening sub-wave", () => {
@@ -193,14 +220,19 @@ describe("sub-waves in the running sim", () => {
     for (const uid of struck) strike(arena, uid, 1e12);
     expect(rt.spawnPlan.activeWaveKilled).toBe(quota);
 
-    expect(ofType(arena.run(59), "subWaveStarted")).toEqual([]);
-    const [started] = ofType(arena.run(2), "subWaveStarted");
+    const waiting = arena.run(59);
+    expect(ofType(waiting, "subWaveStarted")).toEqual([]);
+    const opened = arena.run(2);
+    const [started] = ofType(opened, "subWaveStarted");
+    const selfDestructed =
+      ofType(waiting, "enemyKilled").length +
+      ofType(opened, "enemyKilled").length;
 
     expect(started).toMatchObject({ subWaveIndex: 1, subWaveCount: 4 });
     expect(Number.isFinite(started!.spawnAngleRadians)).toBe(true);
     expect(sim.snapshot.subWaveIndex).toBe(1);
     expect(sim.snapshot.subWaveCount).toBe(4);
-    expect(sim.snapshot.enemiesRemaining).toBe(total - quota);
+    expect(sim.snapshot.enemiesRemaining).toBe(total - quota - selfDestructed);
   });
 
   test("gives the opening elite sub-wave at most one affix", () => {

@@ -68,6 +68,7 @@ export class FieldPool extends AreaPool {
       buffer.radius,
       buffer.remainingRatio,
       buffer.hostile,
+      buffer.skillCode,
       this.lifeSeconds,
       this.durationSeconds,
       this.tickTimer,

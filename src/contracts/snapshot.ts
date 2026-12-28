@@ -75,6 +75,7 @@ export interface FieldBuffer extends EntityBuffer {
   readonly radius: Float32Array;
   readonly remainingRatio: Float32Array;
   readonly hostile: Uint8Array;
+  readonly skillCode: Uint8Array;
 }
 
 export interface PickupBuffer {
@@ -186,6 +187,7 @@ function createFieldBuffer(): FieldBuffer {
     radius: new Float32Array(MAX_ACTIVE_FIELDS),
     remainingRatio: new Float32Array(MAX_ACTIVE_FIELDS),
     hostile: new Uint8Array(MAX_ACTIVE_FIELDS),
+    skillCode: new Uint8Array(MAX_ACTIVE_FIELDS),
   };
 }
 

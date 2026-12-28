@@ -10,8 +10,7 @@ import type { ElementId } from "../../contracts/elements.ts";
 import type { HostileKindId } from "../../contracts/enemies.ts";
 import { zoneOfWave, type ZoneId } from "../../contracts/waves.ts";
 import { ALL_BOSSES, ALL_ENEMIES } from "../../data/roster.ts";
-import { HUYEN_LOI_SKILL_SPECS } from "../../data/skills/huyenLoi.ts";
-import { LIET_HOA_SKILL_SPECS } from "../../data/skills/lietHoa.ts";
+import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
 import type { SkillSpec } from "../../data/schema/skills.ts";
 
 export const SECT_NAMES: Readonly<Record<SectId, string>> = {
@@ -63,10 +62,7 @@ export function createSkillCatalog(specs: readonly SkillSpec[]) {
 
 export type SkillCatalog = ReturnType<typeof createSkillCatalog>;
 
-export const SKILL_CATALOG = createSkillCatalog([
-  ...HUYEN_LOI_SKILL_SPECS,
-  ...LIET_HOA_SKILL_SPECS,
-]);
+export const SKILL_CATALOG = createSkillCatalog(ALL_SKILL_SPECS);
 
 const SKILL_ELEMENTS: ReadonlyMap<SkillId, ElementId> = new Map(
   SECTS.flatMap((sectId) => {

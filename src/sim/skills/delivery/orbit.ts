@@ -9,8 +9,15 @@ import {
   spawnCarrier,
   takeDueTick,
 } from "../carriers.ts";
+import { dropFireTrail } from "../fieldExtras.ts";
 import type { DeliveryOf, SkillForm } from "../forms.ts";
 import { areaTargets, formHit, strikeTarget } from "../hits.ts";
+import {
+  contactBlast,
+  guardAgainstElite,
+  releaseSparks,
+  resetContactBlasts,
+} from "../lotus.ts";
 import type { DeliveryExecutor } from "./executor.ts";
 
 type OrbitForm = SkillForm<DeliveryOf<"orbit">>;
@@ -124,10 +131,19 @@ function slash(
   const reach = orbitReach(ctx, slot, form) + bladeRadius;
   const { x, z } = ctx.hero;
   const count = ctx.queryCircle(x, z, reach, areaTargets);
+  resetContactBlasts();
+  let guarded = false;
   for (let index = 0; index < count; index += 1) {
     const enemy = areaTargets[index]!;
     if (!isInSweptArc(ctx, slot, enemy, form, lead)) continue;
-    strikeTarget(ctx, enemy, form, damage, bladeRadius);
+    guarded ||= guardAgainstElite(ctx, enemy, form);
+    if (form.contactBlast === null) {
+      strikeTarget(ctx, enemy, form, damage, bladeRadius);
+    } else {
+      const scale = ctx.projectiles.radiusScale[slot]!;
+      const radius = form.contactBlast.radius * scale;
+      contactBlast(ctx, enemy, form, damage, radius);
+    }
   }
 }
 
@@ -150,12 +166,18 @@ function convergeBurst(ctx: SimContext, slot: number, form: OrbitForm): void {
 }
 
 function spinBlade(ctx: SimContext, slot: number, form: OrbitForm): void {
+  if (!ctx.projectiles.passive[slot]) return;
   moveBlade(ctx, slot, form);
-  if (carrierMember(ctx, slot) !== 0) return;
+  if (isCarrierExpiring(ctx, slot)) releaseSparks(ctx, slot, form);
+  const leads = carrierMember(ctx, slot) === 0;
+  if (!leads && form.fireTrail === null) return;
   const { tickSeconds } = form.delivery;
   const tick = takeDueTick(ctx, slot, tickSeconds);
-  if (tick >= 0) slash(ctx, slot, form, tick);
-  if (isCarrierExpiring(ctx, slot)) convergeBurst(ctx, slot, form);
+  if (tick >= 0) {
+    if (leads) slash(ctx, slot, form, tick);
+    dropFireTrail(ctx, slot, form, orbitReach(ctx, slot, form));
+  }
+  if (leads && isCarrierExpiring(ctx, slot)) convergeBurst(ctx, slot, form);
 }
 
 export const orbitDelivery: DeliveryExecutor<"orbit"> = {

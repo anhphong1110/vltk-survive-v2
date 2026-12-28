@@ -11,6 +11,7 @@ import {
   M30_SWAP_CUE_MS,
   SHIELD_BREAK_PULSE_SU,
   SKILL_VFX_SPECS,
+  skillNovaRadiusSu,
   skillRadiusSu,
 } from "../vfx/skillVfxCatalog.ts";
 import { SKILL_CUES, VFX_CUES } from "../vfx/vfxCues.ts";
@@ -218,7 +219,6 @@ function showSkillArea(
   nowMs: number,
   radiusScale: number,
 ): void {
-  const spec = SKILL_VFX_SPECS[skillId];
   const radius = skillRadiusSu(skillId, variantOf(build, skillId));
   if (skillId !== "lienLoi" && isFlipbookSkill(skillId)) {
     showSkillFlipbook(
@@ -230,6 +230,19 @@ function showSkillArea(
       nowMs,
     );
   }
+  showSkillRing(engine, skillId, x, z, nowMs, radiusScale, radius);
+}
+
+function showSkillRing(
+  engine: RenderEngine,
+  skillId: SkillId,
+  x: number,
+  z: number,
+  nowMs: number,
+  radiusScale: number,
+  radius: number | undefined,
+): void {
+  const spec = SKILL_VFX_SPECS[skillId];
   if (spec.kind === "projectile" || spec.kind === "ground") return;
   if (radius === undefined) return;
   spawn(
@@ -269,6 +282,10 @@ function showSkillCast(
   const aimed = spec.anchor === "target" || spec.kind === "ground";
   const x = aimed ? event.targetX : event.x;
   const z = aimed ? event.targetZ : event.z;
+  const nova = skillNovaRadiusSu(skillId, variantOf(build, skillId));
+  if (nova !== undefined) {
+    showSkillRing(engine, skillId, x, z, nowMs, radiusScale, nova);
+  }
   showSkillArea(engine, build, skillId, x, z, nowMs, radiusScale);
 }
 
