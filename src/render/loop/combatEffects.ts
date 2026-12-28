@@ -232,7 +232,7 @@ function showSkillCast(
     );
     return;
   }
-  const aimed = spec.anchor === "target";
+  const aimed = spec.anchor === "target" || spec.kind === "ground";
   const x = aimed ? event.targetX : event.x;
   const z = aimed ? event.targetZ : event.z;
   showSkillArea(engine, build, skillId, x, z, nowMs, radiusScale);

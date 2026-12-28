@@ -1,12 +1,14 @@
 import { Matrix4, Vector3 } from "three";
 import type { PlaneGeometry, ShaderMaterial } from "three";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import {
   createWorldSnapshot,
   ENTITY_FLAGS,
   suToWorldUnits,
 } from "../../../src/contracts/index.ts";
+import type { SimEvent } from "../../../src/contracts/index.ts";
 import { RenderEngine } from "../../../src/render/index.ts";
+import { showCombatEffect } from "../../../src/render/loop/combatEffects.ts";
 import {
   PLAYER_BORDER_OPACITY_CAP,
   PLAYER_FILL_OPACITY_CAP,
@@ -126,6 +128,34 @@ describe("2.5D sprites", () => {
 });
 
 describe("Eteru flipbooks", () => {
+  test("plays the zone flipbook where the zone lands", () => {
+    const engine = new RenderEngine();
+    const spawned = vi.spyOn(engine, "spawnFlipbook");
+
+    showCombatEffect(
+      engine,
+      createWorldSnapshot(),
+      { activeSkills: [] },
+      {
+        type: "skillPhaseStarted",
+        tick: 0,
+        skillId: "tranPhu",
+        phase: "active",
+        x: 0,
+        z: 0,
+        targetX: 200,
+        targetZ: -100,
+        range: 300,
+        radiusScale: 1,
+        facingRadians: 0,
+        coneHalfAngleRadians: 0,
+      } as SimEvent,
+      0,
+    );
+
+    expect(spawned).toHaveBeenCalledWith("tranPhu", 200, -100, 85, 0);
+  });
+
   test("walks the 4x4 sheet from its top row", () => {
     const uv = new Float32Array(4);
     const at = (frame: number) => {
