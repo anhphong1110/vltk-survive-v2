@@ -74,14 +74,14 @@ const ZONE3_LATE_DAMAGE = 0.55;
 const ZONE4_DAMAGE = 0.18;
 
 export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
-  densityTuning("swarm", 11, 14, 0.51, ZONE2_SWARM_DAMAGE, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 11, 14, 0.5, ZONE2_SWARM_DAMAGE, SWARM_TARGET_ALIVE),
   densityTuning("swarm", 16, 19, 0.53, ZONE3_EARLY_DAMAGE, SWARM_TARGET_ALIVE),
-  densityTuning("swarm", 21, 23, 0.52, ZONE3_LATE_DAMAGE, SWARM_TARGET_ALIVE),
+  densityTuning("swarm", 21, 23, 0.5, ZONE3_LATE_DAMAGE, SWARM_TARGET_ALIVE),
   densityTuning("swarm", 24, 29, 0.41, ZONE4_DAMAGE, SWARM_TARGET_ALIVE),
   densityTuning("standard", 11, 14, 0.77, ZONE2_DAMAGE),
   densityTuning("standard", 16, 19, 0.78, ZONE3_EARLY_DAMAGE),
-  densityTuning("standard", 21, 23, 0.77, ZONE3_LATE_DAMAGE),
-  densityTuning("standard", 24, 29, 0.63, ZONE4_DAMAGE),
+  densityTuning("standard", 21, 23, 0.72, ZONE3_LATE_DAMAGE),
+  densityTuning("standard", 24, 29, 0.6, ZONE4_DAMAGE),
   densityTuning("elite", 11, 14, 0.77, ZONE2_DAMAGE),
   densityTuning("elite", 16, 19, 0.72, ZONE3_EARLY_DAMAGE),
   densityTuning("elite", 21, 23, 0.66, ZONE3_LATE_DAMAGE),

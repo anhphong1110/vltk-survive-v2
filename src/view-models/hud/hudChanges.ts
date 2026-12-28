@@ -12,6 +12,12 @@ const HUD_FIELDS = [
   "zone",
   "elementId",
   "waveRatio",
+  "bossStage",
+  "subWave",
+  "subWaveCount",
+  "waveLabel",
+  "remainingLabel",
+  "stageCleared",
   "gold",
   "autoAim",
   "showPerf",
@@ -35,6 +41,7 @@ const BUFF_FIELDS = [
   "activeSeconds",
   "activeRatio",
 ] as const;
+const CUE_FIELDS = ["serial", "label"] as const;
 const BOSS_FIELDS = [
   "name",
   "phaseName",
@@ -82,6 +89,7 @@ export class HudChangeDetector {
     let changed = this.bossCount !== hud.bosses.length;
     this.bossCount = hud.bosses.length;
     if (copyFields(previous, hud, HUD_FIELDS)) changed = true;
+    if (copyFields(previous.cue, hud.cue, CUE_FIELDS)) changed = true;
     if (copyFields(previous.dash, hud.dash, COOLDOWN_FIELDS)) changed = true;
     for (let index = 0; index < hud.skills.length; index += 1) {
       const slot = previous.skills[index]!;

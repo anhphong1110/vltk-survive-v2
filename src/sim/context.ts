@@ -213,6 +213,8 @@ export class RuntimeContext implements SimRuntime {
       throw new RangeError(`Hero HP must be positive: ${setup.hero.hp}`);
     }
     snapshot.wave = this.wave;
+    snapshot.subWaveCount = this.spawnPlan.subWaves.length;
+    snapshot.enemiesRemaining = this.spawnPlan.kinds.length;
     snapshot.hostileKinds = this.hostileKinds;
     const effectKinds: EffectKindId[] = [
       ...this.skillDefinitions.map((definition) => definition.id),

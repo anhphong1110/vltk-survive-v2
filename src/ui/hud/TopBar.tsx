@@ -62,14 +62,52 @@ function Vitals({ hud }: { hud: Readonly<HudVm> }) {
   );
 }
 
+function StageSegments({ hud }: { hud: Readonly<HudVm> }) {
+  const done = hud.stageCleared ? hud.subWaveCount : hud.subWave - 1;
+  return (
+    <div
+      class="hud-segments"
+      role="progressbar"
+      aria-label="Tiến độ đợt"
+      aria-valuemin={0}
+      aria-valuemax={hud.subWaveCount}
+      aria-valuenow={hud.subWave}
+    >
+      {Array.from({ length: hud.subWaveCount }, (_, index) => (
+        <span
+          key={index}
+          class={
+            index < done ? "done" : index === done ? "current" : undefined
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
 function Progress({ hud }: { hud: Readonly<HudVm> }) {
   return (
     <div class="hud-progress">
-      <div>
-        Ải {hud.stage}/{hud.stageCount}
+      <div class="hud-stage">
+        Ải {hud.stage}/{hud.stageCount} ·{" "}
+        <span
+          class={`hud-wave-label${hud.bossStage ? " hud-boss-stage" : ""}`}
+        >
+          {hud.waveLabel}
+        </span>
       </div>
-      <Meter kind="wave" label="Tiến độ ải" value={hud.waveRatio} max={1} />
-      <div class="hud-zone">{hud.zone}</div>
+      {hud.bossStage ? (
+        <Meter kind="wave" label="Tiến độ ải" value={hud.waveRatio} max={1} />
+      ) : (
+        <StageSegments hud={hud} />
+      )}
+      {hud.remainingLabel ? (
+        <div class={`hud-remaining${hud.stageCleared ? " cleared" : ""}`}>
+          {hud.remainingLabel}
+        </div>
+      ) : (
+        <div class="hud-zone">{hud.zone}</div>
+      )}
     </div>
   );
 }

@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Stages are split into sub-waves: 4 on standard, 5 on swarm and 3 on elite stages. The next one opens 1s after 70% of the current one is killed, with a hidden safety limit, and the opening elite sub-wave rolls at most one affix.
+- Wave HUD: "Đợt x/y" with a segmented bar, a remaining-enemy hint for the last five, a new-wave banner with a drum cue and a direction arrow.
+
 ### Changed
 
+- Boss stage 5 HP and the standard and swarm HP scales of stages 11–14 and 21–29 are retuned for sub-wave pacing.
 - Economy tune: route and event bonus gold is capped at 650g in the worst case; potion caps drop to 12 with steeper prices.
 - Reforge and element changes are cheaper; Reforge rolls in the top 70% of the range and never repeats the current stat.
 - Fork branch display order now varies deterministically by seed via the `route` RNG stream.

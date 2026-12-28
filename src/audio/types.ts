@@ -15,6 +15,7 @@ export const SFX_IDS = [
   "gemSocket",
   "gold",
   "uiTest",
+  "waveStart",
   "crit",
   "kill",
   "hit",

@@ -12,6 +12,7 @@ import type {
 import { GameSaves } from "./gameSaves.ts";
 import { HudChangeDetector } from "../hud/hudChanges.ts";
 import { createHudVm, updateHudVm } from "../hud/hudVm.ts";
+import { writeWaveCue, type SubWaveAnnouncement } from "../hud/waveCueVm.ts";
 import {
   applyIntermissionAction,
   type IntermissionAction,
@@ -182,6 +183,18 @@ export class AppModel {
   resume(): void {
     if (this.flow.screen === "run") this.flow = flowAt("run");
     this.syncRun();
+  }
+
+  cueSubWave(
+    announcement: SubWaveAnnouncement,
+    screenAngle: number,
+  ): void {
+    writeWaveCue(
+      this.hud.cue,
+      this.options.session.run,
+      announcement,
+      screenAngle,
+    );
   }
 
   view(stats: FrameStats): AppVm {

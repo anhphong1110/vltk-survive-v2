@@ -112,6 +112,9 @@ export interface WorldSnapshot {
   wave: number;
   elapsedSeconds: number;
   remainingHpRatio: number;
+  subWaveIndex: number;
+  subWaveCount: number;
+  enemiesRemaining: number;
   hostileKinds: readonly HostileKindId[];
   effectKinds: readonly EffectKindId[];
   readonly hero: HeroSnapshot;
@@ -226,6 +229,9 @@ export function createWorldSnapshot(): WorldSnapshot {
     wave: 1,
     elapsedSeconds: 0,
     remainingHpRatio: 1,
+    subWaveIndex: 0,
+    subWaveCount: 1,
+    enemiesRemaining: 0,
     hostileKinds: [],
     effectKinds: [],
     hero: createHeroSnapshot(),

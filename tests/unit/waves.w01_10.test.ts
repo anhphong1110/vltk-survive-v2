@@ -28,7 +28,7 @@ describe("waves 1-10 data", () => {
     expect(hpRatio(1, "swarm")).toBeCloseTo(0.81, 3);
     expect(hpRatio(2, "standard")).toBeCloseTo(1.48, 3);
     expect(hpRatio(4, "standard")).toBeCloseTo(1.04, 3);
-    expect(hpRatio(5, "boss")).toBeCloseTo(0.93, 3);
+    expect(hpRatio(5, "boss")).toBeCloseTo(0.95, 3);
     expect(damageScale(8, "swarm")).toBeCloseTo(0.65 * 1.15, 10);
     expect(damageScale(8, "standard")).toBeCloseTo(1.15, 10);
     expect(damageScale(7, "swarm")).toBeCloseTo(0.65, 10);

@@ -150,6 +150,9 @@ export class AudioDirector {
       case "legendaryTriggered":
         this.port.play("crit");
         break;
+      case "subWaveStarted":
+        this.port.play("waveStart");
+        break;
       case "waveCleared":
         this.bossPhase = 0;
         break;

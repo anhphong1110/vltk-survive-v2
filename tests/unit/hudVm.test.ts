@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { screenAngleOfGround } from "../../src/render/camera/screenAngle.ts";
 import {
   createGameContent,
   createSimulatedGear,
@@ -12,6 +13,7 @@ import {
   updateHudVm,
   type HudVm,
 } from "../../src/view-models/hud/hudVm.ts";
+import { writeWaveCue } from "../../src/view-models/hud/waveCueVm.ts";
 import { skillSpec } from "../../src/view-models/shared/labels.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
 
@@ -139,6 +141,76 @@ describe("hud view model", () => {
     while (run.phase === "combat") run.step(autopilot(run.sim.snapshot));
     expect(run.phase).toBe("levelUp");
     expect(read(run).hp).toBe(Math.ceil(run.sim.snapshot.hero.hp));
+  });
+});
+
+describe("wave progress on the hud", () => {
+  type WaveCounts = { subWaveIndex: number; enemiesRemaining: number };
+
+  function reading(run: Run, remaining: number): HudVm {
+    (run.sim.snapshot as WaveCounts).enemiesRemaining = remaining;
+    return read(run);
+  }
+
+  test("shows the sub-wave the stage is on", () => {
+    const run = createRun();
+    const count = run.sim.snapshot.subWaveCount;
+    expect(count).toBeGreaterThan(1);
+    expect(read(run)).toMatchObject({
+      bossStage: false,
+      waveLabel: `Đợt 1/${count}`,
+      remainingLabel: "",
+    });
+    (run.sim.snapshot as WaveCounts).subWaveIndex = 1;
+    expect(read(run).waveLabel).toBe(`Đợt 2/${count}`);
+  });
+
+  test("counts enemies down only for the last five", () => {
+    const run = createRun();
+    expect(reading(run, 6).remainingLabel).toBe("");
+    expect(reading(run, 5).remainingLabel).toBe("Còn 5");
+    expect(reading(run, 1).remainingLabel).toBe("Còn 1");
+    expect(reading(run, 0)).toMatchObject({
+      remainingLabel: "✓ Sạch ải",
+      stageCleared: true,
+    });
+  });
+
+  test("hides the sub-wave counter on a boss stage", () => {
+    const content = createGameContent();
+    const loadout = createSimulatedGear(content);
+    const run = new Run({ seed: 3, content, loadout, firstWave: 5 });
+    expect(read(run)).toMatchObject({ bossStage: true, waveLabel: "Trùm" });
+  });
+
+  test.each([
+    [5, undefined, "boss", "Trùm · Trại Chủ Hắc Lâm"],
+    [3, "elite", "elite", "Đợt 2/3 · Tinh Anh"],
+    [3, "standard", "normal", "Đợt 2/3"],
+  ] as const)("cues stage %i", (firstWave, morphology, tone, label) => {
+    const content = createGameContent();
+    const loadout = createSimulatedGear(content);
+    const run = new Run({
+      seed: 3,
+      content,
+      loadout,
+      firstWave,
+      ...(morphology && { morphologyFor: () => morphology }),
+    });
+    const vm = read(run);
+    const changes = new HudChangeDetector();
+    changes.changed(vm);
+
+    writeWaveCue(vm.cue, run, { subWaveIndex: 1, subWaveCount: 3 }, 0);
+
+    expect(changes.changed(vm)).toBe(true);
+    expect(read(run, vm).cue).toMatchObject({ tone, label });
+    expect(read(createRun(), vm).cue.label).toBe("");
+  });
+
+  test("turns a ground direction into a screen direction", () => {
+    expect(screenAngleOfGround(-Math.PI / 4)).toBeCloseTo(0);
+    expect(screenAngleOfGround((-3 * Math.PI) / 4)).toBeCloseTo(Math.PI / 2);
   });
 });
 

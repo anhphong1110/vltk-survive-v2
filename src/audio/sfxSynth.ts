@@ -89,6 +89,11 @@ const SFX_TONES: Readonly<Record<SfxId, readonly Tone[]>> = {
     tone("sine", 660, 0, 0.22, 0.3),
     tone("sine", 990, 0.06, 0.16, 0.2),
   ],
+  waveStart: [
+    tone("sine", 140, 0, 0.22, 0.55, { endFreq: 70 }),
+    tone("noise", 1, 0, 0.05, 0.3, { smooth: 0.6 }),
+    tone("triangle", 392, 0.02, 0.18, 0.18),
+  ],
   crit: [
     tone("noise", 1, 0, 0.07, 0.35, { smooth: 0.15 }),
     tone("triangle", 880, 0, 0.2, 0.32, { endFreq: 1320 }),

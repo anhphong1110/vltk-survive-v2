@@ -88,10 +88,13 @@ export function rollAffixMask(
   wave: number,
   { min, max }: EliteAffixRange,
   archetype?: EnemyArchetype,
+  cap: number = max,
 ): number {
   if (pool.length === 0) return 0;
   const barred = archetype === "bomber" ? affixBit("phanTach") : 0;
-  const count = min === max ? min : rng.nextInt(min, max + 1);
+  const high = Math.min(max, cap);
+  const low = Math.min(min, high);
+  const count = low === high ? low : rng.nextInt(low, high + 1);
   let mask = 0;
   for (let drawn = 0; drawn < count; drawn += 1) {
     mask |= drawAffix(rng, pool, mask, wave, barred);
@@ -121,7 +124,11 @@ export function grantAffixes(
   }
 }
 
-export function rollEliteAffixes(rt: SimRuntime, slot: number): void {
+export function rollEliteAffixes(
+  rt: SimRuntime,
+  slot: number,
+  maxAffixes?: number,
+): void {
   const pool = rt.waveSpec.affixPool;
   if (!rt.eliteWave || slot < 0 || pool === undefined) return;
   const kind = rt.hostiles[rt.enemies.buffer.kindIndex[slot]!]!;
@@ -132,6 +139,7 @@ export function rollEliteAffixes(rt: SimRuntime, slot: number): void {
     rt.wave,
     rt.affixRange,
     archetype,
+    maxAffixes,
   );
   grantAffixes(rt, slot, mask);
 }

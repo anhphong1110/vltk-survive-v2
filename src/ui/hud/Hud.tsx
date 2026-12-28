@@ -1,6 +1,7 @@
 import type { HudVm } from "../../view-models/hud/hudVm.ts";
 import { ActionBar, type ActionHandlers } from "./ActionBar.tsx";
 import { TopBar } from "./TopBar.tsx";
+import { WaveCue } from "./WaveCue.tsx";
 import "./hud.css";
 
 export interface HudProps extends ActionHandlers {
@@ -28,6 +29,12 @@ export function Hud(props: HudProps) {
         onDash={props.onDash}
         onBuff={props.onBuff}
         onToggleAutoAim={props.onToggleAutoAim}
+      />
+      <WaveCue
+        serial={props.hud.cue.serial}
+        label={props.hud.cue.label}
+        tone={props.hud.cue.tone}
+        screenAngle={props.hud.cue.screenAngle}
       />
     </div>
   );
