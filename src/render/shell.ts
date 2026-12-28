@@ -14,6 +14,7 @@ import {
   type FrameStats,
 } from "../view-models/app/appModel.ts";
 import { HUD_INTERVAL_MS } from "../view-models/hud/hudVm.ts";
+import { screenAngleOfGround } from "./camera/screenAngle.ts";
 import type { RenderEngine } from "./engine.ts";
 import { showCombatEffect } from "./loop/combatEffects.ts";
 import { FixedStepClock } from "./loop/fixedStep.ts";
@@ -234,6 +235,12 @@ export class GameShell {
     this.director?.event(event, this.session.run);
     if (event.type === "heroDamaged" || event.type === "legendaryTriggered") {
       this.options.controls.rumble?.(this.model.settings, this.nowMs);
+    }
+    if (event.type === "subWaveStarted") {
+      this.model.cueSubWave(
+        event,
+        screenAngleOfGround(event.spawnAngleRadians),
+      );
     }
     showCombatEffect(
       this.options.engine,

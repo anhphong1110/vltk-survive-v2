@@ -4,6 +4,7 @@ import {
   BOSS_SPECS,
   DENSITY_MORPHOLOGIES,
   dmgScale,
+  eliteAffixRange,
   enemyBaseDamage,
   goldBudget,
   isBossWave,
@@ -11,10 +12,13 @@ import {
   MORPHOLOGY_SPECS,
   overheadSeconds,
   speedScale,
+  SUB_WAVE_RULES,
+  SUB_WAVE_SPECS,
   targetSeconds,
   TOTAL_WAVES,
   waveHp,
   type MorphologySpec,
+  type SubWaveSlice,
   type WaveMorphology,
   type WaveSpec,
 } from "../contracts/index.ts";
@@ -99,6 +103,36 @@ export function spawnPacing(
       definition.targetAlive * ADAPTIVE_SPAWN.lowAliveFraction,
     maxRateMultiplier: ADAPTIVE_SPAWN.maxRateMultiplier,
   };
+}
+
+export function subWaveSlices(
+  wave: number,
+  morphology: WaveMorphology,
+  enemyCount: number,
+): SubWaveSlice[] {
+  const { countPercents, hpTierMults, safetyFraction } =
+    SUB_WAVE_SPECS[morphology];
+  const safetySeconds = Math.round(safetyFraction * targetSeconds(wave));
+  const affixCap = eliteAffixRange(wave).max;
+  let percent = 0;
+  let startIndex = 0;
+  return countPercents.map((share, index) => {
+    percent += share;
+    const count = Math.round((enemyCount * percent) / 100) - startIndex;
+    const opening = morphology === "elite" && index === 0;
+    const slice = {
+      startIndex,
+      count,
+      hpTierMult: hpTierMults[index]!,
+      burstCount: Math.ceil((count * SUB_WAVE_RULES.burstPercent) / 100),
+      safetySeconds,
+      maxAffixes: opening
+        ? Math.min(affixCap, SUB_WAVE_RULES.openingEliteMaxAffixes)
+        : affixCap,
+    };
+    startIndex += count;
+    return slice;
+  });
 }
 
 export function spawnRateMultiplier(pacing: SpawnPacing, alive: number): number {

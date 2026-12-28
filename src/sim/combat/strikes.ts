@@ -22,6 +22,7 @@ import {
   recordDamageTaken,
 } from "../affixes.ts";
 import type { HitSource } from "../definitions.ts";
+import { noteSubWaveKill } from "../spawner.ts";
 import type { DamageScratch, SimRuntime } from "../state.ts";
 import { isInsideCone } from "./shapes.ts";
 
@@ -171,6 +172,7 @@ export function destroyEnemy(rt: SimRuntime, slot: number): void {
 
 function announceKill(rt: SimRuntime, slot: number): void {
   const { enemies } = rt;
+  noteSubWaveKill(rt.spawnPlan, enemies.subWaveTag[slot]!);
   const event = rt.events.emit("enemyKilled");
   event.enemyUid = enemies.buffer.uid[slot]!;
   event.kindId = rt.hostileKinds[enemies.buffer.kindIndex[slot]!]!;

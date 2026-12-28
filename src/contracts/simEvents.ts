@@ -113,6 +113,12 @@ export type SimEvent =
       readonly x: number;
       readonly z: number;
     }
+  | {
+      readonly type: "subWaveStarted";
+      readonly subWaveIndex: number;
+      readonly subWaveCount: number;
+      readonly spawnAngleRadians: number;
+    }
   | { readonly type: "waveCleared"; readonly clearSeconds: number };
 
 export type SimEventType = SimEvent["type"];

@@ -13,7 +13,7 @@ import { createAutopilot } from "../balance/autopilot.ts";
 import { DEVICES, createRig, type Device } from "./qa.devices.ts";
 
 const STAGES = [5, 12, 22];
-const SEEDS = Array.from({ length: 16 }, (_, index) => index + 1);
+const SEEDS = Array.from({ length: 48 }, (_, index) => index + 1);
 const TICKS = 30 / FIXED_DT_SECONDS;
 const MOUSE_ERROR_RADIANS = 0.05;
 const STICK_ERROR_RADIANS = 0.2;

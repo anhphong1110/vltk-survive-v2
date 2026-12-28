@@ -19,11 +19,13 @@ import {
   zoneName,
 } from "../shared/labels.ts";
 import { LegendaryMemo, type LegendaryBadgeVm } from "../shared/legendaryVm.ts";
+import { createWaveCueVm, type WaveCueVm } from "./waveCueVm.ts";
 
-export type { LegendaryBadgeVm };
+export type { LegendaryBadgeVm, WaveCueVm };
 
 export const HUD_INTERVAL_MS = 1000 / 12;
 export const MAX_HUD_BOSSES = 2;
+export const REMAINING_HINT_LIMIT = 5;
 
 export interface CooldownVm {
   seconds: number;
@@ -67,6 +69,13 @@ export interface HudVm {
   zone: string;
   elementId: ElementId;
   waveRatio: number;
+  bossStage: boolean;
+  subWave: number;
+  subWaveCount: number;
+  waveLabel: string;
+  remainingLabel: string;
+  stageCleared: boolean;
+  readonly cue: WaveCueVm;
   gold: number;
   autoAim: boolean;
   showPerf: boolean;
@@ -130,6 +139,13 @@ export function createHudVm(): HudVm {
     zone: "",
     elementId: "tho",
     waveRatio: 0,
+    bossStage: false,
+    subWave: 1,
+    subWaveCount: 1,
+    waveLabel: "",
+    remainingLabel: "",
+    stageCleared: false,
+    cue: createWaveCueVm(),
     gold: 0,
     autoAim: false,
     showPerf: false,
@@ -275,6 +291,25 @@ function isBetweenWaves(run: Run): boolean {
   return phase !== "combat" && phase !== "gameOver";
 }
 
+function remainingLabelOf(remaining: number): string {
+  if (remaining === 0) return "✓ Sạch ải";
+  return remaining <= REMAINING_HINT_LIMIT ? `Còn ${remaining}` : "";
+}
+
+function updateSubWaves(vm: HudVm, run: Run, between: boolean): void {
+  const world = run.sim.snapshot;
+  const remaining = between ? 0 : world.enemiesRemaining;
+  vm.bossStage = run.waveSpec.morphology === "boss";
+  vm.subWaveCount = world.subWaveCount;
+  vm.subWave = between ? world.subWaveCount : world.subWaveIndex + 1;
+  vm.waveLabel = vm.bossStage
+    ? "Trùm"
+    : `Đợt ${vm.subWave}/${vm.subWaveCount}`;
+  vm.remainingLabel = remainingLabelOf(remaining);
+  vm.stageCleared = remaining === 0;
+  if (between || vm.cue.sim !== run.sim) vm.cue.label = "";
+}
+
 export function updateHudVm(vm: HudVm, source: HudSource): void {
   const { run } = source;
   const world = run.sim.snapshot;
@@ -298,6 +333,7 @@ export function updateHudVm(vm: HudVm, source: HudSource): void {
   vm.showPerf = source.showPerf;
   vm.fps = source.showPerf ? source.fps : 0;
   vm.drawCalls = source.showPerf ? source.drawCalls : 0;
+  updateSubWaves(vm, run, between);
   updateBosses(vm, world);
   updateSkills(vm, source);
   updateLegendaries(vm, source);

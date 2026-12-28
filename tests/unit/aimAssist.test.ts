@@ -17,7 +17,7 @@ import { createAutopilot } from "../balance/autopilot.ts";
 
 const RANGE = 300;
 const STAGES = [5, 12, 22];
-const SEEDS = Array.from({ length: 12 }, (_, index) => index + 1);
+const SEEDS = Array.from({ length: 48 }, (_, index) => index + 1);
 const TICKS = 30 / FIXED_DT_SECONDS;
 const STICK_ERROR_RADIANS = 0.2;
 

@@ -11,7 +11,7 @@ the same titles and sources as these tables.
 
 | Title | Author | License | Source | Notes |
 | --- | --- | --- | --- | --- |
-| Bộ hiệu ứng âm thanh | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/audio/sfxSynth.ts` | 17 SFX: `telegraph`, `bossPhase`, `lowHp`, `shieldBreak`, `heroDied`, `levelUp`, `dropCommon`, `dropRare`, `dropLegendary`, `shopBuy`, `forgeEnhance`, `gemSocket`, `gold`, `uiTest`, `crit`, `kill`, `hit` |
+| Bộ hiệu ứng âm thanh | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/audio/sfxSynth.ts` | 18 SFX: `telegraph`, `bossPhase`, `lowHp`, `shieldBreak`, `heroDied`, `levelUp`, `dropCommon`, `dropRare`, `dropLegendary`, `shopBuy`, `forgeEnhance`, `gemSocket`, `gold`, `uiTest`, `waveStart`, `crit`, `kill`, `hit` |
 | Nhạc vùng 1 | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/audio/musicScores.ts (zone1)` | Original pentatonic loop, waves 1–7 and title |
 | Nhạc vùng 2 | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/audio/musicScores.ts (zone2)` | Original pentatonic loop, waves 8–15 |
 | Nhạc vùng 3 | Dự án Wuxia Man – Độc Hiệp | Tự tạo, thuộc sở hữu dự án | `src/audio/musicScores.ts (zone3)` | Original pentatonic loop, waves 16–23 |

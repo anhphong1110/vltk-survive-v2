@@ -15,7 +15,7 @@ import { createHeadlessShell } from "./qa.shell.ts";
 
 const FIGHT_FRAMES = 45;
 const DEATH_FRAMES = 3_600;
-const BOSS_FRAMES = 18_000;
+const BOSS_FRAMES = 24_000;
 const NATURAL_BOSS_WAVE = 5;
 const MAX_ACTIONS = 600;
 

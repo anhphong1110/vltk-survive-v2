@@ -137,6 +137,7 @@ class World implements WorldSim {
     const { spawnPlan, snapshot } = this.runtime;
     spawnPlan.spawned = spawnPlan.kinds.length;
     snapshot.enemies.count = 0;
+    snapshot.enemiesRemaining = 0;
   }
 
   private tick(input: Readonly<SimInput>): void {
@@ -184,7 +185,9 @@ class World implements WorldSim {
   }
 
   private advanceClock(): void {
-    const { snapshot, remainingHp, waveSpec } = this.runtime;
+    const { snapshot, remainingHp, waveSpec, spawnPlan } = this.runtime;
+    snapshot.enemiesRemaining =
+      spawnPlan.kinds.length - spawnPlan.spawned + snapshot.enemies.count;
     snapshot.tick += 1;
     snapshot.elapsedSeconds = snapshot.tick * FIXED_DT_SECONDS;
     snapshot.remainingHpRatio = Math.max(0, remainingHp / waveSpec.totalHp);

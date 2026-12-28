@@ -30,6 +30,7 @@ function plan(): SpawnPlan {
 
 function accrued(alive: number, seconds: number): number {
   const target = plan();
+  target.spawned = target.subWaves[0]!.burstCount;
   const before = target.accumulator;
   accrueSpawns(target, alive, seconds);
   return target.accumulator - before;
@@ -39,7 +40,7 @@ describe("adaptive spawner", () => {
   const calm = Math.ceil(spec.targetAlive * 0.35);
   const scheduleSeconds = 0.83 * targetSeconds(WAVE);
 
-  test("releases the whole wave over 0.83 of the target time", () => {
+  test("paces the post-burst spawns over 0.83 of the target time", () => {
     expect(accrued(calm, scheduleSeconds)).toBeCloseTo(spec.enemyCount);
   });
 
@@ -54,14 +55,17 @@ describe("adaptive spawner", () => {
     expect(accrued(spec.targetAlive, 1)).toBe(0);
   });
 
-  test("splits the wave HP budget by enemy HP weight", () => {
-    const { kinds, hp } = plan();
+  test("splits the wave HP budget by enemy HP weight and sub-wave tier", () => {
+    const { kinds, hp, subWaves } = plan();
     const total = hp.reduce((sum, value) => sum + value, 0);
     expect(total).toBeCloseTo(waveHp(WAVE, "standard"), 6);
-    const hpPerWeight = Array.from(hp, (value, index) => {
-      const definition = hostiles[kinds[index]!]!;
-      return value / ("hpWeight" in definition ? definition.hpWeight : 1);
-    });
+    const hpPerWeight = subWaves.flatMap(({ startIndex, count, hpTierMult }) =>
+      Array.from(hp.subarray(startIndex, startIndex + count), (value, at) => {
+        const definition = hostiles[kinds[startIndex + at]!]!;
+        const weight = "hpWeight" in definition ? definition.hpWeight : 1;
+        return value / (weight * hpTierMult);
+      }),
+    );
     expect(new Set(kinds).size).toBeGreaterThan(1);
     for (const value of hpPerWeight) {
       expect(value).toBeCloseTo(hpPerWeight[0]!, 6);

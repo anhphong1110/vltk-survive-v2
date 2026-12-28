@@ -46,7 +46,7 @@ export const WAVE_TUNINGS_01_10: readonly WaveTuning[] = [
     morphology: "boss",
     firstWave: 5,
     lastWave: 5,
-    hpScale: 0.93,
+    hpScale: 0.95,
     damageScale: 1,
     targetAlive: null,
   },

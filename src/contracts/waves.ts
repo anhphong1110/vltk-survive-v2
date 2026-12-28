@@ -90,6 +90,49 @@ export const ADAPTIVE_SPAWN = {
   maxRateMultiplier: 1.6,
 } as const;
 
+export interface SubWaveSlice {
+  readonly startIndex: number;
+  readonly count: number;
+  readonly hpTierMult: number;
+  readonly burstCount: number;
+  readonly safetySeconds: number;
+  readonly maxAffixes: number;
+}
+
+export interface SubWaveSpec {
+  readonly countPercents: readonly number[];
+  readonly hpTierMults: readonly number[];
+  readonly safetyFraction: number;
+}
+
+export const SUB_WAVE_SPECS: Readonly<Record<WaveMorphology, SubWaveSpec>> = {
+  swarm: {
+    countPercents: [12, 16, 20, 24, 28],
+    hpTierMults: [0.85, 0.92, 1, 1.08, 1.15],
+    safetyFraction: 0.18,
+  },
+  standard: {
+    countPercents: [15, 20, 25, 40],
+    hpTierMults: [0.85, 0.95, 1.05, 1.15],
+    safetyFraction: 0.22,
+  },
+  elite: {
+    countPercents: [25, 35, 40],
+    hpTierMults: [0.9, 1, 1.1],
+    safetyFraction: 0.3,
+  },
+  boss: { countPercents: [100], hpTierMults: [1], safetyFraction: 0 },
+};
+
+export const SUB_WAVE_RULES = {
+  clearPercent: 70,
+  delaySeconds: 1,
+  burstPercent: 35,
+  burstSeconds: 2.5,
+  burstArcRadians: Math.PI / 3,
+  openingEliteMaxAffixes: 1,
+} as const;
+
 export function assertWave(wave: number): void {
   if (!Number.isInteger(wave) || wave < 1 || wave > TOTAL_WAVES) {
     throw new RangeError(`Wave must be an integer in 1..${TOTAL_WAVES}: ${wave}`);

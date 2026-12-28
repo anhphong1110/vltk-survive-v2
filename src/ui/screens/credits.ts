@@ -31,7 +31,7 @@ export const CREDIT_SECTIONS: readonly CreditSection[] = [
       own(
         "Bộ hiệu ứng âm thanh",
         "src/audio/sfxSynth.ts",
-        "17 hiệu ứng tổng hợp bằng mã",
+        "18 hiệu ứng tổng hợp bằng mã",
       ),
       own(
         "Nhạc vùng 1",

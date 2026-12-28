@@ -1,0 +1,157 @@
+.hud-stage {
+  white-space: nowrap;
+}
+
+.hud-boss-stage {
+  color: var(--gold);
+}
+
+.hud-segments {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+  margin: 4px 0 2px;
+}
+
+.hud-segments > span {
+  flex: 1;
+  border-radius: 2px;
+  background: var(--meter-track);
+}
+
+.hud-segments > span.done {
+  background: var(--text);
+}
+
+.hud-segments > span.current {
+  background: var(--text-2);
+}
+
+.hud-remaining {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.hud-remaining.cleared {
+  color: var(--xp);
+}
+
+.wave-cue,
+.wave-arrow-zone {
+  position: absolute;
+  pointer-events: none;
+}
+
+.wave-cue {
+  inset: 0;
+}
+
+.wave-banner {
+  position: absolute;
+  top: calc(var(--safe-top) + 120px);
+  left: 0;
+  right: 0;
+  padding: 2px 8px;
+  border-block: 1px solid var(--line);
+  background: var(--panel-scrim);
+  color: var(--focus);
+  font: 700 14px/20px var(--title-font);
+  text-align: center;
+  animation:
+    wave-banner-in 160ms ease-out,
+    wave-banner-out 240ms ease-in 1160ms forwards;
+}
+
+.wave-cue.elite .wave-banner {
+  color: var(--legend);
+}
+
+.wave-cue.boss .wave-banner {
+  border-color: var(--legend-accent);
+}
+
+.wave-arrow-zone {
+  top: calc(var(--safe-top) + 112px);
+  right: calc(var(--safe-right) + 9px);
+  bottom: calc(var(--safe-bottom) + 128px);
+  left: calc(var(--safe-left) + 9px);
+  animation: wave-arrow-hide 1200ms step-end forwards;
+}
+
+.wave-arrow {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  translate: -50% -50%;
+  fill: var(--hp);
+  stroke: var(--panel);
+  stroke-width: 2px;
+  animation: wave-arrow-pulse 400ms ease-in-out 3 alternate forwards;
+}
+
+.wave-cue.elite .wave-arrow {
+  fill: var(--legend);
+}
+
+.app-ui.reduced-motion .wave-banner {
+  animation: wave-banner-out 300ms ease-in 1100ms forwards !important;
+}
+
+.app-ui.reduced-motion .wave-arrow {
+  animation: none !important;
+}
+
+.app-ui.reduced-motion .wave-arrow-zone {
+  animation: wave-arrow-hide 1200ms step-end forwards !important;
+}
+
+.app-ui.reduced-motion .hud:has(.wave-cue) .hud-wave-label {
+  outline: 1px solid var(--focus);
+  animation: wave-label-clear 1s step-end forwards !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ui .wave-cue .wave-banner {
+    animation: wave-banner-out 300ms ease-in 1100ms forwards !important;
+  }
+
+  .app-ui .wave-cue .wave-arrow-zone {
+    animation: wave-arrow-hide 1200ms step-end forwards !important;
+  }
+
+  .app-ui .hud:has(.wave-cue) .hud-wave-label {
+    outline: 1px solid var(--focus);
+    animation: wave-label-clear 1s step-end forwards !important;
+  }
+}
+
+@keyframes wave-label-clear {
+  to {
+    outline-color: transparent;
+  }
+}
+
+@keyframes wave-banner-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+@keyframes wave-banner-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes wave-arrow-pulse {
+  from {
+    opacity: 0.55;
+  }
+}
+
+@keyframes wave-arrow-hide {
+  to {
+    visibility: hidden;
+  }
+}

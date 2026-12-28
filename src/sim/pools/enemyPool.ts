@@ -39,6 +39,7 @@ export class EnemyPool {
   readonly transitionCapSeconds = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly transitionCapRemaining = new Float32Array(MAX_ACTIVE_ENEMIES);
   readonly countsTowardWave = new Uint8Array(MAX_ACTIVE_ENEMIES);
+  readonly subWaveTag = new Uint8Array(MAX_ACTIVE_ENEMIES);
   readonly baseFlags = new Uint16Array(MAX_ACTIVE_ENEMIES);
   readonly reaped = new Uint8Array(MAX_ACTIVE_ENEMIES);
   readonly contactCooldown = new Float32Array(MAX_ACTIVE_ENEMIES);
@@ -105,6 +106,7 @@ export class EnemyPool {
       this.transitionCapSeconds,
       this.transitionCapRemaining,
       this.countsTowardWave,
+      this.subWaveTag,
       this.baseFlags,
       this.reaped,
       this.contactCooldown,

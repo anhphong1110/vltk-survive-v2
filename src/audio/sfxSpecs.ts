@@ -40,6 +40,7 @@ export const SFX_SPECS: Readonly<Record<SfxId, SfxSpec>> = {
   gemSocket: spec(2, 500),
   gold: spec(2, 160, { cooldownMs: 40, maxVoices: 4 }),
   uiTest: spec(2, 220, { maxVoices: 1 }),
+  waveStart: spec(2, 220, { cooldownMs: 500, maxVoices: 1 }),
   crit: spec(3, 200, { cooldownMs: 70, maxVoices: 3 }),
   kill: spec(3, 240, { cooldownMs: 60, maxVoices: 3, pitchJitter: 0.05 }),
   hit: spec(3, 110, { cooldownMs: 50, maxVoices: 3, pitchJitter: 0.05 }),

@@ -118,6 +118,12 @@ const BLANK_EVENTS: {
     x: 0,
     z: 0,
   }),
+  subWaveStarted: () => ({
+    type: "subWaveStarted",
+    subWaveIndex: 0,
+    subWaveCount: 1,
+    spawnAngleRadians: 0,
+  }),
   waveCleared: () => ({ type: "waveCleared", clearSeconds: 0 }),
 };
 
