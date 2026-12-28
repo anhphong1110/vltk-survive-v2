@@ -22,7 +22,6 @@ import {
   SettingsScreen,
   ShopScreen,
 } from "./lazyScreens.ts";
-import { LevelUpScreen } from "./LevelUpScreen.tsx";
 import { PauseScreen } from "./PauseScreen.tsx";
 import { SectSelectScreen } from "./SectSelectScreen.tsx";
 import { TitleScreen } from "./TitleScreen.tsx";
@@ -57,7 +56,6 @@ export function AppRoot({
           blocked={
             vm.overlay !== null ||
             vm.confirm !== null ||
-            vm.levelUp !== null ||
             vm.shop !== null ||
             vm.forge !== null ||
             vm.pathMap !== null ||
@@ -83,7 +81,6 @@ export function AppRoot({
             <TitleScreen {...props} />
           )}
           {vm.screen === "sectSelect" && <SectSelectScreen {...props} />}
-          {vm.levelUp && <LevelUpScreen {...props} />}
           <div inert={vm.overlay !== null}>
             {vm.pathMap && <PathMapScreen {...props} />}
             {vm.event && <EventModal {...props} />}

@@ -72,6 +72,9 @@ const isHeroState = shape<HeroState>({
   hp: isFiniteNumber,
   activeSkills: arrayOf(isLearnedActiveSkill),
   buffSkills: arrayOf(isLearnedBuffSkill),
+  unspentSkillPoints: isCount,
+  reserveActiveSkills: optional(arrayOf(isLearnedActiveSkill)),
+  reserveBuffSkills: optional(arrayOf(isLearnedBuffSkill)),
 });
 
 const isLevelUpOption: Guard<LevelUpOption> = (

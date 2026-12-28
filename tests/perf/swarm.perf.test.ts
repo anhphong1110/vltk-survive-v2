@@ -98,7 +98,6 @@ test.each([22, 29])(
       nowMs += Math.max(VSYNC_MS, performance.now() - started);
       frames += 1;
       const { session } = shell;
-      if (session.phase === "levelUp") session.autoResolveLevelUps();
       if (session.phase !== "fighting" || !shell.model.simulating) reload();
       peakEnemies = Math.max(peakEnemies, session.sim.snapshot.enemies.count);
       burstEveryEnemy(engine, session.sim.snapshot, nowMs);

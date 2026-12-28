@@ -19,6 +19,7 @@ import {
 } from "../../src/view-models/app/screenFlow.ts";
 import { sectSelectVm } from "../../src/view-models/app/sectSelectVm.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
+import { spendSkillPoints } from "../balance/spendPoints.ts";
 import { gear, inventoryWith } from "./inventory.fixtures.ts";
 
 const STATS = { autoAim: true, fps: 60, drawCalls: 0 };
@@ -60,13 +61,12 @@ function playUntil(app: App, done: () => boolean): void {
   const { model, session } = app;
   const autopilot = createAutopilot("p50", 1);
   for (let tick = 0; tick < LIMIT && !done(); tick += 1) {
-    if (session.phase === "levelUp") {
-      model.dispatch({ type: "chooseLevelUp", index: 0 });
-    } else if (session.phase === "intermission") {
+    if (session.phase === "intermission") {
       if (!session.run.canStartNextWave) {
         session.run.autoResolveJourney();
         model.syncRun();
       }
+      spendSkillPoints(session.run);
       model.dispatch({ type: "nextWave" });
     } else if (model.simulating) {
       session.step(autopilot(session.sim.snapshot), () => {});
@@ -254,25 +254,6 @@ describe("school select", () => {
 });
 
 describe("level up", () => {
-  test("offers cards, pauses the sim and applies the chosen one", () => {
-    const app = createApp();
-    startRun(app);
-    playUntil(app, () => app.session.phase === "levelUp");
-    const offer = app.vm().levelUp!;
-    expect(offer.cards.length).toBeGreaterThan(0);
-    expect(app.model.simulating).toBe(false);
-    const pending = app.session.run.pendingLevelUps;
-    app.model.dispatch({ type: "chooseLevelUp", index: 7 });
-    expect(app.session.run.pendingLevelUps).toBe(pending);
-    app.model.dispatch({ type: "pause" });
-    app.model.dispatch({ type: "chooseLevelUp", index: 0 });
-    expect(app.session.run.pendingLevelUps).toBe(pending);
-    expect(app.vm().levelUp).toBeNull();
-    app.model.dispatch({ type: "back" });
-    app.model.dispatch({ type: "chooseLevelUp", index: 0 });
-    expect(app.session.run.pendingLevelUps).toBe(pending - 1);
-  });
-
   test("labels both level 4 variants", () => {
     const app = createApp();
     const { hero } = app.session.run;
@@ -380,19 +361,16 @@ describe("continue", () => {
     expect(next.vm().shop).toBeNull();
   });
 
-  test("resumes with the same pending level-up and saves the pick", () => {
+  test("resumes with the banked points saved", () => {
     const app = createApp();
     startRun(app);
-    playUntil(app, () => app.session.run.levelUpOffer?.resumePhase === "shop");
-    const offer = app.vm().levelUp;
+    playUntil(app, () => app.session.phase === "intermission");
+    const points = app.session.run.hero.unspentSkillPoints;
+    expect(points).toBeGreaterThan(0);
 
     const next = createApp(app.storage);
     next.model.dispatch({ type: "continue" });
-    expect(next.vm().levelUp).toEqual(offer);
-    next.model.dispatch({ type: "chooseLevelUp", index: 0 });
-    expect(next.store.load("runInProgress").data).toEqual(
-      next.session.run.checkpoint(),
-    );
+    expect(next.session.run.hero.unspentSkillPoints).toBe(points);
   });
 
   test("explains a corrupted save on the title", () => {
@@ -463,12 +441,8 @@ describe("thirty-stage loop", () => {
     Object.assign(idle, { moveX: 0, moveZ: 0, dash: false, autoAim: false });
     for (let tick = 0; tick < LIMIT; tick += 1) {
       if (app.model.flow.screen === "results") break;
-      if (app.session.phase === "levelUp") {
-        app.model.dispatch({ type: "chooseLevelUp", index: 0 });
-      } else {
-        app.session.step(idle, () => {});
-        app.model.syncRun();
-      }
+      app.session.step(idle, () => {});
+      app.model.syncRun();
     }
     expect(app.vm().result).toMatchObject({ victory: false });
     expect(app.vm().savedStage).toBeNull();

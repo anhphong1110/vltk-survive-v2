@@ -15,7 +15,6 @@ export type SimEventVisitor = (event: SimEvent) => void;
 function sessionPhaseOf(phase: RunPhase): SessionPhase {
   if (phase === "victory") return "victory";
   if (phase === "gameOver") return "defeat";
-  if (phase === "levelUp") return "levelUp";
   return phase === "combat" ? "fighting" : "intermission";
 }
 
@@ -95,14 +94,6 @@ export class WaveSession implements RunSessionPort {
     this.markSandbox();
     this.sim.forceClearWave();
     this.spawned = this.run.waveSpec.enemyCount;
-  }
-
-  chooseLevelUp(index: number): void {
-    this.run.chooseLevelUp(index);
-  }
-
-  autoResolveLevelUps(): void {
-    this.run.autoResolveLevelUps();
   }
 
   step(input: Readonly<SimInput>, visit: SimEventVisitor): void {

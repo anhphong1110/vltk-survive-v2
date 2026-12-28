@@ -17,6 +17,7 @@ import {
   startingHero,
 } from "../../src/sim/index.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
+import { spendSkillPoints } from "../balance/spendPoints.ts";
 import { playWave } from "../balance/waveRun.ts";
 
 function createRun(seed: number): Run {
@@ -82,6 +83,7 @@ describe("Huyen Loi run", () => {
       expect(run.hero.hp).toBeCloseTo(Math.min(maxHp, hp + maxHp * healed));
       run.autoResolveJourney();
       expect(run.phase).toBe("shop");
+      spendSkillPoints(run);
       run.startNextWave();
     }
 
@@ -102,9 +104,12 @@ describe("Huyen Loi run", () => {
     );
   }, 60_000);
 
-  test("rejects a next wave and a level-up choice outside their phases", () => {
+  test("rejects a next wave and a skill point outside their phases", () => {
     const run = createRun(1);
     expect(() => run.startNextWave()).toThrow("combat");
-    expect(() => run.chooseLevelUp(0)).toThrow(RangeError);
+    expect(run.investSkill("lienLoi")).toMatchObject({
+      ok: false,
+      reason: "wrongPhase",
+    });
   });
 });

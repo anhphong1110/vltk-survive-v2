@@ -41,7 +41,6 @@ function bootGame(root: HTMLElement): () => void {
     onRestart: () => shell.dispatch({ type: "restart" }),
     onInventory: () => shell.dispatch({ type: "toggleInventory" }),
     onMute: () => shell.dispatch({ type: "toggleMute" }),
-    onChoice: (index) => shell.dispatch({ type: "chooseLevelUp", index }),
     onJoystick: joystick.render,
     joystickAnchor: joystick.anchor,
     gamepad: new GamepadInput(),

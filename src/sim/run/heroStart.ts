@@ -25,5 +25,8 @@ export function startingHero(sectId: SectId): HeroState {
     hp: RUN_BASE_STATS.maxHp,
     activeSkills: [{ skillId: skillId!, level: 1, variantId: null }],
     buffSkills: [],
+    unspentSkillPoints: 0,
+    reserveActiveSkills: [],
+    reserveBuffSkills: [],
   };
 }

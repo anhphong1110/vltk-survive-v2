@@ -16,6 +16,7 @@ import { MANUAL_SPECS } from "../../data/gear/manuals.ts";
 import { RELIC_SPECS } from "../../data/gear/relics.ts";
 import { routeSpecAfter } from "../../data/routes.ts";
 import type { Run } from "../../sim/run.ts";
+import { learnedSkills } from "../../rules/skillTree.ts";
 import { rarityVm, type RarityVm } from "../shared/gearLabels.ts";
 import { ringStatus } from "../inventory/inventoryVm.ts";
 import { itemDetail, type ItemDetailVm } from "../inventory/itemVm.ts";
@@ -159,10 +160,7 @@ function damageLines(run: Run): DamageLineVm[] {
   const seconds = playedSeconds(run.waveResults);
   const total = [...totals.values()].reduce((sum, value) => sum + value, 0);
   const levels = new Map(
-    [...run.hero.activeSkills, ...run.hero.buffSkills].map((skill) => [
-      skill.skillId,
-      skill,
-    ]),
+    learnedSkills(run.hero).map((skill) => [skill.skillId, skill]),
   );
   return [...totals]
     .sort((a, b) => b[1] - a[1])

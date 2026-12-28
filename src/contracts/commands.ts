@@ -17,6 +17,7 @@ import type {
   RouteBranchIndex,
 } from "./routes.ts";
 import type { LevelUpOption, RunPhase, RunState, WaveResult } from "./run.ts";
+import type { SkillId, SkillLevel, SkillVariantKey } from "./skills.ts";
 import type { StatLine } from "./stats.ts";
 
 export interface WaveOutcome {
@@ -67,7 +68,17 @@ export type RunCommand =
       readonly element: ElementId;
     }
   | { readonly type: "reforge"; readonly instanceId: GearInstanceId }
-  | { readonly type: "resolveReforge"; readonly keep: "current" | "offered" };
+  | { readonly type: "resolveReforge"; readonly keep: "current" | "offered" }
+  | {
+      readonly type: "investSkill";
+      readonly skillId: SkillId;
+      readonly variantKey?: SkillVariantKey;
+    }
+  | {
+      readonly type: "swapSkillSlot";
+      readonly reserveSkillId: SkillId;
+      readonly equippedIndex: number;
+    };
 
 export type RunCommandType = RunCommand["type"];
 
@@ -116,6 +127,16 @@ export type RunEvent =
       readonly reason: GoldReason;
     }
   | { readonly type: "leveledUp"; readonly level: number }
+  | {
+      readonly type: "skillInvested";
+      readonly skillId: SkillId;
+      readonly level: SkillLevel;
+    }
+  | {
+      readonly type: "skillSwapped";
+      readonly skillId: SkillId;
+      readonly equippedIndex: number;
+    }
   | { readonly type: "levelUpChosen"; readonly option: LevelUpOption }
   | { readonly type: "manualLearned"; readonly manualId: ManualId }
   | { readonly type: "routeChosen"; readonly branch: RouteBranch }

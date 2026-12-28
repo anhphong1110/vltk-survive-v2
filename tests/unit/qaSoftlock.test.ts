@@ -37,11 +37,6 @@ function heroOf(sectId: SectId): RunState["hero"] {
 
 function commandsOf(run: Run): Command[] {
   switch (run.phase) {
-    case "levelUp":
-      return run.levelUpOffer!.options.map((_, index) => (next) => {
-        next.chooseLevelUp(index);
-        return true;
-      });
     case "pathMap":
       return [
         (next) => next.chooseRoute(0).ok,
@@ -258,12 +253,12 @@ describe("event level-up into rest into shop", () => {
     for (const sect of SECTS) {
       const run = restoreRun(eventState(id, sect, { pendingRest: true }));
       expect(run.resolveEvent(index).ok).toBe(true);
-      expect(run.phase).toBe("levelUp");
-      expect(run.levelUpOffer!.resumePhase).toBe("rest");
+      expect(run.phase).toBe("rest");
+      expect(run.hero.unspentSkillPoints).toBeGreaterThan(0);
       expect(() => run.startNextWave()).toThrow();
       const reloaded = restoreRun(run.checkpoint());
-      while (reloaded.phase === "levelUp") reloaded.chooseLevelUp(0);
       expect(reloaded.phase).toBe("rest");
+      expect(reloaded.hero.unspentSkillPoints).toBe(run.hero.unspentSkillPoints);
       expect(reloaded.journey.pendingRest).toBe(true);
       expect(reloaded.takeRest("meditate").ok).toBe(true);
       expect(reloaded.phase).toBe("shop");

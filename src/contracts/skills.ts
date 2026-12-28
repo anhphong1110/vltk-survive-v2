@@ -87,6 +87,23 @@ export const SECT_SPECS: Readonly<Record<SectId, SectSpec>> = {
   },
 };
 
+export const SKILL_BRANCH_IDS = ["docTon", "thienQuan", "hoPhap"] as const;
+export type SkillBranchId = (typeof SKILL_BRANCH_IDS)[number];
+export type SkillTier = 1 | 2 | 3 | 4;
+export const SKILL_TIER_UNLOCK_POINTS: Readonly<Record<SkillTier, number>> = {
+  1: 0,
+  2: 3,
+  3: 6,
+  4: 10,
+};
+
+export interface SkillTreeNodeSpec {
+  readonly skillId: SkillId;
+  readonly branch: SkillBranchId;
+  readonly tier: SkillTier;
+  readonly kind: "active" | "buff";
+}
+
 export const SKILL_VARIANT_KEYS = ["a", "b"] as const;
 export type SkillVariantKey = (typeof SKILL_VARIANT_KEYS)[number];
 export type SkillVariantId = `${ActiveSkillId}-${SkillVariantKey}`;

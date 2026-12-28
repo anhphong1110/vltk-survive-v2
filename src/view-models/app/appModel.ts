@@ -23,7 +23,6 @@ import {
   NO_JOURNEY,
   type JourneyAction,
 } from "../journey/journeyFlow.ts";
-import { levelUpVm } from "../journey/levelUpVm.ts";
 import { menuVms, NO_MENU, type MenuVms } from "./menuVms.ts";
 import { pauseVm, resultVm } from "../report/resultVm.ts";
 import {
@@ -128,9 +127,6 @@ export class AppModel {
       case "confirm":
         this.confirm();
         break;
-      case "chooseLevelUp":
-        this.chooseLevelUp(action.index);
-        break;
       case "chooseRoute":
       case "chooseEvent":
       case "declineEvent":
@@ -160,14 +156,14 @@ export class AppModel {
       synced.serial === this.runSerial &&
       synced.wave === run.wave &&
       synced.phase === run.phase &&
-      synced.pending === run.pendingLevelUps
+      synced.pending === run.hero.unspentSkillPoints
     ) {
       return false;
     }
     synced.serial = this.runSerial;
     synced.wave = run.wave;
     synced.phase = run.phase;
-    synced.pending = run.pendingLevelUps;
+    synced.pending = run.hero.unspentSkillPoints;
     this.persist(run);
     if (run.phase === "victory" || run.phase === "gameOver") {
       this.move({ type: "goTo", screen: "results" });
@@ -226,10 +222,6 @@ export class AppModel {
     const { run } = this.options.session;
     const inRun = screen === "run";
     const journey = inRun ? this.journey.compose(run) : NO_JOURNEY;
-    const offer =
-      inRun && overlay === null && journey.event === null
-        ? run.levelUpOffer
-        : null;
     const camp = inRun && journey.event === null ? run.phase : null;
     return {
       screen,
@@ -240,9 +232,6 @@ export class AppModel {
       savedStage: this.saves.savedStage,
       ...this.menu,
       hud: inRun ? this.hud : null,
-      levelUp: offer
-        ? levelUpVm(run.hero, offer.options, run.inventory)
-        : null,
       ...journey,
       shop: camp === "shop" ? shopVm(run.state()) : null,
       forge:
@@ -434,15 +423,6 @@ export class AppModel {
     } else if (confirm === "abandon") {
       this.move({ type: "goTo", screen: "title" });
     }
-  }
-
-  private chooseLevelUp(index: number): void {
-    const { session } = this.options;
-    if (this.journey.showingResult || session.run.phase === "event") return;
-    const offer = session.run.levelUpOffer;
-    if (!isFlowLive(this.flow) || offer?.options[index] === undefined) return;
-    session.chooseLevelUp(index);
-    if (!this.syncRun()) this.persist(session.run);
   }
 
   private resetAudio(): void {

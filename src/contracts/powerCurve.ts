@@ -19,7 +19,7 @@ export interface PowerAnchor {
 export const POWER_ANCHORS: readonly [PowerAnchor, ...PowerAnchor[]] = [
   {
     wave: 1,
-    dpsSingleP50: 28,
+    dpsSingleP50: 26,
     ehpP50: 122,
     dmgScale: 1,
     speedScale: 1,

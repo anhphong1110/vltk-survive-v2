@@ -14,6 +14,7 @@ import { GameShell } from "../../src/render/shell.ts";
 import { MemoryStorageAdapter, createSaveStore } from "../../src/save/index.ts";
 import type { AppVm } from "../../src/view-models/app/appModel.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
+import { spendSkillPoints } from "../balance/spendPoints.ts";
 
 const STEP_MS = FIXED_DT_SECONDS * 1000;
 
@@ -52,10 +53,10 @@ describe("WaveSession", () => {
     let intermissions = 0;
     for (let tick = 0; tick < 500_000; tick += 1) {
       if (session.phase === "victory" || session.phase === "defeat") break;
-      if (session.phase === "levelUp") session.autoResolveLevelUps();
       if (session.phase === "intermission") {
         intermissions += 1;
         session.run.autoResolveJourney();
+        spendSkillPoints(session.run);
         session.startNextWave();
       }
       waves.add(session.wave);

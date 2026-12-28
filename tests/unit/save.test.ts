@@ -96,6 +96,7 @@ const run: RunState = {
     hp: 88.5,
     activeSkills: [{ skillId: "lienLoi", level: 4, variantId: "lienLoi-a" }],
     buffSkills: [{ skillId: "hoTheLoiCuong", level: 1 }],
+    unspentSkillPoints: 1,
   },
   gold: 250,
   goldEarned: 400,

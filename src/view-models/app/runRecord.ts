@@ -1,4 +1,5 @@
 import type { CodexSave, RunHistoryEntry } from "../../contracts/storage.ts";
+import { learnedSkills } from "../../rules/skillTree.ts";
 import type { Run } from "../../sim/run.ts";
 
 function merged<T>(known: readonly T[], found: readonly T[]): T[] {
@@ -8,10 +9,7 @@ function merged<T>(known: readonly T[], found: readonly T[]): T[] {
 export function mergeCodex(codex: CodexSave, run: Run): CodexSave {
   const { encounteredHostiles = [] } = run.state();
   const killer = run.defeatedBy === null ? [] : [run.defeatedBy];
-  const { activeSkills, buffSkills } = run.hero;
-  const learned = [...activeSkills, ...buffSkills].map(
-    (skill) => skill.skillId,
-  );
+  const learned = learnedSkills(run.hero).map((skill) => skill.skillId);
   return {
     hostiles: merged(codex.hostiles, [...encounteredHostiles, ...killer]),
     gear: merged(

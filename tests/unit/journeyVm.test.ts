@@ -204,6 +204,19 @@ describe("event view", () => {
           skillId,
           level: MAX_SKILL_LEVEL as SkillLevel,
         })),
+      reserveActiveSkills: activeSkills
+        .slice(MAX_ACTIVE_SKILL_SLOTS)
+        .map((skillId) => ({
+          skillId,
+          level: MAX_SKILL_LEVEL as SkillLevel,
+          variantId: skillVariantId(skillId, "a"),
+        })),
+      reserveBuffSkills: buffSkills
+        .slice(MAX_BUFF_SKILL_SLOTS)
+        .map((skillId) => ({
+          skillId,
+          level: MAX_SKILL_LEVEL as SkillLevel,
+        })),
     };
     const app = atEvent("tanQuyenCamThuat", { hero: maxed });
 
@@ -257,43 +270,13 @@ describe("event view", () => {
     expect(app.vm().shop).not.toBeNull();
   });
 
-  test("goes straight to the level-up cards", () => {
+  test("banks the event levels without a popup", () => {
     const app = atEvent("tanQuyenCamThuat", { hero: hero(500) });
 
     app.model.dispatch({ type: "chooseEvent", optionIndex: 0 });
 
     expect(app.vm().event).toBeNull();
-    expect(app.vm().levelUp).not.toBeNull();
-  });
-
-  test("queues level-up until event result is dismissed and blocks premature picks", () => {
-    const donor = atEvent("tanQuyenCamThuat", { hero: hero(500) });
-    donor.model.dispatch({ type: "chooseEvent", optionIndex: 0 });
-    const levelUpOffer = donor.session.run.levelUpOffer!;
-
-    const app = atEvent("homDoBiNguyen", {
-      hero: hero(500),
-      pendingLevelUps: 1,
-      levelUpOffer,
-    });
-    expect(app.vm().event?.kind).toBe("offer");
-    expect(app.vm().levelUp).toBeNull();
-
-    app.model.dispatch({ type: "chooseEvent", optionIndex: 0 });
-    expect(app.vm().event?.kind).toBe("result");
-    expect(app.vm().levelUp).toBeNull();
-
-    app.model.dispatch({ type: "chooseLevelUp", index: 0 });
-    expect(app.session.run.pendingLevelUps).toBe(1);
-    expect(app.session.run.levelUpOffer).not.toBeNull();
-
-    app.model.dispatch({ type: "continueEvent" });
-    expect(app.vm().event).toBeNull();
-    expect(app.vm().levelUp).not.toBeNull();
-
-    app.model.dispatch({ type: "chooseLevelUp", index: 0 });
-    expect(app.vm().levelUp).toBeNull();
-    expect(app.session.run.pendingLevelUps).toBe(0);
+    expect(app.session.run.hero.unspentSkillPoints).toBeGreaterThan(0);
   });
 
   test("ignores choices while the pause menu is open", () => {

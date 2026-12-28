@@ -65,9 +65,7 @@ export { createGameContent } from "./run/content.ts";
 export {
   applyLevelUp,
   levelUpCandidates,
-  LEVEL_UP_CHOICES,
   preferredLevelUp,
-  rollLevelUpOptions,
   variantChoicesFor,
 } from "./run/levelUp.ts";
 export {

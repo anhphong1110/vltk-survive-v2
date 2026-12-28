@@ -40,7 +40,6 @@ function read(run: Run, vm: HudVm = createHudVm()): HudVm {
 function play(run: Run, ticks: number): void {
   const autopilot = createAutopilot("p50", 1);
   for (let tick = 0; tick < ticks; tick += 1) {
-    run.autoResolveLevelUps();
     run.step(autopilot(run.sim.snapshot));
   }
 }
@@ -133,14 +132,6 @@ describe("hud view model", () => {
     expect(
       buffActiveRatio("hoTheLoiCuong", spec.durationSeconds / 4),
     ).toBeCloseTo(0.25);
-  });
-
-  test("keeps live health while a mid-stage level-up is open", () => {
-    const run = createRun();
-    const autopilot = createAutopilot("p50", 1);
-    while (run.phase === "combat") run.step(autopilot(run.sim.snapshot));
-    expect(run.phase).toBe("levelUp");
-    expect(read(run).hp).toBe(Math.ceil(run.sim.snapshot.hero.hp));
   });
 });
 

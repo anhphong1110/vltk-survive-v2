@@ -6,6 +6,7 @@ import type {
   GemId,
 } from "../../contracts/gear.ts";
 import type { RunState } from "../../contracts/run.ts";
+import type { SkillId, SkillVariantKey } from "../../contracts/skills.ts";
 import type { ActionResult } from "../../rules/actions.ts";
 import { equipGear, unequipGear } from "../../rules/equip.ts";
 import {
@@ -22,10 +23,24 @@ import {
   rerollShop,
   sellGear,
 } from "../../rules/shop.ts";
+import { investSkill, swapSkill } from "../../rules/skillTreeActions.ts";
 
 export abstract class RunCommands {
   abstract state(): RunState;
   protected abstract adopt(state: RunState): void;
+  abstract isSkillAvailable(skillId: SkillId): boolean;
+
+  investSkill(skillId: SkillId, variantKey?: SkillVariantKey): ActionResult {
+    return this.apply(
+      investSkill(this.state(), skillId, variantKey, (id) =>
+        this.isSkillAvailable(id),
+      ),
+    );
+  }
+
+  swapSkillSlot(reserveSkillId: SkillId, equippedIndex: number): ActionResult {
+    return this.apply(swapSkill(this.state(), reserveSkillId, equippedIndex));
+  }
 
   equipGear(instanceId: GearInstanceId): ActionResult {
     return this.apply(equipGear(this.state(), instanceId));

@@ -3,7 +3,6 @@ import type { HeroState } from "../../contracts/hero.ts";
 import type { RngState, RngStreamStates } from "../../contracts/rng.ts";
 import type {
   GoldSpentBySink,
-  LevelUpOffer,
   PendingReforge,
   RunInventory,
   RunJourney,
@@ -26,8 +25,6 @@ export interface RunProgress {
   readonly encounteredHostiles: readonly HostileKindId[];
   readonly shop: ShopState | null;
   readonly pendingReforge: PendingReforge | null;
-  readonly pendingLevelUps: number;
-  readonly levelUpOffer: LevelUpOffer | null;
   readonly waveResults: readonly WaveResult[];
   readonly rng: RngStreamStates;
   readonly inventory: RunInventory;
@@ -36,7 +33,6 @@ export interface RunProgress {
 
 const RESUMABLE_PHASES: readonly RunPhase[] = [
   "combat",
-  "levelUp",
   "pathMap",
   "event",
   "rest",
@@ -51,12 +47,7 @@ export function assertResumable(state: RunState, waveCount: number): void {
   if (state.wave > waveCount) {
     throw new RangeError(`Cannot resume wave ${state.wave}`);
   }
-  if (state.phase === "levelUp" && state.levelUpOffer === null) {
-    throw new RangeError("Cannot resume a level-up without its offer");
-  }
-  const destination =
-    state.phase === "levelUp" ? state.levelUpOffer!.resumePhase : state.phase;
-  if (state.pendingRest && LAUNCH_PHASES.includes(destination)) {
+  if (state.pendingRest && LAUNCH_PHASES.includes(state.phase)) {
     throw new RangeError("Cannot resume the camp while a rest is pending");
   }
   if (state.phase === "pathMap" && state.routeOffer === null) {
@@ -81,6 +72,8 @@ export function toRunState(
     seed,
     morphology,
     relicId: null,
+    pendingLevelUps: 0,
+    levelUpOffer: null,
     manualOffer: null,
     defeatedBy: null,
     rng: { ...rng, combat: combatRng },

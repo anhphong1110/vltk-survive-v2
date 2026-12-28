@@ -287,7 +287,7 @@ function updateBosses(vm: HudVm, world: Readonly<WorldSnapshot>): void {
 }
 
 function isBetweenWaves(run: Run): boolean {
-  const phase = run.levelUpOffer?.resumePhase ?? run.phase;
+  const { phase } = run;
   return phase !== "combat" && phase !== "gameOver";
 }
 

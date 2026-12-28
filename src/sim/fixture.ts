@@ -53,6 +53,7 @@ export const FIXTURE_HERO: HeroState = {
     { skillId: "loiTrong", level: 1, variantId: null },
   ],
   buffSkills: [],
+  unspentSkillPoints: 0,
 };
 
 function nearestUnvisited(

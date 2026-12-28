@@ -177,7 +177,9 @@ test("locks the nine events", () => {
 
 test("lists every sect skill file in the manual eligibility catalog", async () => {
   const folder = new URL("../../src/data/skills/", import.meta.url);
-  const files = readdirSync(folder).filter((file) => file !== "catalog.ts");
+  const files = readdirSync(folder).filter(
+    (file) => file !== "catalog.ts" && file !== "skillTree.ts",
+  );
   const modules = await Promise.all(
     files.map(
       (file): Promise<Record<string, typeof ALL_SKILL_SPECS>> =>

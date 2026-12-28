@@ -36,6 +36,7 @@ export function runState(overrides: Partial<RunState> = {}): RunState {
       hp: 100,
       activeSkills: [{ skillId: "lienLoi", level: 1, variantId: null }],
       buffSkills: [],
+      unspentSkillPoints: 0,
     },
     gold: 10000,
     goldEarned: 10000,

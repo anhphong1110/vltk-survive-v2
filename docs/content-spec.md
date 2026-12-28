@@ -526,6 +526,10 @@ Giả định M30 p50: đồ Hiếm +5, 5 `lucDan`, 4 `tocDan`, 4 `tamDan`, 4 `h
 | T25 | Mục tiêu tỉ lệ nhu cầu/vàng 1.18–1.35 giữ nguyên. Vàng từ ngã rẽ và Biến cố nằm trong phần chênh ~650g của GDD §5.1. |
 
 ## 10. Nhật ký thay đổi
+- **T37 (cây kỹ năng, tích điểm giữa màn):**
+  - Lên cấp không còn mở bảng chọn trong màn; điểm được tích và cộng ở khoảng nghỉ (ngã rẽ, cửa hàng, lò rèn).
+  - `POWER_ANCHORS.dpsSingleP50` M1 28 → 26 (màn đầu không còn sức mạnh giữa màn); `hpScale` Trùm M15 0.834 → 0.86 (bot dồn điểm làm Huyền Lôi M15 p90 dưới 60s).
+  - Bot cân bằng đi nhánh Hộ Pháp tới buff thủ T2 trước, nâng chiêu mở đường tối đa Lv5, rồi chọn theo ưu tiên cũ trong 4 lựa chọn ngẫu nhiên.
 - **27/12/2026 — T33 (chỉnh kinh tế sau RC):**
   - Trần vàng Biến cố `duongHiem` 175g, `nhatNgoai` 74g (không phải 145g: với 145g tổ hợp xấu nhất vẫn là 721g); M5 Quan Đạo 50% → 40%. Vàng thưởng xấu nhất 885g → 650g.
   - Đan Dược tối đa 3/3/2/2/2, giá ×1.35; Đổi hành 90/150/220g; Tái luyện 70g (+30g), 70% trên của dải, không trùng chỉ số cũ.

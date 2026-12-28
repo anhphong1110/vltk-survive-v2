@@ -69,9 +69,6 @@ describe.each(SECTS)("slow motion for %s", (sect) => {
       if (index >= PERF_WINDOW_FRAMES) {
         worstRatio = Math.max(worstRatio, engine.perf.sample().slowMoRatio);
       }
-      if (shell.session.phase === "levelUp") {
-        shell.session.autoResolveLevelUps();
-      }
       expect(shell.session.phase).toBe("fighting");
     }
     shell.dispose();

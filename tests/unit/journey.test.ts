@@ -311,7 +311,10 @@ describe("event rewards", () => {
     const before = atEvent("tanQuyenCamThuat", { pendingRest: true });
     const { state } = resolveEvent(before, 0, CONTEXT);
 
-    expect(state).toMatchObject({ phase: "rest", pendingLevelUps: 1 });
+    expect(state).toMatchObject({
+      phase: "rest",
+      hero: { unspentSkillPoints: before.hero.unspentSkillPoints + 1 },
+    });
     expect(state.hero.level).toBe(before.hero.level + 1);
   });
 

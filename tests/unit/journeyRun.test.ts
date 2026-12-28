@@ -62,12 +62,8 @@ describe("journey between waves", () => {
     expect(run.journey.eventOffer?.eventId).toBe("tanQuyenCamThuat");
 
     run.resolveEvent(0);
-    expect(run.phase).toBe("levelUp");
-    expect(run.levelUpOffer?.resumePhase).toBe("rest");
-    expect(() => run.enterShop()).toThrow("rest");
-
-    while (run.levelUpOffer !== null) run.chooseLevelUp(0);
     expect(run.phase).toBe("rest");
+    expect(run.hero.unspentSkillPoints).toBeGreaterThan(0);
     expect(run.shop).toBeNull();
     expect(() => run.enterShop()).toThrow("rest");
     expect(() => run.startNextWave()).toThrow("rest");
@@ -109,15 +105,15 @@ describe("journey between waves", () => {
     expect(rest.journey.pendingRest).toBe(true);
   });
 
-  test("resumes an event level-up that still owes a rest", () => {
+  test("resumes banked event points that still owe a rest", () => {
     const run = atFirstFork();
     run.chooseRoute(1);
     run.resolveEvent(0);
 
     const restored = roundTrip(run);
-    while (restored.levelUpOffer !== null) restored.chooseLevelUp(0);
 
     expect(restored.phase).toBe("rest");
+    expect(restored.hero.unspentSkillPoints).toBe(run.hero.unspentSkillPoints);
   });
 
   test("keeps the event level on top of the progression floor", () => {
@@ -129,7 +125,6 @@ describe("journey between waves", () => {
     });
     run.chooseRoute(1);
     run.resolveEvent(0);
-    run.autoResolveLevelUps();
     const resumed = roundTrip(run);
     resumed.startNextWave();
 
@@ -144,15 +139,14 @@ describe("journey between waves", () => {
     });
   }, 30_000);
 
-  test.each([
-    ["shop", null],
-    ["forge", null],
-    ["levelUp", { options: [], resumePhase: "shop" }],
-  ] as const)("rejects a %s save that still owes a rest", (phase, offer) => {
-    const state = runState({ phase, levelUpOffer: offer, pendingRest: true });
+  test.each(["shop", "forge"] as const)(
+    "rejects a %s save that still owes a rest",
+    (phase) => {
+      const state = runState({ phase, pendingRest: true });
 
-    expect(() => resume(state)).toThrow("rest is pending");
-  });
+      expect(() => resume(state)).toThrow("rest is pending");
+    },
+  );
 
   test("picks the same event again from the same stream", () => {
     const state = runState({ wave: 2 });
@@ -176,9 +170,14 @@ describe("journey between waves", () => {
       boons,
       freeUpgrades,
     };
+    const hero = {
+      ...older.hero,
+      reserveActiveSkills: [],
+      reserveBuffSkills: [],
+    };
     expect(loadStored(older)).toEqual({
       status: "repaired",
-      data: { ...older, ...defaults },
+      data: { ...older, ...defaults, hero },
     });
   });
 

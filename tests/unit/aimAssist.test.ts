@@ -101,7 +101,6 @@ function damageDealt(
   const autopilot = createAutopilot("p50", seed);
   let damage = 0;
   for (let tick = 0; tick < TICKS; tick += 1) {
-    run.autoResolveLevelUps();
     if (run.phase !== "combat") break;
     const { hero } = run.sim.snapshot;
     hero.hp = hero.maxHp;

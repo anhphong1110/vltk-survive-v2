@@ -31,7 +31,6 @@ function setup() {
   const run = {
     phase: "combat" as RunPhase,
     wave: 1,
-    levelUpOffer: null,
     hero: { level: 1 },
     inventory: { gear: [] as { instanceId: number; rarity: GearRarity }[] },
     sim: { snapshot: { hero, enemies: enemies as never } },

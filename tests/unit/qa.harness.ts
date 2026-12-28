@@ -4,6 +4,7 @@ import { Run } from "../../src/sim/run.ts";
 import { createGameContent } from "../../src/sim/run/content.ts";
 import { createRealGear } from "../../src/sim/run/realGear.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
+import { spendSkillPoints } from "../balance/spendPoints.ts";
 
 export const content = createGameContent();
 const loadout = createRealGear(content);
@@ -40,7 +41,6 @@ export function reloadThroughStorage(run: Run): Run {
 export function fight(run: Run, ticks: number): void {
   const autopilot = createAutopilot("p50", run.seed + run.wave);
   for (let tick = 0; tick < ticks; tick += 1) {
-    run.autoResolveLevelUps();
     if (run.phase !== "combat") return;
     const { hero } = run.sim.snapshot;
     hero.hp = hero.maxHp;
@@ -53,7 +53,6 @@ export function clearWave(run: Run): void {
   while (run.wave === wave && run.phase === "combat") {
     run.sim.forceClearWave();
     run.step(createAutopilot("p50", run.seed)(run.sim.snapshot));
-    if (run.levelUpOffer?.resumePhase === "combat") run.autoResolveLevelUps();
   }
 }
 
@@ -93,11 +92,6 @@ export function decide(current: Run, ticks: number, reload?: Reload): Run {
       fight(run, ticks);
       clearWave(run);
       return run;
-    case "levelUp": {
-      const { length } = run.levelUpOffer!.options;
-      run.chooseLevelUp((run.wave + run.pendingLevelUps) % length);
-      return run;
-    }
     case "pathMap":
       run.chooseRoute((run.seed + run.wave) % 2 === 0 ? 0 : 1);
       return run;
@@ -109,6 +103,7 @@ export function decide(current: Run, ticks: number, reload?: Reload): Run {
       return run;
     case "shop":
     case "forge":
+      spendSkillPoints(run);
       for (const command of SHOP_COMMANDS) {
         if (reload) run = reload(run);
         command(run);

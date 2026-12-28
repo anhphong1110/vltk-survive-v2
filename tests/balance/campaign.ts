@@ -15,6 +15,7 @@ import type {
   RunEconomy,
   WaveOutcome,
 } from "./types.ts";
+import { spendSkillPoints } from "./spendPoints.ts";
 import { playWave } from "./waveRun.ts";
 
 export interface CampaignPlan {
@@ -87,6 +88,7 @@ function playStages(
       });
     }
     if (play.status !== "cleared" || wave >= lastWave) break;
+    spendSkillPoints(run);
     run.startNextWave();
   }
   const reached = new Set(waves.map((outcome) => outcome.wave));

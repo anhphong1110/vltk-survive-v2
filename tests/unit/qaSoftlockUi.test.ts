@@ -45,9 +45,6 @@ type App = ReturnType<typeof continueApp>;
 
 function finishCamp(app: App, wave: number): void {
   const { model, session, vm } = app;
-  while (vm().levelUp !== null) {
-    model.dispatch({ type: "chooseLevelUp", index: 0 });
-  }
   expect(vm().rest).not.toBeNull();
   model.dispatch({ type: "nextWave" });
   expect(session.phase).toBe("intermission");
@@ -69,7 +66,6 @@ describe.each(SECTS)("events through the UI as %s", (sect) => {
     app.model.dispatch({ type: "chooseEvent", optionIndex: index });
     expect(app.session.run.journey.eventOffer).toBeNull();
     if (app.vm().event !== null) {
-      expect(app.vm().levelUp).toBeNull();
       app.model.dispatch({ type: "back" });
       expect(app.vm().overlay).toBeNull();
       app.model.dispatch({ type: "continueEvent" });
@@ -84,9 +80,10 @@ describe.each(SECTS)("events through the UI as %s", (sect) => {
       const { storage, wave } = savedEvent(id, sect);
       const app = continueApp(storage);
       app.model.dispatch({ type: "chooseEvent", optionIndex: 0 });
-      expect(app.vm().levelUp).not.toBeNull();
+      const points = app.session.run.hero.unspentSkillPoints;
+      expect(points).toBeGreaterThan(0);
       const reloaded = continueApp(storage);
-      expect(reloaded.vm().levelUp).toEqual(app.vm().levelUp);
+      expect(reloaded.session.run.hero.unspentSkillPoints).toBe(points);
       finishCamp(reloaded, wave);
     },
   );

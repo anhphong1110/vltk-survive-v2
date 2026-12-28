@@ -44,7 +44,6 @@ function fallenRun(): Run {
     hero: { ...startingHero("huyenLoi"), hp: 1 },
   });
   for (let tick = 0; tick < 300 * SIM_TICK_HZ; tick += 1) {
-    run.autoResolveLevelUps();
     if (run.phase !== "combat") break;
     run.step(IDLE);
   }

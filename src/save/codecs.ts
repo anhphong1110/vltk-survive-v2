@@ -192,11 +192,39 @@ function withSinkDefaults(spent: unknown): unknown {
   return isRecord(spent) ? { event: 0, ...spent } : spent;
 }
 
-function withJourneyDefaults(value: unknown): RunState | null {
+function withBankedPoints(
+  state: Record<string, unknown>,
+): Record<string, unknown> {
+  const { hero, levelUpOffer } = state;
+  if (!isRecord(hero)) return state;
+  const pending = isCount(state.pendingLevelUps) ? state.pendingLevelUps : 0;
+  const stored = isCount(hero.unspentSkillPoints)
+    ? hero.unspentSkillPoints
+    : null;
+  const legacyPhase = state.phase === "levelUp";
+  const offer = legacyPhase && isRecord(levelUpOffer) ? levelUpOffer : null;
+  const unspentSkillPoints = legacyPhase
+    ? (stored ?? 0) + pending + (offer === null ? 0 : 1)
+    : (stored ?? pending);
+  return {
+    ...state,
+    hero: {
+      reserveActiveSkills: [],
+      reserveBuffSkills: [],
+      ...hero,
+      unspentSkillPoints,
+    },
+    phase: legacyPhase ? (offer?.resumePhase ?? "pathMap") : state.phase,
+    levelUpOffer: null,
+    pendingLevelUps: 0,
+  };
+}
+
+function withRunDefaults(value: unknown): RunState | null {
   if (!isRecord(value)) return null;
   const { pendingRest, seenEvents, eventLevels, boons, freeUpgrades } =
     emptyJourney();
-  const repaired = {
+  const repaired = withBankedPoints({
     pendingRest,
     seenEvents,
     eventLevels,
@@ -206,7 +234,7 @@ function withJourneyDefaults(value: unknown): RunState | null {
     ...("goldSpentBySink" in value && {
       goldSpentBySink: withSinkDefaults(value.goldSpentBySink),
     }),
-  };
+  });
   return isRunState(repaired) ? repaired : null;
 }
 
@@ -232,7 +260,7 @@ export const SLOT_CODECS: SlotCodecs = {
   history: historyCodec,
   runInProgress: {
     isValid: isRunState,
-    repair: withJourneyDefaults,
+    repair: withRunDefaults,
     fallback: () => null,
   },
 };

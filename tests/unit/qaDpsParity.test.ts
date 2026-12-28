@@ -41,7 +41,6 @@ function fightWith(device: Device, sect: SectId, stage: number, seed: number) {
   const input: SimInput = createIdleInput();
   const totals = { damage: 0, seconds: 0, manualAim: 0 };
   for (let tick = 0; tick < TICKS; tick += 1) {
-    run.autoResolveLevelUps();
     if (run.phase !== "combat") break;
     const { hero } = run.sim.snapshot;
     hero.hp = hero.maxHp;

@@ -39,9 +39,15 @@ export interface HeroState {
   readonly hp: number;
   readonly activeSkills: readonly LearnedActiveSkill[];
   readonly buffSkills: readonly LearnedBuffSkill[];
+  readonly unspentSkillPoints: number;
+  readonly reserveActiveSkills?: readonly LearnedActiveSkill[];
+  readonly reserveBuffSkills?: readonly LearnedBuffSkill[];
 }
 
-export type HeroBuildState = Omit<HeroState, "hp" | "xp">;
+export type HeroBuildState = Omit<
+  HeroState,
+  "hp" | "xp" | "unspentSkillPoints"
+>;
 
 export const HEAL_AFTER_WAVE = 0.35;
 export const HEAL_AFTER_BOSS = 1;

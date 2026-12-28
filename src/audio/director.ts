@@ -26,7 +26,6 @@ export interface AudioModelView {
 export interface AudioRunView {
   readonly phase: RunPhase;
   readonly wave: number;
-  readonly levelUpOffer: { readonly resumePhase: RunPhase } | null;
   readonly hero: { readonly level: number };
   readonly inventory: {
     readonly gear: readonly Pick<GearInstance, "instanceId" | "rarity">[];
@@ -202,18 +201,14 @@ export class AudioDirector {
       this.port.setMusic("zone1", false, false);
       return;
     }
-    const phase =
-      run.phase === "levelUp"
-        ? (run.levelUpOffer?.resumePhase ?? run.phase)
-        : run.phase;
-    const bossFight = phase === "combat" && isBossWave(run.wave);
+    const bossFight = run.phase === "combat" && isBossWave(run.wave);
     const track: MusicTrackId = bossFight
       ? "boss"
       : ZONE_TRACKS[zoneOfWave(run.wave) - 1]!;
     this.port.setMusic(
       track,
       bossFight && this.bossPhase >= 1,
-      INTERMISSION_PHASES.has(phase),
+      INTERMISSION_PHASES.has(run.phase),
     );
   }
 }

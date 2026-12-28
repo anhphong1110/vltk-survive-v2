@@ -1,7 +1,5 @@
 import { describe, expect, test } from "vitest";
 import {
-  createRng,
-  seedRngState,
   SECT_SPECS,
   TREE_ONLY_SKILLS,
 } from "../../../src/contracts/index.ts";
@@ -11,7 +9,7 @@ import {
   skillRadiusSu,
   SKILL_VFX_SPECS,
 } from "../../../src/render/vfx/skillVfxCatalog.ts";
-import { rollLevelUpOptions, startingHero } from "../../../src/sim/index.ts";
+import { levelUpCandidates, startingHero } from "../../../src/sim/index.ts";
 import { skillDetails } from "../../../src/view-models/shared/skillText.ts";
 
 const added = ALL_SKILL_SPECS.filter((spec) =>
@@ -48,20 +46,12 @@ describe("tree skill catalog", () => {
     }
   });
 
-  test("random level-ups never offer tree-only skills", () => {
-    const rng = createRng(seedRngState(7, "loot"));
+  test("level-up candidates never offer tree-only skills", () => {
     for (const sectId of ["huyenLoi", "lietHoa"] as const) {
-      for (let roll = 0; roll < 50; roll += 1) {
-        const options = rollLevelUpOptions(
-          startingHero(sectId),
-          () => true,
-          rng,
+      for (const option of levelUpCandidates(startingHero(sectId), () => true)) {
+        expect(TREE_ONLY_SKILLS).not.toContain(
+          "skillId" in option ? option.skillId : null,
         );
-        for (const option of options) {
-          expect(TREE_ONLY_SKILLS).not.toContain(
-            "skillId" in option ? option.skillId : null,
-          );
-        }
       }
     }
   });

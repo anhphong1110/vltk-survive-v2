@@ -89,22 +89,23 @@ export function rollGem(state: RunState, tier: GemTier) {
   return rollEvent(state, (rng) => gemId(pickUniform(rng, ELEMENTS), tier));
 }
 
-function learnedTags(hero: HeroState) {
-  const learned = new Set<string>(
+function equippedTags(hero: HeroState) {
+  const equipped = new Set<string>(
     [...hero.activeSkills, ...hero.buffSkills].map((skill) => skill.skillId),
   );
   return skillTagsOf(
-    ALL_SKILL_SPECS.filter((spec) => learned.has(spec.id)),
+    ALL_SKILL_SPECS.filter((spec) => equipped.has(spec.id)),
     hero.activeSkills.flatMap((skill) => skill.variantId ?? []),
   );
 }
 
 export function eligibleManuals(state: RunState): readonly TomeSpec[] {
-  const tags = learnedTags(state.hero);
-  return MANUAL_SPECS.filter(
-    (manual) =>
-      !state.manualIds.includes(manual.id) && isManualEligible(manual, tags),
+  const tags = equippedTags(state.hero);
+  const unowned = MANUAL_SPECS.filter(
+    (manual) => !state.manualIds.includes(manual.id),
   );
+  const matching = unowned.filter((manual) => isManualEligible(manual, tags));
+  return matching.length > 0 ? matching : unowned;
 }
 
 export function rollManual(state: RunState): Rolled<ManualId> {

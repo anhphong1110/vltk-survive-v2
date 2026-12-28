@@ -8,7 +8,6 @@ import type { HudVm } from "../hud/hudVm.ts";
 import type { IntermissionAction } from "./intermissionCommands.ts";
 import type { InventoryVm } from "../inventory/inventoryVm.ts";
 import type { JourneyAction, JourneyVm } from "../journey/journeyFlow.ts";
-import type { LevelUpVm } from "../journey/levelUpVm.ts";
 import type { MenuVms } from "./menuVms.ts";
 import type { PauseVm, ResultVm } from "../report/resultVm.ts";
 import type {
@@ -27,7 +26,6 @@ export interface RunSessionPort {
   start(seed: number, sectId?: SectId): void;
   resume(state: RunState): void;
   load(run: Run): void;
-  chooseLevelUp(index: number): void;
   startNextWave(): void;
 }
 
@@ -60,7 +58,6 @@ export type AppAction =
   | { readonly type: "restart" }
   | { readonly type: "toTitle" }
   | { readonly type: "confirm" }
-  | { readonly type: "chooseLevelUp"; readonly index: number }
   | JourneyAction
   | {
       readonly type: "changeSettings";
@@ -75,7 +72,6 @@ export interface AppVm extends JourneyVm, MenuVms {
   readonly touch: boolean;
   readonly savedStage: number | null;
   readonly hud: Readonly<HudVm> | null;
-  readonly levelUp: LevelUpVm | null;
   readonly shop: ShopVm | null;
   readonly forge: ForgeVm | null;
   readonly pause: PauseVm | null;

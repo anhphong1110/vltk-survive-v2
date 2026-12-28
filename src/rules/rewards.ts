@@ -123,12 +123,12 @@ function withHeal(
 
 function withLevels(state: RunState, count: number): Applied {
   const level = state.hero.level + count;
+  const unspentSkillPoints = state.hero.unspentSkillPoints + count;
   return {
     state: {
       ...state,
-      hero: { ...state.hero, level },
+      hero: { ...state.hero, level, unspentSkillPoints },
       eventLevels: state.eventLevels + count,
-      pendingLevelUps: state.pendingLevelUps + count,
     },
     events: [{ type: "leveledUp", level }],
   };

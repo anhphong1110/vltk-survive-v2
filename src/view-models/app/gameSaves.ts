@@ -29,9 +29,7 @@ const CLEARED_PHASES: readonly RunPhase[] = [
 export const HISTORY_VIEW_LIMIT = 20;
 
 function stageToPlay(state: RunState): number {
-  const cleared = CLEARED_PHASES.includes(
-    state.levelUpOffer?.resumePhase ?? state.phase,
-  );
+  const cleared = CLEARED_PHASES.includes(state.phase);
   return cleared ? state.wave + 1 : state.wave;
 }
 

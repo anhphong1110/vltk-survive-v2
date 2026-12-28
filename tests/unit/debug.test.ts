@@ -57,18 +57,11 @@ function createSandbox() {
   shell.start();
   shell.dispatch({ type: "newRun" });
   shell.dispatch({ type: "chooseSect", sectId: "huyenLoi" });
-  const resolveLevelUps = (): void => {
-    while (shell.session.phase === "levelUp") {
-      shell.dispatch({ type: "chooseLevelUp", index: 0 });
-    }
-  };
   const run = (frames: number): void => {
     for (let frame = 0; frame < frames; frame += 1) {
-      resolveLevelUps();
       nowMs += STEP_MS;
       pending?.(nowMs);
     }
-    resolveLevelUps();
   };
   return { engine, store, shell, sandbox, run };
 }

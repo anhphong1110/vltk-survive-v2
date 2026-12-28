@@ -1,7 +1,5 @@
 import { describe, expect, test } from "vitest";
 import {
-  createRng,
-  seedRngState,
   SECT_SPECS,
   xpToNext,
   type HeroState,
@@ -10,7 +8,6 @@ import {
 import {
   applyLevelUp,
   levelUpCandidates,
-  rollLevelUpOptions,
   startingHero,
   variantChoicesFor,
 } from "../../src/sim/index.ts";
@@ -73,19 +70,5 @@ describe("level-up", () => {
       level: 5,
       variantId: `${upgrade.skillId}-b`,
     });
-  });
-
-  test("rolls three distinct offers that repeat for the same seed", () => {
-    const roll = (seed: number) => {
-      const rng = createRng(seedRngState(seed, "loot"));
-      return Array.from({ length: 5 }, () =>
-        rollLevelUpOptions(heroWith(2, 1, 2), anySkill, rng),
-      );
-    };
-    expect(roll(7)).toEqual(roll(7));
-    expect(roll(7)).not.toEqual(roll(8));
-    for (const options of roll(7)) {
-      expect(new Set(options.map((o) => JSON.stringify(o))).size).toBe(3);
-    }
   });
 });

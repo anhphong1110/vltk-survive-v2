@@ -74,7 +74,6 @@ describe.each(SECTS)("seed determinism as %s", (sect) => {
     expect([...first.phases]).toEqual(
       expect.arrayContaining([
         "combat",
-        "levelUp",
         "pathMap",
         "event",
         "rest",
@@ -86,7 +85,7 @@ describe.each(SECTS)("seed determinism as %s", (sect) => {
       (stream) =>
         JSON.stringify(first.rng[stream]) !== JSON.stringify(seeded[stream]),
     );
-    expect(drawn).toEqual([...RNG_STREAMS]);
+    expect(drawn).toEqual(RNG_STREAMS.filter((stream) => stream !== "loot"));
   });
 
   test("the same seed and commands repeat the run exactly", () => {

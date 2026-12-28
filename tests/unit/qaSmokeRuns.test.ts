@@ -11,6 +11,7 @@ import type { GameShell } from "../../src/render/shell.ts";
 import { createSaveStore, MemoryStorageAdapter } from "../../src/save/index.ts";
 import { createIdleInput } from "../../src/sim/fixture.ts";
 import { createAutopilot } from "../balance/autopilot.ts";
+import { spendSkillPoints } from "../balance/spendPoints.ts";
 import { createHeadlessShell } from "./qa.shell.ts";
 
 const FIGHT_FRAMES = 45;
@@ -118,9 +119,7 @@ function decide(player: Player, seen: string[]): void {
   const { phase } = shell.session.run;
   seen.push(phase);
   const visits = seen.filter((earlier) => earlier === phase).length;
-  if (view.levelUp) {
-    shell.dispatch({ type: "chooseLevelUp", index: 0 });
-  } else if (view.event?.kind === "result") {
+  if (view.event?.kind === "result") {
     shell.dispatch({ type: "continueEvent" });
   } else if (view.event) {
     const open = view.event.options.find((option) => option.blocked === null);
@@ -137,6 +136,7 @@ function decide(player: Player, seen: string[]): void {
     shell.dispatch({ type: "takeRest", choice });
   } else {
     if (view.shop) shopAndForge(player);
+    spendSkillPoints(shell.session.run);
     shell.dispatch({ type: "nextWave" });
   }
 }
@@ -231,7 +231,7 @@ describe("five back-to-back headless runs", () => {
     player.shell.dispose();
 
     expect([...phases].sort()).toEqual(
-      expect.arrayContaining(["event", "levelUp", "pathMap", "rest", "shop"]),
+      expect.arrayContaining(["event", "pathMap", "rest", "shop"]),
     );
     expect(sceneSizes[4]).toBeLessThanOrEqual(Math.max(...sceneSizes.slice(0, 4)));
     expect(

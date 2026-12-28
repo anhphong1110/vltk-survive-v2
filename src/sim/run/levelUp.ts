@@ -12,11 +12,8 @@ import {
   type SkillLevel,
 } from "../../contracts/skills.ts";
 import type { HeroState } from "../../contracts/hero.ts";
-import type { Rng } from "../../contracts/rng.ts";
 import type { LevelUpOption } from "../../contracts/run.ts";
 import { ALL_SKILL_SPECS } from "../../data/skills/catalog.ts";
-
-export const LEVEL_UP_CHOICES = 3;
 
 export function levelUpCandidates(
   hero: HeroState,
@@ -58,20 +55,6 @@ export function levelUpCandidates(
       (skillId): LevelUpOption => ({ kind: "learn", skillId }),
     ),
   ];
-}
-
-export function rollLevelUpOptions(
-  hero: HeroState,
-  isAvailable: (skillId: SkillId) => boolean,
-  rng: Rng,
-): LevelUpOption[] {
-  const pool = levelUpCandidates(hero, isAvailable);
-  const count = Math.min(LEVEL_UP_CHOICES, pool.length);
-  for (let index = 0; index < count; index += 1) {
-    const pick = rng.nextInt(index, pool.length);
-    [pool[index], pool[pick]] = [pool[pick]!, pool[index]!];
-  }
-  return pool.slice(0, count);
 }
 
 function activeSkillOf(hero: HeroState, skillId: SkillId): ActiveSkillId | null {

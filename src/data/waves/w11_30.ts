@@ -86,7 +86,7 @@ export const WAVE_TUNINGS_11_30: readonly WaveTuning[] = [
   densityTuning("elite", 16, 19, 0.72, ZONE3_EARLY_DAMAGE),
   densityTuning("elite", 21, 23, 0.66, ZONE3_LATE_DAMAGE),
   densityTuning("elite", 24, 29, 0.5, ZONE4_DAMAGE),
-  bossTuning(15, 0.834, ZONE3_EARLY_DAMAGE),
+  bossTuning(15, 0.86, ZONE3_EARLY_DAMAGE),
   bossTuning(20, 0.58, 0.22),
   bossTuning(25, 0.45, ZONE4_DAMAGE),
   bossTuning(30, 0.543, 0.25),

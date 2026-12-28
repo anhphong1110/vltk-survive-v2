@@ -1,6 +1,5 @@
 import type { HeroState } from "../contracts/hero.ts";
 import {
-  createRng,
   seedRngState,
   seedRngStreamStates,
   type RngState,
@@ -8,7 +7,6 @@ import {
 } from "../contracts/rng.ts";
 import type {
   GoldSpentBySink,
-  LevelUpOffer,
   PendingReforge,
   RunInventory,
   RunJourney,
@@ -26,11 +24,11 @@ import type { WaveMorphology } from "../contracts/waves.ts";
 import type { WaveTableSpec } from "../data/schema/waves.ts";
 import { WAVE_TABLES_01_30 } from "../data/waves/w11_30.ts";
 import { LAUNCH_PHASES, noGoldSpent } from "../rules/actions.ts";
-import { nextAfterEvent } from "../rules/events.ts";
 import { boostedMaxHp, emptyJourney, journeyOf } from "../rules/journey.ts";
 import { offerRoute, routeMorphologyFor } from "../rules/routes.ts";
 import type { JourneyContext } from "../rules/rewards.ts";
 import { openShop } from "../rules/shop.ts";
+import { canGainSkillLevel } from "../rules/skillTree.ts";
 import type { Loadout } from "../rules/simulatedGear.ts";
 import type { SimContent } from "./registries.ts";
 import {
@@ -41,13 +39,6 @@ import {
 import { grantProgressionFloor, intermissionHp } from "./run/intermission.ts";
 import { emptyInventory, inventoryOf } from "./run/inventory.ts";
 import { JourneyCommands } from "./run/journeyCommands.ts";
-import {
-  applyLevelUp,
-  levelUpCandidates,
-  preferredLevelUp,
-  rollLevelUpOptions,
-  variantChoicesFor,
-} from "./run/levelUp.ts";
 import { startingHero } from "./run/heroStart.ts";
 import { RunMetrics } from "./run/metrics.ts";
 import type { LoadoutProvider } from "./run/simulatedGear.ts";
@@ -66,8 +57,6 @@ export interface RunOptions {
   morphologyFor?(wave: number): WaveMorphology;
 }
 
-type ResumePhase = LevelUpOffer["resumePhase"];
-
 export class Run extends JourneyCommands {
   phase: RunPhase = "combat";
   wave = 0;
@@ -80,8 +69,6 @@ export class Run extends JourneyCommands {
   goldSpentBySink: GoldSpentBySink = noGoldSpent();
   shop: ShopState | null = null;
   pendingReforge: PendingReforge | null = null;
-  pendingLevelUps = 0;
-  levelUpOffer: LevelUpOffer | null = null;
   defeatedBy: HostileKindId | null = null;
   inventory: RunInventory = emptyInventory();
   journey: RunJourney = emptyJourney();
@@ -89,7 +76,6 @@ export class Run extends JourneyCommands {
   private loadout!: Loadout;
   private rng: RngStreamStates;
   private combatRng: RngState;
-  private readonly levelRng;
   private readonly tables: readonly WaveTableSpec[];
   private waveGold = 0;
   private readonly metrics = new RunMetrics();
@@ -102,7 +88,6 @@ export class Run extends JourneyCommands {
     this.hero = options.hero ?? startingHero(options.sectId ?? "huyenLoi");
     this.rng = seedRngStreamStates(options.seed);
     this.combatRng = seedRngState(options.seed, "combat");
-    this.levelRng = createRng(seedRngState(options.seed, "loot"));
     if (options.restore === undefined) {
       this.startWave(options.firstWave ?? 1);
     } else this.restore(options.restore);
@@ -121,12 +106,8 @@ export class Run extends JourneyCommands {
   }
 
   journeyContext(): JourneyContext {
-    const candidates = levelUpCandidates(this.hero, this.isSkillAvailable);
-    return { maxHp: this.maxHp, canLevelUp: candidates.length > 0 };
+    return { maxHp: this.maxHp, canLevelUp: canGainSkillLevel(this.hero) };
   }
-
-  private readonly isSkillAvailable = (skillId: SkillId): boolean =>
-    this.options.content.skills.has(skillId);
 
   get goldHeld(): number {
     const unbanked = this.midWave || this.phase === "gameOver";
@@ -143,9 +124,7 @@ export class Run extends JourneyCommands {
   }
 
   private get midWave(): boolean {
-    return (
-      this.phase === "combat" || this.levelUpOffer?.resumePhase === "combat"
-    );
+    return this.phase === "combat";
   }
 
   state(): RunState {
@@ -157,27 +136,26 @@ export class Run extends JourneyCommands {
     );
   }
 
+  isSkillAvailable(skillId: SkillId): boolean {
+    return this.options.content.skills.has(skillId);
+  }
+
   protected adopt(state: RunState): void {
     const previousBoons = this.journey.boons;
     this.inventory = inventoryOf(state);
     this.journey = journeyOf(state);
     this.hero = state.hero;
     this.phase = state.phase;
-    this.pendingLevelUps = state.pendingLevelUps;
     this.gold = state.gold;
     this.goldSpent = state.goldSpent;
     this.goldSpentBySink = { ...noGoldSpent(), ...state.goldSpentBySink };
     this.shop = state.shop;
     this.pendingReforge = state.pendingReforge;
     this.rng = state.rng;
-    this.levelRng.restore(state.rng.loot);
     this.refitHero(previousBoons !== state.boons);
   }
 
   protected continueJourney(): void {
-    if (this.phase === "rest" || this.phase === "shop") {
-      this.offerLevelUp(nextAfterEvent(this.journey));
-    }
     this.openShopIfNeeded();
   }
 
@@ -216,39 +194,6 @@ export class Run extends JourneyCommands {
     this.collectLevels();
     if (this.sim.status === "defeated") this.concludeDefeat();
     else if (this.sim.status === "cleared") this.concludeWave();
-    else this.offerLevelUp("combat");
-  }
-
-  chooseLevelUp(index: number): void {
-    const offer = this.levelUpOffer;
-    const option = offer?.options[index];
-    if (offer === null || option === undefined) {
-      throw new RangeError(`No level-up option at index ${index}`);
-    }
-    const variants = variantChoicesFor(this.hero, option);
-    if (variants !== null) {
-      this.levelUpOffer = { ...offer, options: variants };
-      return;
-    }
-    this.hero = applyLevelUp(this.hero, option);
-    this.pendingLevelUps -= 1;
-    this.sim.updateHero(
-      this.hero,
-      this.loadout.stats,
-      this.loadout.modifiers,
-    );
-    this.levelUpOffer = null;
-    this.phase = offer.resumePhase;
-    this.offerLevelUp(offer.resumePhase);
-    this.openShopIfNeeded();
-  }
-
-  autoResolveLevelUps(): void {
-    while (this.levelUpOffer !== null) {
-      this.chooseLevelUp(
-        preferredLevelUp(this.hero, this.levelUpOffer.options),
-      );
-    }
   }
 
   enterForge(): boolean {
@@ -339,10 +284,8 @@ export class Run extends JourneyCommands {
       encounteredHostiles: this.metrics.encounteredHostiles(),
       shop: this.shop,
       pendingReforge: this.pendingReforge,
-      pendingLevelUps: this.pendingLevelUps,
-      levelUpOffer: this.levelUpOffer,
       waveResults: [...this.waveResults],
-      rng: { ...this.rng, loot: this.levelRng.snapshot() },
+      rng: this.rng,
       inventory: this.inventory,
       journey: this.journey,
     };
@@ -353,21 +296,18 @@ export class Run extends JourneyCommands {
     this.hero = state.hero;
     this.gold = state.gold;
     this.goldEarned = state.goldEarned;
-    this.pendingLevelUps = state.pendingLevelUps;
     this.waveResults.push(...state.waveResults);
     this.goldSpent = state.goldSpent;
     this.goldSpentBySink = { ...noGoldSpent(), ...state.goldSpentBySink };
     this.metrics.restoreHostiles(state.encounteredHostiles ?? []);
     this.rng = state.rng;
     this.combatRng = state.rng.combat;
-    this.levelRng.restore(state.rng.loot);
     this.inventory = inventoryOf(state);
     this.journey = journeyOf(state);
     this.loadout = this.loadoutFor(state.wave);
     this.startWave(state.wave);
     this.shop = state.shop;
     this.pendingReforge = state.pendingReforge;
-    this.levelUpOffer = state.levelUpOffer;
     this.phase = state.pendingReforge === null ? state.phase : "forge";
     this.openShopIfNeeded();
   }
@@ -391,23 +331,18 @@ export class Run extends JourneyCommands {
   private collectLevels(): void {
     const { level, xp } = this.sim.snapshot.hero;
     if (level === this.hero.level) return;
-    this.pendingLevelUps += level - this.hero.level;
-    this.hero = { ...this.hero, level, xp };
+    this.hero = this.withBankedLevels(level, xp);
+    this.sim.updateHero(
+      this.hero,
+      this.loadout.stats,
+      this.loadout.modifiers,
+    );
   }
 
-  private offerLevelUp(resumePhase: ResumePhase): void {
-    if (this.pendingLevelUps <= 0) return;
-    const options = rollLevelUpOptions(
-      this.hero,
-      this.isSkillAvailable,
-      this.levelRng,
-    );
-    if (options.length === 0) {
-      this.pendingLevelUps = 0;
-      return;
-    }
-    this.levelUpOffer = { options, resumePhase };
-    this.phase = "levelUp";
+  private withBankedLevels(level: number, xp: number): HeroState {
+    const gained = level - this.hero.level;
+    const unspentSkillPoints = this.hero.unspentSkillPoints + gained;
+    return { ...this.hero, level, xp, unspentSkillPoints };
   }
 
   private currentWaveResult(): WaveResult {
@@ -438,10 +373,8 @@ export class Run extends JourneyCommands {
     );
     this.goldEarned += floor.gold;
     this.gold += floor.gold;
-    this.pendingLevelUps += floor.progress.level - level;
     this.hero = {
-      ...this.hero,
-      ...floor.progress,
+      ...this.withBankedLevels(floor.progress.level, floor.progress.xp),
       hp: intermissionHp(this.wave, hp, maxHp),
     };
     this.combatRng = this.sim.combatRng();
@@ -452,9 +385,7 @@ export class Run extends JourneyCommands {
     const fork = offerRoute(this.wave, this.rng.route);
     this.rng = { ...this.rng, route: fork.rng };
     this.journey = { ...this.journey, routeOffer: fork.offer };
-    const next = this.journey.routeOffer === null ? "shop" : "pathMap";
-    this.phase = next;
-    this.offerLevelUp(next);
+    this.phase = this.journey.routeOffer === null ? "shop" : "pathMap";
     this.openShopIfNeeded();
   }
 }

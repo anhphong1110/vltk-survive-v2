@@ -166,7 +166,7 @@ describe("rng streams", () => {
 
 describe("power curve", () => {
   test.each([
-    [1, 28, 122, 1, 1, 1, 1],
+    [1, 26, 122, 1, 1, 1, 1],
     [5, 112, 175, 1.18, 1.04, 1, 1],
     [10, 218, 260, 1.41, 1.09, 1, 1],
     [15, 313, 380, 1.63, 1.14, 1, 2],
@@ -182,7 +182,7 @@ describe("power curve", () => {
   });
 
   test("values between anchors are log-linear", () => {
-    expect(dpsSingle(3)).toBeCloseTo(Math.sqrt(28 * 112), 10);
+    expect(dpsSingle(3)).toBeCloseTo(Math.sqrt(26 * 112), 10);
     expect(ehpP50(3)).toBeCloseTo(Math.sqrt(122 * 175), 10);
     expect(dpsSingle(27)).toBeCloseTo(583 * (679 / 583) ** 0.4, 8);
   });
@@ -228,9 +228,9 @@ describe("power curve", () => {
   });
 
   test("wave HP follows the budget formula", () => {
-    expect(waveHp(1, "swarm")).toBe(8736);
-    expect(waveHp(1, "standard")).toBe(6216);
-    expect(waveHp(1, "elite")).toBe(3192);
+    expect(waveHp(1, "swarm")).toBe(8112);
+    expect(waveHp(1, "standard")).toBe(5772);
+    expect(waveHp(1, "elite")).toBe(2964);
     expect(waveHp(5, "boss")).toBe(10046);
   });
 

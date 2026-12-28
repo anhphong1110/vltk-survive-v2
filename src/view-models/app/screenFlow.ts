@@ -1,6 +1,5 @@
 export type SessionPhase =
   | "fighting"
-  | "levelUp"
   | "intermission"
   | "victory"
   | "defeat";

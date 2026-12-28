@@ -10,7 +10,6 @@ import { RunCommands } from "./commands.ts";
 export abstract class JourneyCommands extends RunCommands {
   abstract phase: RunPhase;
   abstract journeyContext(): JourneyContext;
-  abstract autoResolveLevelUps(): void;
   protected abstract continueJourney(): void;
 
   chooseRoute(branchIndex: RouteBranchIndex): ActionResult {
@@ -39,7 +38,6 @@ export abstract class JourneyCommands extends RunCommands {
 
   autoResolveJourney(): void {
     for (;;) {
-      this.autoResolveLevelUps();
       if (this.phase === "pathMap") this.chooseRoute(0);
       else if (this.phase === "event") this.declineEvent();
       else if (this.phase === "rest") this.takeRest("meditate");

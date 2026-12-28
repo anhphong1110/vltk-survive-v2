@@ -25,7 +25,6 @@ function statusOf(run: Run): WaveStatus {
 export function playWave(run: Run, autopilot: Autopilot): WavePlay {
   let ticks = 0;
   for (;;) {
-    run.autoResolveLevelUps();
     if (run.phase !== "combat" || ticks >= MAX_TICKS) break;
     run.step(autopilot(run.sim.snapshot));
     ticks += 1;

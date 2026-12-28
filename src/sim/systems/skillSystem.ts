@@ -7,6 +7,7 @@ import {
 } from "../../contracts/skills.ts";
 import type { HeroBuildState } from "../../contracts/hero.ts";
 import type { SimInput } from "../../contracts/sim.ts";
+import { starterFloorMultiplier } from "../../rules/skillTree.ts";
 import type {
   ActiveSkillDefinition,
   BuffSkillDefinition,
@@ -55,6 +56,7 @@ export function buildSkillBar(
         learned.level,
       );
       slot.variantId = learned.variantId;
+      slot.damage *= starterFloorMultiplier(hero, learned.skillId);
       resolveSkillParams(slot, tagParams);
       return slot;
     });
